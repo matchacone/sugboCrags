@@ -31,12 +31,12 @@ export type AspectDirection =
 
 export type MonthNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 
-export type DataCompleteness = 'full-guidebook' | 'overview-plus-sync-ready';
+export type DataCompleteness = 'full-guidebook' | 'full-sheet' | 'overview-plus-sync-ready';
 
 export type DataSourceTag =
   | 'crcc-2026'
+  | 'danao-routes-sheet'
   | 'danao-climbing'
-  | 'gritgravity'
   | 'public-curated'
   | 'thecrag-api';
 
@@ -93,13 +93,18 @@ export interface Route {
   quickdrawsDisplay: string; // exact guidebook string, e.g., "10+anchor", "-", "P1: 15, P2: 10, P3: 11"
   pitches?: RoutePitch[];
   lengthMeters?: number | null;
+  lengthDisplay?: string;
+  ropeWarning?: string;
+  stars?: 1 | 2 | 3 | 4 | 5;
+  hasNamePlate?: boolean;
   styles?: WallStyle[];
   sharedStartWith?: number[]; // topoNumber(s) in same sector
   extensionOf?: number; // topoNumber of base route in same sector
   hasAlternateStart?: boolean;
   notes?: string;
-  description?: string; // optional enrichment from theCrag API
-  firstAscent?: string; // optional enrichment from theCrag API
+  description?: string; // route beta from Danao sheet or theCrag API
+  equipper?: string;
+  firstAscent?: string;
   theCragRouteId?: string;
   sources: DataSourceTag[];
 }

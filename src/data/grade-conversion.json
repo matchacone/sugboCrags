@@ -34,11 +34,23 @@
     { "sortIndex": 31, "fr": "9b+", "yds": "5.15c", "uiaa": "XII", "aus": "38", "sax": "XIIb", "cis": "VII", "sca": "10", "bra": "12c", "uk": "E11", "band": "elite" }
   ],
   "specialGrades": {
+    "6?": { "sortIndex": 10, "yds": "5.10?", "uiaa": "VI+?", "aus": "18?", "band": "intermediate" },
+    "6b?": { "sortIndex": 12, "yds": "5.10d?", "uiaa": "VII?", "aus": "20?", "band": "intermediate" },
     "6b/+": { "sortIndex": 12.5, "yds": "5.10d/5.11a", "uiaa": "VII/VII+", "aus": "20", "band": "intermediate" },
+    "6b/b+": { "sortIndex": 12.5, "yds": "5.10d/5.11a", "uiaa": "VII/VII+", "aus": "20", "band": "intermediate" },
+    "6b+/c": { "sortIndex": 13.5, "yds": "5.11a/b", "uiaa": "VII+/VIII-", "aus": "20/21", "band": "intermediate" },
     "6c?": { "sortIndex": 14, "yds": "5.11b?", "uiaa": "VIII-?", "aus": "21?", "band": "intermediate" },
+    "6c+?": { "sortIndex": 15, "yds": "5.11c?", "uiaa": "VIII-?", "aus": "22?", "band": "intermediate" },
+    "7a/a+": { "sortIndex": 16.5, "yds": "5.11d/5.12a", "uiaa": "VIII/VIII+", "aus": "23/24", "band": "advanced" },
+    "7a+/b": { "sortIndex": 17.5, "yds": "5.12a/b", "uiaa": "VIII+", "aus": "24/25", "band": "advanced" },
+    "7a+/b?": { "sortIndex": 17.5, "yds": "5.12a/b?", "uiaa": "VIII+?", "aus": "24/25?", "band": "advanced" },
     "7b/+": { "sortIndex": 18.5, "yds": "5.12b/c", "uiaa": "VIII+/IX-", "aus": "25/26", "band": "advanced" },
     "7c?": { "sortIndex": 20, "yds": "5.12d?", "uiaa": "IX?", "aus": "27?", "band": "advanced" },
     "7c+/8a": { "sortIndex": 21.5, "yds": "5.13a/b", "uiaa": "IX+", "aus": "28/29", "band": "advanced" },
+    "7/8?": { "sortIndex": 21.5, "yds": "5.13?", "uiaa": "IX+?", "aus": "28?", "band": "advanced" },
+    "8?": { "sortIndex": 22, "yds": "5.13b+?", "uiaa": "IX+?", "aus": "29+?", "band": "elite" },
+    "8a+?": { "sortIndex": 23, "yds": "5.13c?", "uiaa": "X-?", "aus": "30?", "band": "elite" },
+    "8b?": { "sortIndex": 24, "yds": "5.13d?", "uiaa": "X?", "aus": "31?", "band": "elite" },
     "Open": { "sortIndex": null, "yds": "Open", "uiaa": "Open", "aus": "Open", "band": "elite" },
     "-": { "sortIndex": null, "yds": "Project", "uiaa": "Project", "aus": "Project", "band": "elite" }
   }

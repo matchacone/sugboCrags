@@ -14,7 +14,6 @@
     { "cragId": "cantabaco", "label": "Cantabaco", "x": 30, "y": 65 },
     { "cragId": "poog", "label": "Poog", "x": 21, "y": 64 },
     { "cragId": "mansorela", "label": "Mansorela", "x": 52, "y": 31 },
-    { "cragId": "danao", "label": "Danao Crag", "x": 73, "y": 14 },
-    { "cragId": "dreamland-boulders", "label": "Dreamland", "x": 43, "y": 46 }
+    { "cragId": "danao", "label": "Danao Crag", "x": 73, "y": 14 }
   ]
 }

@@ -67,7 +67,7 @@
       "label": "Adrian Lu",
       "role": "Cebu Rock Climbing Community Lead",
       "phone": "+639228180156",
-      "areaScope": ["cantabaco", "poog", "mansorela", "danao", "dreamland-boulders"],
+      "areaScope": ["cantabaco", "poog", "mansorela", "danao"],
       "category": "community-lead"
     },
     {
@@ -75,7 +75,7 @@
       "label": "Mervil Patigdas",
       "role": "Crag Development / Safety Lead",
       "phone": "+639561546961",
-      "areaScope": ["cantabaco", "poog", "mansorela", "danao", "dreamland-boulders"],
+      "areaScope": ["cantabaco", "poog", "mansorela", "danao"],
       "category": "community-lead"
     }
   ],
@@ -193,7 +193,7 @@
       "id": "rock-on-boulder-gym",
       "name": "Rock On Boulder Gym",
       "category": "indoor-gym",
-      "cragIds": ["cantabaco", "poog", "mansorela", "danao", "dreamland-boulders"],
+      "cragIds": ["cantabaco", "poog", "mansorela", "danao"],
       "locationSummary": "Ayala Malls Central Bloc, Cebu IT Park",
       "description": "Cebu City's indoor bouldering hub — great rainy-day session spot and place to meet local climbers.",
       "googleMapsQuery": "Rock On Boulder Gym Cebu IT Park",
