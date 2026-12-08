@@ -78,6 +78,14 @@ export function computeProgress(routes: Route[], sent: Set<string>): { sent: num
   return { sent: counted.filter((r) => sent.has(r.id)).length, total: counted.length };
 }
 
+/** Progress per sector id for the given routes. */
+export function computeSectorProgress(routes: Route[], ticks: TickEntry[]): Map<string, { sent: number; total: number }> {
+  const sent = sentRouteIds(ticks);
+  const bySector = new Map<string, Route[]>();
+  for (const r of routes) bySector.set(r.sectorId, [...(bySector.get(r.sectorId) ?? []), r]);
+  return new Map([...bySector].map(([id, rs]) => [id, computeProgress(rs, sent)]));
+}
+
 export function buildExport(ticks: TickEntry[], preferredGradeSystem: GradeSystem, now = new Date()): TickExportPayload {
   return { schemaVersion: 1, app: 'SugboCrags', exportedAt: now.toISOString(), preferredGradeSystem, ticks };
 }

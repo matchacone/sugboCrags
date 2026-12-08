@@ -38,3 +38,11 @@ test('backup round trip and merge', () => {
   expect(() => parseBackup('{"app":"Other"}')).toThrow(BackupFormatError);
   expect(() => parseBackup('nope')).toThrow(BackupFormatError);
 });
+
+test('sector progress', () => {
+  const { computeSectorProgress } = require('../../src/lib/ticks') as typeof import('../../src/lib/ticks');
+  const area2 = ALL_ROUTES.filter((r) => r.sectorId.startsWith('cantabaco-area-'));
+  const m = computeSectorProgress(area2, ticks);
+  expect(m.get('cantabaco-area-2')).toEqual({ sent: 3, total: 11 });
+  expect(m.get('cantabaco-area-5')?.sent).toBe(0);
+});

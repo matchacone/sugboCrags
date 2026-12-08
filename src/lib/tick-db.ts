@@ -117,3 +117,11 @@ export async function setPreference(db: SQLiteDatabase, key: string, value: stri
     value,
   );
 }
+
+export async function getTicksByRoute(db: SQLiteDatabase, routeId: string): Promise<TickEntry[]> {
+  const rows = await db.getAllAsync<TickRow>(
+    'SELECT * FROM ticks WHERE route_id = ? ORDER BY date_iso DESC, created_at DESC',
+    routeId,
+  );
+  return rows.map(fromRow);
+}

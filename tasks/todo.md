@@ -36,13 +36,13 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 **Description:** Create `src/data/index.ts` exporting typed Cebu crags, flattened route/sector lookup maps, `GYMS` (`gyms.json`), `PHILIPPINES` (`philippines.json`), `COMMUNITY`, `GRADE_CHART`, and `CEBU_MAP`. Write `scripts/validate-data.ts` (`npm run validate:data`) verifying all 4 crags (250 routes / 279 pitches), local gyms, nationwide directory entries (required public `sources` on every entry), and grade indices. Write `scripts/sync-thecrag.ts` (official API non-destructive enrichment contract using `THECRAG_API_KEY`).
 
 **Acceptance criteria:**
-- [ ] `npm run validate:data` validates all 4 Cebu crags, 23 sectors, 250 routes, 279 pitches, `gyms.json` (3 gyms), `philippines.json` (23 crags / 26 gyms / 5 guidebooks), grade indices, and map/community references with 0 errors
-- [ ] `src/data/index.ts` exports `CRAGS`, `ALL_ROUTES`, `GYMS`, `PHILIPPINES`, `COMMUNITY`, `GRADE_CHART`, `CEBU_MAP`, and lookup helpers
-- [ ] `scripts/sync-thecrag.ts` exits cleanly with setup guidance if `THECRAG_API_KEY` is unset and protects `crcc-2026` & `danao-routes-sheet` core fields
+- [x] `npm run validate:data` validates all 4 Cebu crags, 23 sectors, 250 routes, 279 pitches, `gyms.json` (3 gyms), `philippines.json` (23 crags / 26 gyms / 5 guidebooks), grade indices, and map/community references with 0 errors
+- [x] `src/data/index.ts` exports `CRAGS`, `ALL_ROUTES`, `GYMS`, `PHILIPPINES`, `COMMUNITY`, `GRADE_CHART`, `CEBU_MAP`, and lookup helpers
+- [x] `scripts/sync-thecrag.ts` exits cleanly with setup guidance if `THECRAG_API_KEY` is unset and protects `crcc-2026` & `danao-routes-sheet` core fields
 
 **Verification:**
-- [ ] Validation passes: `npm run validate:data`
-- [ ] Tests pass: `npx jest tests/unit/data.test.ts`
+- [x] Validation passes: `npm run validate:data`
+- [x] Tests pass: `npx jest tests/unit/data.test.ts`
 
 **Dependencies:** Task 1
 
@@ -57,12 +57,12 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 **Description:** Implement pure, framework-agnostic TypeScript engines in `src/lib/` for grade conversion (`FR`/`YDS`/`UIAA`/`AUS` + all 19 Cebu/Danao special grades), instant cross-crag route filtering & sorting, and 10°N tropical seasonality/shade readiness helpers.
 
 **Acceptance criteria:**
-- [ ] `formatGrade()` accurately converts all 31 AAJ rows plus all 19 Cebu/Danao slash/uncertain/open grades (`6b/+`, `7a+/b`, `7c+/8a`, `8?`, `Open`)
-- [ ] `filterRoutes()` filters all 250 routes by search query (name, sector, crag, beta description, FA), crag, grade band/range, max draws, discipline/multi-pitch, beginner-friendly, min stars, open projects, rope advisory, and tick status
-- [ ] `getSeasonStatus()` accurately scores prime shade windows for Cantabaco/Mansorela (Mar–Sep), Poog (Oct–Feb), and Danao (Nov–Mar)
+- [x] `formatGrade()` accurately converts all 31 AAJ rows plus all 19 Cebu/Danao slash/uncertain/open grades (`6b/+`, `7a+/b`, `7c+/8a`, `8?`, `Open`)
+- [x] `filterRoutes()` filters all 250 routes by search query (name, sector, crag, beta description, FA), crag, grade band/range, max draws, discipline/multi-pitch, beginner-friendly, min stars, open projects, rope advisory, and tick status
+- [x] `getSeasonStatus()` accurately scores prime shade windows for Cantabaco/Mansorela (Mar–Sep), Poog (Oct–Feb), and Danao (Nov–Mar)
 
 **Verification:**
-- [ ] Tests pass: `npx jest tests/unit/grades.test.ts tests/unit/filters.test.ts tests/unit/seasonality.test.ts`
+- [x] Tests pass: `npx jest tests/unit/grades.test.ts tests/unit/filters.test.ts tests/unit/seasonality.test.ts`
 
 **Dependencies:** Task 2
 
@@ -77,12 +77,12 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 **Description:** Build `src/lib/tick-db.ts` backed by `expo-sqlite` (`sugbocrags.db`) with schema migration (`PRAGMA user_version`), tick CRUD (supporting multi-pitch per-pitch ticks and instant Undo delete), sector/crag completion stats, grade pyramid aggregation, and duplicate-safe JSON export/import helpers (`expo-file-system`, `expo-sharing`, `expo-document-picker`).
 
 **Acceptance criteria:**
-- [ ] Supports `addTick`, `updateTick`, `deleteTick`, `getAllTicks`, `getTicksByRoute` across `onsight | flash | redpoint | pinkpoint | toprope | project`
-- [ ] `computeGradePyramid()` and `computeSectorProgress()` accurately separate sent ascents from project attempts
-- [ ] JSON export/import validates `schemaVersion === 1` and merges without duplicating existing tick IDs
+- [x] Supports `addTick`, `updateTick`, `deleteTick`, `getAllTicks`, `getTicksByRoute` across `onsight | flash | redpoint | pinkpoint | toprope | project`
+- [x] `computeGradePyramid()` and `computeSectorProgress()` accurately separate sent ascents from project attempts
+- [x] JSON export/import validates `schemaVersion === 1` and merges without duplicating existing tick IDs
 
 **Verification:**
-- [ ] Tests pass: `npx jest tests/unit/tick-db.test.ts`
+- [x] Tests pass: `npx jest tests/unit/tick-db.test.ts`
 
 **Dependencies:** Task 2, Task 3
 
@@ -94,8 +94,8 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 ---
 
 ## Checkpoint 1: Foundation Verified
-- [ ] `npm run validate:data` passes (4 Cebu crags / 250 routes / 279 pitches + `gyms.json` + `philippines.json`, 0 errors)
-- [ ] `npm run typecheck && npm run test` all green
+- [x] `npm run validate:data` passes (4 Cebu crags / 250 routes / 279 pitches + `gyms.json` + `philippines.json`, 0 errors)
+- [x] `npm run typecheck && npm run test` all green
 
 ---
 
