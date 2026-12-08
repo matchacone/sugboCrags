@@ -20,7 +20,7 @@ export interface TheCragRouteEnrichment {
 
 export interface MergeResult {
   route: Route;
-  changed: Array<keyof TheCragRouteEnrichment>;
+  changed: (keyof TheCragRouteEnrichment)[];
 }
 
 /**
@@ -29,7 +29,7 @@ export interface MergeResult {
  */
 export function mergeEnrichment(route: Route, e: TheCragRouteEnrichment): MergeResult {
   const next: Route = { ...route };
-  const changed: Array<keyof TheCragRouteEnrichment> = [];
+  const changed: (keyof TheCragRouteEnrichment)[] = [];
   const fill = <K extends keyof TheCragRouteEnrichment & keyof Route>(k: K) => {
     const v = e[k];
     if (v !== undefined && v !== '' && (next[k] === undefined || next[k] === '')) {

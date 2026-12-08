@@ -35,9 +35,9 @@ export function gradeSortIndex(gradeFr: string): number | null {
 
 export const GRADE_SYSTEMS: GradeSystem[] = ['FR', 'YDS', 'UIAA', 'AUS'];
 
-export const GRADE_BANDS: Array<{ band: Exclude<GradeBand, 'open'>; label: string }> = [
+export const GRADE_BANDS: { band: Exclude<GradeBand, 'open'>; label: string }[] = [
   { band: 'beginner', label: 'Up to 5c' },
-  { band: 'intermediate', label: '6a–6b+' },
-  { band: 'advanced', label: '6c–7b+' },
-  { band: 'elite', label: '7c+' },
+  { band: 'intermediate', label: '6a–6c+' },
+  { band: 'advanced', label: '7a–7c+' },
+  { band: 'elite', label: '8a and up' },
 ];

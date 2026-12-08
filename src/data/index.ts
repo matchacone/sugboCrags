@@ -28,8 +28,8 @@ export interface CebuMap {
   title: string;
   viewBox: string;
   sourceNote: string;
-  landmarks: Array<{ id: string; label: string; x: number; y: number; kind: string }>;
-  cragPins: Array<{ cragId: string; label: string; x: number; y: number }>;
+  landmarks: { id: string; label: string; x: number; y: number; kind: string }[];
+  cragPins: { cragId: string; label: string; x: number; y: number }[];
 }
 
 /** Offline outline of the Philippines (Natural Earth, public domain), projected to a 0..1000 viewBox. */

@@ -1,6 +1,6 @@
 import { ALL_ROUTES } from '../../src/data';
 import type { TickEntry } from '../../src/data/schema';
-import { buildExport, computeGradePyramid, computeProgress, parseBackup, projectRouteIds, sentRouteIds, ticksToImport, BackupFormatError } from '../../src/lib/ticks';
+import { buildExport, computeGradePyramid, computeSectorProgress, computeProgress, parseBackup, projectRouteIds, sentRouteIds, ticksToImport, BackupFormatError } from '../../src/lib/ticks';
 
 const byId = new Map(ALL_ROUTES.map((r) => [r.id, r]));
 const t = (id: string, routeId: string, style: TickEntry['style'], pitchLabel?: string): TickEntry => ({
@@ -40,7 +40,6 @@ test('backup round trip and merge', () => {
 });
 
 test('sector progress', () => {
-  const { computeSectorProgress } = require('../../src/lib/ticks') as typeof import('../../src/lib/ticks');
   const area2 = ALL_ROUTES.filter((r) => r.sectorId.startsWith('cantabaco-area-'));
   const m = computeSectorProgress(area2, ticks);
   expect(m.get('cantabaco-area-2')).toEqual({ sent: 3, total: 11 });

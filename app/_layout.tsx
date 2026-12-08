@@ -15,13 +15,26 @@ import {
   IBMPlexMono_500Medium,
   IBMPlexMono_600SemiBold,
 } from '@expo-google-fonts/ibm-plex-mono';
+import { SQLiteProvider } from 'expo-sqlite';
 import { ThemeProvider, useTheme } from '../src/theme/ThemeProvider';
+import { AppStateProvider } from '../src/state/AppState';
+import { DB_NAME, migrateDbIfNeeded } from '../src/lib/tick-db';
 import { UndoToast } from '../src/components/ui/Primitives';
 
 void SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function RootNavigator() {
   const { tokens } = useTheme();
+
+  // One detent per sheet: the sheet is laid out at its largest detent, so a second,
+  // taller detent would push the pinned bottom button off-screen at the smaller one.
+  const sheetOptions = (detent: number) => ({
+    presentation: 'formSheet' as const,
+    sheetAllowedDetents: [detent],
+    sheetGrabberVisible: true,
+    sheetCornerRadius: 12,
+    contentStyle: { backgroundColor: tokens.bg.surface },
+  });
 
   return (
     <View style={[styles.container, { backgroundColor: tokens.bg.canvas }]}>
@@ -33,6 +46,8 @@ function RootNavigator() {
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="route/[routeId]" options={sheetOptions(0.7)} />
+        <Stack.Screen name="log/[routeId]" options={sheetOptions(0.92)} />
       </Stack>
       <UndoToast />
     </View>
@@ -63,7 +78,11 @@ export default function RootLayout() {
     <GestureHandlerRootView style={styles.container}>
       <SafeAreaProvider>
         <ThemeProvider>
-          <RootNavigator />
+          <SQLiteProvider databaseName={DB_NAME} onInit={migrateDbIfNeeded}>
+            <AppStateProvider>
+              <RootNavigator />
+            </AppStateProvider>
+          </SQLiteProvider>
         </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
