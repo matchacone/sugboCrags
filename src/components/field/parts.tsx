@@ -1,7 +1,7 @@
-import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import * as Linking from 'expo-linking';
-import { ExternalLink } from 'lucide-react-native';
+import { ChevronDown, ChevronUp, ExternalLink } from 'lucide-react-native';
 import { useTheme } from '../../theme/ThemeProvider';
 import { primitives, typography } from '../../theme/tokens';
 
@@ -18,17 +18,64 @@ export async function openLink(url: string): Promise<boolean> {
 export const mapsUrl = (query: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 export const instagramUrl = (handle: string) => `https://www.instagram.com/${handle.replace(/^@/, '')}/`;
 
-export function Section({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
+/**
+ * Titled block on the Field screen. `collapsible` sections start closed behind a tappable header.
+ * `onLayout` reports where the section sits so the screen can scroll to it.
+ */
+export function Section({
+  title,
+  note,
+  children,
+  collapsible = false,
+  onLayout,
+  testID,
+}: {
+  title: string;
+  note?: string;
+  children: React.ReactNode;
+  collapsible?: boolean;
+  onLayout?: (e: LayoutChangeEvent) => void;
+  testID?: string;
+}) {
   const { tokens } = useTheme();
+  const [open, setOpen] = useState(!collapsible);
+  const Chevron = open ? ChevronUp : ChevronDown;
+
+  const heading = (
+    <Text
+      accessibilityRole={collapsible ? undefined : 'header'}
+      style={[typography.sectionHeader, styles.sectionTitle, { color: tokens.text.primary }]}
+    >
+      {title}
+    </Text>
+  );
+
   return (
-    <View style={styles.section}>
-      <View style={styles.sectionHead}>
-        <Text accessibilityRole="header" style={[typography.sectionHeader, styles.sectionTitle, { color: tokens.text.primary }]}>
-          {title}
-        </Text>
-        {note ? <Text style={[typography.microLabel, { color: tokens.text.muted }]}>{note}</Text> : null}
-      </View>
-      {children}
+    <View style={styles.section} onLayout={onLayout} testID={testID}>
+      {collapsible ? (
+        <Pressable
+          testID={testID ? `${testID}-toggle` : undefined}
+          onPress={() => setOpen((v) => !v)}
+          accessibilityRole="button"
+          accessibilityLabel={title}
+          accessibilityState={{ expanded: open }}
+          style={({ pressed }) => [
+            styles.sectionHead,
+            styles.sectionToggle,
+            !open && styles.sectionClosed,
+            pressed && { backgroundColor: tokens.bg.surfaceRaised },
+          ]}
+        >
+          {heading}
+          <Chevron size={20} strokeWidth={1.5} color={tokens.text.secondary} />
+        </Pressable>
+      ) : (
+        <View style={styles.sectionHead}>
+          {heading}
+          {note ? <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>{note}</Text> : null}
+        </View>
+      )}
+      {open ? children : null}
     </View>
   );
 }
@@ -78,6 +125,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: primitives.spacing.lg,
     marginBottom: primitives.spacing.md,
   },
+  sectionToggle: { minHeight: 48, alignItems: 'center' },
+  sectionClosed: { marginBottom: 0 },
   sectionTitle: { flex: 1, paddingTop: 2 },
   body: { paddingHorizontal: primitives.spacing.lg },
   link: {

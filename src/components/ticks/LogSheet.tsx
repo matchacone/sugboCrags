@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { BackHandler, Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
@@ -10,35 +10,101 @@ import { TICK_STYLE_LABEL, todayIso } from '../../lib/ticks';
 import { useAppState } from '../../state/AppState';
 import { useTheme } from '../../theme/ThemeProvider';
 import { fonts, primitives, typography } from '../../theme/tokens';
-import { PrimaryButton } from '../ui/Primitives';
+import { InstrumentButton, PrimaryButton } from '../ui/Primitives';
+import { SheetHeader } from '../ui/SheetHeader';
 import { Chip } from '../routes/Chip';
 import { GradeBadge } from '../routes/GradeBadge';
 import { formatDate, shiftIso } from './dates';
 import { StarInput, type StarValue } from './Stars';
 import { UNDO_MS } from './useDeleteTick';
 
-const STYLES: TickStyle[] = ['onsight', 'flash', 'redpoint', 'pinkpoint', 'toprope', 'project'];
+// Sends only. "Project" is set with the Project button on the route sheet.
+const STYLES: TickStyle[] = ['onsight', 'flash', 'redpoint', 'pinkpoint', 'toprope'];
+const DEFAULT_STYLE: TickStyle = 'redpoint';
 const NOTE_MAX = 500;
 
-export function LogSheet({ routeId, onClose }: { routeId: string; onClose: () => void }) {
+export function LogSheet({
+  routeId,
+  onClose,
+  onCancel,
+}: {
+  routeId: string;
+  /** Called after a save. */
+  onClose: () => void;
+  /** Called when the sheet is closed without saving. Defaults to onClose. */
+  onCancel?: () => void;
+}) {
   const { tokens, gradeSystem, showToast } = useTheme();
   const insets = useSafeAreaInsets();
-  const { logTick, removeTick } = useAppState();
+  const { ticks, logTick, removeTick, importTicks } = useAppState();
   const route = getRoute(routeId);
 
   const today = todayIso();
-  const [style, setStyle] = useState<TickStyle>('redpoint');
+  const [style, setStyle] = useState<TickStyle>(DEFAULT_STYLE);
   const [dateIso, setDateIso] = useState(today);
   const [pitchLabel, setPitchLabel] = useState<string | undefined>();
   const [stars, setStars] = useState<StarValue | undefined>();
   const [perceived, setPerceived] = useState<string | undefined>();
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const noteFocused = useRef(false);
+
+  const cancel = onCancel ?? onClose;
+  const dirty =
+    style !== DEFAULT_STYLE ||
+    dateIso !== today ||
+    pitchLabel != null ||
+    stars != null ||
+    perceived != null ||
+    notes.trim() !== '';
+
+  /** Close, or ask first when something was entered. */
+  const requestClose = () => {
+    if (!dirty) {
+      cancel();
+      return;
+    }
+    Keyboard.dismiss();
+    setConfirming(true);
+  };
+
+  // Android hardware back: same rule as the close button. A second back keeps editing.
+  const onBack = useRef<() => boolean>(() => false);
+  useEffect(() => {
+    onBack.current = () => {
+      if (confirming) setConfirming(false);
+      else requestClose();
+      return true;
+    };
+  });
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => onBack.current());
+    return () => sub.remove();
+  }, []);
+
+  // Keep the Note field above the soft keyboard: pad the scroll content and scroll to it.
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', (e) => setKeyboardHeight(e.endCoordinates.height));
+    const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboardHeight(0));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+  useEffect(() => {
+    if (keyboardHeight > 0 && noteFocused.current) scrollRef.current?.scrollToEnd({ animated: true });
+  }, [keyboardHeight]);
 
   if (!route) {
     return (
-      <View style={styles.missing}>
-        <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>Route not found.</Text>
+      <View style={styles.sheet}>
+        <SheetHeader label="Log" onClose={cancel} />
+        <View style={styles.missing}>
+          <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>Route not found.</Text>
+        </View>
       </View>
     );
   }
@@ -49,11 +115,14 @@ export function LogSheet({ routeId, onClose }: { routeId: string; onClose: () =>
     (r) => route.gradeSortIndex == null || Math.abs(r.sortIndex - route.gradeSortIndex) <= 3,
   );
   const atToday = dateIso >= today;
+  const pressedBg = { backgroundColor: tokens.bg.surfaceRaised };
 
   const save = async () => {
     if (saving) return;
     setSaving(true);
     try {
+      // A send closes the project: the project tick goes, and Undo brings it back.
+      const projectTicks = ticks.filter((t) => t.routeId === route.id && t.style === 'project');
       const tick = await logTick({
         routeId: route.id,
         style,
@@ -63,12 +132,16 @@ export function LogSheet({ routeId, onClose }: { routeId: string; onClose: () =>
         perceivedGradeFr: perceived,
         betaNotes: notes.trim() || undefined,
       });
+      await Promise.all(projectTicks.map((t) => removeTick(t.id)));
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       onClose();
       showToast(
         {
           message: `${TICK_STYLE_LABEL[style]} · ${route.name}${pitchLabel ? ` ${pitchLabel}` : ''}`,
-          onUndo: () => removeTick(tick.id),
+          onUndo: async () => {
+            await removeTick(tick.id);
+            if (projectTicks.length) await importTicks(projectTicks);
+          },
         },
         UNDO_MS,
       );
@@ -80,10 +153,16 @@ export function LogSheet({ routeId, onClose }: { routeId: string; onClose: () =>
 
   return (
     <View style={styles.sheet}>
-      <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
-        <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>
-          {['Log', getCrag(route.cragId)?.name, getSector(route.sectorId)?.name].filter(Boolean).join(' · ')}
-        </Text>
+      <SheetHeader
+        label={['Log', getCrag(route.cragId)?.name, getSector(route.sectorId)?.name].filter(Boolean).join(' · ')}
+        onClose={requestClose}
+      />
+      <ScrollView
+        ref={scrollRef}
+        nestedScrollEnabled
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[styles.content, { paddingBottom: primitives.spacing.xl + keyboardHeight }]}
+      >
         <View style={styles.titleRow}>
           <Text style={[typography.sectionHeader, styles.name, { color: tokens.text.primary }]}>{route.name}</Text>
           <GradeBadge gradeFr={route.gradeFr} />
@@ -110,7 +189,7 @@ export function LogSheet({ routeId, onClose }: { routeId: string; onClose: () =>
               onPress={() => setDateIso((d) => shiftIso(d, -1))}
               accessibilityRole="button"
               accessibilityLabel="Previous day"
-              style={styles.dateButton}
+              style={({ pressed }) => [styles.dateButton, pressed && pressedBg]}
             >
               <ChevronLeft size={20} strokeWidth={1.5} color={tokens.text.primary} />
             </Pressable>
@@ -124,7 +203,7 @@ export function LogSheet({ routeId, onClose }: { routeId: string; onClose: () =>
               accessibilityRole="button"
               accessibilityLabel="Next day"
               accessibilityState={{ disabled: atToday }}
-              style={[styles.dateButton, atToday && styles.dim]}
+              style={({ pressed }) => [styles.dateButton, atToday && styles.dim, pressed && pressedBg]}
             >
               <ChevronRight size={20} strokeWidth={1.5} color={tokens.text.primary} />
             </Pressable>
@@ -145,6 +224,7 @@ export function LogSheet({ routeId, onClose }: { routeId: string; onClose: () =>
                   key={p.pitchLabel}
                   testID={`pitch-${p.pitchLabel}`}
                   label={`${p.pitchLabel} · ${formatGrade(p.gradeFr, gradeSystem)}`}
+                  keepCase
                   accessibilityLabel={`Pitch ${p.pitchLabel}, grade ${formatGrade(p.gradeFr, gradeSystem)}`}
                   selected={pitchLabel === p.pitchLabel}
                   onPress={() => setPitchLabel(p.pitchLabel)}
@@ -172,6 +252,7 @@ export function LogSheet({ routeId, onClose }: { routeId: string; onClose: () =>
                 key={g.fr}
                 testID={`felt-${g.fr}`}
                 label={formatGrade(g.fr, gradeSystem)}
+                keepCase
                 accessibilityLabel={`Felt like ${formatGrade(g.fr, gradeSystem)}`}
                 selected={perceived === g.fr}
                 onPress={() => setPerceived(perceived === g.fr ? undefined : g.fr)}
@@ -181,18 +262,31 @@ export function LogSheet({ routeId, onClose }: { routeId: string; onClose: () =>
         </Field>
 
         <Field label="Note">
-          <TextInput
-            testID="log-notes"
-            value={notes}
-            onChangeText={setNotes}
-            multiline
-            maxLength={NOTE_MAX}
-            placeholder="Beta, conditions, partner"
-            placeholderTextColor={tokens.text.muted}
-            accessibilityLabel="Note"
-            textAlignVertical="top"
-            style={[styles.notes, { color: tokens.text.primary, borderColor: tokens.border.strong }]}
-          />
+          {/* The border sits on a wrapper: a bordered TextInput keeps Android's focus underline. */}
+          <View style={[styles.notesBox, { borderColor: tokens.border.strong }]}>
+            <TextInput
+              testID="log-notes"
+              value={notes}
+              onChangeText={setNotes}
+              onFocus={() => {
+                noteFocused.current = true;
+                if (keyboardHeight > 0) scrollRef.current?.scrollToEnd({ animated: true });
+              }}
+              onBlur={() => {
+                noteFocused.current = false;
+              }}
+              multiline
+              maxLength={NOTE_MAX}
+              placeholder="Beta, conditions, partner"
+              placeholderTextColor={tokens.text.secondary}
+              underlineColorAndroid="transparent"
+              cursorColor={tokens.accent.primary}
+              selectionColor={tokens.accent.primary}
+              accessibilityLabel="Note"
+              textAlignVertical="top"
+              style={[styles.notes, { color: tokens.text.primary }]}
+            />
+          </View>
         </Field>
       </ScrollView>
 
@@ -206,7 +300,22 @@ export function LogSheet({ routeId, onClose }: { routeId: string; onClose: () =>
           },
         ]}
       >
-        <PrimaryButton testID="log-save" label="Save" onPress={() => void save()} disabled={saving} />
+        {confirming ? (
+          <View testID="discard-confirm" accessibilityLiveRegion="polite" style={styles.confirm}>
+            <Text style={[typography.routeTitle, { color: tokens.text.primary }]}>Discard this log?</Text>
+            <View style={styles.confirmButtons}>
+              <InstrumentButton
+                testID="discard-keep"
+                label="Keep editing"
+                onPress={() => setConfirming(false)}
+                style={styles.confirmButton}
+              />
+              <InstrumentButton testID="discard-yes" label="Discard" onPress={cancel} style={styles.confirmButton} />
+            </View>
+          </View>
+        ) : (
+          <PrimaryButton testID="log-save" label="Save" onPress={() => void save()} disabled={saving} />
+        )}
       </View>
     </View>
   );
@@ -216,7 +325,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   const { tokens } = useTheme();
   return (
     <View style={styles.field}>
-      <Text style={[typography.microLabel, { color: tokens.text.muted }]}>{label}</Text>
+      <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>{label}</Text>
       {children}
     </View>
   );
@@ -225,8 +334,8 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 const styles = StyleSheet.create({
   sheet: { flex: 1 },
   missing: { padding: primitives.spacing.xl },
-  content: { padding: primitives.spacing.lg, paddingTop: primitives.spacing.xl, paddingBottom: primitives.spacing.xl },
-  titleRow: { flexDirection: 'row', alignItems: 'center', gap: primitives.spacing.md, marginTop: primitives.spacing.sm },
+  content: { padding: primitives.spacing.lg, paddingTop: primitives.spacing.xs },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: primitives.spacing.md },
   name: { flex: 1, paddingTop: 2 },
   field: { marginTop: primitives.spacing.xl, gap: primitives.spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: primitives.spacing.sm, rowGap: primitives.spacing.md },
@@ -237,19 +346,21 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: primitives.radius.instrument,
   },
-  dateButton: { width: 56, height: 48, alignItems: 'center', justifyContent: 'center' },
+  dateButton: { width: 56, height: 46, alignItems: 'center', justifyContent: 'center' },
   dateText: { flex: 1, textAlign: 'center' },
   dim: { opacity: 0.3 },
   bleed: { marginHorizontal: -primitives.spacing.lg },
   gradeScroll: { gap: primitives.spacing.sm, paddingHorizontal: primitives.spacing.lg, paddingVertical: 4 },
+  notesBox: { borderWidth: 1, borderRadius: primitives.radius.instrument },
   notes: {
     minHeight: 88,
-    borderWidth: 1,
-    borderRadius: primitives.radius.instrument,
     padding: primitives.spacing.md,
     fontFamily: fonts.regular,
     fontSize: 15,
     lineHeight: 21,
   },
   footer: { paddingHorizontal: primitives.spacing.lg, paddingTop: primitives.spacing.md, borderTopWidth: 1 },
+  confirm: { gap: primitives.spacing.md },
+  confirmButtons: { flexDirection: 'row', gap: primitives.spacing.md },
+  confirmButton: { flex: 1 },
 });

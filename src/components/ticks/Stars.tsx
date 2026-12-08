@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Star } from 'lucide-react-native';
 import { useTheme } from '../../theme/ThemeProvider';
+import { primitives } from '../../theme/tokens';
 
 const FIVE = [1, 2, 3, 4, 5] as const;
 export type StarValue = (typeof FIVE)[number];
@@ -39,7 +40,7 @@ export function StarInput({ value, onChange }: { value?: StarValue; onChange: (v
             accessibilityRole="button"
             accessibilityLabel={`${n} ${n === 1 ? 'star' : 'stars'}`}
             accessibilityState={{ selected: value === n }}
-            style={styles.starButton}
+            style={({ pressed }) => [styles.starButton, pressed && { backgroundColor: tokens.bg.surfaceRaised }]}
           >
             <Star
               size={24}
@@ -57,5 +58,11 @@ export function StarInput({ value, onChange }: { value?: StarValue; onChange: (v
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 2 },
   inputRow: { flexDirection: 'row', marginLeft: -12 },
-  starButton: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  starButton: {
+    width: 48,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: primitives.radius.instrument,
+  },
 });

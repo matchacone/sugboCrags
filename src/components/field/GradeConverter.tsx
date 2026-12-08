@@ -3,14 +3,18 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { GRADE_CHART } from '../../data';
 import { GRADE_SYSTEMS, gradeBand } from '../../lib/grades';
 import { useTheme } from '../../theme/ThemeProvider';
-import { primitives, typography } from '../../theme/tokens';
+import { primitives, typography, type ThemeName } from '../../theme/tokens';
 import { Chip } from '../routes/Chip';
 
+const THEMES: { name: ThemeName; label: string }[] = [
+  { name: 'canopy-dark', label: 'Dark' },
+  { name: 'overcast-chalk', label: 'Chalk' },
+];
 const SYSTEM_LABEL = { FR: 'French', YDS: 'YDS', UIAA: 'UIAA', AUS: 'Australian' } as const;
 
-/** Pick a French grade, read it in the other systems. Also sets the grade system used across the app. */
+/** Pick a French grade, read it in the other systems. Also sets the grade system and theme used across the app. */
 export function GradeConverter() {
-  const { tokens, gradeSystem, setGradeSystem } = useTheme();
+  const { tokens, gradeSystem, setGradeSystem, themeName, setThemeName } = useTheme();
   const [fr, setFr] = useState('6a');
   const row = GRADE_CHART.rows.find((r) => r.fr === fr) ?? GRADE_CHART.rows[0];
   if (!row) return null;
@@ -41,7 +45,7 @@ export function GradeConverter() {
             accessible
             accessibilityLabel={`${SYSTEM_LABEL[s]} ${values[s]}`}
           >
-            <Text style={[typography.microLabel, { color: tokens.text.muted }]}>{s}</Text>
+            <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>{s}</Text>
             <Text
               testID={`convert-value-${s}`}
               style={[typography.gradeMono, styles.value, { color: tokens.text.primary }]}
@@ -56,7 +60,7 @@ export function GradeConverter() {
       </View>
 
       <View style={styles.pad}>
-        <Text style={[typography.microLabel, { color: tokens.text.muted }]}>Show grades as</Text>
+        <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>Show grades as</Text>
         <View style={styles.systems}>
           {GRADE_SYSTEMS.map((s) => (
             <Chip
@@ -69,7 +73,20 @@ export function GradeConverter() {
             />
           ))}
         </View>
-        <Text style={[typography.bodyEditorial, styles.source, { color: tokens.text.muted }]}>{GRADE_CHART.source}</Text>
+        <Text style={[typography.microLabel, styles.themeLabel, { color: tokens.text.secondary }]}>Theme</Text>
+        <View style={styles.systems}>
+          {THEMES.map((t) => (
+            <Chip
+              key={t.name}
+              testID={`theme-${t.name}`}
+              label={t.label}
+              accessibilityLabel={`${t.label} theme`}
+              selected={themeName === t.name}
+              onPress={() => setThemeName(t.name)}
+            />
+          ))}
+        </View>
+        <Text style={[typography.bodyEditorial, styles.source, { color: tokens.text.secondary }]}>{GRADE_CHART.source}</Text>
       </View>
     </View>
   );
@@ -88,5 +105,6 @@ const styles = StyleSheet.create({
   cell: { flex: 1, alignItems: 'center', gap: 6, paddingVertical: primitives.spacing.md, paddingHorizontal: 4 },
   value: { fontSize: 18, lineHeight: 24 },
   systems: { flexDirection: 'row', gap: primitives.spacing.sm },
+  themeLabel: { marginTop: primitives.spacing.sm },
   source: { fontSize: 12, lineHeight: 17, marginTop: primitives.spacing.sm },
 });

@@ -8,9 +8,11 @@ import {
   type ViewStyle,
 } from 'react-native';
 import * as Haptics from 'expo-haptics';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WifiOff } from 'lucide-react-native';
 import { useTheme } from '../../theme/ThemeProvider';
 import { primitives, typography } from '../../theme/tokens';
+import { TAB_BAR_HEIGHT } from '../../theme/layout';
 
 /**
  * Full-width 52pt safety-orange primary CTA (single orange focal point per screen).
@@ -177,6 +179,7 @@ export function SpecStrip({
  */
 export function UndoToast() {
   const { tokens, toast, dismissToast } = useTheme();
+  const insets = useSafeAreaInsets();
 
   if (!toast) {
     return null;
@@ -194,7 +197,7 @@ export function UndoToast() {
   return (
     <View
       pointerEvents="box-none"
-      style={styles.toastWrapper}
+      style={[styles.toastWrapper, { bottom: insets.bottom + TAB_BAR_HEIGHT + primitives.spacing.md }]}
       accessibilityLiveRegion="polite"
     >
       <View
@@ -217,7 +220,7 @@ export function UndoToast() {
             onPress={handleUndo}
             accessibilityRole="button"
             hitSlop={8}
-            style={styles.toastUndoBtn}
+            style={({ pressed }) => [styles.toastUndoBtn, pressed && { backgroundColor: tokens.bg.interactive }]}
           >
             <Text style={[typography.microLabel, { color: tokens.accent.primary }]}>
               {toast.undoLabel ?? 'UNDO'}
@@ -283,7 +286,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: primitives.spacing.lg,
     right: primitives.spacing.lg,
-    bottom: 84,
     zIndex: 50,
   },
   toastCard: {
@@ -303,6 +305,8 @@ const styles = StyleSheet.create({
   toastUndoBtn: {
     minHeight: 36,
     minWidth: 48,
+    paddingHorizontal: primitives.spacing.sm,
+    borderRadius: primitives.radius.instrument,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -1,9 +1,10 @@
 import './mocks';
 import React from 'react';
-import { fireEvent, render } from '@testing-library/react-native';
+import { fireEvent, render, within } from '@testing-library/react-native';
 import * as Haptics from 'expo-haptics';
 import { ALL_ROUTES } from '../../src/data';
 import { todayIso } from '../../src/lib/ticks';
+import { TickRow } from '../../src/components/ticks/TickRow';
 import { LogSheet } from '../../src/components/ticks/LogSheet';
 import { RouteSheet } from '../../src/components/ticks/RouteSheet';
 import { shiftIso } from '../../src/components/ticks/dates';
@@ -90,12 +91,90 @@ describe('LogSheet', () => {
   });
 });
 
+describe('LogSheet: grades, project, closing', () => {
+  it('never uppercases a grade on Felt like or pitch chips', async () => {
+    const pitch = multi.pitches?.find((p) => /[a-c]/.test(p.gradeFr));
+    if (!pitch) throw new Error('fixture pitch missing');
+    const view = await render(
+      <Harness>
+        <LogSheet routeId={multi.id} onClose={jest.fn()} />
+      </Harness>,
+    );
+
+    const felt = view.getAllByTestId(/^felt-.*[a-c]/)[0];
+    if (!felt) throw new Error('no lettered grade chip');
+    const grade = String(felt.props.testID).replace('felt-', '');
+    expect(within(felt).getByText(grade)).toHaveStyle({ textTransform: 'none' });
+    expect(within(view.getByTestId(`pitch-${pitch.pitchLabel}`)).getByText(`${pitch.pitchLabel} · ${pitch.gradeFr}`)).toHaveStyle({
+      textTransform: 'none',
+    });
+  });
+
+  it('keeps grade case in a tick row while uppercasing the rest', async () => {
+    const tick = makeTick({ id: 't1', routeId: single.id, style: 'redpoint', perceivedGradeFr: '6a+' });
+    const { getByTestId } = await render(
+      <Harness>
+        <TickRow tick={tick} route={single} place="Cantabaco" onDelete={jest.fn()} />
+      </Harness>,
+    );
+    expect(getByTestId('tick-meta-t1')).toHaveTextContent('REDPOINT · 01 DEC 2026 · FELT 6a+ · CANTABACO');
+  });
+
+  it('has no Project style; a send removes the project tick and Undo restores it', async () => {
+    const spies = makeSpies();
+    const project = makeTick({ id: 'p1', routeId: single.id, style: 'project' });
+    const { getByTestId, queryByTestId, getByText } = await render(
+      <Harness spies={spies} initialTicks={[project]}>
+        <LogSheet routeId={single.id} onClose={jest.fn()} />
+      </Harness>,
+    );
+
+    expect(queryByTestId('style-project')).toBeNull();
+
+    await fireEvent.press(getByTestId('log-save'));
+    expect(spies.logTick).toHaveBeenCalledWith(expect.objectContaining({ routeId: single.id, style: 'redpoint' }));
+    expect(spies.removeTick).toHaveBeenCalledWith('p1');
+
+    await fireEvent.press(getByText('UNDO'));
+    expect(spies.removeTick).toHaveBeenCalledTimes(2);
+    expect(spies.importTicks).toHaveBeenCalledWith([project]);
+  });
+
+  it('closes at once when untouched, and asks before discarding a note', async () => {
+    const onClose = jest.fn();
+    const onCancel = jest.fn();
+    const { getByTestId, queryByTestId } = await render(
+      <Harness>
+        <LogSheet routeId={single.id} onClose={onClose} onCancel={onCancel} />
+      </Harness>,
+    );
+
+    await fireEvent.press(getByTestId('sheet-close'));
+    expect(onCancel).toHaveBeenCalledTimes(1);
+
+    await fireEvent.changeText(getByTestId('log-notes'), 'left foot high');
+    await fireEvent.press(getByTestId('sheet-close'));
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(getByTestId('discard-confirm')).toBeTruthy();
+
+    await fireEvent.press(getByTestId('discard-keep'));
+    expect(queryByTestId('discard-confirm')).toBeNull();
+    expect(getByTestId('log-save')).toBeTruthy();
+
+    await fireEvent.press(getByTestId('sheet-close'));
+    await fireEvent.press(getByTestId('discard-yes'));
+    expect(onCancel).toHaveBeenCalledTimes(2);
+    expect(onClose).not.toHaveBeenCalled();
+  });
+});
+
 describe('RouteSheet', () => {
   it('shows rope warning, description and your ticks; Log ascent calls through', async () => {
     const onLog = jest.fn();
+    const onClose = jest.fn();
     const { getByTestId, getByText } = await render(
       <Harness initialTicks={[makeTick({ id: 't1', routeId: roped.id, style: 'flash' })]}>
-        <RouteSheet routeId={roped.id} onLog={onLog} />
+        <RouteSheet routeId={roped.id} onLog={onLog} onClose={onClose} />
       </Harness>,
     );
 
@@ -105,17 +184,24 @@ describe('RouteSheet', () => {
 
     await fireEvent.press(getByTestId('log-ascent'));
     expect(onLog).toHaveBeenCalledTimes(1);
+
+    await fireEvent.press(getByTestId('sheet-close'));
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it('lists every pitch of a multi-pitch route and toggles Project', async () => {
     const spies = makeSpies();
     const { getByTestId, getAllByText } = await render(
       <Harness spies={spies}>
-        <RouteSheet routeId={multi.id} onLog={jest.fn()} />
+        <RouteSheet routeId={multi.id} onLog={jest.fn()} onClose={jest.fn()} />
       </Harness>,
     );
 
     for (const p of multi.pitches ?? []) expect(getAllByText(p.pitchLabel).length).toBeGreaterThan(0);
+    // Pitch draws carry the same unit as the single-pitch line.
+    const counted = (multi.pitches ?? []).find((p) => /^\d+(\+anchor)?$/.test(p.quickdrawsDisplay));
+    if (!counted) throw new Error('fixture pitch missing');
+    expect(getAllByText(`${counted.quickdrawsDisplay} QD`.toUpperCase()).length).toBeGreaterThan(0);
 
     await fireEvent.press(getByTestId('project-toggle'));
     expect(spies.logTick).toHaveBeenCalledWith(expect.objectContaining({ routeId: multi.id, style: 'project' }));

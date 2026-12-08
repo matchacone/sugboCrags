@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BookCheck, Compass, Mountain, Search } from 'lucide-react-native';
 import { useTheme } from '../../src/theme/ThemeProvider';
 import { fonts } from '../../src/theme/tokens';
+import { TAB_BAR_HEIGHT } from '../../src/theme/layout';
 
 export default function TabsLayout() {
   const { tokens } = useTheme();
@@ -19,14 +20,14 @@ export default function TabsLayout() {
           backgroundColor: tokens.bg.canvas,
           borderTopWidth: 1,
           borderTopColor: tokens.border.hairline,
-          height: 60 + insets.bottom,
+          height: TAB_BAR_HEIGHT + insets.bottom,
           paddingTop: 6,
           paddingBottom: Math.max(insets.bottom, 8),
           elevation: 0,
         },
         tabBarLabelStyle: {
           fontFamily: fonts.semiBold,
-          fontSize: 10,
+          fontSize: 11,
           letterSpacing: 0.7,
           textTransform: 'uppercase',
           marginTop: 2,

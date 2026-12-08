@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { FlatList, StyleSheet, Text, View, type ListRenderItem } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -40,6 +40,13 @@ export default function RoutesScreen() {
     setFilter(filterFromParams(params));
   }
 
+  // A new filter is a new list: start it from the top.
+  const listRef = useRef<React.ComponentRef<typeof FlatList<Route>>>(null);
+  const applyFilter = useCallback((next: RouteFilter) => {
+    setFilter(next);
+    listRef.current?.scrollToOffset({ offset: 0, animated: false });
+  }, []);
+
   const results = useMemo(
     () =>
       filterRoutes(SORTED_ROUTES, filter, {
@@ -56,21 +63,41 @@ export default function RoutesScreen() {
     [router],
   );
 
+  // With one crag filtered, every row would repeat its name: show the sector only.
+  const oneCrag = filter.cragIds?.length === 1;
+
   const renderItem = useCallback<ListRenderItem<Route>>(
-    ({ item }) => (
-      <RouteListRow
-        route={item}
-        place={`${CRAG_NAMES.get(item.cragId) ?? ''} · ${SECTOR_NAMES.get(item.sectorId) ?? ''}`}
-        tickState={sent.has(item.id) ? 'sent' : projects.has(item.id) ? 'project' : 'none'}
-        onPress={openRoute}
-      />
-    ),
-    [sent, projects, openRoute],
+    ({ item }) => {
+      const sector = SECTOR_NAMES.get(item.sectorId) ?? '';
+      return (
+        <RouteListRow
+          route={item}
+          place={oneCrag ? sector : `${CRAG_NAMES.get(item.cragId) ?? ''} · ${sector}`}
+          tickState={sent.has(item.id) ? 'sent' : projects.has(item.id) ? 'project' : 'none'}
+          onPress={openRoute}
+        />
+      );
+    },
+    [sent, projects, openRoute, oneCrag],
   );
 
   return (
     <View style={[styles.screen, { backgroundColor: tokens.bg.canvas, paddingTop: insets.top }]}>
+      {/* Pinned: search, grade chips and the count stay put while the list scrolls. */}
+      <View style={[styles.header, { borderBottomColor: tokens.border.hairline }]}>
+        <View style={styles.headerTop}>
+          <OfflinePill />
+          <Text style={[typography.displayHero, styles.title, { color: tokens.text.primary }]}>Routes</Text>
+        </View>
+        <RouteFilterBar
+          filter={filter}
+          onChange={applyFilter}
+          matchCount={results.length}
+          totalCount={ALL_ROUTES.length}
+        />
+      </View>
       <FlatList
+        ref={listRef}
         data={results}
         keyExtractor={keyExtractor}
         renderItem={renderItem}
@@ -79,20 +106,6 @@ export default function RoutesScreen() {
         windowSize={9}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        ListHeaderComponent={
-          <View style={styles.header}>
-            <View style={styles.headerTop}>
-              <OfflinePill />
-              <Text style={[typography.displayHero, styles.title, { color: tokens.text.primary }]}>Routes</Text>
-            </View>
-            <RouteFilterBar
-              filter={filter}
-              onChange={setFilter}
-              matchCount={results.length}
-              totalCount={ALL_ROUTES.length}
-            />
-          </View>
-        }
         ListEmptyComponent={
           <Text style={[typography.bodyEditorial, styles.empty, { color: tokens.text.secondary }]}>
             No routes match.
@@ -107,8 +120,8 @@ export default function RoutesScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { paddingBottom: primitives.spacing.xxl },
-  header: { paddingTop: primitives.spacing.lg, paddingBottom: primitives.spacing.sm },
+  header: { paddingTop: primitives.spacing.lg, paddingBottom: 4, borderBottomWidth: 1 },
   headerTop: { paddingHorizontal: primitives.spacing.lg },
-  title: { marginTop: primitives.spacing.lg, paddingTop: 4 },
+  title: { marginTop: primitives.spacing.md, paddingTop: 4 },
   empty: { paddingHorizontal: primitives.spacing.lg, paddingTop: primitives.spacing.lg },
 });

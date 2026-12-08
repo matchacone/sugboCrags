@@ -4,6 +4,7 @@ import { fireEvent, render, within } from '@testing-library/react-native';
 import * as Clipboard from 'expo-clipboard';
 import * as Linking from 'expo-linking';
 import { COMMUNITY, GRADE_CHART, GYMS } from '../../src/data';
+import { groupContacts } from '../../src/components/field/EmergencyContacts';
 import { GYM_STATUS_LABEL } from '../../src/components/field/GymsList';
 import FieldScreen from '../../app/(tabs)/field';
 import { Harness } from './harness';
@@ -30,11 +31,69 @@ describe('Field screen', () => {
     }
     expect(Linking.openURL).toHaveBeenCalledTimes(withPhone.length);
 
+    await fireEvent.press(getByTestId('contact-national-911'));
+    expect(Linking.openURL).toHaveBeenLastCalledWith('tel:911');
+
     expect(getAllByText('VERIFY LOCALLY')).toHaveLength(blank.length);
     for (const c of blank) {
       await fireEvent.press(getByTestId(`contact-${c.id}`));
     }
-    expect(Linking.openURL).toHaveBeenCalledTimes(withPhone.length);
+    expect(Linking.openURL).toHaveBeenCalledTimes(withPhone.length + 1);
+  });
+
+  it('puts 911 first, then contacts grouped by crag with callable rows before blank ones', async () => {
+    const { getAllByTestId, getByText } = await screen();
+
+    const ids = getAllByTestId(/^contact-(?!group-)/).map((n) => String(n.props.testID));
+    expect(ids[0]).toBe('contact-national-911');
+    expect(ids).toHaveLength(COMMUNITY.emergencyContacts.length + 1);
+
+    const groups = groupContacts(COMMUNITY.emergencyContacts);
+    expect(groups.map((g) => g.heading)).toEqual(['Cantabaco · Poog', 'Mansorela', 'Danao Crag', 'All crags']);
+    for (const g of groups) {
+      expect(getByText(g.heading)).toBeTruthy();
+      const firstBlank = g.contacts.findIndex((c) => !c.phone);
+      if (firstBlank >= 0) expect(g.contacts.slice(firstBlank).every((c) => !c.phone)).toBe(true);
+    }
+    expect(ids.slice(1)).toEqual(groups.flatMap((g) => g.contacts.map((c) => `contact-${c.id}`)));
+
+    // Mixed group: numbers first, "verify locally" after.
+    const mixed = groupContacts([
+      { id: 'x', label: 'X', role: 'r', phone: null, areaScope: ['poog'], category: 'barangay' },
+      { id: 'y', label: 'Y', role: 'r', phone: '+639000000000', areaScope: ['poog'], category: 'medical' },
+    ]);
+    expect(mixed).toHaveLength(1);
+    expect(mixed[0]?.heading).toBe('Poog');
+    expect(mixed[0]?.contacts.map((c) => c.id)).toEqual(['y', 'x']);
+  });
+
+  it('has jump chips for the main sections, and keeps Safety, Ethics and the dedication closed until tapped', async () => {
+    const { getByTestId, queryByText, getByText } = await screen();
+
+    for (const id of ['emergency', 'anchors', 'grades', 'getting-there', 'gyms', 'donate']) {
+      const chip = getByTestId(`jump-${id}`);
+      expect(chip).toBeTruthy();
+      await fireEvent.press(chip);
+    }
+
+    expect(queryByText(COMMUNITY.safetyFirst.headline)).toBeNull();
+    expect(queryByText(COMMUNITY.cragEthics.headline)).toBeNull();
+    expect(queryByText(COMMUNITY.dedication.signOff)).toBeNull();
+
+    const toggle = getByTestId('section-safety-toggle');
+    expect(toggle.props.accessibilityState.expanded).toBe(false);
+    await fireEvent.press(toggle);
+    expect(getByTestId('section-safety-toggle').props.accessibilityState.expanded).toBe(true);
+    expect(getByText(COMMUNITY.safetyFirst.headline)).toBeTruthy();
+  });
+
+  it('switches between Dark and Chalk', async () => {
+    const { getByTestId } = await screen();
+    expect(getByTestId('theme-canopy-dark').props.accessibilityState.selected).toBe(true);
+    await fireEvent.press(getByTestId('theme-overcast-chalk'));
+    expect(getByTestId('theme-overcast-chalk').props.accessibilityState.selected).toBe(true);
+    expect(getByTestId('theme-canopy-dark').props.accessibilityState.selected).toBe(false);
+    await fireEvent.press(getByTestId('theme-canopy-dark'));
   });
 
   it('renders both anchor schematics', async () => {

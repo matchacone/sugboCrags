@@ -38,19 +38,19 @@ export function GymsList({ gyms }: { gyms: Gym[] }) {
             {[...g.disciplines, g.locationSummary].join(' · ').toUpperCase()}
           </Text>
           <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>{g.description}</Text>
-          <Text style={[typography.bodyEditorial, styles.small, { color: tokens.text.muted }]}>{g.address}</Text>
+          <Text style={[typography.bodyEditorial, styles.small, { color: tokens.text.secondary }]}>{g.address}</Text>
           <View style={styles.links}>
             <LinkChip label="Maps" url={mapsUrl(g.googleMapsQuery)} accessibilityLabel={`${g.name} in Maps`} />
             {g.instagramHandle ? <LinkChip label={g.instagramHandle} url={instagramUrl(g.instagramHandle)} /> : null}
             {g.websiteUrl ? <LinkChip label={host(g.websiteUrl)} url={g.websiteUrl} /> : null}
           </View>
           <View style={styles.sources}>
-            <Text style={[typography.microLabel, styles.sourceLabel, { color: tokens.text.muted }]}>Sources</Text>
+            <Text style={[typography.microLabel, styles.sourceLabel, { color: tokens.text.secondary }]}>Sources</Text>
             {g.sources.map((s) =>
               isUrl(s) ? (
                 <LinkChip key={s} label={host(s)} url={s} accessibilityLabel={`Source: ${host(s)}`} />
               ) : (
-                <Text key={s} style={[typography.bodyEditorial, styles.small, { color: tokens.text.muted }]}>
+                <Text key={s} style={[typography.bodyEditorial, styles.small, { color: tokens.text.secondary }]}>
                   {s}
                 </Text>
               ),

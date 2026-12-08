@@ -56,7 +56,7 @@ export function TopAnchorDiagrams({ setupTypes }: { setupTypes: { name: string; 
           </View>
         );
       })}
-      <Text style={[typography.microLabel, { color: tokens.text.muted }]}>Schematic only. Inspect the real anchor.</Text>
+      <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>Schematic only. Inspect the real anchor.</Text>
     </View>
   );
 }

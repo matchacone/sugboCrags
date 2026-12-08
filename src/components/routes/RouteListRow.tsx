@@ -19,7 +19,7 @@ export function routeSpecs(r: Route): string[] {
   ].filter(Boolean);
 }
 
-/** Hairline route row for island-wide lists: grade, name, place and spec, tick mark. */
+/** Hairline route row for island-wide lists: grade, name, place and spec, rope tag, tick mark. */
 export const RouteListRow = memo(function RouteListRow({
   route,
   place,
@@ -27,7 +27,7 @@ export const RouteListRow = memo(function RouteListRow({
   onPress,
 }: {
   route: Route;
-  /** e.g. "Cantabaco · Area 5" */
+  /** e.g. "Cantabaco · Area 5", or just the sector when one crag is filtered. */
   place: string;
   tickState: RouteTickState;
   onPress: (routeId: string) => void;
@@ -35,13 +35,14 @@ export const RouteListRow = memo(function RouteListRow({
   const { tokens } = useTheme();
   const meta = [place, ...routeSpecs(route)].join(' · ').toUpperCase();
   const tickLabel = tickState === 'sent' ? ', sent' : tickState === 'project' ? ', project' : '';
+  const ropeLabel = route.ropeWarning ? ', rope warning' : '';
 
   return (
     <Pressable
       testID={`route-row-${route.id}`}
       onPress={() => onPress(route.id)}
       accessibilityRole="button"
-      accessibilityLabel={`${route.name}, ${route.gradeFr}, ${place}${tickLabel}`}
+      accessibilityLabel={`${route.name}, ${route.gradeFr}, ${place}${ropeLabel}${tickLabel}`}
       style={({ pressed }) => [
         styles.row,
         { borderBottomColor: tokens.border.hairline, backgroundColor: pressed ? tokens.bg.surfaceRaised : 'transparent' },
@@ -54,9 +55,14 @@ export const RouteListRow = memo(function RouteListRow({
         </Text>
         <Text style={[typography.specMono, styles.meta, { color: tokens.text.secondary }]} numberOfLines={1}>
           {meta}
-          {route.ropeWarning ? <Text style={{ color: tokens.accent.alert }}> · ROPE</Text> : null}
         </Text>
       </View>
+      {/* Own mark, outside the ellipsized meta line, so it can never be cut off. */}
+      {route.ropeWarning ? (
+        <View testID={`rope-tag-${route.id}`} style={[styles.rope, { borderColor: tokens.accent.alert }]}>
+          <Text style={[typography.microLabel, styles.ropeText, { color: tokens.accent.alert }]}>Rope</Text>
+        </View>
+      ) : null}
       {tickState === 'sent' ? <Check size={18} strokeWidth={2} color={tokens.accent.sent} /> : null}
       {tickState === 'project' ? <Circle size={16} strokeWidth={2} color={tokens.accent.season} /> : null}
     </Pressable>
@@ -74,4 +80,11 @@ const styles = StyleSheet.create({
   },
   body: { flex: 1, gap: 2 },
   meta: { fontSize: 11, lineHeight: 14 },
+  rope: {
+    borderWidth: 1,
+    borderRadius: primitives.radius.instrument,
+    paddingHorizontal: 6,
+    paddingVertical: 3,
+  },
+  ropeText: { fontSize: 10, lineHeight: 12 },
 });

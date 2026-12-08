@@ -10,6 +10,7 @@ export default function RouteSheetScreen() {
   return (
     <RouteSheet
       routeId={routeId}
+      onClose={() => router.dismiss()}
       onLog={() => router.push({ pathname: '/log/[routeId]', params: { routeId, over: 'route' } })}
     />
   );

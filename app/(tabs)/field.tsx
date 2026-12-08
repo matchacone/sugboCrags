@@ -1,5 +1,12 @@
-import React from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import React, { useRef } from "react";
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  type LayoutChangeEvent,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Clipboard from "expo-clipboard";
 import * as Haptics from "expo-haptics";
@@ -9,6 +16,7 @@ import type { DonationChannel, NotablePlace } from "../../src/data/schema";
 import { useTheme } from "../../src/theme/ThemeProvider";
 import { primitives, typography } from "../../src/theme/tokens";
 import { OfflinePill } from "../../src/components/ui/Primitives";
+import { Chip } from "../../src/components/routes/Chip";
 import { EmergencyContacts } from "../../src/components/field/EmergencyContacts";
 import { GradeConverter } from "../../src/components/field/GradeConverter";
 import { GymsList } from "../../src/components/field/GymsList";
@@ -30,6 +38,19 @@ const PLACE_LABEL: Record<NotablePlace["category"], string> = {
   "market-plaza": "Market",
   atm: "ATM",
 };
+
+/** Sections the chip row under the title jumps to. */
+const JUMPS = [
+  { id: "emergency", label: "Emergency" },
+  { id: "anchors", label: "Anchors" },
+  { id: "grades", label: "Grades" },
+  { id: "getting-there", label: "Getting there" },
+  { id: "gyms", label: "Gyms" },
+  { id: "donate", label: "Donate" },
+] as const;
+type JumpId = (typeof JUMPS)[number]["id"];
+/** Height of the pinned chip row, so a jump lands just under it. */
+const JUMP_BAR_HEIGHT = 64;
 
 export default function FieldScreen() {
   const { tokens, showToast } = useTheme();
@@ -57,6 +78,20 @@ export default function FieldScreen() {
 
   const hairline = { borderTopColor: tokens.border.hairline };
 
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const sectionY = useRef<Partial<Record<JumpId, number>>>({});
+  const mark = (id: JumpId, e: LayoutChangeEvent) => {
+    sectionY.current[id] = e.nativeEvent.layout.y;
+  };
+  const jump = (id: JumpId) => {
+    const y = sectionY.current[id];
+    if (y == null) return;
+    scrollRef.current?.scrollTo({
+      y: Math.max(0, y - JUMP_BAR_HEIGHT - primitives.spacing.lg),
+      animated: true,
+    });
+  };
+
   return (
     <View
       style={{
@@ -66,6 +101,8 @@ export default function FieldScreen() {
       }}
     >
       <ScrollView
+        ref={scrollRef}
+        stickyHeaderIndices={[1]}
         contentContainerStyle={[
           styles.content,
           { paddingTop: primitives.spacing.lg },
@@ -84,11 +121,42 @@ export default function FieldScreen() {
           </Text>
         </View>
 
-        <Section title="Emergency" note="Tap to call">
+        <View
+          style={[
+            styles.jumpBar,
+            {
+              backgroundColor: tokens.bg.canvas,
+              borderBottomColor: tokens.border.hairline,
+            },
+          ]}
+        >
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.jumpRow}
+          >
+            {JUMPS.map((j) => (
+              <Chip
+                key={j.id}
+                testID={`jump-${j.id}`}
+                label={j.label}
+                accessibilityLabel={`Go to ${j.label}`}
+                selected={false}
+                onPress={() => jump(j.id)}
+              />
+            ))}
+          </ScrollView>
+        </View>
+
+        <Section
+          title="Emergency"
+          note="Tap to call"
+          onLayout={(e) => mark("emergency", e)}
+        >
           <EmergencyContacts contacts={emergencyContacts} />
         </Section>
 
-        <Section title="Anchors">
+        <Section title="Anchors" onLayout={(e) => mark("anchors", e)}>
           <View style={styles.stack}>
             <Body>{topAnchorSetup.summary}</Body>
             <TopAnchorDiagrams setupTypes={topAnchorSetup.setupTypes} />
@@ -130,7 +198,7 @@ export default function FieldScreen() {
           </View>
         </Section>
 
-        <Section title="Safety">
+        <Section title="Safety" collapsible testID="section-safety">
           <View style={styles.stack}>
             <Body>{safetyFirst.headline}</Body>
             {safetyFirst.paragraphs.map((p) => (
@@ -142,7 +210,7 @@ export default function FieldScreen() {
           </View>
         </Section>
 
-        <Section title="Crag ethics">
+        <Section title="Crag ethics" collapsible testID="section-ethics">
           <View style={styles.stack}>
             <Body>{cragEthics.headline}</Body>
             {cragEthics.principles.map((p, i) => {
@@ -177,11 +245,15 @@ export default function FieldScreen() {
           </View>
         </Section>
 
-        <Section title="Grades">
+        <Section title="Grades" onLayout={(e) => mark("grades", e)}>
           <GradeConverter />
         </Section>
 
-        <Section title="Getting there" note="Maps needs signal">
+        <Section
+          title="Getting there"
+          note="Maps needs signal"
+          onLayout={(e) => mark("getting-there", e)}
+        >
           <View style={styles.stack}>
             <Body>
               {airportTransport.summary}: {airportTransport.fareRangePhp}
@@ -228,7 +300,11 @@ export default function FieldScreen() {
           </View>
         </Section>
 
-        <Section title="Gyms" note={`Checked ${formatDate(GYMS.lastReviewed)}`}>
+        <Section
+          title="Gyms"
+          note={`Checked ${formatDate(GYMS.lastReviewed)}`}
+          onLayout={(e) => mark("gyms", e)}
+        >
           <Body muted>Hours and prices change. Check with the gym.</Body>
           <View style={styles.list}>
             <GymsList gyms={GYMS.gyms} />
@@ -255,7 +331,11 @@ export default function FieldScreen() {
           </View>
         </Section>
 
-        <Section title="Donate" note="Goes to CRCC">
+        <Section
+          title="Donate"
+          note="Goes to CRCC"
+          onLayout={(e) => mark("donate", e)}
+        >
           <View style={styles.stack}>
             <Body>{donations.summary}</Body>
             <Body muted>{donations.purpose}</Body>
@@ -307,7 +387,11 @@ export default function FieldScreen() {
           </View>
         </Section>
 
-        <Section title={dedication.word}>
+        <Section
+          title={dedication.word}
+          collapsible
+          testID="section-dedication"
+        >
           <View style={styles.stack}>
             {dedication.paragraphs.map((p) => (
               <Body key={p} muted>
@@ -327,6 +411,12 @@ const styles = StyleSheet.create({
   pad: { paddingHorizontal: primitives.spacing.lg },
   flex: { flex: 1, gap: 2 },
   title: { marginTop: primitives.spacing.lg, paddingTop: 4 },
+  jumpBar: { marginTop: primitives.spacing.sm, borderBottomWidth: 1 },
+  jumpRow: {
+    gap: primitives.spacing.sm,
+    paddingHorizontal: primitives.spacing.lg,
+    paddingVertical: primitives.spacing.md,
+  },
   stack: { gap: primitives.spacing.md },
   list: { marginTop: primitives.spacing.lg },
   afterList: { marginTop: primitives.spacing.lg },

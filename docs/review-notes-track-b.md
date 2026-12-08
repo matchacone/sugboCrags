@@ -1,0 +1,32 @@
+# UI/UX review: notes for Track B
+
+From a review run on 2026-12-09 on the Android emulator (Pixel 8), in both dark and chalk themes. Track A items from the same review are already fixed on `main`.
+
+## Blocker
+
+1. **Crags tab shows dev text.** "NEXT UP · TASK 7: ..." is the whole tab body. Until the map lands, a plain crag list (name, region, season, route count → `/crag/[cragId]`) is enough to unblock release. File: `app/(tabs)/index.tsx`.
+
+## Major
+
+2. **Token contrast in sun.**
+   - `text.muted` is 3.0–3.2:1 in dark and 3.8–4.1:1 in chalk. Raise it to at least 4.5:1 in both themes.
+   - `border.strong` is 1.6–1.8:1, and it outlines every chip, button and input, so unselected controls read as loose text. Raise it to about 3:1.
+   - File: `src/theme/tokens.ts`.
+   - Track A has already moved meaningful labels to `text.secondary`.
+
+3. **Chalk theme on Crags.**
+   - The FR and DARK buttons use theme tokens on the always-dark poster, so they measure 2.45:1 with almost no border.
+   - The status bar turns black on black.
+   - Fix: give `InstrumentButton` an on-poster variant, the way `OfflinePill` has one, and force light status-bar icons over the poster.
+   - Files: `app/(tabs)/index.tsx`, `src/components/ui/Primitives.tsx`.
+   - Track A added a Dark / Chalk switch in Field, so there is now a second way back.
+
+## Waiting on Track B
+
+4. **The route sheet links nowhere.** It can't open its sector or topo yet. Once `/crag/[cragId]/[sectorId]` exists, Track A will add a "View on topo" link. Tell us the route shape you settle on.
+
+## Already shared (done by Track A, small edits in your files)
+
+- `src/components/ui/Primitives.tsx`: the toast's bottom offset now uses the safe-area inset plus the tab bar height (it was a fixed 84).
+- `app/(tabs)/_layout.tsx`: tab labels went from 10px to 11px.
+- `src/theme/ThemeProvider.tsx`: theme and grade system now persist across restarts (`src/theme/persist.ts`, expo-sqlite kv-store).

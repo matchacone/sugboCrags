@@ -10,6 +10,7 @@ import { useAppState } from '../../state/AppState';
 import { useTheme } from '../../theme/ThemeProvider';
 import { primitives, typography } from '../../theme/tokens';
 import { InstrumentButton, PrimaryButton } from '../ui/Primitives';
+import { SheetHeader } from '../ui/SheetHeader';
 import { GradeBadge } from '../routes/GradeBadge';
 import { StarRow } from './Stars';
 import { TickRow } from './TickRow';
@@ -23,16 +24,29 @@ const SOURCE_LABEL: Record<DataSourceTag, string> = {
   'thecrag-api': 'theCrag',
 };
 
+/** Guidebook draw notation with its unit: "13+anchor" -> "13+anchor QD"; "12 bolts" and "Project" stay as written. */
+export function drawsLabel(display: string | undefined): string {
+  if (!display || display === '-') return '';
+  return /^\d+(\+anchor)?$/i.test(display.trim()) ? `${display} QD` : display;
+}
+
 function sheetSpecs(r: Route): string[] {
-  const draws = r.quickdrawsDisplay && r.quickdrawsDisplay !== '-' ? r.quickdrawsDisplay : '';
   return [
     r.lengthDisplay ?? '',
-    r.isMultiPitch ? `${r.pitchCount} pitches` : draws && (/bolt/i.test(draws) ? draws : `${draws} QD`),
+    r.isMultiPitch ? `${r.pitchCount} pitches` : drawsLabel(r.quickdrawsDisplay),
     r.status === 'open-project' ? 'Open project' : r.status === 'unconfirmed-grade' ? 'Grade unconfirmed' : '',
   ].filter(Boolean);
 }
 
-export function RouteSheet({ routeId, onLog }: { routeId: string; onLog: () => void }) {
+export function RouteSheet({
+  routeId,
+  onLog,
+  onClose,
+}: {
+  routeId: string;
+  onLog: () => void;
+  onClose: () => void;
+}) {
   const { tokens, showToast } = useTheme();
   const insets = useSafeAreaInsets();
   const { ticks, sent, projects, logTick, removeTick } = useAppState();
@@ -41,8 +55,11 @@ export function RouteSheet({ routeId, onLog }: { routeId: string; onLog: () => v
 
   if (!route) {
     return (
-      <View style={styles.missing}>
-        <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>Route not found.</Text>
+      <View style={styles.sheet}>
+        <SheetHeader label="Route" onClose={onClose} />
+        <View style={styles.missing}>
+          <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>Route not found.</Text>
+        </View>
       </View>
     );
   }
@@ -72,11 +89,12 @@ export function RouteSheet({ routeId, onLog }: { routeId: string; onLog: () => v
 
   return (
     <View style={styles.sheet}>
+      <SheetHeader
+        label={[crag?.name, sector?.name, `No. ${route.topoNumber}`].filter(Boolean).join(' · ')}
+        onClose={onClose}
+      />
       <ScrollView nestedScrollEnabled contentContainerStyle={styles.content}>
         <View style={styles.pad}>
-          <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>
-            {[crag?.name, sector?.name, `No. ${route.topoNumber}`].filter(Boolean).join(' · ')}
-          </Text>
           <Text style={[typography.sectionHeader, styles.name, { color: tokens.text.primary }]}>{route.name}</Text>
           <View style={styles.gradeRow}>
             <GradeBadge gradeFr={route.gradeFr} large />
@@ -103,7 +121,7 @@ export function RouteSheet({ routeId, onLog }: { routeId: string; onLog: () => v
 
         {route.pitches?.length ? (
           <View style={styles.section}>
-            <Text style={[typography.microLabel, styles.pad, { color: tokens.text.muted }]}>Pitches</Text>
+            <Text style={[typography.microLabel, styles.pad, { color: tokens.text.secondary }]}>Pitches</Text>
             {route.pitches.map((p) => (
               <View key={p.pitchLabel} style={[styles.pitchRow, { borderBottomColor: tokens.border.hairline }]}>
                 <Text style={[typography.gradeMono, styles.pitchLabel, { color: tokens.accent.multipitch }]}>
@@ -117,7 +135,7 @@ export function RouteSheet({ routeId, onLog }: { routeId: string; onLog: () => v
                     </Text>
                   ) : null}
                   <Text style={[typography.specMono, { color: tokens.text.secondary }]} numberOfLines={1}>
-                    {p.quickdrawsDisplay.toUpperCase()}
+                    {drawsLabel(p.quickdrawsDisplay).toUpperCase()}
                   </Text>
                 </View>
               </View>
@@ -140,7 +158,7 @@ export function RouteSheet({ routeId, onLog }: { routeId: string; onLog: () => v
           {facts.map(([label, value]) =>
             value ? (
               <View key={label} style={[styles.fact, { borderBottomColor: tokens.border.hairline }]}>
-                <Text style={[typography.microLabel, styles.factLabel, { color: tokens.text.muted }]}>{label}</Text>
+                <Text style={[typography.microLabel, styles.factLabel, { color: tokens.text.secondary }]}>{label}</Text>
                 <Text style={[typography.bodyEditorial, styles.factValue, { color: tokens.text.primary }]}>{value}</Text>
               </View>
             ) : null,
@@ -149,7 +167,7 @@ export function RouteSheet({ routeId, onLog }: { routeId: string; onLog: () => v
 
         {myTicks.length ? (
           <View style={styles.section}>
-            <Text style={[typography.microLabel, styles.pad, { color: tokens.text.muted }]}>Your ticks</Text>
+            <Text style={[typography.microLabel, styles.pad, { color: tokens.text.secondary }]}>Your ticks</Text>
             {myTicks.map((t) => (
               <TickRow key={t.id} tick={t} onDelete={deleteTick} />
             ))}
@@ -186,9 +204,9 @@ export function RouteSheet({ routeId, onLog }: { routeId: string; onLog: () => v
 const styles = StyleSheet.create({
   sheet: { flex: 1 },
   missing: { padding: primitives.spacing.xl },
-  content: { paddingTop: primitives.spacing.xl, paddingBottom: primitives.spacing.xl },
+  content: { paddingTop: primitives.spacing.xs, paddingBottom: primitives.spacing.xl },
   pad: { paddingHorizontal: primitives.spacing.lg },
-  name: { marginTop: primitives.spacing.sm, paddingTop: 2 },
+  name: { paddingTop: 2 },
   gradeRow: { flexDirection: 'row', alignItems: 'center', gap: primitives.spacing.md, marginTop: primitives.spacing.md },
   specs: { flex: 1 },
   stars: { marginTop: primitives.spacing.md },

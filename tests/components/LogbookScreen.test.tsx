@@ -8,7 +8,10 @@ import { Harness, makeSpies, makeTick } from './harness';
 
 const [r1, r2] = ALL_ROUTES.filter((r) => r.cragId === 'cantabaco' && !r.isMultiPitch && r.gradeSortIndex != null);
 if (!r1 || !r2) throw new Error('fixture routes missing');
-const ticks = [makeTick({ id: 'a', routeId: r1.id, style: 'onsight' }), makeTick({ id: 'b', routeId: r2.id, style: 'project' })];
+const ticks = [
+  makeTick({ id: 'a', routeId: r1.id, style: 'onsight' }),
+  makeTick({ id: 'b', routeId: r2.id, style: 'project', dateIso: '2026-12-09' }),
+];
 
 describe('Logbook screen', () => {
   beforeEach(() => jest.clearAllMocks());
@@ -29,14 +32,24 @@ describe('Logbook screen', () => {
     expect(getByText('Nothing to export yet.')).toBeTruthy();
   });
 
-  it('shows totals, pyramid, crag progress and ticks; tapping a tick opens its route', async () => {
-    const { getByText, getByTestId } = await render(
+  it('shows totals, ticks under date headers, pyramid and crag progress; tapping a tick opens its route', async () => {
+    const { getByText, getByTestId, getAllByTestId } = await render(
       <Harness initialTicks={ticks}>
         <LogbookScreen />
       </Harness>,
     );
 
-    expect(getByText(`1 SEND · 1 PROJECT · HARDEST ${r1.gradeFr.toUpperCase()}`)).toBeTruthy();
+    // The grade keeps its case: 6a is not 6A.
+    expect(getByText(`1 SEND · 1 PROJECT · HARDEST ${r1.gradeFr}`)).toBeTruthy();
+
+    // Newest date first, each tick under its own date.
+    expect(getAllByTestId(/^(date-|tick-[ab]$)/).map((n) => n.props.testID)).toEqual([
+      'date-2026-12-09',
+      'tick-b',
+      'date-2026-12-01',
+      'tick-a',
+    ]);
+    expect(getByTestId('date-2026-12-01')).toHaveTextContent('1 DEC 2026');
     expect(getByTestId(`pyramid-row-${r1.gradeFr}`)).toBeTruthy();
     expect(getByTestId('progress-cantabaco').props.accessibilityLabel).toMatch(/^Cantabaco, 1 of \d+ sent/);
 

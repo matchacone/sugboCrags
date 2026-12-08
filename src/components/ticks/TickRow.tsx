@@ -19,26 +19,29 @@ export function TickRow({
   place,
   onPress,
   onDelete,
+  hideDate = false,
 }: {
   tick: TickEntry;
   route?: Route;
   place?: string;
   onPress?: () => void;
   onDelete: (tick: TickEntry) => void;
+  /** Leave the date out of the meta line, e.g. under a date header. */
+  hideDate?: boolean;
 }) {
   const { tokens, gradeSystem } = useTheme();
   const style = TICK_STYLE_LABEL[tick.style];
+  // Uppercase each part except the grade: 6a and 6A are different grades.
   const meta = [
-    route ? style : '',
-    formatDate(tick.dateIso),
+    route ? style.toUpperCase() : '',
+    hideDate ? '' : formatDate(tick.dateIso),
     tick.pitchLabel ?? '',
     tick.stars ? `${tick.stars}/5` : '',
     tick.perceivedGradeFr ? `FELT ${formatGrade(tick.perceivedGradeFr, gradeSystem)}` : '',
-    place ?? '',
+    place ? place.toUpperCase() : '',
   ]
     .filter(Boolean)
-    .join(' · ')
-    .toUpperCase();
+    .join(' · ');
   const title = route ? route.name : style;
 
   return (
@@ -56,9 +59,15 @@ export function TickRow({
           <Text style={[typography.routeTitle, { color: tokens.text.primary }]} numberOfLines={1}>
             {title}
           </Text>
-          <Text style={[typography.specMono, styles.meta, { color: tokens.text.secondary }]} numberOfLines={1}>
-            {meta}
-          </Text>
+          {meta ? (
+            <Text
+              testID={`tick-meta-${tick.id}`}
+              style={[typography.specMono, styles.meta, { color: tokens.text.secondary }]}
+              numberOfLines={1}
+            >
+              {meta}
+            </Text>
+          ) : null}
           {tick.betaNotes ? (
             <Text style={[typography.bodyEditorial, styles.note, { color: tokens.text.secondary }]} numberOfLines={2}>
               {tick.betaNotes}
@@ -71,7 +80,7 @@ export function TickRow({
         onPress={() => onDelete(tick)}
         accessibilityRole="button"
         accessibilityLabel={`Delete ${title} tick`}
-        style={styles.delete}
+        style={({ pressed }) => [styles.delete, pressed && { backgroundColor: tokens.bg.surfaceRaised }]}
       >
         <Trash size={18} strokeWidth={1.5} color={tokens.text.secondary} />
       </Pressable>
