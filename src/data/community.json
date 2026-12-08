@@ -188,16 +188,6 @@
       "locationSummary": "Lutopan / Cantabaco corridor, Toledo City",
       "description": "Closest convenience store and ATM access — carry small cash bills for habal-habal rides and crag fees.",
       "googleMapsQuery": "7-Eleven Lutopan Toledo Cebu"
-    },
-    {
-      "id": "rock-on-boulder-gym",
-      "name": "Rock On Boulder Gym",
-      "category": "indoor-gym",
-      "cragIds": ["cantabaco", "poog", "mansorela", "danao"],
-      "locationSummary": "Ayala Malls Central Bloc, Cebu IT Park",
-      "description": "Cebu City's indoor bouldering hub — great rainy-day session spot and place to meet local climbers.",
-      "googleMapsQuery": "Rock On Boulder Gym Cebu IT Park",
-      "websiteUrl": "https://rockonbouldergymcebu.com"
     }
   ],
   "dedication": {

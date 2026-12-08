@@ -280,12 +280,13 @@ Tracked against [tasks/plan.md](plan.md) and [SPEC.md](../SPEC.md).
 ---
 
 ### Task 13: Build Offline Field Guide Page (Emergency, Anchors, AAJ Converter, Logistics, CRCC)
-**Description:** Build `FieldGuidePage.tsx` organizing all offline crag-day utilities into clean tabs: (1) **Emergency & Safety** (one-tap `tel:` dial cards for Brgy. Cantabaco, Toledo Gen Hospital, Day/Night ambulance, CRCC leads, Safety First, Crag Ethics, custom matte SVG diagrams for Maillon-and-Ring & Sling-and-Ring top anchors, Bad Bolt report action), (2) **Grade Converter** (interactive AAJ chart + quick calculator), (3) **Trip Logistics & Notable Places** (Cebu transit, airport fares, coffee/food/guesthouses/ATM/gym with one-tap Google Maps links), and (4) **Community & Support** (*Padayon* dedication, CRCC BPI/GCash/PayPal one-tap copy buttons).
+**Description:** Build `FieldGuidePage.tsx` organizing all offline crag-day utilities into clean tabs: (1) **Emergency & Safety** (one-tap `tel:` dial cards for Brgy. Cantabaco, Toledo Gen Hospital, Day/Night ambulance, CRCC leads, Safety First, Crag Ethics, custom matte SVG diagrams for Maillon-and-Ring & Sling-and-Ring top anchors, Bad Bolt report action), (2) **Grade Converter** (interactive AAJ chart + quick calculator), (3) **Trip Logistics & Notable Places** (Cebu transit, airport fares, coffee/food/guesthouses/ATM with one-tap Google Maps links), (3b) **Local Gyms** (from `src/data/gyms.json`: name, area, status badge `OPEN` / `COMING SOON` / `UNVERIFIED`, Maps + Instagram/website links; rainy-day fallback), and (4) **Community & Support** (*Padayon* dedication, CRCC BPI/GCash/PayPal one-tap copy buttons).
 
 **Acceptance criteria:**
 - [ ] Every phone number from CRCC 2026 p. 2 renders as an accessible `tel:` link; blank Barangay entries clearly show `VERIFY LOCALLY`
 - [ ] Custom matte vector diagrams illustrate Maillon-and-Ring and Sling-and-Ring top-anchor setups cleanly in both themes
 - [ ] One-tap copy works offline for BPI, GCash, and PayPal donation channels with confirmation toast
+- [ ] Gyms list renders every entry in `gyms.json`; non-`open` gyms show their status badge
 
 **Verification:**
 - [ ] Tests pass: `npx vitest run tests/components/FieldGuidePage.test.tsx`

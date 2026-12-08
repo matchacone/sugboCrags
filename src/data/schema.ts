@@ -209,12 +209,38 @@ export interface EmergencyContact {
 export interface NotablePlace {
   id: string;
   name: string;
-  category: 'coffee-food' | 'accommodation' | 'market-plaza' | 'atm' | 'indoor-gym';
+  category: 'coffee-food' | 'accommodation' | 'market-plaza' | 'atm';
   cragIds: string[];
   locationSummary: string;
   description: string;
   googleMapsQuery: string;
   websiteUrl?: string;
+}
+
+/** Indoor climbing gym (see src/data/gyms.json). */
+export type GymStatus = 'open' | 'coming-soon' | 'unverified' | 'closed';
+
+export interface Gym {
+  id: string;
+  name: string;
+  /** Only `open` gyms show without a caveat; `unverified` needs a fresh public source before promotion. */
+  status: GymStatus;
+  disciplines: Array<'bouldering' | 'top-rope' | 'lead'>;
+  city: string;
+  address: string;
+  locationSummary: string;
+  description: string;
+  googleMapsQuery: string;
+  websiteUrl?: string;
+  instagramHandle?: string;
+  /** Public URLs backing this entry. Required: no source, no listing. */
+  sources: string[];
+}
+
+export interface GymDirectory {
+  lastReviewed: string; // YYYY-MM-DD
+  note: string;
+  gyms: Gym[];
 }
 
 export interface DonationChannel {

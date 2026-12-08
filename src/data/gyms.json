@@ -1,0 +1,48 @@
+{
+  "lastReviewed": "2026-12-09",
+  "note": "Indoor gyms change fast. Hours and prices are left out on purpose; link to the gym's own channels instead. Only list a gym with a verifiable public source.",
+  "gyms": [
+    {
+      "id": "rock-on-cebu",
+      "name": "Rock On Boulder Gym",
+      "status": "open",
+      "disciplines": ["bouldering"],
+      "city": "Cebu City",
+      "address": "Level 2, Ayala Malls Central Bloc, Cebu IT Park, Lahug, Cebu City",
+      "locationSummary": "Ayala Malls Central Bloc, IT Park",
+      "description": "Bouldering gym with about 260 m² of textured walls, a spray wall, and a kids' wall. Opened June 2023.",
+      "googleMapsQuery": "Rock On Boulder Gym Ayala Malls Central Bloc Cebu IT Park",
+      "websiteUrl": "https://www.rockon.ph",
+      "instagramHandle": "@rockoncebu",
+      "sources": [
+        "https://epclimbing.com/en/projects/rock-on-cebu",
+        "https://www.rockon.ph/event-details-registration/boulder-fiesta-2026"
+      ]
+    },
+    {
+      "id": "ape-bouldering",
+      "name": "Ape Bouldering Gym",
+      "status": "coming-soon",
+      "disciplines": ["bouldering"],
+      "city": "Cebu City",
+      "address": "Acacia St., Calomarde Corner Lot, Camputhaw, Cebu City",
+      "locationSummary": "Camputhaw, Cebu City",
+      "description": "New bouldering gym announced for Cebu City. Not open yet; check their Instagram for opening date.",
+      "googleMapsQuery": "Acacia St Camputhaw Cebu City",
+      "instagramHandle": "@ape_bouldering",
+      "sources": ["https://www.instagram.com/ape_bouldering/"]
+    },
+    {
+      "id": "the-edge-banilad",
+      "name": "The Edge Climb Gym",
+      "status": "unverified",
+      "disciplines": ["bouldering"],
+      "city": "Cebu City",
+      "address": "Banilad Town Center, Banilad, Cebu City",
+      "locationSummary": "Banilad Town Center (BTC)",
+      "description": "Bouldering gym reported at Banilad Town Center. Only one public source found; confirm it is still operating before listing as open.",
+      "googleMapsQuery": "The Edge Climb Gym Banilad Town Center Cebu",
+      "sources": ["https://3d-universal.com/en/blogs/climb-indoors-in-cebu-a-beginners-guide-to-bouldering-gyms.html"]
+    }
+  ]
+}

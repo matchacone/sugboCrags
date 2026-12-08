@@ -63,7 +63,7 @@ Detailed acceptance criteria, files, and verification commands are recorded in [
 
 ### Phase 4: Ticklist UI, Field Guide & Offline PWA Verification
 - [ ] **Task 12:** Build Quick-Tick Drawer, Route Detail Sheet & Logbook Page (grade pyramid, projects, JSON export/import)
-- [ ] **Task 13:** Build Field Guide Page (offline Emergency quick-dial, top-anchor SVG diagrams, crag ethics, notable places, AAJ converter, CRCC donations)
+- [ ] **Task 13:** Build Field Guide Page (offline Emergency quick-dial, top-anchor SVG diagrams, crag ethics, notable places, local gyms, AAJ converter, CRCC donations)
 - [ ] **Task 14:** Configure Workbox PWA precaching, icons, offline indicator & Playwright airplane-mode E2E verification
 
 ### Checkpoint 4: Launch Ready
