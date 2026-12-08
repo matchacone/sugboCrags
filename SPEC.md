@@ -15,7 +15,7 @@ Before scaffolding begins, verify these assumptions:
 
 1. **Native Mobile (React Native + Expo), Android and iOS:** One React Native + Expo (TypeScript) codebase ships to both Google Play and the Apple App Store. Package/bundle ID `com.sugbocrags.app` on both. Both platforms are v1 release targets; Android remains the primary test device because it is the most common phone at Cebu crags.
 2. **Android Minimum & Target SDK:** `minSdkVersion: 24` (Android 7.0+, covers >98% of active Android devices in the Philippines), `targetSdkVersion: 35` / `compileSdkVersion: 36` (Play Store compliant with `edgeToEdgeEnabled: true`).
-3. **iOS Minimum & Devices:** iOS 15.1+ (Expo SDK 53 minimum), iPhone only (`supportsTablet: false`), portrait only. iOS builds run on EAS cloud Macs, so no local Mac is required; testing via TestFlight or an EAS development build.
+3. **iOS Minimum & Devices:** iOS 16.4+ (Expo SDK 58 minimum), iPhone only (`supportsTablet: false`), portrait only. iOS builds run on EAS cloud Macs, so no local Mac is required; testing via TestFlight or an EAS development build.
 4. **Zero Backend & Zero Data Collection:** All ticks, projects, beta notes, and preferences live strictly on-device in `expo-sqlite` — enabling a clean **"No data collected, no data shared"** Google Play Data Safety declaration and an App Store privacy label of **"Data Not Collected"**.
 5. **Zero Invasive Permissions:** No GPS/location, camera, contacts, or `CALL_PHONE` permissions required on either platform. Emergency phone numbers open the system dialer (`Linking.openURL('tel:...')`), GPS pins open the platform maps app (`geo:` on Android, `https://maps.apple.com/?q=...` on iOS, Google Maps URL as fallback), and JSON backup uses each platform's native Share Sheet and file picker (`expo-sharing` / `expo-document-picker`: Storage Access Framework on Android, Files app on iOS).
 6. **Typed Theme Tokens (`src/theme/tokens.ts`):** Use strict TypeScript three-layer theme tokens + React Native `StyleSheet` so the Ape Bouldering black-poster + safety-orange tokens plug directly into both native Views and `react-native-svg` props with zero Metro/Tailwind-v4 fragility.
@@ -49,7 +49,7 @@ Build **SugboCrags**, a free, non-commercial, 100% offline-first Android and iOS
 
 | Layer | Choice | Version | Rationale |
 |---|---|---|---|
-| Mobile Framework | **React Native + Expo** | Expo SDK `53` / RN `0.79` (latest stable) | Reuses `src/data/*.json` & `schema.ts` directly, native performance on Android and iOS from one codebase |
+| Mobile Framework | **React Native + Expo** | Expo SDK `58` / RN `0.88` (latest stable) | Reuses `src/data/*.json` & `schema.ts` directly, native performance on Android and iOS from one codebase |
 | Language | **TypeScript** | `^5.8` | Strict typing (`strict: true`, `noUncheckedIndexedAccess: true`) |
 | Navigation | **Expo Router** | `^5.x` | Native 4-tab bottom bar (`Crags · Routes · Logbook · Field`) + stack screens & deep links |
 | Vector Topos & Maps | **`react-native-svg`** + **`react-native-gesture-handler`** + **`react-native-reanimated`** | Expo SDK-matched | Smooth 60fps native pinch-to-zoom, drag-pan, dot-grid canvas & `20px` touch hit-targets |
@@ -60,7 +60,7 @@ Build **SugboCrags**, a free, non-commercial, 100% offline-first Android and iOS
 | Icons | **`lucide-react-native`** | latest | Thin-stroke (`1.5px`) white line icons, poster style (matching `docs/design-system.md`) |
 | Testing | **Jest (`jest-expo`)** + **`@testing-library/react-native`** + **`tsx`** | latest | Fast unit tests for domain/SQLite logic + React Native component tests + build-time data validator |
 | Android Build & Release | **EAS Build** (`eas.json`) + local Android SDK (`adb` / Gradle) | Android SDK 35/36 | Local APK debugging via Android Studio/SDK 36.1 + signed Play Store `.aab` releases |
-| iOS Build & Release | **EAS Build** (cloud macOS) + **EAS Submit** + TestFlight | Xcode via EAS, iOS 15.1+ | No local Mac needed; EAS manages certificates and provisioning; submit to App Store Connect |
+| iOS Build & Release | **EAS Build** (cloud macOS) + **EAS Submit** + TestFlight | Xcode via EAS, iOS 16.4+ | No local Mac needed; EAS manages certificates and provisioning; submit to App Store Connect |
 | Over-the-air fixes | **EAS Update** (`expo-updates`) | Expo SDK-matched | Ship route-data and JS fixes to both stores' installs without a new review; native changes still need a store build |
 
 ---
