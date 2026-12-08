@@ -1,30 +1,31 @@
-# Technical Specification: SugboCrags (Android Mobile App)
+# Technical Specification: SugboCrags (Android + iOS Mobile App)
 
-**Version:** 2.0 (Android / React Native + Expo Pivot)  
+**Version:** 2.1 (React Native + Expo, Android and iOS)  
 **Intent Source:** [docs/intent/sugbocrags.md](docs/intent/sugbocrags.md)  
 **Capability Map:** [CAPABILITY-MAP.md](CAPABILITY-MAP.md)  
 **Design System:** [docs/design-system.md](docs/design-system.md)  
 **Mobile Screen Plan & Figma:** [docs/design-plan.md](docs/design-plan.md)  
-**Distribution Target:** Android — Google Play Store (signed `.aab` via EAS Build) + internal `.apk` testing  
+**Distribution Target:** Android — Google Play Store (signed `.aab` via EAS Build) + internal `.apk` testing; iOS — Apple App Store (EAS Build + EAS Submit) + TestFlight testing  
 
 ---
 
 ## Surfaced Assumptions
 
-Before scaffolding begins, verify these Android-specific assumptions:
+Before scaffolding begins, verify these assumptions:
 
-1. **Native Mobile (React Native + Expo) — Android First, iOS-Ready:** Resolves the platform note in `docs/design-plan.md` by building natively in React Native + Expo (TypeScript) targeting Android first (`com.sugbocrags.app`), keeping the codebase clean for a future iOS build.
+1. **Native Mobile (React Native + Expo), Android and iOS:** One React Native + Expo (TypeScript) codebase ships to both Google Play and the Apple App Store. Package/bundle ID `com.sugbocrags.app` on both. Both platforms are v1 release targets; Android remains the primary test device because it is the most common phone at Cebu crags.
 2. **Android Minimum & Target SDK:** `minSdkVersion: 24` (Android 7.0+, covers >98% of active Android devices in the Philippines), `targetSdkVersion: 35` / `compileSdkVersion: 36` (Play Store compliant with `edgeToEdgeEnabled: true`).
-3. **Zero Backend & Zero Data Collection:** All ticks, projects, beta notes, and preferences live strictly on-device in `expo-sqlite` — enabling a clean **"No data collected, no data shared"** Google Play Data Safety declaration.
-4. **Zero Invasive Permissions:** No GPS/location, camera, contacts, or `CALL_PHONE` permissions required. Emergency phone numbers open the system dialer (`Linking.openURL('tel:...')`), GPS pins open Google Maps (`geo:` / `https://maps.google.com/?q=...`), and JSON backup uses Android's native Share Sheet & Storage Access Framework (`expo-sharing` / `expo-document-picker`).
-5. **Typed Theme Tokens (`src/theme/tokens.ts`):** Use strict TypeScript three-layer theme tokens + React Native `StyleSheet` so the Ape Bouldering black-poster + safety-orange tokens plug directly into both native Views and `react-native-svg` props with zero Metro/Tailwind-v4 fragility.
-6. **Data Source Precedence:** `CRCC_Cebu_Miniguidebook_2026.pdf` is authoritative for Cantabaco, Poog, and Mansorela; the official Danao Routes Google Sheet is authoritative for Danao Crag; `gyms.json` and `philippines.json` follow source-backed directory rules; optional `scripts/sync-thecrag.ts` performs non-destructive official API metadata enrichment only.
+3. **iOS Minimum & Devices:** iOS 15.1+ (Expo SDK 53 minimum), iPhone only (`supportsTablet: false`), portrait only. iOS builds run on EAS cloud Macs, so no local Mac is required; testing via TestFlight or an EAS development build.
+4. **Zero Backend & Zero Data Collection:** All ticks, projects, beta notes, and preferences live strictly on-device in `expo-sqlite` — enabling a clean **"No data collected, no data shared"** Google Play Data Safety declaration and an App Store privacy label of **"Data Not Collected"**.
+5. **Zero Invasive Permissions:** No GPS/location, camera, contacts, or `CALL_PHONE` permissions required on either platform. Emergency phone numbers open the system dialer (`Linking.openURL('tel:...')`), GPS pins open the platform maps app (`geo:` on Android, `https://maps.apple.com/?q=...` on iOS, Google Maps URL as fallback), and JSON backup uses each platform's native Share Sheet and file picker (`expo-sharing` / `expo-document-picker`: Storage Access Framework on Android, Files app on iOS).
+6. **Typed Theme Tokens (`src/theme/tokens.ts`):** Use strict TypeScript three-layer theme tokens + React Native `StyleSheet` so the Ape Bouldering black-poster + safety-orange tokens plug directly into both native Views and `react-native-svg` props with zero Metro/Tailwind-v4 fragility.
+7. **Data Source Precedence:** `CRCC_Cebu_Miniguidebook_2026.pdf` is authoritative for Cantabaco, Poog, and Mansorela; the official Danao Routes Google Sheet is authoritative for Danao Crag; `gyms.json` and `philippines.json` follow source-backed directory rules; optional `scripts/sync-thecrag.ts` performs non-destructive official API metadata enrichment only.
 
 ---
 
 ## 1. Objective
 
-Build **SugboCrags**, a free, non-commercial, 100% offline-first Android climbing guidebook and personal logbook covering Cebu's 4 major limestone sport-climbing crags (**250 routes / 279 pitches across 23 sectors**), Cebu's local gyms, and a nationwide Philippines climbing overview:
+Build **SugboCrags**, a free, non-commercial, 100% offline-first Android and iOS climbing guidebook and personal logbook covering Cebu's 4 major limestone sport-climbing crags (**250 routes / 279 pitches across 23 sectors**), Cebu's local gyms, and a nationwide Philippines climbing overview:
 
 - **Cantabaco** (Toledo City) — 6 sectors (Areas 0–5, incl. Multi-pitch Areas 1–2), **89 route lines (106 pitches/variants)**, grades `4`–`8b+` *(CRCC 2026)*.
 - **Poog** (Toledo City) — 5 sectors (Cotton Tree Wall, Beginner's Wall, Candy Crush Wall, Captain's Wall, Meteor Wall), **39 routes**, grades `5a`–`7b/+` *(CRCC 2026)*.
@@ -48,7 +49,7 @@ Build **SugboCrags**, a free, non-commercial, 100% offline-first Android climbin
 
 | Layer | Choice | Version | Rationale |
 |---|---|---|---|
-| Mobile Framework | **React Native + Expo** | Expo SDK `53` / RN `0.79` (latest stable) | Reuses `src/data/*.json` & `schema.ts` directly, native Android performance, iOS-ready |
+| Mobile Framework | **React Native + Expo** | Expo SDK `53` / RN `0.79` (latest stable) | Reuses `src/data/*.json` & `schema.ts` directly, native performance on Android and iOS from one codebase |
 | Language | **TypeScript** | `^5.8` | Strict typing (`strict: true`, `noUncheckedIndexedAccess: true`) |
 | Navigation | **Expo Router** | `^5.x` | Native 4-tab bottom bar (`Crags · Routes · Logbook · Field`) + stack screens & deep links |
 | Vector Topos & Maps | **`react-native-svg`** + **`react-native-gesture-handler`** + **`react-native-reanimated`** | Expo SDK-matched | Smooth 60fps native pinch-to-zoom, drag-pan, dot-grid canvas & `20px` touch hit-targets |
@@ -59,6 +60,8 @@ Build **SugboCrags**, a free, non-commercial, 100% offline-first Android climbin
 | Icons | **`lucide-react-native`** | latest | Thin-stroke (`1.5px`) white line icons, poster style (matching `docs/design-system.md`) |
 | Testing | **Jest (`jest-expo`)** + **`@testing-library/react-native`** + **`tsx`** | latest | Fast unit tests for domain/SQLite logic + React Native component tests + build-time data validator |
 | Android Build & Release | **EAS Build** (`eas.json`) + local Android SDK (`adb` / Gradle) | Android SDK 35/36 | Local APK debugging via Android Studio/SDK 36.1 + signed Play Store `.aab` releases |
+| iOS Build & Release | **EAS Build** (cloud macOS) + **EAS Submit** + TestFlight | Xcode via EAS, iOS 15.1+ | No local Mac needed; EAS manages certificates and provisioning; submit to App Store Connect |
+| Over-the-air fixes | **EAS Update** (`expo-updates`) | Expo SDK-matched | Ship route-data and JS fixes to both stores' installs without a new review; native changes still need a store build |
 
 ---
 
@@ -73,9 +76,10 @@ npm run validate:data      # tsx scripts/validate-data.ts
 # Optional: Enrich bundled JSON from official theCrag API (requires THECRAG_API_KEY env)
 npm run sync:thecrag       # tsx scripts/sync-thecrag.ts
 
-# Start Expo dev server (Android emulator or Dev Client)
+# Start Expo dev server (Android emulator, iOS simulator or Dev Client)
 npm run start              # expo start
 npm run android            # expo run:android
+npm run ios                # expo run:ios (Mac only; otherwise use an EAS development build)
 
 # Type-check & lint
 npm run typecheck          # tsc --noEmit
@@ -85,12 +89,20 @@ npm run lint               # eslint . --max-warnings=0
 npm run test               # jest
 npm run test:watch         # jest --watch
 
-# Verify Expo config & Android Play Store readiness
+# Verify Expo config & store readiness
 npx expo-doctor
 
 # Build Android deliverables via EAS Build
 eas build --platform android --profile preview       # Sideloadable internal .apk
 eas build --platform android --profile production    # Signed Google Play Store .aab
+
+# Build iOS deliverables via EAS Build (cloud macOS)
+eas build --platform ios --profile preview           # Internal build for registered test iPhones
+eas build --platform ios --profile production        # App Store build
+
+# Submit to both stores, and ship data/JS fixes over the air
+eas submit --platform all --profile production       # Play Console + App Store Connect (TestFlight first)
+eas update --branch production --message "data: ..."
 ```
 
 ---
@@ -102,15 +114,16 @@ sugboCrags/
 ├── CRCC_Cebu_Miniguidebook_2026.pdf   # Reference source (excluded from app bundle via metro/.easignore)
 ├── CAPABILITY-MAP.md                  # Module boundary & build-order index
 ├── SPEC.md                            # This technical specification (v2.0)
-├── app.json                           # Expo Android Play Store manifest (com.sugbocrags.app)
-├── eas.json                           # EAS Build profiles (development, preview APK, production AAB)
+├── app.json                           # Expo manifest for Android + iOS (com.sugbocrags.app on both)
+├── eas.json                           # EAS Build/Submit profiles (development, preview APK/iOS internal, production AAB/iOS)
 ├── .easignore                         # Excludes PDF, docs/, tests/, scratch from cloud builds
 ├── docs/
 │   ├── intent/sugbocrags.md           # Confirmed Statement of Intent
 │   ├── design-system.md               # Three-layer RN tokens & Ape black-poster aesthetic spec
 │   ├── design-plan.md                 # Figma & 8-screen mobile flow spec
-│   ├── privacy-policy.md              # Zero-collection privacy policy for Google Play Console
-│   └── play-store-listing.md          # Play Store title, descriptions, Data Safety & screenshot checklist
+│   ├── privacy-policy.md              # Zero-collection privacy policy for Google Play Console and App Store Connect
+│   ├── play-store-listing.md          # Play Store title, descriptions, Data Safety & screenshot checklist
+│   └── app-store-listing.md           # App Store name, subtitle, keywords, privacy label, review notes & screenshot checklist
 ├── tasks/
 │   ├── plan.md                        # Implementation plan
 │   └── todo.md                        # 14 vertical tasks + checkpoints
@@ -118,7 +131,7 @@ sugboCrags/
 │   ├── validate-data.ts               # Schema, duplicate ID, grade-index, gyms/PH & topo validator
 │   └── sync-thecrag.ts                # Optional official theCrag API non-destructive merge script
 ├── assets/
-│   ├── icons/                         # Adaptive icon foreground/monochrome, splash icon (#0A0A0A)
+│   ├── icons/                         # iOS 1024×1024 app icon, Android adaptive foreground/monochrome, splash icon (#0A0A0A)
 │   └── images/                        # 5 dark desaturated jungle/limestone WebP poster headers (<700 KB)
 ├── app/                               # Expo Router file-based screens (8 screens from design-plan.md)
 │   ├── _layout.tsx                    # Root providers (Theme, Preferences, SQLite, GestureHandler, Toast)
@@ -191,9 +204,9 @@ sugboCrags/
   - `ticks` table (`id TEXT PRIMARY KEY`, `route_id TEXT`, `pitch_label TEXT`, `style TEXT`, `date_iso TEXT`, `stars INTEGER`, `perceived_grade_fr TEXT`, `beta_notes TEXT`, `created_at TEXT`, `updated_at TEXT`).
   - `preferences` key-value table (`theme`, `grade_system`).
 - Logging an ascent in the Log Sheet saves immediately to SQLite (supporting per-pitch logging on multi-pitch climbs like *Kalipay P2*, *No Place Like 'Haven' P1*, or *The King of Danao P2*), returns to the Sector screen with a `✓` marker, and surfaces an **Undo toast** that deletes the newly inserted row on tap.
-- **Backup / Restore (Play Store safe, zero storage permissions):**
-  - Export writes `sugbocrags-ticks-YYYY-MM-DD.json` into `FileSystem.cacheDirectory` and opens Android's native Share Sheet (`Sharing.shareAsync`).
-  - Import opens Android's native file picker (`DocumentPicker.getDocumentAsync({ type: 'application/json' })`), validates `schemaVersion === 1`, and merges without duplicating existing tick IDs.
+- **Backup / Restore (store safe, zero storage permissions):**
+  - Export writes `sugbocrags-ticks-YYYY-MM-DD.json` into `FileSystem.cacheDirectory` and opens the native Share Sheet (`Sharing.shareAsync`): Drive/Messenger on Android, Files/AirDrop on iOS.
+  - Import opens the native file picker (`DocumentPicker.getDocumentAsync({ type: 'application/json' })`), validates `schemaVersion === 1`, and merges without duplicating existing tick IDs. Backups move between Android and iPhone unchanged.
 
 ### 5.3 Android Play Store Compliance & Bundle Hygiene
 - **Package ID:** `com.sugbocrags.app`
@@ -202,7 +215,15 @@ sugboCrags/
 - **Lean APK/AAB Size:** Exclude `CRCC_Cebu_Miniguidebook_2026.pdf` (27.8 MB) via `.easignore` and Metro blocklist; keep 5 WebP poster photos `< 700 KB` total.
 - **Google Play Privacy & Data Safety:** Documented in `docs/privacy-policy.md` and `docs/play-store-listing.md` — zero network tracking, zero ads, zero personal data collected.
 
-### 5.4 Official theCrag API Sync Script (`scripts/sync-thecrag.ts`)
+### 5.4 iOS App Store Compliance
+- **Bundle ID:** `com.sugbocrags.app`; `supportsTablet: false`; portrait only; `ITSAppUsesNonExemptEncryption: false` in `app.json` (skips the export-compliance prompt).
+- **Privacy:** App Store privacy label "Data Not Collected"; Expo generates the required privacy manifest (`PrivacyInfo.xcprivacy`) for the SDK APIs used. No `NS*UsageDescription` strings, because no protected APIs (location, camera, contacts, photos) are used.
+- **App Icon & Launch Screen:** 1024×1024 icon (no transparency), `#0A0A0A` splash; status bar light/dark follows `canopy-dark` / `overcast-chalk`.
+- **Native Feel:** Safe areas and the home indicator respected; swipe-back on stacks; sheets dismiss with a downward swipe; Dynamic Type up to 1.3× without clipping.
+- **Review Readiness:** Full Cebu data at launch (no "coming soon" shells), support URL and privacy policy URL, review notes explaining the app works fully offline with no login.
+- **Accounts:** Apple Developer Program ($99/yr) for App Store Connect and TestFlight, alongside the Google Play developer account ($25 once). EAS manages iOS certificates and provisioning profiles.
+
+### 5.5 Official theCrag API Sync Script (`scripts/sync-thecrag.ts`)
 - Unchanged contract: optional build-time developer script using official `THECRAG_API_KEY` env var to non-destructively enrich optional metadata without overwriting `crcc-2026` or `danao-routes-sheet` core route fields.
 
 ---
@@ -254,6 +275,7 @@ export function RouteRow({ route, onPress }: { route: Route; onPress: () => void
 | **Unit Tests** | Jest (`tests/unit/`) | `grades.ts` (all 31 AAJ + 19 Cebu/Danao special grades), `filters.ts`, `seasonality.ts`, `tick-db.ts` (SQLite CRUD, grade pyramid, JSON backup merge) | ≥ 90% branch coverage on `src/lib/` |
 | **Component Tests** | `jest-expo` + `@testing-library/react-native` | `SectorTopoCanvas`, `RouteFilterBar`, `GradeDistributionChart`, `LogbookScreen`, `FieldScreen` (emergency `tel:` links, Local Gyms status badges & donation copy) | All critical interactive states |
 | **Android Build & Offline Verification** | `npx expo-doctor` + Android Gradle / `adb` | Verify local Android debug APK compiles cleanly against installed SDK 36.1, launches offline with zero redbox/console errors, and `eas.json` production `.aab` config validates | Zero build warnings/errors |
+| **iOS Build & Offline Verification** | EAS iOS build + TestFlight (or iOS simulator on a Mac) | Same offline cold-start flow as Android on a real iPhone: Crag → Sector → topo tap → log tick → Undo → relaunch; export to Files and import back | Zero crashes; passes before every App Store submission |
 
 ---
 
@@ -261,16 +283,16 @@ export function RouteRow({ route, onPress }: { route: Route; onPress: () => void
 
 - **Always do:**
   - Run `npm run validate:data`, `npm run typecheck`, and `npm run test` before marking any task complete.
-  - Keep minimum interactive touch targets `≥ 48×48dp` on Android and follow every screen rule in `docs/design-plan.md` (one orange thing per screen, 52pt primary bottom CTA, hairline rows, `Saved offline` pill).
+  - Keep minimum interactive touch targets `≥ 48×48dp` on Android and `≥ 44×44pt` on iOS, and follow every screen rule in `docs/design-plan.md` (one orange thing per screen, 52pt primary bottom CTA, hairline rows, `Saved offline` pill).
   - Preserve CRCC 2026 attribution, exact emergency numbers, Danao 70m/80m rope warnings, Danao advance-coordination advisories, and public source links on `gyms.json` / `philippines.json`.
   - Enforce WCAG AA contrast in both `canopy-dark` and `overcast-chalk` themes.
 - **Ask first:**
-  - Adding any native Expo plugin or Android permission to `app.json`.
+  - Adding any native Expo plugin, Android permission, or iOS `NS*UsageDescription` / entitlement to `app.json`.
   - Modifying the canonical `Route` / `Crag` / `TickEntry` schemas after v1 launch.
   - Adding any backend service, crash reporter, or external network call.
 - **Never do:**
-  - Commit keystores (`*.jks`, `*.keystore`), Google Play service account keys, or `THECRAG_API_KEY`.
-  - Bundle `CRCC_Cebu_Miniguidebook_2026.pdf` (27.8 MB) into Android `.apk` / `.aab` assets.
+  - Commit keystores (`*.jks`, `*.keystore`), Google Play service account keys, Apple certificates/keys (`*.p8`, `*.p12`, `*.mobileprovision`), or `THECRAG_API_KEY`.
+  - Bundle `CRCC_Cebu_Miniguidebook_2026.pdf` (27.8 MB) into Android `.apk` / `.aab` or iOS `.ipa` assets.
   - Use Ape Bouldering's name, gorilla mark, or copyrighted photos for branding (only list Ape as a factual entry in `gyms.json`).
   - Bypass CAPTCHAs or anti-bot restrictions on theCrag or any third-party site.
 
@@ -278,7 +300,8 @@ export function RouteRow({ route, onPress }: { route: Route; onPress: () => void
 
 ## 9. Success Criteria
 
-1. **100% Offline Cold Start on Android:** With Airplane Mode enabled from fresh launch, users can browse all 4 Cebu crags (250 routes / 279 pitches), pinch-zoom all 12 CRCC dot-grid SVG topos, inspect all 11 Danao walls with descriptions & rope warnings, view 5 dark poster WebP photos, switch regions to view `philippines.json`, browse Local Gyms (`gyms.json`), convert grades, dial emergency contacts, and log/undo/export/import ticks in SQLite with zero errors.
+1. **100% Offline Cold Start on Android and iOS:** With Airplane Mode enabled from fresh launch, users can browse all 4 Cebu crags (250 routes / 279 pitches), pinch-zoom all 12 CRCC dot-grid SVG topos, inspect all 11 Danao walls with descriptions & rope warnings, view 5 dark poster WebP photos, switch regions to view `philippines.json`, browse Local Gyms (`gyms.json`), convert grades, dial emergency contacts, and log/undo/export/import ticks in SQLite with zero errors.
 2. **Play Store Release Readiness:** Valid `app.json` (`com.sugbocrags.app`, adaptive icon, `edgeToEdgeEnabled: true`), `eas.json` (`preview` APK + `production` signed AAB), clean `npx expo-doctor`, zero invasive permissions, and complete `docs/privacy-policy.md` + `docs/play-store-listing.md`.
-3. **Data Fidelity:** 100% of CRCC 2026, Danao official sheet, `gyms.json`, and `philippines.json` entries pass `npm run validate:data` with 0 errors.
-4. **Visual Craft:** Cohesively executes the **Ape Bouldering black-poster + safety-orange** + **basement.studio / Anduril** specification (`docs/design-system.md` & `docs/design-plan.md`) in both `canopy-dark` and `overcast-chalk` daylight modes.
+3. **App Store Release Readiness:** `app.json` iOS block (`com.sugbocrags.app`, `supportsTablet: false`, `ITSAppUsesNonExemptEncryption: false`, 1024 icon), `eas.json` iOS preview + production profiles, a TestFlight build verified on a real iPhone, "Data Not Collected" privacy label, and complete `docs/app-store-listing.md`.
+4. **Data Fidelity:** 100% of CRCC 2026, Danao official sheet, `gyms.json`, and `philippines.json` entries pass `npm run validate:data` with 0 errors.
+5. **Visual Craft:** Cohesively executes the **Ape Bouldering black-poster + safety-orange** + **basement.studio / Anduril** specification (`docs/design-system.md` & `docs/design-plan.md`) in both `canopy-dark` and `overcast-chalk` daylight modes.
