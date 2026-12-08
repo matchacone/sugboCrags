@@ -1,0 +1,60 @@
+{
+  "id": "dreamland-boulders",
+  "name": "Dreamland Boulders",
+  "alternateNames": ["Dreamland"],
+  "municipality": "Cebu Highlands",
+  "barangay": "Upland Cebu (~30km from Cebu City)",
+  "region": "Central Highlands",
+  "rockType": "basalt",
+  "disciplines": ["bouldering"],
+  "styles": ["slab", "vertical", "overhang", "boulder"],
+  "beginnerFriendly": true,
+  "aspect": "Various",
+  "bestMonths": [11, 12, 1, 2, 3, 4],
+  "seasonalityNotes": "Best during Cebu's drier months (Nov–Apr) when basalt friction is crisp and orchard landings are dry. Mango canopy provides dappled shade throughout the day.",
+  "hardwareNotes": "Bouldering area — bring crash pads, chalk, brushes, and spotters. No bolts or rope required.",
+  "approachSummary": "~90 mins drive (30 km) from Cebu City into quiet mango orchard",
+  "estimatedTotalRoutes": 20,
+  "gradeRangeFr": {
+    "min": "4",
+    "max": "7a+"
+  },
+  "coordinates": {
+    "lat": 10.38,
+    "lng": 123.79,
+    "precision": "barangay-approx",
+    "googleMapsQuery": "Cebu Central Highlands Philippines"
+  },
+  "mapPin": {
+    "x": 43,
+    "y": 46
+  },
+  "dataCompleteness": "overview-plus-sync-ready",
+  "summary": "Cebu's dedicated outdoor bouldering escape — high-friction dark basalt boulders tucked inside a quiet mango orchard roughly 30 km from Cebu City. Offers a crisp rock-type contrast to Cebu's limestone sport crags, spanning balancey slabs to steep overhangs.",
+  "access": {
+    "fromCebuCity": "Approximately 30 km (~90 minutes by vehicle/motorbike) from Cebu City into the central highlands.",
+    "accessAdvisory": "Because Dreamland sits on/near rural orchard land, coordinate access, crash-pad logistics, and current landowner etiquette with local Cebu climbers, CRCC, or local guiding outfits such as GritGravity before heading out.",
+    "coordinationRequired": true,
+    "coordinationContact": "CRCC (@ceburockclimbing) / GritGravity (gritgravity.com)"
+  },
+  "externalLinks": {
+    "theCragUrl": "https://www.thecrag.com/en/climbing/philippines/cebu",
+    "officialSiteUrl": "https://gritgravity.com",
+    "instagramHandle": "@ceburockclimbing"
+  },
+  "sources": ["gritgravity", "public-curated"],
+  "sectors": [
+    {
+      "id": "dreamland-mango-orchard",
+      "cragId": "dreamland-boulders",
+      "name": "Mango Orchard Boulders",
+      "subtitle": "Basalt Slabs & Overhangs",
+      "order": 1,
+      "isMultiPitch": false,
+      "topoDirection": "left-to-right",
+      "summary": "Compact basalt boulder field under mango shade with problems ranging from approachable slabs to steep roof/overhang pulls. Individual problem catalog ready for local community contributions or official theCrag API sync.",
+      "estimatedRouteCount": 20,
+      "routes": []
+    }
+  ]
+}

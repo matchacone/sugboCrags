@@ -1,0 +1,240 @@
+{
+  "guidebookAttribution": {
+    "title": "Cebu Rock Climbing Mini Guidebook",
+    "edition": "2026 (Sep 2026)",
+    "author": "Lilay Marquez / CRCC",
+    "organization": "Cebu Rock Climbing Community (CRCC)",
+    "tagline": "Built by the community, for the community.",
+    "website": "https://www.ceburockclimbing.org",
+    "email": "ceburockclimbing@gmail.com",
+    "instagram": ["@ceburockclimbing", "@lustforlime"]
+  },
+  "emergencyContacts": [
+    {
+      "id": "brgy-cantabaco",
+      "label": "Barangay Cantabaco",
+      "role": "Local Barangay Office",
+      "phone": "+639659331876",
+      "areaScope": ["cantabaco", "poog"],
+      "category": "barangay"
+    },
+    {
+      "id": "toledo-gen-hospital",
+      "label": "Toledo City General Hospital",
+      "role": "Emergency / Medical",
+      "phone": "+639453592755",
+      "areaScope": ["cantabaco", "poog"],
+      "category": "medical"
+    },
+    {
+      "id": "ambulance-day",
+      "label": "Ceriaco \"Sering\" Selgas",
+      "role": "Ambulance Driver (Day)",
+      "phone": "+639755047834",
+      "shift": "Day",
+      "areaScope": ["cantabaco", "poog"],
+      "category": "ambulance"
+    },
+    {
+      "id": "ambulance-night",
+      "label": "Septimo \"Timoy\" Largo",
+      "role": "Ambulance Driver (Night)",
+      "phone": "+639352506642",
+      "shift": "Night",
+      "areaScope": ["cantabaco", "poog"],
+      "category": "ambulance"
+    },
+    {
+      "id": "brgy-tagbao",
+      "label": "Barangay Tagbao",
+      "role": "Local Barangay Office",
+      "phone": null,
+      "areaScope": ["mansorela"],
+      "category": "barangay",
+      "notes": "Number left blank in 2026 CRCC mini-guidebook — confirm local emergency contact before heading to Sitio Mapa."
+    },
+    {
+      "id": "brgy-togonon",
+      "label": "Barangay Togonon",
+      "role": "Local Barangay Office",
+      "phone": null,
+      "areaScope": ["danao"],
+      "category": "barangay",
+      "notes": "Number left blank in 2026 CRCC mini-guidebook — confirm local emergency contact when coordinating via @danaoclimbing."
+    },
+    {
+      "id": "crcc-community-lead",
+      "label": "Adrian Lu",
+      "role": "Cebu Rock Climbing Community Lead",
+      "phone": "+639228180156",
+      "areaScope": ["cantabaco", "poog", "mansorela", "danao", "dreamland-boulders"],
+      "category": "community-lead"
+    },
+    {
+      "id": "crcc-safety-lead",
+      "label": "Mervil Patigdas",
+      "role": "Crag Development / Safety Lead",
+      "phone": "+639561546961",
+      "areaScope": ["cantabaco", "poog", "mansorela", "danao", "dreamland-boulders"],
+      "category": "community-lead"
+    }
+  ],
+  "safetyFirst": {
+    "headline": "Rock climbing involves risk.",
+    "paragraphs": [
+      "Each climber is responsible for their own safety, decisions, and actions at the crag.",
+      "Please use proper gear, know how to use it, double-check systems, and look out for one another at the crag."
+    ],
+    "closing": "Climb smart. Look out for each other."
+  },
+  "cragEthics": {
+    "headline": "The crag is a shared space.",
+    "principles": [
+      "What we leave behind affects the rock, the community, and the climbers who come after us.",
+      "Leave no trace. Pack out everything you bring in.",
+      "Stay on established trails and respect private property. Take care of the rock, routes, vegetation, and surroundings.",
+      "Respect locals, fellow climbers, and other visitors."
+    ],
+    "closing": "Leave the crag better than you found it."
+  },
+  "topAnchorSetup": {
+    "summary": "Most anchors in Cebu crags use maillon-and-ring or sling-and-ring setups.",
+    "setupTypes": [
+      {
+        "name": "Maillon-and-Ring",
+        "description": "Two independent bolts each fitted with a quicklink (maillon) and lower-off ring."
+      },
+      {
+        "name": "Sling-and-Ring",
+        "description": "Two anchor points equalized via webbing/cord sling knotted to a central steel lowering ring — inspect textile wear closely in tropical humidity."
+      }
+    ],
+    "guidance": [
+      "Check wear, test stability, and use caution when cleaning or lowering.",
+      "Never top-rope directly through fixed slings or aluminum; build your own gear anchor for repeated laps.",
+      "Your safety depends on good judgement and proper practice."
+    ],
+    "badBoltReport": {
+      "label": "Report a Bad Bolt",
+      "url": "https://www.ceburockclimbing.org",
+      "fallbackContactId": "crcc-safety-lead"
+    }
+  },
+  "airportTransport": {
+    "summary": "From Mactan-Cebu International Airport to Cantabaco or Danao",
+    "fareRangePhp": "Php 2,000–2,500",
+    "notes": "White taxis from the airport typically quote Php 2,000–2,500 one-way to Cantabaco or Danao."
+  },
+  "notablePlaces": [
+    {
+      "id": "canta-homestead",
+      "name": "Canta Homestead",
+      "category": "coffee-food",
+      "cragIds": ["cantabaco", "poog"],
+      "locationSummary": "Highland Silangan Compound, Cantabaco",
+      "description": "Community-oriented permaculture homestead and gathering shed serving coffee and local food.",
+      "googleMapsQuery": "Canta Homestead Cantabaco Toledo Cebu"
+    },
+    {
+      "id": "beanbox-coffee",
+      "name": "Beanbox Coffee Shop",
+      "category": "coffee-food",
+      "cragIds": ["cantabaco", "poog"],
+      "locationSummary": "Cantabaco, Toledo City",
+      "description": "Neighborhood mountain-view cafe serving specialty coffee, pastries, burgers, and post-climb meals.",
+      "googleMapsQuery": "Beanbox Coffee Shop Cantabaco Toledo Cebu"
+    },
+    {
+      "id": "deck-xero",
+      "name": "Deck Xero",
+      "category": "coffee-food",
+      "cragIds": ["cantabaco", "poog"],
+      "locationSummary": "Upper Highway / Naga-Uling Rd, Lutopan–Cantabaco",
+      "description": "Hillside and roof-deck cafe/restaurant with panoramic valley views, all-day breakfast, and coffee.",
+      "googleMapsQuery": "Deck Xero Toledo Cebu"
+    },
+    {
+      "id": "ate-yolly-glenda",
+      "name": "Ate Yolly's / Glenda's Guesthouse",
+      "category": "accommodation",
+      "cragIds": ["cantabaco", "poog"],
+      "locationSummary": "Cantabaco (immediately below the crag approach)",
+      "description": "Longstanding local climber homestay and gathering hub right across from the Cantabaco approach trail.",
+      "googleMapsQuery": "Ate Yolly's Cantabaco Toledo Cebu"
+    },
+    {
+      "id": "springpark-resort",
+      "name": "Springpark Mountain Resort",
+      "category": "accommodation",
+      "cragIds": ["cantabaco", "poog"],
+      "locationSummary": "Cantabaco Highway stop, Toledo City",
+      "description": "Primary V-hire drop-off landmark and rustic hillside resort offering rooms and rest-day facilities.",
+      "googleMapsQuery": "Springpark Mountain Resort Cantabaco Toledo Cebu"
+    },
+    {
+      "id": "das-public-plaza",
+      "name": "DAS Public Plaza (Lutopan)",
+      "category": "market-plaza",
+      "cragIds": ["cantabaco", "poog"],
+      "locationSummary": "Don Andres Soriano (Lutopan), Toledo City",
+      "description": "Nearby town plaza, wet market, and supply hub for groceries, snacks, and local eateries.",
+      "googleMapsQuery": "DAS Public Plaza Lutopan Toledo Cebu"
+    },
+    {
+      "id": "seven-eleven-lutopan",
+      "name": "7-11 (ATM)",
+      "category": "atm",
+      "cragIds": ["cantabaco", "poog"],
+      "locationSummary": "Lutopan / Cantabaco corridor, Toledo City",
+      "description": "Closest convenience store and ATM access — carry small cash bills for habal-habal rides and crag fees.",
+      "googleMapsQuery": "7-Eleven Lutopan Toledo Cebu"
+    },
+    {
+      "id": "rock-on-boulder-gym",
+      "name": "Rock On Boulder Gym",
+      "category": "indoor-gym",
+      "cragIds": ["cantabaco", "poog", "mansorela", "danao", "dreamland-boulders"],
+      "locationSummary": "Ayala Malls Central Bloc, Cebu IT Park",
+      "description": "Cebu City's indoor bouldering hub — great rainy-day session spot and place to meet local climbers.",
+      "googleMapsQuery": "Rock On Boulder Gym Cebu IT Park",
+      "websiteUrl": "https://rockonbouldergymcebu.com"
+    }
+  ],
+  "dedication": {
+    "word": "padayon",
+    "scriptNote": "Rendered in Baybayin / Badlit script in the CRCC 2026 Mini Guidebook",
+    "paragraphs": [
+      "To the people we met, shared a meal, a ride, a line, brought the gear, brought the stoke, brought the vibes, and made sure there is always someone cheering from below — salamat kaayo.",
+      "The climbing community is built on more than rock and rope. It is built on amigohay/amigahay, pagtinabangay, ug pagkahiusa. We were strangers who became friends, sharing stories and sends at the crag.",
+      "To everyone who continues to give their time, skills, resources, and heart to Cebu's climbing community: this is dedicated to you."
+    ],
+    "signOff": "Kita ta puhon."
+  },
+  "donations": {
+    "summary": "Monetary donations to CRCC support crag development, re-bolting, trail maintenance, and community initiatives.",
+    "purpose": "All channels belong directly to the Cebu Rock Climbing Community (SugboCrags is non-commercial and takes no fees).",
+    "channels": [
+      {
+        "provider": "BPI (Bank of the Philippine Islands)",
+        "accountIdentifier": "1309 3548 57",
+        "label": "BPI Account"
+      },
+      {
+        "provider": "GCash",
+        "accountIdentifier": "0917 327 3062",
+        "label": "GCash Mobile"
+      },
+      {
+        "provider": "PayPal",
+        "accountIdentifier": "julidelpogoy@gmail.com",
+        "label": "PayPal Email"
+      }
+    ],
+    "closingLines": [
+      "Padayon ta.",
+      "Keep climbing.",
+      "Keep looking out for one another.",
+      "Keep the stoke alive."
+    ]
+  }
+}

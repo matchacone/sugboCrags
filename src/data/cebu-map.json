@@ -1,0 +1,20 @@
+{
+  "title": "Central Cebu Climbing Corridor",
+  "viewBox": "0 0 100 100",
+  "sourceNote": "Stylized offline vector geography adapted from CRCC 2026 Mini Guidebook (p. 3) and regional Cebu topography.",
+  "landmarks": [
+    { "id": "cebu-city", "label": "CEBU CITY", "x": 62, "y": 66, "kind": "city" },
+    { "id": "airport", "label": "Mactan Airport", "x": 82, "y": 70, "kind": "airport" },
+    { "id": "toledo", "label": "Toledo", "x": 14, "y": 46, "kind": "town" },
+    { "id": "talisay", "label": "Talisay", "x": 45, "y": 82, "kind": "town" },
+    { "id": "danao-town", "label": "Danao City", "x": 88, "y": 14, "kind": "town" },
+    { "id": "manipis-rd", "label": "Manipis Rd", "x": 42, "y": 62, "kind": "road-label" }
+  ],
+  "cragPins": [
+    { "cragId": "cantabaco", "label": "Cantabaco", "x": 30, "y": 65 },
+    { "cragId": "poog", "label": "Poog", "x": 21, "y": 64 },
+    { "cragId": "mansorela", "label": "Mansorela", "x": 52, "y": 31 },
+    { "cragId": "danao", "label": "Danao Crag", "x": 73, "y": 14 },
+    { "cragId": "dreamland-boulders", "label": "Dreamland", "x": 43, "y": 46 }
+  ]
+}

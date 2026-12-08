@@ -1,0 +1,125 @@
+{
+  "id": "danao",
+  "name": "Danao Crag",
+  "alternateNames": ["Danao Climbing", "Togonon Crag", "Ibo Cliffs"],
+  "municipality": "Danao City",
+  "barangay": "Barangays Togonon & Ibo",
+  "region": "North Cebu",
+  "rockType": "limestone",
+  "disciplines": ["sport"],
+  "styles": ["vertical", "overhang", "dihedral"],
+  "beginnerFriendly": false,
+  "aspect": "W/NW",
+  "bestMonths": [11, 12, 1, 2, 3],
+  "seasonalityNotes": "Prime season runs November through March (coolest mountain temperatures Dec–Feb). West/North-West main walls stay shaded until ~1:30 PM; Dihedral Wall and hidden sub-sectors stay shaded nearly all day. Coordinate access ahead of time during monsoon/off-season months.",
+  "hardwareNotes": "Developed almost exclusively with high-grade glue-in bolts (Climbtech Wave Bolts) to resist tropical corrosion. Walls average 35–40 meters — bring a 70m–80m rope and up to 20 quickdraws.",
+  "approachSummary": "20–30 mins habal-habal upland from Danao City to Brgy. Togonon, short trail from Derecho residence",
+  "estimatedTotalRoutes": 100,
+  "gradeRangeFr": {
+    "min": "5b",
+    "max": "8c"
+  },
+  "coordinates": {
+    "lat": 10.5154,
+    "lng": 123.945,
+    "precision": "barangay-approx",
+    "googleMapsQuery": "Barangay Togonon Danao City Cebu"
+  },
+  "mapPin": {
+    "x": 73,
+    "y": 14
+  },
+  "dataCompleteness": "overview-plus-sync-ready",
+  "summary": "World-class 2km+ highland limestone cliff band spanning Barangays Togonon and Ibo in upland Danao City. Features monolithic white, yellow, and black streaked walls packed with pockets, coral fossils, and flowstone drip features across 100+ long glue-in bolted sport lines (5b to 8c).",
+  "access": {
+    "fromCebuCity": "Ride a Danao-bound bus at North Bus Terminal in Mandaue City or at Cebu IT Park Transport Terminal. At Danao City, hire a habal-habal to Brgy. Togonon and tell the driver to take you to Manang Lisa / Manong Harry Derecho's residences (located just below the crag).",
+    "fromAirport": "White taxis from Mactan-Cebu Airport typically quote Php 2,000–2,500 one-way.",
+    "parking": "Local homestead parking near Brgy. Togonon trailhead — coordinate locally upon arrival.",
+    "approachNotes": "Trail ascends from Manang Lisa / Manong Harry Derecho's residences directly below the cliff band.",
+    "accessAdvisory": "Danao Climbing requests that visiting climbers coordinate in advance via danaoclimbing.org, danaoclimbing@gmail.com, or @danaoclimbing on Instagram before visiting, as hosting and access depend on seasonal weather and local landowner agreements.",
+    "coordinationRequired": true,
+    "coordinationContact": "danaoclimbing@gmail.com / @danaoclimbing"
+  },
+  "externalLinks": {
+    "theCragUrl": "https://www.thecrag.com/en/climbing/philippines/cebu",
+    "officialSiteUrl": "https://www.danaoclimbing.org",
+    "instagramHandle": "@danaoclimbing"
+  },
+  "sources": ["crcc-2026", "danao-climbing", "public-curated"],
+  "sectors": [
+    {
+      "id": "danao-pocket-wall",
+      "cragId": "danao",
+      "name": "Pocket Wall",
+      "subtitle": "Main Cliff Band",
+      "order": 1,
+      "isMultiPitch": false,
+      "topoDirection": "left-to-right",
+      "aspect": "W/NW",
+      "shadeWindow": "Morning shade until ~1:30 PM (Nov–Mar)",
+      "summary": "Featured limestone face along the Togonon–Ibo main cliff band known for deep pockets and coral-fossil holds. Individual route catalog syncs via official theCrag API or Danao Climbing guide.",
+      "estimatedRouteCount": 25,
+      "routes": [
+        {
+          "id": "danao-pocket-wall-prometheus",
+          "cragId": "danao",
+          "sectorId": "danao-pocket-wall",
+          "topoNumber": 1,
+          "name": "Prometheus",
+          "discipline": "sport",
+          "isMultiPitch": false,
+          "pitchCount": 1,
+          "gradeFr": "6a+",
+          "gradeSortIndex": 11,
+          "status": "established",
+          "quickdraws": null,
+          "quickdrawsDisplay": "Verify locally (bring 16–20 draws for Danao)",
+          "notes": "Publicly documented Danao classic. Run the optional official theCrag API sync or consult danaoclimbing.org for the full sector topo.",
+          "sources": ["public-curated"]
+        }
+      ]
+    },
+    {
+      "id": "danao-tookay-wall",
+      "cragId": "danao",
+      "name": "Tookay Wall",
+      "subtitle": "Main Cliff Band",
+      "order": 2,
+      "isMultiPitch": false,
+      "topoDirection": "left-to-right",
+      "aspect": "W/NW",
+      "shadeWindow": "Morning shade until ~1:30 PM (Nov–Mar)",
+      "summary": "Tall monolithic section of the main Danao cliff band with technical limestone features and glue-in hardware. Route list ready for official theCrag API sync or local Danao guide import.",
+      "estimatedRouteCount": 25,
+      "routes": []
+    },
+    {
+      "id": "danao-monkey-wall",
+      "cragId": "danao",
+      "name": "Monkey Wall",
+      "subtitle": "Main Cliff Band",
+      "order": 3,
+      "isMultiPitch": false,
+      "topoDirection": "left-to-right",
+      "aspect": "W/NW",
+      "shadeWindow": "Morning shade until ~1:30 PM (Nov–Mar)",
+      "summary": "Steep, textured limestone sector on the main cliff band. Route list ready for official theCrag API sync or local Danao guide import.",
+      "estimatedRouteCount": 25,
+      "routes": []
+    },
+    {
+      "id": "danao-dihedral-wall",
+      "cragId": "danao",
+      "name": "Dihedral Wall",
+      "subtitle": "All-Day Shade Sector",
+      "order": 4,
+      "isMultiPitch": false,
+      "topoDirection": "left-to-right",
+      "aspect": "NW",
+      "shadeWindow": "Shaded nearly all day",
+      "summary": "Sheltered corner and sub-area complex prized for all-day shade even past midday. Route list ready for official theCrag API sync or local Danao guide import.",
+      "estimatedRouteCount": 25,
+      "routes": []
+    }
+  ]
+}

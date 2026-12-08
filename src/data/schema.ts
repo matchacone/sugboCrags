@@ -1,0 +1,296 @@
+/**
+ * Canonical data schema for SugboCrags.
+ *
+ * Source precedence:
+ * - Cantabaco, Poog, Mansorela: CRCC Cebu Mini Guidebook (Sep 2026) is authoritative
+ *   for route numbering, grades, quickdraw counts, pitches, logistics, and safety info.
+ * - Danao, Dreamland Boulders, and enrichment fields: curated public documentation +
+ *   optional build-time official theCrag API sync (`scripts/sync-thecrag.ts`).
+ */
+
+export type GradeSystem = 'FR' | 'YDS' | 'UIAA' | 'AUS';
+
+export type ClimbingDiscipline = 'sport' | 'multipitch' | 'bouldering' | 'trad' | 'dws';
+
+export type WallStyle = 'slab' | 'vertical' | 'overhang' | 'roof' | 'dihedral' | 'boulder';
+
+export type RockType = 'limestone' | 'basalt' | 'mixed';
+
+export type AspectDirection =
+  | 'N'
+  | 'NE'
+  | 'E'
+  | 'SE'
+  | 'S'
+  | 'SW'
+  | 'W'
+  | 'NW'
+  | 'S/SE'
+  | 'W/NW'
+  | 'Various';
+
+export type MonthNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
+
+export type DataCompleteness = 'full-guidebook' | 'overview-plus-sync-ready';
+
+export type DataSourceTag =
+  | 'crcc-2026'
+  | 'danao-climbing'
+  | 'gritgravity'
+  | 'public-curated'
+  | 'thecrag-api';
+
+export type RouteStatus = 'established' | 'open-project' | 'unconfirmed-grade';
+
+export type TickStyle = 'onsight' | 'flash' | 'redpoint' | 'pinkpoint' | 'toprope' | 'project';
+
+export interface GeoCoordinates {
+  lat: number;
+  lng: number;
+  precision: 'crag' | 'barangay-approx' | 'parking';
+  googleMapsQuery: string;
+}
+
+export interface CragAccessInfo {
+  fromCebuCity: string;
+  fromAirport?: string;
+  parking?: string;
+  approachTimeMinutes?: number;
+  approachNotes?: string;
+  accessFeeNotes?: string;
+  accessAdvisory?: string;
+  coordinationRequired: boolean;
+  coordinationContact?: string;
+}
+
+export interface RoutePitch {
+  pitchLabel: string; // e.g., "P1", "P2", "P2-A", "P2-B", "P3A", "P3B"
+  pitchName?: string; // e.g., "Mackie's Gift", "Ninja Cool", "Haba Q"
+  quickdraws: number | null; // null if unknown or Project
+  hasAnchor: boolean;
+  quickdrawsDisplay: string; // exact guidebook notation, e.g., "12+anchor", "15", "Project"
+  gradeFr: string; // e.g., "6a+", "7b", "Open", "-"
+  gradeSortIndex: number | null; // maps to grade-conversion.json sort index; null for Open/-
+}
+
+export interface Route {
+  id: string; // stable kebab-case ID, e.g., "cantabaco-area-5-jack-sparrow"
+  cragId: string;
+  sectorId: string;
+  topoNumber: number; // 1-based number matching sector topo diagram
+  name: string;
+  alternateNames?: string[];
+  discipline: ClimbingDiscipline;
+  isMultiPitch: boolean;
+  pitchCount: number;
+  /** Primary display grade in French scale (for single-pitch or crux pitch of multi-pitch) */
+  gradeFr: string;
+  /** Canonical numeric rank for sorting/filtering; null if Open project */
+  gradeSortIndex: number | null;
+  status: RouteStatus;
+  /** Quickdraw count excluding anchor (single-pitch or max single pitch for multi-pitch) */
+  quickdraws: number | null;
+  quickdrawsDisplay: string; // exact guidebook string, e.g., "10+anchor", "-", "P1: 15, P2: 10, P3: 11"
+  pitches?: RoutePitch[];
+  lengthMeters?: number | null;
+  styles?: WallStyle[];
+  sharedStartWith?: number[]; // topoNumber(s) in same sector
+  extensionOf?: number; // topoNumber of base route in same sector
+  hasAlternateStart?: boolean;
+  notes?: string;
+  description?: string; // optional enrichment from theCrag API
+  firstAscent?: string; // optional enrichment from theCrag API
+  theCragRouteId?: string;
+  sources: DataSourceTag[];
+}
+
+export interface TopoLineAnchor {
+  topoNumber: number;
+  /** Normalized 0..100 coordinates on sector SVG canvas */
+  startX: number;
+  startY: number;
+  endX: number;
+  endY: number;
+  /** Optional intermediate control points for curving/traversing lines */
+  waypoints?: Array<[number, number]>;
+  panel?: 'main' | 'left' | 'lower' | 'upper';
+  continuesUp?: boolean;
+  labelAnchor?: boolean;
+}
+
+export interface Sector {
+  id: string;
+  cragId: string;
+  name: string;
+  subtitle?: string; // e.g., "Cotton Tree Wall", "Multi-pitch"
+  order: number;
+  isMultiPitch: boolean;
+  topoDirection: 'left-to-right' | 'right-to-left';
+  topoPanels?: Array<'main' | 'left' | 'lower' | 'upper'>;
+  guidebookPage?: number;
+  approachNotes?: string;
+  aspect?: AspectDirection;
+  shadeWindow?: string;
+  summary?: string;
+  estimatedRouteCount?: number; // used when full route list is not yet bundled (e.g., Danao)
+  routes: Route[];
+}
+
+export interface Crag {
+  id: string;
+  name: string;
+  alternateNames?: string[];
+  municipality: string;
+  barangay: string;
+  region: 'Metro Cebu' | 'West Cebu' | 'North Cebu' | 'Central Highlands' | 'South Cebu';
+  rockType: RockType;
+  disciplines: ClimbingDiscipline[];
+  styles: WallStyle[];
+  beginnerFriendly: boolean;
+  aspect: AspectDirection;
+  bestMonths: MonthNumber[];
+  seasonalityNotes: string;
+  hardwareNotes: string;
+  approachSummary: string;
+  estimatedTotalRoutes: number;
+  gradeRangeFr: {
+    min: string;
+    max: string;
+  };
+  coordinates: GeoCoordinates;
+  /** Normalized 0..100 position on SugboCrags offline SVG Cebu map */
+  mapPin: {
+    x: number;
+    y: number;
+  };
+  dataCompleteness: DataCompleteness;
+  summary: string;
+  access: CragAccessInfo;
+  externalLinks: {
+    theCragUrl?: string;
+    theCragNodeId?: string;
+    officialSiteUrl?: string;
+    instagramHandle?: string;
+  };
+  sources: DataSourceTag[];
+  sectors: Sector[];
+}
+
+export interface GradeConversionRow {
+  sortIndex: number;
+  fr: string;
+  yds: string;
+  uiaa: string;
+  aus: string;
+  sax?: string;
+  cis?: string;
+  sca?: string;
+  bra?: string;
+  uk?: string;
+  band: 'beginner' | 'intermediate' | 'advanced' | 'elite';
+}
+
+export interface EmergencyContact {
+  id: string;
+  label: string;
+  role: string;
+  phone: string | null;
+  shift?: string;
+  areaScope: string[];
+  category: 'medical' | 'barangay' | 'ambulance' | 'community-lead';
+  notes?: string;
+}
+
+export interface NotablePlace {
+  id: string;
+  name: string;
+  category: 'coffee-food' | 'accommodation' | 'market-plaza' | 'atm' | 'indoor-gym';
+  cragIds: string[];
+  locationSummary: string;
+  description: string;
+  googleMapsQuery: string;
+  websiteUrl?: string;
+}
+
+export interface DonationChannel {
+  provider: string;
+  accountIdentifier: string;
+  label: string;
+}
+
+export interface CommunityGuideData {
+  guidebookAttribution: {
+    title: string;
+    edition: string;
+    author: string;
+    organization: string;
+    tagline: string;
+    website: string;
+    email: string;
+    instagram: string[];
+  };
+  emergencyContacts: EmergencyContact[];
+  safetyFirst: {
+    headline: string;
+    paragraphs: string[];
+    closing: string;
+  };
+  cragEthics: {
+    headline: string;
+    principles: string[];
+    closing: string;
+  };
+  topAnchorSetup: {
+    summary: string;
+    setupTypes: Array<{
+      name: string;
+      description: string;
+    }>;
+    guidance: string[];
+    badBoltReport: {
+      label: string;
+      url: string;
+      fallbackContactId: string;
+    };
+  };
+  airportTransport: {
+    summary: string;
+    fareRangePhp: string;
+    notes: string;
+  };
+  notablePlaces: NotablePlace[];
+  dedication: {
+    word: string;
+    scriptNote: string;
+    paragraphs: string[];
+    signOff: string;
+  };
+  donations: {
+    summary: string;
+    purpose: string;
+    channels: DonationChannel[];
+    closingLines: string[];
+  };
+}
+
+/** Local-only user ascent / tick entry stored in IndexedDB / localStorage */
+export interface TickEntry {
+  id: string; // UUID
+  routeId: string;
+  pitchLabel?: string; // optional for multi-pitch individual pitch ticks
+  style: TickStyle;
+  dateIso: string; // YYYY-MM-DD
+  stars?: 1 | 2 | 3 | 4 | 5;
+  perceivedGradeFr?: string;
+  betaNotes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TickExportPayload {
+  schemaVersion: 1;
+  app: 'SugboCrags';
+  exportedAt: string;
+  preferredGradeSystem: GradeSystem;
+  ticks: TickEntry[];
+}
