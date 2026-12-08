@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../../theme/ThemeProvider';
 import { primitives, typography } from '../../theme/tokens';
+import { shape } from '../../theme/shape';
 
 /** Toggle chip in the instrument-label style. 40pt tall plus hit slop for a 48pt target. */
 export function Chip({
@@ -68,8 +69,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     borderWidth: 1,
-    borderRadius: primitives.radius.instrument,
+    ...shape.control,
     paddingHorizontal: primitives.spacing.md,
   },
-  swatch: { width: 8, height: 8, borderRadius: 1 },
+  swatch: { width: 8, height: 8, ...shape.hairline },
 });

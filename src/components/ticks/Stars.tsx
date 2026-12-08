@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Star } from 'lucide-react-native';
 import { useTheme } from '../../theme/ThemeProvider';
-import { primitives } from '../../theme/tokens';
+import { shape } from '../../theme/shape';
 
 const FIVE = [1, 2, 3, 4, 5] as const;
 export type StarValue = (typeof FIVE)[number];
@@ -63,6 +63,6 @@ const styles = StyleSheet.create({
     height: 48,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: primitives.radius.instrument,
+    ...shape.control,
   },
 });

@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../../theme/ThemeProvider';
 import { primitives, typography } from '../../theme/tokens';
+import { shape } from '../../theme/shape';
 import { formatGrade, gradeBand } from '../../lib/grades';
 
 /** Mono grade in a band-colour outline. The grade text is always shown. */
@@ -30,7 +31,7 @@ export function GradeBadge({ gradeFr, large = false }: { gradeFr: string; large?
 const styles = StyleSheet.create({
   badge: {
     borderWidth: 1,
-    borderRadius: primitives.radius.instrument,
+    ...shape.tag,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 4,

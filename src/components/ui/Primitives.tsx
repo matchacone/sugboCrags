@@ -12,7 +12,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WifiOff } from 'lucide-react-native';
 import { useTheme } from '../../theme/ThemeProvider';
 import { primitives, typography } from '../../theme/tokens';
-import { TAB_BAR_HEIGHT } from '../../theme/layout';
+import { tabBarSpace } from '../../theme/layout';
+import { concentric, radius, shape } from '../../theme/shape';
+import { GlassSurface } from './Glass';
 
 /**
  * Full-width 52pt safety-orange primary CTA (single orange focal point per screen).
@@ -61,7 +63,7 @@ export function PrimaryButton({
 }
 
 /**
- * Secondary outline "instrument label" action (1px border, 3px radius, micro caps).
+ * Secondary outline "instrument label" action (1px border, control radius, micro caps).
  */
 export function InstrumentButton({
   label,
@@ -175,7 +177,7 @@ export function SpecStrip({
 }
 
 /**
- * Global Undo toast rendered above the 4-tab bottom bar.
+ * Global Undo toast: a glass card floating above the tab bar.
  */
 export function UndoToast() {
   const { tokens, toast, dismissToast } = useTheme();
@@ -197,18 +199,10 @@ export function UndoToast() {
   return (
     <View
       pointerEvents="box-none"
-      style={[styles.toastWrapper, { bottom: insets.bottom + TAB_BAR_HEIGHT + primitives.spacing.md }]}
+      style={[styles.toastWrapper, { bottom: tabBarSpace(insets.bottom) + primitives.spacing.md }]}
       accessibilityLiveRegion="polite"
     >
-      <View
-        style={[
-          styles.toastCard,
-          {
-            backgroundColor: tokens.bg.surfaceRaised,
-            borderColor: tokens.border.strong,
-          },
-        ]}
-      >
+      <GlassSurface style={styles.toastCard}>
         <Text
           style={[typography.routeTitle, styles.toastMessage, { color: tokens.text.primary }]}
           numberOfLines={2}
@@ -227,7 +221,7 @@ export function UndoToast() {
             </Text>
           </Pressable>
         ) : null}
-      </View>
+      </GlassSurface>
     </View>
   );
 }
@@ -235,7 +229,7 @@ export function UndoToast() {
 const styles = StyleSheet.create({
   primaryButton: {
     height: 52,
-    borderRadius: primitives.radius.sm,
+    ...shape.control,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: primitives.spacing.lg,
@@ -252,7 +246,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderRadius: primitives.radius.instrument,
+    ...shape.control,
   },
   instrumentStandard: {
     minHeight: 48,
@@ -270,7 +264,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'flex-start',
     borderWidth: 1,
-    borderRadius: primitives.radius.instrument,
+    ...shape.tag,
     paddingHorizontal: 8,
     paddingVertical: 4,
     gap: 6,
@@ -292,9 +286,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderWidth: 1,
-    borderRadius: primitives.radius.sm,
-    paddingHorizontal: primitives.spacing.lg,
+    ...shape.card,
+    paddingLeft: primitives.spacing.lg,
+    paddingRight: primitives.spacing.sm,
     paddingVertical: 14,
     gap: primitives.spacing.md,
   },
@@ -306,7 +300,7 @@ const styles = StyleSheet.create({
     minHeight: 36,
     minWidth: 48,
     paddingHorizontal: primitives.spacing.sm,
-    borderRadius: primitives.radius.instrument,
+    ...concentric(radius.card, primitives.spacing.sm),
     alignItems: 'center',
     justifyContent: 'center',
   },

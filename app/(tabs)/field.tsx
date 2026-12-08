@@ -15,7 +15,10 @@ import { COMMUNITY, GYMS } from "../../src/data";
 import type { DonationChannel, NotablePlace } from "../../src/data/schema";
 import { useTheme } from "../../src/theme/ThemeProvider";
 import { primitives, typography } from "../../src/theme/tokens";
+import { tabBarSpace } from "../../src/theme/layout";
+import { shape } from "../../src/theme/shape";
 import { OfflinePill } from "../../src/components/ui/Primitives";
+import { GlassSurface } from "../../src/components/ui/Glass";
 import { Chip } from "../../src/components/routes/Chip";
 import { EmergencyContacts } from "../../src/components/field/EmergencyContacts";
 import { GradeConverter } from "../../src/components/field/GradeConverter";
@@ -50,7 +53,7 @@ const JUMPS = [
 ] as const;
 type JumpId = (typeof JUMPS)[number]["id"];
 /** Height of the pinned chip row, so a jump lands just under it. */
-const JUMP_BAR_HEIGHT = 64;
+const JUMP_BAR_HEIGHT = 66;
 
 export default function FieldScreen() {
   const { tokens, showToast } = useTheme();
@@ -103,10 +106,11 @@ export default function FieldScreen() {
       <ScrollView
         ref={scrollRef}
         stickyHeaderIndices={[1]}
-        contentContainerStyle={[
-          styles.content,
-          { paddingTop: primitives.spacing.lg },
-        ]}
+        contentContainerStyle={{
+          paddingTop: primitives.spacing.lg,
+          paddingBottom: tabBarSpace(insets.bottom) + primitives.spacing.xxl,
+        }}
+        scrollIndicatorInsets={{ bottom: tabBarSpace(insets.bottom) }}
       >
         <View style={styles.pad}>
           <OfflinePill />
@@ -121,15 +125,8 @@ export default function FieldScreen() {
           </Text>
         </View>
 
-        <View
-          style={[
-            styles.jumpBar,
-            {
-              backgroundColor: tokens.bg.canvas,
-              borderBottomColor: tokens.border.hairline,
-            },
-          ]}
-        >
+        {/* Sticky glass: sections scroll under the jump chips. */}
+        <GlassSurface edge="both" style={styles.jumpBar}>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -146,7 +143,7 @@ export default function FieldScreen() {
               />
             ))}
           </ScrollView>
-        </View>
+        </GlassSurface>
 
         <Section
           title="Emergency"
@@ -407,11 +404,10 @@ export default function FieldScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { paddingBottom: primitives.spacing.xxl * 2 },
   pad: { paddingHorizontal: primitives.spacing.lg },
   flex: { flex: 1, gap: 2 },
   title: { marginTop: primitives.spacing.lg, paddingTop: 4 },
-  jumpBar: { marginTop: primitives.spacing.sm, borderBottomWidth: 1 },
+  jumpBar: { marginTop: primitives.spacing.sm },
   jumpRow: {
     gap: primitives.spacing.sm,
     paddingHorizontal: primitives.spacing.lg,
@@ -430,7 +426,7 @@ const styles = StyleSheet.create({
     minHeight: 40,
     justifyContent: "center",
     borderWidth: 1,
-    borderRadius: primitives.radius.instrument,
+    ...shape.control,
     paddingHorizontal: primitives.spacing.md,
   },
   ethic: {

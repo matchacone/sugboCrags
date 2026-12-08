@@ -4,6 +4,7 @@ import * as Linking from 'expo-linking';
 import { ChevronDown, ChevronUp, ExternalLink } from 'lucide-react-native';
 import { useTheme } from '../../theme/ThemeProvider';
 import { primitives, typography } from '../../theme/tokens';
+import { shape } from '../../theme/shape';
 
 /** Open a tel:, mailto: or https: link in the system handler. Returns false if nothing could open it. */
 export async function openLink(url: string): Promise<boolean> {
@@ -135,7 +136,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     borderWidth: 1,
-    borderRadius: primitives.radius.instrument,
+    ...shape.control,
     paddingHorizontal: primitives.spacing.md,
   },
 });

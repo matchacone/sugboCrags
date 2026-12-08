@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { Gym, GymStatus } from '../../data/schema';
 import { useTheme } from '../../theme/ThemeProvider';
 import { primitives, typography, type ThemeTokens } from '../../theme/tokens';
+import { shape } from '../../theme/shape';
 import { LinkChip, instagramUrl, mapsUrl } from './parts';
 
 export const GYM_STATUS_LABEL: Record<GymStatus, string> = {
@@ -71,7 +72,7 @@ const styles = StyleSheet.create({
   },
   head: { flexDirection: 'row', alignItems: 'center', gap: primitives.spacing.md },
   name: { flex: 1 },
-  badge: { borderWidth: 1, borderRadius: primitives.radius.instrument, paddingHorizontal: 6, paddingVertical: 3 },
+  badge: { borderWidth: 1, ...shape.tag, paddingHorizontal: 6, paddingVertical: 3 },
   small: { fontSize: 12, lineHeight: 17 },
   links: { flexDirection: 'row', flexWrap: 'wrap', gap: primitives.spacing.sm, rowGap: primitives.spacing.md, marginTop: 4 },
   sources: {

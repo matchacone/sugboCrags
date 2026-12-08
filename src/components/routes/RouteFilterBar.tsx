@@ -5,13 +5,14 @@ import type { RouteFilter } from '../../lib/filters';
 import { GRADE_BANDS } from '../../lib/grades';
 import { useTheme } from '../../theme/ThemeProvider';
 import { fonts, primitives, typography } from '../../theme/tokens';
+import { concentric, radius, shape } from '../../theme/shape';
 import { InstrumentButton } from '../ui/Primitives';
 import { Chip } from './Chip';
 import { RouteFilterSheet } from './RouteFilterSheet';
 import { EMPTY_FILTER, activeFilterCount, isFilterEmpty, toggleIn } from './filterState';
 
 /**
- * Pinned above the route list: search, grade bands, match count and Reset.
+ * Sits in the glass bar pinned over the route list: search, grade bands, match count and Reset.
  * The rest of the filters open in RouteFilterSheet.
  */
 export function RouteFilterBar({
@@ -127,11 +128,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: primitives.spacing.sm,
     borderWidth: 1,
-    borderRadius: primitives.radius.instrument,
+    ...shape.control,
     paddingLeft: primitives.spacing.md,
   },
   input: { flex: 1, height: 48, fontFamily: fonts.regular, fontSize: 15, padding: 0 },
-  clear: { width: 46, height: 46, alignItems: 'center', justifyContent: 'center' },
+  // Inside the 1px border of the search field.
+  clear: { width: 46, height: 46, alignItems: 'center', justifyContent: 'center', ...concentric(radius.control, 1) },
   chipRow: { gap: primitives.spacing.sm, paddingHorizontal: primitives.spacing.lg, paddingVertical: 4 },
   countRow: {
     minHeight: 40,

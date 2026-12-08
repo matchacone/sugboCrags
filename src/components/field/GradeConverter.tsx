@@ -4,6 +4,7 @@ import { GRADE_CHART } from '../../data';
 import { GRADE_SYSTEMS, gradeBand } from '../../lib/grades';
 import { useTheme } from '../../theme/ThemeProvider';
 import { primitives, typography, type ThemeName } from '../../theme/tokens';
+import { shape } from '../../theme/shape';
 import { Chip } from '../routes/Chip';
 
 const THEMES: { name: ThemeName; label: string }[] = [
@@ -100,7 +101,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     marginHorizontal: primitives.spacing.lg,
     borderWidth: 1,
-    borderRadius: primitives.radius.instrument,
+    ...shape.control,
   },
   cell: { flex: 1, alignItems: 'center', gap: 6, paddingVertical: primitives.spacing.md, paddingHorizontal: 4 },
   value: { fontSize: 18, lineHeight: 24 },

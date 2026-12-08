@@ -5,6 +5,7 @@ import { CRAGS } from '../../data';
 import type { EmergencyContact } from '../../data/schema';
 import { useTheme } from '../../theme/ThemeProvider';
 import { primitives, typography } from '../../theme/tokens';
+import { shape } from '../../theme/shape';
 import { openLink } from './parts';
 
 /** "+639659331876" -> "+63 965 933 1876". Other shapes pass through. */
@@ -136,7 +137,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     marginTop: primitives.spacing.sm,
     borderWidth: 1,
-    borderRadius: primitives.radius.instrument,
+    ...shape.tag,
     paddingHorizontal: 6,
     paddingVertical: 3,
   },

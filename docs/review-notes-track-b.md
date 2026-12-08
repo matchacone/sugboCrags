@@ -30,3 +30,24 @@ From a review run on 2026-12-09 on the Android emulator (Pixel 8), in both dark 
 - `src/components/ui/Primitives.tsx`: the toast's bottom offset now uses the safe-area inset plus the tab bar height (it was a fixed 84).
 - `app/(tabs)/_layout.tsx`: tab labels went from 10px to 11px.
 - `src/theme/ThemeProvider.tsx`: theme and grade system now persist across restarts (`src/theme/persist.ts`, expo-sqlite kv-store).
+
+## Glass and corners pass (Track A, 2026-12-09)
+
+Liquid Glass on floating chrome and continuous corners. Rules are in `docs/design-system.md`, section 5. `src/theme/tokens.ts`, `app/(tabs)/index.tsx` and `PosterHeader.tsx` are untouched.
+
+Edits in shared or Track B files:
+
+- `app/(tabs)/_layout.tsx`: the tab bar is now a floating glass pill (`position: 'absolute'`, `tabBarBackground`). Same tabs, icons and labels.
+- `app/_layout.tsx`: `sheetCornerRadius` 12 → 28.
+- `src/components/ui/Primitives.tsx`: buttons use the 12 control radius, the offline pill 6; the toast is a glass card and sits above the floating tab bar.
+- `src/components/ui/SheetHeader.tsx`: now glass and absolutely positioned. Pad sheet scroll content by `SHEET_HEADER_HEIGHT`.
+- `src/theme/layout.ts`: adds `TAB_BAR_MARGIN`, `tabBarBottom()`, `tabBarSpace()`.
+- `src/theme/ThemeProvider.tsx`: not touched.
+- New: `src/theme/shape.ts`, `src/theme/glass.ts`, `src/components/ui/Glass.tsx`. New deps: `expo-glass-effect`, `expo-blur`.
+
+What you need to do:
+
+1. **Crags tab bottom padding.** Screens now run under the tab bar. In `app/(tabs)/index.tsx`, set the scroll content's `paddingBottom` to `tabBarSpace(insets.bottom) + spacing`. Same for any new tab screen.
+2. **New rounded things** use `shape.*` from `src/theme/shape.ts`, not `primitives.radius.instrument`.
+3. **No glass on content.** `GlassSurface` is for floating chrome only.
+

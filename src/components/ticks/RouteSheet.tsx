@@ -10,7 +10,7 @@ import { useAppState } from '../../state/AppState';
 import { useTheme } from '../../theme/ThemeProvider';
 import { primitives, typography } from '../../theme/tokens';
 import { InstrumentButton, PrimaryButton } from '../ui/Primitives';
-import { SheetHeader } from '../ui/SheetHeader';
+import { SHEET_HEADER_HEIGHT, SheetHeader } from '../ui/SheetHeader';
 import { GradeBadge } from '../routes/GradeBadge';
 import { StarRow } from './Stars';
 import { TickRow } from './TickRow';
@@ -93,7 +93,11 @@ export function RouteSheet({
         label={[crag?.name, sector?.name, `No. ${route.topoNumber}`].filter(Boolean).join(' · ')}
         onClose={onClose}
       />
-      <ScrollView nestedScrollEnabled contentContainerStyle={styles.content}>
+      <ScrollView
+        nestedScrollEnabled
+        contentContainerStyle={styles.content}
+        scrollIndicatorInsets={{ top: SHEET_HEADER_HEIGHT }}
+      >
         <View style={styles.pad}>
           <Text style={[typography.sectionHeader, styles.name, { color: tokens.text.primary }]}>{route.name}</Text>
           <View style={styles.gradeRow}>
@@ -203,8 +207,9 @@ export function RouteSheet({
 
 const styles = StyleSheet.create({
   sheet: { flex: 1 },
-  missing: { padding: primitives.spacing.xl },
-  content: { paddingTop: primitives.spacing.xs, paddingBottom: primitives.spacing.xl },
+  missing: { padding: primitives.spacing.xl, paddingTop: SHEET_HEADER_HEIGHT + primitives.spacing.xl },
+  // The glass header floats over the top of the scroll area.
+  content: { paddingTop: SHEET_HEADER_HEIGHT + primitives.spacing.xs, paddingBottom: primitives.spacing.xl },
   pad: { paddingHorizontal: primitives.spacing.lg },
   name: { paddingTop: 2 },
   gradeRow: { flexDirection: 'row', alignItems: 'center', gap: primitives.spacing.md, marginTop: primitives.spacing.md },

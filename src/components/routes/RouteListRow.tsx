@@ -4,6 +4,7 @@ import { Check, Circle } from 'lucide-react-native';
 import type { Route } from '../../data/schema';
 import { useTheme } from '../../theme/ThemeProvider';
 import { primitives, typography } from '../../theme/tokens';
+import { shape } from '../../theme/shape';
 import { GradeBadge } from './GradeBadge';
 
 export const ROUTE_ROW_HEIGHT = 60;
@@ -82,7 +83,7 @@ const styles = StyleSheet.create({
   meta: { fontSize: 11, lineHeight: 14 },
   rope: {
     borderWidth: 1,
-    borderRadius: primitives.radius.instrument,
+    ...shape.tag,
     paddingHorizontal: 6,
     paddingVertical: 3,
   },

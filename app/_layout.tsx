@@ -21,6 +21,7 @@ import { AppStateProvider } from '../src/state/AppState';
 import { DB_NAME, migrateDbIfNeeded } from '../src/lib/tick-db';
 import { FullWindowOverlay } from 'react-native-screens';
 import { UndoToast } from '../src/components/ui/Primitives';
+import { radius } from '../src/theme/shape';
 
 void SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -33,7 +34,7 @@ function RootNavigator() {
     presentation: 'formSheet' as const,
     sheetAllowedDetents: [detent],
     sheetGrabberVisible: true,
-    sheetCornerRadius: 12,
+    sheetCornerRadius: radius.sheet,
     contentStyle: { backgroundColor: tokens.bg.surface },
   });
 

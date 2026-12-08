@@ -1,10 +1,16 @@
 import React from 'react';
+import { StyleSheet } from 'react-native';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BookCheck, Compass, Mountain, Search } from 'lucide-react-native';
 import { useTheme } from '../../src/theme/ThemeProvider';
 import { fonts } from '../../src/theme/tokens';
-import { TAB_BAR_HEIGHT } from '../../src/theme/layout';
+import { TAB_BAR_HEIGHT, TAB_BAR_MARGIN, tabBarBottom } from '../../src/theme/layout';
+import { shape } from '../../src/theme/shape';
+import { GlassSurface } from '../../src/components/ui/Glass';
+
+/** Glass pill behind the tab items. */
+const renderTabBarBackground = () => <GlassSurface style={[StyleSheet.absoluteFill, shape.pill]} />;
 
 export default function TabsLayout() {
   const { tokens } = useTheme();
@@ -16,14 +22,21 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: tokens.accent.primary,
         tabBarInactiveTintColor: tokens.text.secondary,
+        // Floating glass pill: screens run under it and pad their own scroll content (tabBarSpace).
+        tabBarBackground: renderTabBarBackground,
         tabBarStyle: {
-          backgroundColor: tokens.bg.canvas,
-          borderTopWidth: 1,
-          borderTopColor: tokens.border.hairline,
-          height: TAB_BAR_HEIGHT + insets.bottom,
-          paddingTop: 6,
-          paddingBottom: Math.max(insets.bottom, 8),
+          position: 'absolute',
+          start: TAB_BAR_MARGIN,
+          end: TAB_BAR_MARGIN,
+          bottom: tabBarBottom(insets.bottom),
+          height: TAB_BAR_HEIGHT,
+          paddingTop: 2,
+          paddingBottom: 12,
+          paddingHorizontal: 4,
+          borderTopWidth: 0,
+          backgroundColor: 'transparent',
           elevation: 0,
+          ...shape.pill,
         },
         tabBarLabelStyle: {
           fontFamily: fonts.semiBold,

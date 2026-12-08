@@ -9,6 +9,7 @@ import { formatGrade } from '../../src/lib/grades';
 import { computeGradePyramid, computeProgress, todayIso } from '../../src/lib/ticks';
 import { useAppState } from '../../src/state/AppState';
 import { useTheme } from '../../src/theme/ThemeProvider';
+import { tabBarSpace } from '../../src/theme/layout';
 import { primitives, typography } from '../../src/theme/tokens';
 import { InstrumentButton, OfflinePill } from '../../src/components/ui/Primitives';
 import { GradePyramid } from '../../src/components/ticks/GradePyramid';
@@ -144,7 +145,8 @@ export default function LogbookScreen() {
         data={items}
         keyExtractor={keyExtractor}
         renderItem={renderItem}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, { paddingBottom: tabBarSpace(insets.bottom) + primitives.spacing.xl }]}
+        scrollIndicatorInsets={{ bottom: tabBarSpace(insets.bottom) }}
         ListHeaderComponent={
           <View style={styles.pad}>
             <OfflinePill />
@@ -221,7 +223,8 @@ export default function LogbookScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { paddingTop: primitives.spacing.lg, paddingBottom: primitives.spacing.xxl },
+  // Bottom padding is set inline: the list runs under the floating tab bar.
+  content: { paddingTop: primitives.spacing.lg },
   pad: { paddingHorizontal: primitives.spacing.lg },
   title: { marginTop: primitives.spacing.lg, paddingTop: 4 },
   totals: { marginTop: primitives.spacing.sm, marginBottom: primitives.spacing.sm, letterSpacing: 0.4 },

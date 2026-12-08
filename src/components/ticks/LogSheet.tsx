@@ -11,7 +11,8 @@ import { useAppState } from '../../state/AppState';
 import { useTheme } from '../../theme/ThemeProvider';
 import { fonts, primitives, typography } from '../../theme/tokens';
 import { InstrumentButton, PrimaryButton } from '../ui/Primitives';
-import { SheetHeader } from '../ui/SheetHeader';
+import { SHEET_HEADER_HEIGHT, SheetHeader } from '../ui/SheetHeader';
+import { concentric, radius, shape } from '../../theme/shape';
 import { Chip } from '../routes/Chip';
 import { GradeBadge } from '../routes/GradeBadge';
 import { formatDate, shiftIso } from './dates';
@@ -161,6 +162,7 @@ export function LogSheet({
         ref={scrollRef}
         nestedScrollEnabled
         keyboardShouldPersistTaps="handled"
+        scrollIndicatorInsets={{ top: SHEET_HEADER_HEIGHT }}
         contentContainerStyle={[styles.content, { paddingBottom: primitives.spacing.xl + keyboardHeight }]}
       >
         <View style={styles.titleRow}>
@@ -333,8 +335,9 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 
 const styles = StyleSheet.create({
   sheet: { flex: 1 },
-  missing: { padding: primitives.spacing.xl },
-  content: { padding: primitives.spacing.lg, paddingTop: primitives.spacing.xs },
+  missing: { padding: primitives.spacing.xl, paddingTop: SHEET_HEADER_HEIGHT + primitives.spacing.xl },
+  // The glass header floats over the top of the scroll area.
+  content: { padding: primitives.spacing.lg, paddingTop: SHEET_HEADER_HEIGHT + primitives.spacing.xs },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: primitives.spacing.md },
   name: { flex: 1, paddingTop: 2 },
   field: { marginTop: primitives.spacing.xl, gap: primitives.spacing.sm },
@@ -344,14 +347,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderRadius: primitives.radius.instrument,
+    ...shape.control,
   },
-  dateButton: { width: 56, height: 46, alignItems: 'center', justifyContent: 'center' },
+  // Inside the 1px border of the date row.
+  dateButton: { width: 56, height: 46, alignItems: 'center', justifyContent: 'center', ...concentric(radius.control, 1) },
   dateText: { flex: 1, textAlign: 'center' },
   dim: { opacity: 0.3 },
   bleed: { marginHorizontal: -primitives.spacing.lg },
   gradeScroll: { gap: primitives.spacing.sm, paddingHorizontal: primitives.spacing.lg, paddingVertical: 4 },
-  notesBox: { borderWidth: 1, borderRadius: primitives.radius.instrument },
+  notesBox: { borderWidth: 1, ...shape.control },
   notes: {
     minHeight: 88,
     padding: primitives.spacing.md,

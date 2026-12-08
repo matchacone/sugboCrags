@@ -7,6 +7,8 @@ import { useTheme } from '../../theme/ThemeProvider';
 import { primitives, typography } from '../../theme/tokens';
 import { InstrumentButton, PrimaryButton } from '../ui/Primitives';
 import { SheetHeader } from '../ui/SheetHeader';
+import { GlassSurface } from '../ui/Glass';
+import { shape } from '../../theme/shape';
 import { Chip } from './Chip';
 import { toggleIn } from './filterState';
 
@@ -67,12 +69,11 @@ export function RouteFilterSheet({
           accessibilityLabel="Close filters"
           style={[styles.scrim, { backgroundColor: tokens.bg.scrimTop }]}
         />
-        <View
-          testID="filters-sheet"
-          style={[styles.sheet, { backgroundColor: tokens.bg.surface, borderTopColor: tokens.border.strong }]}
-        >
+        {/* The whole sheet is one sheet of glass over the list, so its header stays plain. */}
+        <GlassSurface testID="filters-sheet" edge="top" thick style={styles.sheet}>
           <SheetHeader
             showHandle
+            glass={false}
             label={activeCount ? `Filters · ${activeCount}` : 'Filters'}
             onClose={onClose}
             closeLabel="Close filters"
@@ -161,7 +162,7 @@ export function RouteFilterSheet({
               onPress={onClose}
             />
           </View>
-        </View>
+        </GlassSurface>
       </View>
     </Modal>
   );
@@ -178,9 +179,10 @@ function Group({ label, children }: { label: string; children: React.ReactNode }
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1 },
-  scrim: { flex: 1 },
-  sheet: { maxHeight: '62%', borderTopWidth: 1 },
+  root: { flex: 1, justifyContent: 'flex-end' },
+  // Runs behind the sheet too, so the glass and its rounded corners sit on the dimmed list.
+  scrim: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
+  sheet: { maxHeight: '62%', ...shape.sheetTop },
   panel: {
     gap: primitives.spacing.lg,
     paddingHorizontal: primitives.spacing.lg,
