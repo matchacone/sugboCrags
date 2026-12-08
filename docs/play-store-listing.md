@@ -8,7 +8,6 @@ Package: `com.sugbocrags.app` · Build: `eas build -p android --profile producti
 - [ ] **Written permission from CRCC** to publish the Cebu Mini Guidebook 2026 route data (Play asks about content rights)
 - [ ] Support email set in `docs/privacy-policy.md` and Play Console
 - [ ] Privacy policy hosted at a public URL (e.g. GitHub Pages for `docs/privacy-policy.md`)
-- [ ] Real app icon and feature graphic (current icons are Expo placeholders)
 - [ ] New personal developer accounts: closed test with 12+ testers for 14 days before production access
 
 ## Store listing
@@ -57,8 +56,8 @@ Route data from the CRCC Cebu Mini Guidebook 2026 (Cebu Rock Climbing Community)
 
 | Asset | Size | Status |
 |---|---|---|
-| App icon | 512×512 PNG, 32-bit | TODO |
-| Feature graphic | 1024×500 PNG/JPG | TODO |
+| App icon | 512×512 PNG, 32-bit | Done: `assets/store/play-icon-512.png` |
+| Feature graphic | 1024×500 PNG/JPG | Done: `assets/store/feature-graphic.png` |
 | Phone screenshots | 2–8, 9:16, min 1080px short side | TODO: Crags, Sector topo, Route sheet, Logbook, Field |
 
 ## Data safety

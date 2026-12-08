@@ -7,7 +7,6 @@ Bundle ID: `com.sugbocrags.app` · Build: `eas build -p ios --profile production
 - [ ] Apple Developer Program membership (US$99/year)
 - [ ] **Written permission from CRCC** to publish the Cebu Mini Guidebook 2026 route data (App Review may ask about third-party content rights)
 - [ ] Support URL and privacy policy URL live (e.g. GitHub Pages)
-- [ ] Real 1024×1024 icon, no transparency (current icon is an Expo placeholder)
 - [ ] TestFlight build tested on a real iPhone in airplane mode
 
 ## App Store Connect
