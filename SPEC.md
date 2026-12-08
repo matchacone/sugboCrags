@@ -191,7 +191,7 @@ Every sector in Cantabaco (6), Poog (5), and Mansorela (1) gets a declarative ve
 
 ### 5.4 Local Ticklist & Backup Contract
 - Stored in `IndexedDB` (`sugbocrags-db`, store `ticks`, indexed by `routeId`, `style`, `dateIso`).
-- Supports logging multiple ascents per route (or per pitch on multi-pitch climbs like *Mahogany Station P2* or *No Place Like 'Haven' P1*).
+- Supports logging multiple ascents per route (or per pitch on multi-pitch climbs like *Kalipay P2* or *No Place Like 'Haven' P1*).
 - **Derived Analytics:**
   - Sector & crag progress (`Sent / Total established routes`, excluding Open projects unless sent).
   - Personal Grade Pyramid (horizontal matte bar chart grouped by user's selected grade scale, segmented by Onsight / Flash / Redpoint).
