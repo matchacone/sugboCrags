@@ -1,9 +1,10 @@
 # Technical Specification: SugboCrags
 
-**Version:** 1.0 (Draft for Review)  
+**Version:** 1.1 (Approved)  
 **Intent Source:** [docs/intent/sugbocrags.md](docs/intent/sugbocrags.md)  
 **Capability Map:** [CAPABILITY-MAP.md](CAPABILITY-MAP.md)  
 **Design System:** [docs/design-system.md](docs/design-system.md)  
+**Deployment Target:** Vercel (static SPA + PWA)
 
 ---
 
@@ -24,13 +25,12 @@ Before any implementation begins, please verify these assumptions (correct anyth
 
 Build **SugboCrags**, a free, non-commercial, offline-first digital climbing guidebook and personal logbook covering all documented outdoor climbing crags in Cebu, Philippines:
 
-- **Full Guidebook Coverage (148 route entries / 176 individual pitches & variants digitized from CRCC 2026):**
-  - **Cantabaco** (Toledo City) — 6 sectors (Areas 0–5, incl. Multi-pitch Areas 1–2), 89 route lines (106 pitches/variants), grades `4`–`8b+`.
-  - **Poog** (Toledo City) — 5 sectors (Cotton Tree Wall, Beginner's Wall, Candy Crush Wall, Captain's Wall, Meteor Wall), 39 routes, grades `5a`–`7b/+`.
-  - **Mansorela** (Sitio Mapa, Brgy. Tagbao) — Main Wall (right-to-left numbering), 20 route lines (31 pitches, incl. 8-pitch *Kalandrakas*), grades `6b+`–`8a+` + open projects.
-- **Island-Wide Cebu Coverage (Overview + Sync-Ready for Official theCrag API / Local Imports):**
-  - **Danao Crag** (Brgys. Togonon & Ibo, Danao City) — 100+ glue-in sport routes (`5b`–`8c`), 4 documented main sectors (Pocket Wall, Tookay Wall, Monkey Wall, Dihedral Wall), full transit directions from CRCC 2026, and advance-coordination advisory (`danaoclimbing.org`).
-  - **Dreamland Boulders** (Cebu Central Highlands) — Cebu's basalt bouldering escape in a mango orchard, overview + coordination info.
+- **Full Verified Dataset Coverage (250 route entries / 279 individual pitches & variants across 4 crags and 23 sectors):**
+  - **Cantabaco** (Toledo City) — 6 sectors (Areas 0–5, incl. Multi-pitch Areas 1–2), 89 route lines (106 pitches/variants), grades `4`–`8b+` *(CRCC 2026)*.
+  - **Poog** (Toledo City) — 5 sectors (Cotton Tree Wall, Beginner's Wall, Candy Crush Wall, Captain's Wall, Meteor Wall), 39 routes, grades `5a`–`7b/+` *(CRCC 2026)*.
+  - **Mansorela** (Sitio Mapa, Brgy. Tagbao) — Main Wall (right-to-left numbering), 20 route lines (31 pitches, incl. 8-pitch *Kalandrakas*), grades `6b+`–`8a+` + open projects *(CRCC 2026)*.
+  - **Danao Crag** (Brgys. Togonon & Ibo, Danao City) — 11 sectors (Lower/Upper Monkey Wall, Fury Road Wall, Lower/Upper Tookay, Pocket Wall, Tago Tower, Dihedral Wall, Cito's Garden, Sikwate Tower, Crystal Wall), 102 route lines (103 pitches, incl. 2-pitch *The King of Danao* and *Quixotic* `8c`), star ratings, lengths, 70m/80m rope warnings, descriptions, equippers & first ascents *(Danao Routes official sheet + CRCC 2026 transit + `danaoclimbing.org` access advisory)*.
+- **Editorial Visual Atmosphere:** 5 bespoke heavily-underexposed 35mm overcast wet-tropical-limestone editorial images (hero + 4 crag headers, optimized WebP ~80–120 KB each, precached offline) matching the Arc'teryx / Salomon / ROA / norda visual direction.
 
 ### Primary User Journeys
 1. **Trip Planning (Online / Desktop or Mobile):** Explore Cebu crags on the Cebu SVG map, check seasonality/aspect shade windows (Mar–Sep S/SE vs. Oct–Feb N vs. Nov–Mar Danao), filter routes across Cebu by target grade & quickdraw count, inspect transit/parking/guesthouses/coffee spots.
@@ -52,7 +52,7 @@ Build **SugboCrags**, a free, non-commercial, offline-first digital climbing gui
 | Local Persistence | **`idb`** (tiny IndexedDB wrapper) + `localStorage` for prefs | `^8.x` | Durable offline ticklist storage without 5 MB quota risks; easy JSON export/import |
 | Fonts | **`@fontsource-variable/inter`** + **`@fontsource/ibm-plex-mono`** | latest | 100% offline self-hosted grotesque sans + technical tabular monospace |
 | Testing | **Vitest** + **React Testing Library** + **Playwright** | latest | Fast unit/integration tests + real browser offline PWA verification |
-| Hosting | **Cloudflare Pages** / **Vercel** / **GitHub Pages** | Free tier | Pure static `dist/` output, zero server cost |
+| Hosting | **Vercel** (`vercel.json` SPA rewrites + SW headers) | Free tier | Instant global CDN, zero-config Vite deployment, clean `/crags/:id` SPA routes |
 
 ---
 
@@ -104,8 +104,10 @@ sugboCrags/
 ├── scripts/
 │   ├── validate-data.ts               # Schema, duplicate ID, & grade-index integrity checks
 │   └── sync-thecrag.ts                # Optional official theCrag API merge script (non-destructive)
+├── vercel.json                        # SPA rewrite rules + Service Worker no-cache headers
 ├── public/
 │   ├── manifest.webmanifest           # Generated/configured via vite-plugin-pwa
+│   ├── images/                        # 5 optimized overcast 35mm WebP hero/crag editorial photos
 │   └── icons/                         # Matte monochrome PWA app icons (192, 512, maskable)
 ├── src/
 │   ├── main.tsx
@@ -123,8 +125,7 @@ sugboCrags/
 │   │   │   ├── cantabaco.json
 │   │   │   ├── poog.json
 │   │   │   ├── mansorela.json
-│   │   │   ├── danao.json
-│   │   │   └── dreamland-boulders.json
+│   │   │   └── danao.json
 │   │   └── topos/                     # Normalized 0..100 vector wall profiles & route paths
 │   │       ├── cantabaco-topos.ts
 │   │       ├── poog-topos.ts
@@ -258,17 +259,15 @@ export function formatGrade(gradeFr: string, system: GradeSystem): string {
 
 ## 9. Success Criteria
 
-1. **Offline Completeness:** After a single initial load, enabling Airplane Mode / Playwright `offline: true` allows browsing all 5 Cebu crags, all 148 digitized CRCC routes, interactive SVG topos for all 12 sectors, offline Cebu map, AAJ grade converter, safety/emergency sheet, and full local ticklist CRUD with zero failed resource errors.
-2. **Performance & Footprint:** Total PWA precache size `< 2.5 MB`; Lighthouse PWA & Accessibility scores `≥ 95`; cross-crag filter updates in `< 50ms`.
-3. **Data Fidelity:** 100% of routes, multi-pitch breakdowns, quickdraw counts, grades, emergency contacts, transport notes, notable places, and CRCC donation channels from `CRCC_Cebu_Miniguidebook_2026.pdf` pass automated validation against the PDF audit.
+1. **Offline Completeness:** After a single initial load, enabling Airplane Mode / Playwright `offline: true` allows browsing all 4 Cebu crags, all 250 routes / 279 pitches, interactive SVG topos for Cantabaco/Poog/Mansorela (12 sectors), rich Danao sector manifests (11 sectors with descriptions/stars/rope warnings), 5 overcast editorial WebP headers, offline Cebu map, AAJ grade converter, safety/emergency sheet, and full local ticklist CRUD with zero failed resource errors.
+2. **Performance & Footprint:** Total PWA precache size `< 3.0 MB` (including 5 optimized WebP editorial images + self-hosted fonts); Lighthouse PWA & Accessibility scores `≥ 95`; cross-crag filter updates in `< 50ms`.
+3. **Data Fidelity:** 100% of routes, multi-pitch breakdowns, quickdraw counts, grades, emergency contacts, transport notes, notable places, and CRCC donation channels from `CRCC_Cebu_Miniguidebook_2026.pdf` and the official Danao Routes sheet pass automated validation.
 4. **Visual Craft:** Faithfully embodies the Arc'teryx / Salomon / ROA / norda overcast matte basalt & wet tropical foliage editorial identity in both dark default and quiet overcast-chalk daylight mode.
 
 ---
 
-## 10. Open Questions for Review
+## 10. Resolved Decisions (Formerly Open Questions)
 
-Before moving to Phase 2 (Implementation Plan & Scaffolding), please confirm or adjust:
-
-1. **Editorial Photography Assets:** For the Hero and Crag Dossier headers, would you like us to generate 3–5 custom heavily-underexposed 35mm overcast Cebu wet-tropical-limestone editorial images (optimized lightweight WebP, ~80–120 KB each, cached offline), OR keep the entire app 100% pure matte typography + topographic SVG line art (ultra-minimal, zero photo weight)?
-2. **Danao & Dreamland Route Catalogs:** Right now Danao (4 verified sectors + *Prometheus* 6a+) and Dreamland Boulders are structured as clean overview dossiers ready for the official theCrag API sync script (`scripts/sync-thecrag.ts`). Do you already have a theCrag API key or local Danao route list you want imported during v1, or should we ship with the sync script ready for you to run anytime?
-3. **Default Hosting Target:** Are you planning to deploy to **Cloudflare Pages**, **Vercel**, or **GitHub Pages**? (Matters slightly for `vite.config.ts` base path and SPA routing fallback.)
+1. **Editorial Photography:** Approved — generate 5 heavily-underexposed 35mm overcast wet-tropical-limestone editorial WebP images (`hero-cebu`, `cantabaco`, `poog`, `mansorela`, `danao`) precached offline alongside matte SVG topos and typography.
+2. **Crag Scope & Danao Data:** Dreamland Boulders removed; Danao Crag fully populated with all 102 routes across 11 sectors from the official Danao Routes spreadsheet (`1bORZEXYr2gu10n5PO2fWr0J0ofkeTBya-VGCzgLmE4I`), while retaining `scripts/sync-thecrag.ts` for optional future enrichment.
+3. **Hosting Target:** **Vercel** (`vercel.json` with SPA rewrite and Service Worker caching headers).

@@ -4,8 +4,8 @@ Modular capability boundaries and dependency direction for SugboCrags (v1). Each
 
 | Module ID | Responsibility | Depends On |
 |---|---|---|
-| `data-layer` | Typed JSON datasets (`cantabaco`, `poog`, `mansorela`, `danao`, `dreamland-boulders`, `community`, `grade-conversion`, `cebu-map`), grade conversion engine, dataset validator, and optional build-time official theCrag API sync script | — |
-| `design-system` | Three-layer CSS token architecture (`canopy-dark` matte basalt/forest default + `overcast-chalk` high-sun toggle), self-hosted fonts, 35mm film grain layer, and core accessible UI primitives | — |
+| `data-layer` | Typed JSON datasets (`cantabaco`, `poog`, `mansorela`, `danao`, `community`, `grade-conversion`, `cebu-map`), grade conversion engine, dataset validator, and optional build-time official theCrag API sync script | — |
+| `design-system` | Three-layer CSS token architecture (`canopy-dark` matte basalt/forest default + `overcast-chalk` high-sun toggle), self-hosted fonts, 35mm film grain layer, 5 bespoke overcast editorial WebP visuals, and core accessible UI primitives | — |
 | `local-ticklist` | On-device ascent storage (`IndexedDB` with `localStorage` fallback), tick CRUD (`Onsight`/`Flash`/`Redpoint`/`Pinkpoint`/`Toprope`/`Project`), grade pyramid analytics, sector progress calculation, and JSON export/import | `data-layer` |
 | `svg-topos-and-maps` | Declarative vector topo renderer (multi-panel Lower/Upper & Left/Main support, right-to-left ordering for Mansorela, pinch/zoom/tap route highlight) and offline Cebu island + crag approach SVG maps with GPS links | `data-layer`, `design-system` |
 | `crag-explorer` | Hierarchical Crag → Sector → Route navigation, instant cross-crag search & multi-filter engine, interactive clickable grade distribution charts, and route detail drawer/sheet | `data-layer`, `design-system`, `local-ticklist`, `svg-topos-and-maps` |
