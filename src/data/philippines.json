@@ -1,0 +1,1129 @@
+{
+  "lastReviewed": "2026-12-09",
+  "note": "Overview only, outside Cebu. Route-level data is not included: link out to the listed guides. Every entry needs a public source; 'confidence' says how fresh and solid those sources are. Gyms marked unverified come from undated directories.",
+  "crags": [
+    {
+      "id": "wawa-montalban",
+      "name": "Wawa (Montalban)",
+      "alternateNames": [
+        "Wawa Dam",
+        "Montalban",
+        "Uling Wall",
+        "Monkey Wall",
+        "Banzai Wall",
+        "Diamond Head",
+        "Slayer"
+      ],
+      "region": "CALABARZON",
+      "province": "Rizal",
+      "municipality": "Rodriguez (formerly Montalban)",
+      "rockType": "limestone",
+      "disciplines": [
+        "sport",
+        "trad",
+        "bouldering"
+      ],
+      "approxRouteCount": "100+ routes across 20+ crags",
+      "status": "active",
+      "accessNotes": "Group fee P300/day at the barangay hall, P20 parking (2018). Sign the logbook at Aling Norma's eatery. Some crags are on private land.",
+      "summary": "Oldest sport climbing area in the Philippines, on the Wawa River in the Sierra Madre foothills. Developed from the late 1980s.",
+      "sources": [
+        "https://www.climbphilippines.com/wawa.html",
+        "https://www.mountainproject.com/area/107447053/wawa-dam-montalban-rizal",
+        "https://rollingstonephilippines.com/culture/sports/time-for-rock-climbing-guidebook/",
+        "https://thetopo.com/crags/montalban"
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "masungi",
+      "name": "Masungi",
+      "alternateNames": [],
+      "region": "CALABARZON",
+      "province": "Rizal",
+      "rockType": "limestone",
+      "disciplines": [
+        "trad"
+      ],
+      "approxRouteCount": "~15 routes (2010)",
+      "status": "unknown",
+      "accessNotes": "Private land. Ask permission first (2010 source).",
+      "summary": "Sharp limestone towers with trad-only routes from 5.5 to 5.12, 10 to 60 m long.",
+      "sources": [
+        "https://www.climbphilippines.com/blog/category/masungi"
+      ],
+      "confidence": "low"
+    },
+    {
+      "id": "atimonan",
+      "name": "Atimonan Crag",
+      "alternateNames": [],
+      "region": "CALABARZON",
+      "province": "Quezon",
+      "municipality": "Atimonan (Brgy. Tinandog)",
+      "disciplines": [
+        "sport",
+        "trad"
+      ],
+      "status": "active",
+      "accessNotes": "Register with the barangay kagawad and caretaker at the entrance. PhP20 cleanup fee. Climbers' hut runs on donations.",
+      "summary": "Routes of 10 to 40 m in an old quarry: pockets, cracks and overhangs. 3 to 5 hours from Manila.",
+      "sources": [
+        "https://www.climbphilippines.com/atimonan.html",
+        "https://www.mountainproject.com/area/107844439/atimonan-quezon",
+        "https://thetopo.com/crags/atimonan"
+      ],
+      "confidence": "low"
+    },
+    {
+      "id": "mt-palay",
+      "name": "Mt. Palay crag",
+      "alternateNames": [
+        "Mt. Palay-Palay"
+      ],
+      "region": "CALABARZON",
+      "province": "Cavite",
+      "rockType": "limestone",
+      "disciplines": [
+        "sport"
+      ],
+      "approxRouteCount": "1 route logged",
+      "status": "unknown",
+      "summary": "Limestone face below the summit of Mt. Palay, about 2 hours from Manila. Loose rock, overgrown approach, snakes.",
+      "sources": [
+        "https://www.ukclimbing.com/logbook/crag.php?id=21630"
+      ],
+      "confidence": "low"
+    },
+    {
+      "id": "manalmon",
+      "name": "Manalmon Bouldering Area",
+      "alternateNames": [
+        "Madlum"
+      ],
+      "region": "Central Luzon",
+      "province": "Bulacan",
+      "municipality": "San Miguel (Sitio Madlum)",
+      "disciplines": [
+        "bouldering"
+      ],
+      "status": "unknown",
+      "accessNotes": "Register in the guides' logbook at Madlum. Guide fee PhP500 per group of up to 10, or PhP50 each.",
+      "summary": "River boulders near Mt. Manalmon, first climbed around 2001. Best December to February.",
+      "sources": [
+        "https://www.climbphilippines.com/manalmon.html",
+        "https://www.mountainproject.com/area/107844535/bulacan-manalmon",
+        "https://thetopo.com/crags/manalmon-bulacan"
+      ],
+      "confidence": "low"
+    },
+    {
+      "id": "mt-san-miguel-sisiman",
+      "name": "Mt. San Miguel (Sisiman)",
+      "alternateNames": [
+        "Sisiman"
+      ],
+      "region": "Central Luzon",
+      "province": "Bataan",
+      "municipality": "Mariveles (Sisiman)",
+      "rockType": "basalt",
+      "disciplines": [
+        "sport"
+      ],
+      "approxRouteCount": "2 routes logged",
+      "status": "unknown",
+      "accessNotes": "Check in at the Sisiman Barangay Hall. P30 donation per person.",
+      "summary": "New sport routes on pillowed basalt above Sisiman Bay, mostly on one 70 m wall.",
+      "sources": [
+        "https://www.mountainproject.com/area/111650065/mt-san-miguel-aka-sisiman"
+      ],
+      "confidence": "low"
+    },
+    {
+      "id": "ambongdolan",
+      "name": "Ambongdolan",
+      "alternateNames": [],
+      "region": "Cordillera Administrative Region",
+      "province": "Benguet",
+      "municipality": "Tublay",
+      "rockType": "limestone",
+      "disciplines": [
+        "bouldering",
+        "sport"
+      ],
+      "approxRouteCount": "~43 boulder problems",
+      "status": "active",
+      "accessNotes": "Register and pay at the Ambongdolan Barangay Hall (PhP25). A local guide is recommended.",
+      "summary": "River gorge of smooth limestone boulders plus some sport routes, 1 to 1.5 hours from Baguio. Best December to May.",
+      "sources": [
+        "https://www.climbphilippines.com/baguio.html",
+        "https://thetopo.com/crags/ambongdolan",
+        "https://www.climbphilippines.com/blog/ambongdolan-boulders",
+        "https://rollingstonephilippines.com/culture/sports/time-for-rock-climbing-guidebook/"
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "lamtang-river",
+      "name": "Lamtang River Boulders",
+      "alternateNames": [
+        "Lamtang"
+      ],
+      "region": "Cordillera Administrative Region",
+      "province": "Benguet",
+      "municipality": "Tuba / Baguio (Irisan)",
+      "rockType": "mixed",
+      "disciplines": [
+        "bouldering"
+      ],
+      "status": "unknown",
+      "accessNotes": "Flash flood risk. Only the upper sector is regularly climbed.",
+      "summary": "River boulders from smooth limestone to coarse conglomerate. The first bouldering area developed near Baguio.",
+      "sources": [
+        "https://www.climbphilippines.com/baguio.html",
+        "https://www.mountainproject.com/area/107650377/philippines"
+      ],
+      "confidence": "low"
+    },
+    {
+      "id": "capitol-boulders",
+      "name": "Capitol Boulders",
+      "alternateNames": [
+        "The Capitol"
+      ],
+      "region": "Cordillera Administrative Region",
+      "province": "Benguet",
+      "municipality": "La Trinidad",
+      "disciplines": [
+        "bouldering"
+      ],
+      "status": "unknown",
+      "summary": "Pocketed boulders below the Benguet Provincial Capitol, about 6 km from Baguio.",
+      "sources": [
+        "https://www.climbphilippines.com/baguio.html",
+        "https://www.climbphilippines.com/blog/photos-the-capitol"
+      ],
+      "confidence": "low"
+    },
+    {
+      "id": "sagada-echo-valley",
+      "name": "Echo Valley (Sagada)",
+      "alternateNames": [],
+      "region": "Cordillera Administrative Region",
+      "province": "Mountain Province",
+      "municipality": "Sagada",
+      "rockType": "limestone",
+      "disciplines": [
+        "sport"
+      ],
+      "approxRouteCount": "~2 routes",
+      "status": "unknown",
+      "accessNotes": "Arrange through the Sagada tourism office. Guide/belayer not always available.",
+      "summary": "Small bolted limestone wall near the hanging coffins, run as a guided tourist climb.",
+      "sources": [
+        "https://adrenalineromance.com/2015/01/29/rock-climbing-in-sagada-a-fun-climb-in-a-valley-of-echoes/"
+      ],
+      "confidence": "low"
+    },
+    {
+      "id": "nagtipunan-bimmapor",
+      "name": "Bimmapor (Nagtipunan)",
+      "alternateNames": [
+        "Siitan River",
+        "Nagtipunan"
+      ],
+      "region": "Cagayan Valley",
+      "province": "Quirino",
+      "municipality": "Nagtipunan",
+      "rockType": "limestone",
+      "disciplines": [
+        "sport"
+      ],
+      "status": "unknown",
+      "accessNotes": "PhP10 boat crossing. Camping only.",
+      "summary": "Limestone walls with tufas along the Siitan River, bolted since 2014. 9 to 12 hours' drive from Manila.",
+      "sources": [
+        "https://www.climbphilippines.com/nagtipunan.html"
+      ],
+      "confidence": "low"
+    },
+    {
+      "id": "el-nido",
+      "name": "El Nido (Bacuit Bay)",
+      "alternateNames": [
+        "Arch Cliff",
+        "Bananacue Wall"
+      ],
+      "region": "MIMAROPA",
+      "province": "Palawan",
+      "municipality": "El Nido",
+      "rockType": "limestone",
+      "disciplines": [
+        "dws",
+        "trad",
+        "sport"
+      ],
+      "approxRouteCount": "30+ DWS lines",
+      "status": "unknown",
+      "accessNotes": "Hired boat or kayak. Tourist fees at the tourism office. Bacuit Bay is a marine reserve.",
+      "summary": "Sharp karst sea cliffs. Deep-water soloing explored in 2014 at 6a to 7c.",
+      "sources": [
+        "https://www.climbphilippines.com/el-nido.html",
+        "https://www.mountainproject.com/area/111457755/el-nido",
+        "https://www.ukclimbing.com/news/item.php?id=68791"
+      ],
+      "confidence": "low"
+    },
+    {
+      "id": "mataas-crag",
+      "name": "Mataas Crag",
+      "alternateNames": [
+        "Covid Wall",
+        "Shadow Wall",
+        "Kiddie Wall",
+        "Hidden Wall"
+      ],
+      "region": "Bicol Region",
+      "province": "Albay",
+      "municipality": "Bacacay (Cagraray Island)",
+      "rockType": "limestone",
+      "disciplines": [
+        "sport",
+        "multipitch"
+      ],
+      "status": "active",
+      "accessNotes": "Boat from Bacacay or Pili port. Contact the Albay Climbing Community; a guide is recommended for beginners.",
+      "summary": "Beachside limestone with several walls, bolted by the Albay Climbing Community and still growing.",
+      "sources": [
+        "https://wowlegazpi.com/?p=3430",
+        "https://thelasallian.com/2025/02/16/ascending-heights-with-filipino-rock-climbers/"
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "dingle",
+      "name": "Dingle",
+      "alternateNames": [
+        "Nautod Wall"
+      ],
+      "region": "Western Visayas",
+      "province": "Iloilo",
+      "municipality": "Dingle",
+      "rockType": "limestone",
+      "disciplines": [
+        "sport"
+      ],
+      "status": "unknown",
+      "accessNotes": "DENR permit needed: the area is in a natural park (2013).",
+      "summary": "Limestone sport crags climbed since the 1990s. Camping at the base of Nautod Wall.",
+      "sources": [
+        "https://www.climbphilippines.com/dingle.html",
+        "https://www.mountainproject.com/area/107844486/dingle-iloilo"
+      ],
+      "confidence": "low"
+    },
+    {
+      "id": "igbaras",
+      "name": "Igbaras (Igcabugao)",
+      "alternateNames": [
+        "Bato Puti",
+        "White Rock"
+      ],
+      "region": "Western Visayas",
+      "province": "Iloilo",
+      "municipality": "Igbaras (Brgy. Igcabugao)",
+      "disciplines": [
+        "sport"
+      ],
+      "approxRouteCount": "~45 routes",
+      "status": "active",
+      "accessNotes": "Habal-habal for the steep road. Camping at Dayhag. Main Wall routes start from a ledge: stay tethered.",
+      "summary": "Iloilo's main sport crag, rebolted by locals. Yearly Rock Fests. Hardest route: The Engagement (8b).",
+      "sources": [
+        "https://www.climbphilippines.com/blog/project-igbaras",
+        "https://cebu-outdoor-guy.blogspot.com/2022/01/rock-climbing-in-igbaras-iloilo.html",
+        "https://sterlingrope.com/sterling-solid/philippine-climbers-building-their-own-future",
+        "https://www.mountainproject.com/area/200856134/igcabugao-igbaras"
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "rumagayray",
+      "name": "Rumagayray",
+      "alternateNames": [],
+      "region": "Western Visayas",
+      "province": "Iloilo",
+      "disciplines": [
+        "sport"
+      ],
+      "approxRouteCount": "5+ old routes, being rebolted",
+      "status": "active",
+      "summary": "1990s crag being re-bolted by the Iloilo Climbing Community, with a focus on beginner routes.",
+      "sources": [
+        "https://sterlingrope.com/sterling-solid/philippine-climbers-building-their-own-future"
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "ilog-crag",
+      "name": "Ilog Crag",
+      "alternateNames": [],
+      "region": "Negros Island Region",
+      "province": "Negros Occidental",
+      "municipality": "Ilog",
+      "disciplines": [
+        "sport"
+      ],
+      "status": "unknown",
+      "summary": "White rock face about 18 m high, 5 km off the highway, under 3 hours from Bacolod.",
+      "sources": [
+        "https://cebu-outdoor-guy.blogspot.com/2023/08/ilog-negros-occidental-sports-climbing.html"
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "apo-island",
+      "name": "Apo Island",
+      "alternateNames": [],
+      "region": "Negros Island Region",
+      "province": "Negros Oriental",
+      "rockType": "basalt",
+      "disciplines": [
+        "bouldering"
+      ],
+      "approxRouteCount": "2 problems",
+      "status": "unknown",
+      "summary": "Basalt shoreline rock with a couple of logged problems. No established routes as of 2026.",
+      "sources": [
+        "https://thetopo.com/crags/apo-island",
+        "https://tribune.net.ph/2026/09/12/rock-climbing-in-apo-island"
+      ],
+      "confidence": "low"
+    },
+    {
+      "id": "crag-dog-beach",
+      "name": "Crag Dog Beach",
+      "alternateNames": [],
+      "region": "Central Visayas",
+      "province": "Bohol",
+      "disciplines": [
+        "bouldering"
+      ],
+      "approxRouteCount": "7 problems",
+      "status": "unknown",
+      "summary": "Small bouldering spot listed only on TheTopo.",
+      "sources": [
+        "https://thetopo.com/crags/crag-dog-beach"
+      ],
+      "confidence": "low"
+    },
+    {
+      "id": "kiokong",
+      "name": "Kiokong (Quezon, Bukidnon)",
+      "alternateNames": [
+        "Blue Water",
+        "Neverland",
+        "Chili Wall",
+        "Kopi Wall",
+        "Meow Pow"
+      ],
+      "region": "Northern Mindanao",
+      "province": "Bukidnon",
+      "municipality": "Quezon",
+      "rockType": "limestone",
+      "disciplines": [
+        "sport",
+        "multipitch"
+      ],
+      "approxRouteCount": "100+ routes",
+      "status": "active",
+      "accessNotes": "PhP50 park fee. Optional local guide. The big White Wall has been off-limits since about 2020.",
+      "summary": "White limestone crags around Blue Water Cave, grades 5 to 8b. New walls still being bolted; yearly Rock Fests.",
+      "sources": [
+        "https://www.climbphilippines.com/kiokong.html",
+        "https://www.gridmagazine.ph/story/path-finder-climbing-bukidnon",
+        "https://cebu-outdoor-guy.blogspot.com/2026/05/kiokongs-lesser-known-treasures.html",
+        "https://thelasallian.com/2025/02/16/ascending-heights-with-filipino-rock-climbers/"
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "gspot-laguindingan",
+      "name": "GSpot Crag (Laguindingan)",
+      "alternateNames": [
+        "Hidden G-Spot",
+        "Tobaco crag"
+      ],
+      "region": "Northern Mindanao",
+      "province": "Misamis Oriental",
+      "municipality": "Laguindingan",
+      "disciplines": [
+        "sport",
+        "trad",
+        "bouldering"
+      ],
+      "status": "active",
+      "accessNotes": "PhP50 entrance fee. About 15 minutes from Laguindingan airport.",
+      "summary": "Recently developed crags near Cagayan de Oro. Nearby Tobaco got 4 bolted routes in 2024.",
+      "sources": [
+        "https://thelasallian.com/2025/02/16/ascending-heights-with-filipino-rock-climbers/"
+      ],
+      "confidence": "low"
+    },
+    {
+      "id": "catanico-boulders",
+      "name": "Catanico Boulders",
+      "alternateNames": [
+        "Catanico Falls"
+      ],
+      "region": "Northern Mindanao",
+      "province": "Misamis Oriental",
+      "municipality": "Cagayan de Oro",
+      "disciplines": [
+        "bouldering"
+      ],
+      "approxRouteCount": "~6 problems (2010)",
+      "status": "unknown",
+      "summary": "River boulders near Catanico Falls, reached via Cugman.",
+      "sources": [
+        "https://rockrun.com/blogs/the-flash-rock-run-blog/bouldering-in-cagayan-de-oro-philippines-destination-article",
+        "https://thetopo.com/crags/catanico-boulders"
+      ],
+      "confidence": "low"
+    },
+    {
+      "id": "jasaan-boulders",
+      "name": "Jasaan Boulders",
+      "alternateNames": [
+        "Kimaya",
+        "Sagpulon Falls"
+      ],
+      "region": "Northern Mindanao",
+      "province": "Misamis Oriental",
+      "municipality": "Jasaan",
+      "rockType": "basalt",
+      "disciplines": [
+        "bouldering"
+      ],
+      "approxRouteCount": "~20+ problems (2010)",
+      "status": "unknown",
+      "accessNotes": "Sagpulon is remote; a landslide affected access (2010).",
+      "summary": "Basalt bouldering up to about V12, 45 minutes from Cagayan de Oro.",
+      "sources": [
+        "https://rockrun.com/blogs/the-flash-rock-run-blog/bouldering-in-cagayan-de-oro-philippines-destination-article",
+        "https://thetopo.com/crags/sagpulon-boulders"
+      ],
+      "confidence": "low"
+    }
+  ],
+  "gyms": [
+    {
+      "id": "boulderworld-moa",
+      "name": "Boulderworld Philippines",
+      "status": "open",
+      "disciplines": [
+        "bouldering"
+      ],
+      "region": "NCR",
+      "city": "Pasay",
+      "address": "Units 301-304, Entertainment Mall, SM Mall of Asia",
+      "locationSummary": "SM Mall of Asia",
+      "description": "Bouldering gym with walk-ins and competitions.",
+      "instagramHandle": "@boulderworldph",
+      "sources": [
+        "https://www.climbphilippines.com/gym-directory.html",
+        "https://www.tatlerasia.com/lifestyle/sports/indoor-climbing-spots-ph"
+      ],
+      "confidence": "high",
+      "googleMapsQuery": "Boulderworld Philippines Pasay"
+    },
+    {
+      "id": "climb-central-manila",
+      "name": "Climb Central Manila",
+      "status": "open",
+      "disciplines": [
+        "bouldering",
+        "top-rope",
+        "lead"
+      ],
+      "region": "NCR",
+      "city": "Mandaluyong",
+      "address": "The Portal, Mayflower St., Greenfield District",
+      "locationSummary": "Greenfield District",
+      "description": "Large roped and bouldering gym with auto-belays.",
+      "websiteUrl": "https://climbcentral.ph",
+      "instagramHandle": "@climbcentralmanila",
+      "sources": [
+        "https://www.climbphilippines.com/gym-directory.html",
+        "https://www.mountainproject.com/gym/117258134/climb-central-manila"
+      ],
+      "confidence": "high",
+      "googleMapsQuery": "Climb Central Manila Mandaluyong"
+    },
+    {
+      "id": "power-up-tandang-sora",
+      "name": "Power Up – Tandang Sora",
+      "status": "open",
+      "disciplines": [
+        "top-rope",
+        "bouldering"
+      ],
+      "region": "NCR",
+      "city": "Quezon City",
+      "address": "690 Tandang Sora Ave., Old Balara",
+      "locationSummary": "Tandang Sora, QC",
+      "description": "Long-running Power Up branch with a Moonboard.",
+      "instagramHandle": "@powerup.climbing",
+      "sources": [
+        "https://www.climbphilippines.com/gym-directory.html",
+        "https://www.mountainproject.com/gym/120546472/power-up-tandang-sora"
+      ],
+      "confidence": "high",
+      "googleMapsQuery": "Power Up – Tandang Sora Quezon City"
+    },
+    {
+      "id": "power-up-centro",
+      "name": "Power Up – Centro Atletico",
+      "status": "open",
+      "disciplines": [
+        "top-rope",
+        "lead"
+      ],
+      "region": "NCR",
+      "city": "Quezon City",
+      "address": "Centro Atletico, 25 West Rd. cor. North Rd., Cubao",
+      "locationSummary": "Cubao",
+      "description": "Roped wall with a spray/training wall.",
+      "instagramHandle": "@powerup.climbing",
+      "sources": [
+        "https://www.climbphilippines.com/gym-directory.html",
+        "https://www.mountainproject.com/gym/123538947/power-up-climbing-gym-centro"
+      ],
+      "confidence": "high",
+      "googleMapsQuery": "Power Up – Centro Atletico Quezon City"
+    },
+    {
+      "id": "power-up-rox",
+      "name": "Power Up – R.O.X.",
+      "status": "open",
+      "disciplines": [
+        "top-rope",
+        "lead"
+      ],
+      "region": "NCR",
+      "city": "Taguig",
+      "address": "ROX, B1 Bonifacio High Street, 7th Ave., BGC",
+      "locationSummary": "ROX, BGC",
+      "description": "Roped wall inside the ROX outdoor store.",
+      "instagramHandle": "@powerup.climbing",
+      "sources": [
+        "https://www.climbphilippines.com/gym-directory.html",
+        "https://www.mountainproject.com/gym/123538939/power-up-climbing-gym-rox-bgc"
+      ],
+      "confidence": "high",
+      "googleMapsQuery": "Power Up – R.O.X. Taguig"
+    },
+    {
+      "id": "power-up-alabang",
+      "name": "Power Up – Alabang",
+      "status": "open",
+      "disciplines": [
+        "top-rope",
+        "lead",
+        "bouldering"
+      ],
+      "region": "NCR",
+      "city": "Muntinlupa",
+      "address": "Level 2, Festival Mall Expansion, Filinvest City",
+      "locationSummary": "Festival Mall, Alabang",
+      "description": "Power Up branch with a Kilter Board.",
+      "instagramHandle": "@powerup.climbing",
+      "sources": [
+        "https://www.climbphilippines.com/gym-directory.html",
+        "https://www.mountainproject.com/gym/123538945/power-up-climbing-gym-alabang"
+      ],
+      "confidence": "high",
+      "googleMapsQuery": "Power Up – Alabang Muntinlupa"
+    },
+    {
+      "id": "bhive-circuit-makati",
+      "name": "The Bouldering Hive – Circuit Makati",
+      "status": "open",
+      "disciplines": [
+        "bouldering"
+      ],
+      "region": "NCR",
+      "city": "Makati",
+      "address": "Upper Ground Floor, Circuit Lane, Ayala Malls Circuit Makati",
+      "locationSummary": "Circuit Makati",
+      "description": "Bouldering gym since 2019, with a spray wall and training boards.",
+      "websiteUrl": "https://bhiveph.com",
+      "instagramHandle": "@bhiveph",
+      "sources": [
+        "https://www.climbphilippines.com/gym-directory.html",
+        "https://www.mountainproject.com/gym/120542934/the-bouldering-hive"
+      ],
+      "confidence": "high",
+      "googleMapsQuery": "The Bouldering Hive – Circuit Makati Makati"
+    },
+    {
+      "id": "bhive-greenhills",
+      "name": "The Bouldering Hive – Greenhills",
+      "status": "open",
+      "disciplines": [
+        "bouldering"
+      ],
+      "region": "NCR",
+      "city": "San Juan",
+      "address": "3rd Floor, GH Mall, Ortigas Ave.",
+      "locationSummary": "Greenhills",
+      "description": "Second BHive bouldering branch.",
+      "websiteUrl": "https://bhiveph.com",
+      "instagramHandle": "@bhiveph",
+      "sources": [
+        "https://www.climbphilippines.com/gym-directory.html",
+        "https://shopee.ph/blog/indoor-rock-climbing/"
+      ],
+      "confidence": "high",
+      "googleMapsQuery": "The Bouldering Hive – Greenhills San Juan"
+    },
+    {
+      "id": "boulder-space",
+      "name": "Boulder Space",
+      "status": "open",
+      "disciplines": [
+        "bouldering"
+      ],
+      "region": "NCR",
+      "city": "Quezon City",
+      "address": "14 Economia Road, Eastwood",
+      "locationSummary": "Eastwood, QC",
+      "description": "1,335 m² bouldering gym, billed as the country's largest.",
+      "websiteUrl": "https://boulderspaceph.com",
+      "sources": [
+        "https://shopee.ph/blog/indoor-rock-climbing/",
+        "https://www.cosmo.ph/lifestyle/cosmo-on-campus/cosmo-handbook-bouldering-spots-near-universities-a0-20260509-bsc"
+      ],
+      "confidence": "high",
+      "googleMapsQuery": "Boulder Space Quezon City"
+    },
+    {
+      "id": "edge-climb-gym-pasig",
+      "name": "The Edge Climb Gym (Ortigas)",
+      "status": "unverified",
+      "disciplines": [
+        "top-rope",
+        "lead"
+      ],
+      "region": "NCR",
+      "city": "Pasig",
+      "address": "6/F Ortigas Technopoint Bldg., Doña Julia Vargas Ave.",
+      "locationSummary": "Ortigas",
+      "description": "Tall lead wall. Sources disagree on whether it is still open. Not related to Cebu.",
+      "sources": [
+        "https://www.climbphilippines.com/gym-directory.html",
+        "https://shopee.ph/blog/indoor-rock-climbing/",
+        "https://climbing.org.ph/gyms"
+      ],
+      "confidence": "low",
+      "googleMapsQuery": "The Edge Climb Gym (Ortigas) Pasig"
+    },
+    {
+      "id": "maics-gym",
+      "name": "Maic's Gym",
+      "status": "unverified",
+      "disciplines": [
+        "top-rope"
+      ],
+      "region": "NCR",
+      "city": "Marikina",
+      "address": "7 Ditchoy St., Midtown Subd., Brgy. San Roque",
+      "locationSummary": "Marikina",
+      "description": "Multi-sport gym with a climbing wall.",
+      "instagramHandle": "@maicsgym720",
+      "sources": [
+        "https://www.climbphilippines.com/gym-directory.html"
+      ],
+      "confidence": "medium",
+      "googleMapsQuery": "Maic's Gym Marikina"
+    },
+    {
+      "id": "urban-peak",
+      "name": "Urban Peak Climbing Gym",
+      "status": "unverified",
+      "disciplines": [
+        "top-rope",
+        "lead",
+        "bouldering"
+      ],
+      "region": "CALABARZON",
+      "city": "Imus, Cavite",
+      "address": "Level 4, Lotus Central Mall, Nueno Ave.",
+      "locationSummary": "Lotus Central Mall, Imus",
+      "description": "Cavite's mall climbing wall.",
+      "sources": [
+        "https://www.climbphilippines.com/gym-directory.html",
+        "https://www.mountainproject.com/gym/123538950/urban-peak-climbing-gym"
+      ],
+      "confidence": "medium",
+      "googleMapsQuery": "Urban Peak Climbing Gym Imus, Cavite"
+    },
+    {
+      "id": "barnyard-boulders",
+      "name": "Barnyard Boulders",
+      "status": "unverified",
+      "disciplines": [
+        "bouldering"
+      ],
+      "region": "CALABARZON",
+      "city": "Indang, Cavite",
+      "address": "Brgy. San Isidro Road, Guyam",
+      "locationSummary": "Indang, Cavite",
+      "description": "Bouldering gym with two training boards.",
+      "instagramHandle": "@thebarnyardbouldersph",
+      "sources": [
+        "https://www.climbphilippines.com/gym-directory.html"
+      ],
+      "confidence": "medium",
+      "googleMapsQuery": "Barnyard Boulders Indang, Cavite"
+    },
+    {
+      "id": "power-up-lipa",
+      "name": "Power Up – Lipa",
+      "status": "unverified",
+      "disciplines": [
+        "top-rope"
+      ],
+      "region": "CALABARZON",
+      "city": "Lipa City, Batangas",
+      "address": "LIMA Technology Center",
+      "locationSummary": "LIMA Technology Center",
+      "description": "Power Up roped wall in Batangas.",
+      "sources": [
+        "https://www.climbphilippines.com/gym-directory.html"
+      ],
+      "confidence": "medium",
+      "googleMapsQuery": "Power Up – Lipa Lipa City, Batangas"
+    },
+    {
+      "id": "flow-state-bouldering",
+      "name": "Flow State Bouldering",
+      "status": "open",
+      "disciplines": [
+        "bouldering"
+      ],
+      "region": "Central Luzon",
+      "city": "Angeles City, Pampanga",
+      "address": "Unit 501, 308 Fil-Am Friendship Hwy, Brgy. Pampang",
+      "locationSummary": "Angeles City",
+      "description": "Pampanga's first bouldering gym, opened 2025.",
+      "websiteUrl": "https://www.flowstatebouldering.com",
+      "sources": [
+        "https://walltopia.com/?p=170875",
+        "https://www.gmanetwork.com/news/lifestyle/travel/983384/how-to-spend-a-day-trip-in-pampanga/story/"
+      ],
+      "confidence": "high",
+      "googleMapsQuery": "Flow State Bouldering Angeles City, Pampanga"
+    },
+    {
+      "id": "kalay-at-baguio",
+      "name": "Kalay-at Climb Adventures",
+      "status": "unverified",
+      "disciplines": [
+        "bouldering",
+        "top-rope"
+      ],
+      "region": "Cordillera Administrative Region",
+      "city": "Baguio",
+      "address": "Behind Casa Vallejo, Upper Session Road",
+      "locationSummary": "Baguio City",
+      "description": "Climbing wall and bouldering, also runs trips.",
+      "sources": [
+        "https://www.indoorclimbing.com/philippines.html"
+      ],
+      "confidence": "low",
+      "googleMapsQuery": "Kalay-at Climb Adventures Baguio"
+    },
+    {
+      "id": "puroc-climbing",
+      "name": "Puroc Climbing",
+      "status": "unverified",
+      "disciplines": [
+        "top-rope",
+        "lead"
+      ],
+      "region": "Negros Island Region",
+      "city": "Bacolod",
+      "address": "11th St. cor. Tindalo St.",
+      "locationSummary": "Bacolod City",
+      "description": "Bacolod's roped wall (also listed as Power Up Rock Outdoor Center).",
+      "instagramHandle": "@purocclimbing",
+      "sources": [
+        "https://www.climbphilippines.com/gym-directory.html",
+        "https://climbing.org.ph/gyms"
+      ],
+      "confidence": "medium",
+      "googleMapsQuery": "Puroc Climbing Bacolod"
+    },
+    {
+      "id": "greyhound-climbing-gym",
+      "name": "Greyhound Climbing Gym",
+      "status": "unverified",
+      "disciplines": [
+        "top-rope"
+      ],
+      "region": "Negros Island Region",
+      "city": "Dumaguete",
+      "address": "Foundation University North Campus",
+      "locationSummary": "Foundation University",
+      "description": "University-run roped wall.",
+      "sources": [
+        "https://www.climbphilippines.com/gym-directory.html"
+      ],
+      "confidence": "low",
+      "googleMapsQuery": "Greyhound Climbing Gym Dumaguete"
+    },
+    {
+      "id": "adventure-central-iloilo",
+      "name": "Adventure Central",
+      "status": "unverified",
+      "disciplines": [
+        "top-rope"
+      ],
+      "region": "Western Visayas",
+      "city": "Iloilo City",
+      "address": "Esplanade 1, R. Mapa St., Mandurriao",
+      "locationSummary": "Iloilo Esplanade",
+      "description": "Long-running Iloilo roped wall.",
+      "sources": [
+        "https://www.climbphilippines.com/gym-directory.html",
+        "https://climbing.org.ph/gyms"
+      ],
+      "confidence": "medium",
+      "googleMapsQuery": "Adventure Central Iloilo City"
+    },
+    {
+      "id": "pump-factory-iloilo",
+      "name": "The Pump Factory",
+      "status": "open",
+      "disciplines": [
+        "top-rope",
+        "bouldering"
+      ],
+      "region": "Western Visayas",
+      "city": "Iloilo City",
+      "address": "3rd St., Juntado Subd., Calumpang",
+      "locationSummary": "Calumpang",
+      "description": "Home base of the Iloilo Climbing Community.",
+      "websiteUrl": "https://thepumpfactory.net",
+      "sources": [
+        "https://www.climbphilippines.com/gym-directory.html",
+        "https://sterlingrope.com/sterling-solid/philippine-climbers-building-their-own-future"
+      ],
+      "confidence": "high",
+      "googleMapsQuery": "The Pump Factory Iloilo City"
+    },
+    {
+      "id": "vertex-bouldering",
+      "name": "Vertex Bouldering",
+      "status": "open",
+      "disciplines": [
+        "bouldering"
+      ],
+      "region": "Western Visayas",
+      "city": "Iloilo City",
+      "address": "Pison Ave., Brgy. San Rafael, Mandurriao",
+      "locationSummary": "Mandurriao",
+      "description": "250 m² bouldering gym; hosted the 2024 Bouldering Nationals.",
+      "instagramHandle": "@vertexbouldering",
+      "sources": [
+        "https://walltopia.com/?p=142811",
+        "https://www.climbphilippines.com/gym-directory.html"
+      ],
+      "confidence": "high",
+      "googleMapsQuery": "Vertex Bouldering Iloilo City"
+    },
+    {
+      "id": "bukid-outdoor-tacloban",
+      "name": "Bukid Outdoor Shop & Climbing Gym",
+      "status": "unverified",
+      "disciplines": [
+        "bouldering"
+      ],
+      "region": "Eastern Visayas",
+      "city": "Tacloban",
+      "address": "206 P. Burgos St.",
+      "locationSummary": "Downtown Tacloban",
+      "description": "Outdoor shop with a bouldering wall.",
+      "sources": [
+        "https://www.climbphilippines.com/gym-directory.html"
+      ],
+      "confidence": "low",
+      "googleMapsQuery": "Bukid Outdoor Shop & Climbing Gym Tacloban"
+    },
+    {
+      "id": "siargao-climbing",
+      "name": "Siargao Climbing (Padel & Palms)",
+      "status": "unverified",
+      "disciplines": [
+        "bouldering",
+        "top-rope"
+      ],
+      "region": "Caraga",
+      "city": "General Luna, Siargao",
+      "address": "Padel & Palms, Back Road, Catangnan",
+      "locationSummary": "General Luna",
+      "description": "Climbing wall plus a wall over a pool.",
+      "sources": [
+        "https://plus.inquirer.net/lifestyle/the-siargao-bucket-list/",
+        "https://www.tatlerasia.com/lifestyle/sports/padel-and-palms-siargao-community"
+      ],
+      "confidence": "medium",
+      "googleMapsQuery": "Siargao Climbing (Padel & Palms) General Luna, Siargao"
+    },
+    {
+      "id": "guru-climbing-gym",
+      "name": "Guru Climbing Gym",
+      "status": "unverified",
+      "disciplines": [
+        "bouldering"
+      ],
+      "region": "Northern Mindanao",
+      "city": "Cagayan de Oro",
+      "address": "Mandumol, Macasandig",
+      "locationSummary": "Macasandig",
+      "description": "Bouldering gym in CDO.",
+      "sources": [
+        "https://www.climbphilippines.com/gym-directory.html",
+        "https://climbing.org.ph/gyms"
+      ],
+      "confidence": "medium",
+      "googleMapsQuery": "Guru Climbing Gym Cagayan de Oro"
+    },
+    {
+      "id": "boulder24-davao",
+      "name": "Boulder24",
+      "status": "unverified",
+      "disciplines": [
+        "bouldering"
+      ],
+      "region": "Davao Region",
+      "city": "Davao City",
+      "address": "La Herencia Compound, F. Torres St., Poblacion",
+      "locationSummary": "F. Torres St.",
+      "description": "Bouldering gym with slab, overhang and incline walls.",
+      "instagramHandle": "@boulder24.dvo",
+      "sources": [
+        "https://www.climbphilippines.com/gym-directory.html"
+      ],
+      "confidence": "medium",
+      "googleMapsQuery": "Boulder24 Davao City"
+    },
+    {
+      "id": "wolfpack-boulder-gym",
+      "name": "Wolfpack Boulder Gym",
+      "status": "unverified",
+      "disciplines": [
+        "bouldering"
+      ],
+      "region": "Davao Region",
+      "city": "Digos City",
+      "address": "Grande Residence, Pabalan Village Rd.",
+      "locationSummary": "Digos",
+      "description": "Small bouldering gym. Message their Facebook page before visiting.",
+      "sources": [
+        "https://www.climbphilippines.com/gym-directory.html"
+      ],
+      "confidence": "low",
+      "googleMapsQuery": "Wolfpack Boulder Gym Digos City"
+    }
+  ],
+  "guidebooks": [
+    {
+      "id": "cebu-rock-climbing-guidebook",
+      "title": "Cebu Rock Climbing Guidebook",
+      "author": "Mervil Patigdas / Cebu Rockclimbing Community",
+      "regionsCovered": [
+        "Central Visayas"
+      ],
+      "format": "print",
+      "availability": "unknown",
+      "whereToGet": "CRCC Facebook page",
+      "note": "May be an earlier edition of the CRCC mini guidebook.",
+      "sources": [
+        "https://rollingstonephilippines.com/culture/sports/time-for-rock-climbing-guidebook/"
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "rock-climbs-in-montalban",
+      "title": "Rock Climbs in Montalban, Cogeo and Antipolo",
+      "author": "Roel Tan-Torres et al.",
+      "regionsCovered": [
+        "CALABARZON"
+      ],
+      "format": "print",
+      "availability": "out-of-print",
+      "whereToGet": "No seller found",
+      "sources": [
+        "https://www.oocities.org/yosemite/meadows/8520/montalban2.html"
+      ],
+      "confidence": "low"
+    },
+    {
+      "id": "climbphilippines-guides",
+      "title": "Climb Philippines crag guides",
+      "author": "Climb Philippines",
+      "regionsCovered": [
+        "CALABARZON",
+        "Central Luzon",
+        "Cordillera Administrative Region",
+        "Cagayan Valley",
+        "MIMAROPA",
+        "Western Visayas",
+        "Central Visayas",
+        "Northern Mindanao"
+      ],
+      "format": "web",
+      "availability": "free",
+      "whereToGet": "https://www.climbphilippines.com/guides.html",
+      "sources": [
+        "https://www.climbphilippines.com/guides.html"
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "mountain-project-philippines",
+      "title": "Mountain Project – Philippines",
+      "author": "Mountain Project community",
+      "regionsCovered": [
+        "Luzon",
+        "Visayas"
+      ],
+      "format": "web",
+      "availability": "free",
+      "whereToGet": "https://www.mountainproject.com/area/107650377/philippines",
+      "sources": [
+        "https://www.mountainproject.com/area/107650377/philippines"
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "thetopo-philippines",
+      "title": "TheTopo – Philippines",
+      "author": "TheTopo community",
+      "regionsCovered": [
+        "Luzon",
+        "Visayas",
+        "Mindanao"
+      ],
+      "format": "web",
+      "availability": "some-premium",
+      "whereToGet": "https://thetopo.com/countries/philippines",
+      "sources": [
+        "https://thetopo.com/countries/philippines"
+      ],
+      "confidence": "medium"
+    }
+  ]
+}

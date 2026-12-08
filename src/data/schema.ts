@@ -243,6 +243,53 @@ export interface GymDirectory {
   gyms: Gym[];
 }
 
+/** How solid and recent the public sources are for a nationwide entry. */
+export type SourceConfidence = 'high' | 'medium' | 'low';
+
+/** Overview-only crag outside Cebu (src/data/philippines.json). No route data: link out. */
+export interface RegionalCrag {
+  id: string;
+  name: string;
+  alternateNames: string[];
+  region: string;
+  province: string;
+  municipality?: string;
+  rockType?: RockType;
+  disciplines: ClimbingDiscipline[];
+  approxRouteCount?: string;
+  status: 'active' | 'unknown' | 'closed';
+  accessNotes?: string;
+  summary: string;
+  sources: string[];
+  confidence: SourceConfidence;
+}
+
+export interface RegionalGym extends Gym {
+  region: string;
+  confidence: SourceConfidence;
+}
+
+export interface Guidebook {
+  id: string;
+  title: string;
+  author: string;
+  regionsCovered: string[];
+  format: 'print' | 'web';
+  availability: 'free' | 'some-premium' | 'out-of-print' | 'unknown';
+  whereToGet: string;
+  note?: string;
+  sources: string[];
+  confidence: SourceConfidence;
+}
+
+export interface PhilippinesDirectory {
+  lastReviewed: string; // YYYY-MM-DD
+  note: string;
+  crags: RegionalCrag[];
+  gyms: RegionalGym[];
+  guidebooks: Guidebook[];
+}
+
 export interface DonationChannel {
   provider: string;
   accountIdentifier: string;

@@ -1,0 +1,55 @@
+# Design plan: mobile app
+
+Figma: https://www.figma.com/design/EQfL3DWZIBddY4XriKrnFS
+User flows (FigJam): https://www.figma.com/board/kEuupY3uJxBWKqjCMCnlSB
+
+Mode: native mobile (iPhone frame 390×844). Direction: `docs/design-system.md` (black poster, one signal orange).
+
+## Status
+
+| Item | Where | State |
+|---|---|---|
+| User flows (6 journeys) | FigJam board | Done |
+| Tokens: colour (dark + chalk), space, radius | Variables | Done |
+| Type styles (10) | Local styles | Done |
+| Components: icons (19), Button, Chip, Grade pill, Route row, Tab bar, Offline pill, Toast | Page "Design system" | Done |
+| 03 Sector (proof screen) | Page "Screens" | Done |
+| 01–02, 04–08 | — | Blocked: Figma Starter plan hit its MCP call limit |
+
+## Navigation
+
+Four tabs, always visible: **Crags · Routes · Logbook · Field**.
+Crags → Crag → Sector → Route sheet → Log sheet → back to Sector with ✓ and an Undo toast.
+
+## Rules every screen follows
+
+- One orange thing per screen: the primary button, or the active topo line. The active tab is the only exception.
+- Primary button at the bottom, full width, 52pt, black label.
+- Secondary actions are outline "instrument labels" (1px, 3px radius, micro caps).
+- Specs in mono caps on one line: `S/SE FACE · 10 MIN WALK · 11 ROUTES`.
+- Grades are mono, outlined in band colour, with the grade text always shown.
+- Hairline rows, no shadows, no cards inside cards.
+- "Saved offline" pill on any screen whose data is on the device.
+
+## Screens to build
+
+1. **Crags (home)**: poster title "CEBU"; segmented Map / List; list rows = crag name, spec line (aspect · approach · routes), grade range pill. A region switcher in the title row opens the rest of the country (`philippines.json`, overview only).
+2. **Crag**: name poster, spec strip, season row (best months as 12 ticks), access block (fee, parking, transit), sectors list. Primary: **Directions**. Secondary: **Save offline**.
+3. **Sector** *(built)*: crumb + offline pill, poster title, spec strip, topo on dot grid, numbered route rows. Tapping a line or row selects both.
+4. **Route sheet** (bottom sheet, ~70%): number + name, grade pill, mono spec (length, QD, pitches), pitch table for multipitch, beta notes, sources. Primary: **Log ascent**. Secondary: **Project**.
+5. **Log sheet**: style segmented (Onsight / Flash / Redpoint / TR), date (today), stars, perceived grade, note. Pitch picker for multipitch. Primary: **Save**. Returns to Sector with ✓ and the Undo toast.
+6. **Routes**: search field, chips (grade bands, discipline, crag, beginner-friendly), results as Route rows with crag name in the meta line.
+7. **Logbook**: totals in mono, grade pyramid (horizontal bars, band colours), tick list by date. Outline actions: **Export**, **Import**.
+8. **Field**: list of sections. Emergency first (phone rows, tap to call), then anchors, grade converter, getting there, local gyms (status labels: Open / Coming soon / Unverified), CRCC credits and donations.
+
+States to draw for each: empty (no ticks, no results), offline (no change; the data is local), and the chalk theme for high sun.
+
+## Research used (Refero)
+
+- Styles: Ape Bouldering (primary), basement.studio (instrument labels, mono metadata, hairlines, dot grid), Anduril (spec strip).
+- Flows: Train Fitness 7158/7159 and The Outsiders 10296/10299 (log in a sheet with defaults, one Save, return to an updated screen); komoot 8358/8386 (route detail with save offline, region search to map + list).
+- Screens: komoot route details (spec row, single bottom CTA), Dropset finish sheet (dark bottom-sheet logging), Train saved toast.
+
+## Note
+
+SPEC.md still describes a PWA (Vite + vite-plugin-pwa). The team now calls this a mobile app. Decide before building: ship the PWA installable on phones, or go native (React Native / Expo). The designs work for either.
