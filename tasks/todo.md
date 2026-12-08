@@ -234,12 +234,12 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 **Description:** Build Screen 06 (**Routes** — `app/(tabs)/routes.tsx`) and `RouteFilterBar.tsx`: search field, filter chips (grade bands, discipline/multi-pitch, crag, beginner-friendly, open projects, rope advisory, tick status), and results rendered as hairline `RouteRow` items with crag name in the mono meta line.
 
 **Acceptance criteria:**
-- [ ] Filtering all 250 routes updates smoothly with live match count and one-tap reset
-- [ ] Displays grades in the active global grade system and respects pre-selected filter params passed from `GradeDistributionChart`
-- [ ] Tapping any route opens `RouteSheet` or jumps directly to its sector topo
+- [x] Filtering all 250 routes updates smoothly with live match count and one-tap reset
+- [x] Displays grades in the active global grade system and respects pre-selected filter params passed from `GradeDistributionChart`
+- [x] Tapping any route opens `RouteSheet` or jumps directly to its sector topo
 
 **Verification:**
-- [ ] Tests pass: `npx jest tests/components/RouteFilterBar.test.tsx`
+- [x] Tests pass: `npx jest tests/components/RouteFilterBar.test.tsx`
 
 **Dependencies:** Task 3, Task 4, Task 10
 
@@ -251,8 +251,8 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 ---
 
 ## Checkpoint 3: Core Crag Experience Verified
-- [ ] All unit & component tests pass; `npm run typecheck && npm run lint` green
-- [ ] Dot-grid pinch-zoom SVG topos (Cantabaco Area 5, Poog Area 1, Mansorela R→L), Danao manifests, and 250-route explorer verified
+- [x] All unit & component tests pass; `npm run typecheck && npm run lint` green
+- [x] Dot-grid pinch-zoom SVG topos (Cantabaco Area 5, Poog Area 1, Mansorela R→L), Danao manifests, and 250-route explorer verified
 
 ---
 
@@ -262,12 +262,12 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 **Description:** Build Screens 04, 05, and 07 matching `docs/design-plan.md`: `RouteSheet.tsx` (~70% bottom sheet with route #/name, grade pill, mono spec, multi-pitch table, Danao rope-warning banner & beta notes, sources, 52pt safety-orange **Log ascent** CTA, outline **Project** action), `LogSheet.tsx` (Onsight/Flash/Redpoint/TR segmented control, today's date, stars, perceived grade, note, multi-pitch picker, 52pt **Save** → returns to Sector with `✓` and **Undo toast**), and `app/(tabs)/logbook.tsx` (mono totals, band-colored horizontal `GradePyramid`, chronological tick list, outline **Export / Import** native Share/Picker JSON backup).
 
 **Acceptance criteria:**
-- [ ] Saving a tick persists immediately in `expo-sqlite`, updates the Sector row with `✓`, and displays an Undo toast that cleanly reverts the save if tapped
-- [ ] Multi-pitch routes support logging either the full line or individual pitches (e.g., *Kalipay P2*, *The King of Danao P1*)
-- [ ] Export opens Android Share Sheet with `sugbocrags-ticks-YYYY-MM-DD.json`; Import reads & merges via `expo-document-picker` without duplicating IDs
+- [x] Saving a tick persists immediately in `expo-sqlite`, updates the Sector row with `✓`, and displays an Undo toast that cleanly reverts the save if tapped
+- [x] Multi-pitch routes support logging either the full line or individual pitches (e.g., *Kalipay P2*, *The King of Danao P1*)
+- [x] Export opens Android Share Sheet with `sugbocrags-ticks-YYYY-MM-DD.json`; Import reads & merges via `expo-document-picker` without duplicating IDs
 
 **Verification:**
-- [ ] Tests pass: `npx jest tests/components/LogbookScreen.test.tsx`
+- [x] Tests pass: `npx jest tests/components/LogbookScreen.test.tsx`
 
 **Dependencies:** Task 4, Task 10
 
@@ -282,13 +282,13 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 **Description:** Build Screen 08 (**Field** — `app/(tabs)/field.tsx`) matching `docs/design-plan.md`: Emergency phone rows first (`tel:` tap to call for Brgy. Cantabaco, Toledo Gen Hospital, Day/Night ambulance, CRCC leads; blank Barangay slots clearly flagged `VERIFY LOCALLY`), followed by Top Anchor SVG diagrams (Maillon-and-Ring & Sling-and-Ring + Safety First, Crag Ethics with circled thin white line icons, Bad Bolt report), interactive AAJ Grade Converter, Getting There & Notable Places (with Google Maps links), **Local Gyms** (`src/data/gyms.json`: Rock On, Ape Bouldering, Habagat at Metrosports with `OPEN` / `COMING SOON` / `UNVERIFIED` status badges + Maps/Instagram/website links), and CRCC *Padayon* credits & one-tap `expo-clipboard` copyable donations (BPI / GCash / PayPal).
 
 **Acceptance criteria:**
-- [ ] Every listed emergency number launches Android's native dialer (`tel:`) offline; blank Barangay slots show `VERIFY LOCALLY`
-- [ ] Custom `react-native-svg` anchor diagrams render crisply in both `canopy-dark` and `overcast-chalk` themes
-- [ ] Local Gyms section renders every entry in `src/data/gyms.json` with its status badge and source links (no stale hours/prices)
-- [ ] One-tap copy copies BPI, GCash, or PayPal details with haptic confirmation
+- [x] Every listed emergency number launches Android's native dialer (`tel:`) offline; blank Barangay slots show `VERIFY LOCALLY`
+- [x] Custom `react-native-svg` anchor diagrams render crisply in both `canopy-dark` and `overcast-chalk` themes
+- [x] Local Gyms section renders every entry in `src/data/gyms.json` with its status badge and source links (no stale hours/prices)
+- [x] One-tap copy copies BPI, GCash, or PayPal details with haptic confirmation
 
 **Verification:**
-- [ ] Tests pass: `npx jest tests/components/FieldScreen.test.tsx`
+- [x] Tests pass: `npx jest tests/components/FieldScreen.test.tsx`
 
 **Dependencies:** Task 3, Task 5
 

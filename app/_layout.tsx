@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, Platform } from 'react-native';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -19,6 +19,7 @@ import { SQLiteProvider } from 'expo-sqlite';
 import { ThemeProvider, useTheme } from '../src/theme/ThemeProvider';
 import { AppStateProvider } from '../src/state/AppState';
 import { DB_NAME, migrateDbIfNeeded } from '../src/lib/tick-db';
+import { FullWindowOverlay } from 'react-native-screens';
 import { UndoToast } from '../src/components/ui/Primitives';
 
 void SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -49,7 +50,14 @@ function RootNavigator() {
         <Stack.Screen name="route/[routeId]" options={sheetOptions(0.7)} />
         <Stack.Screen name="log/[routeId]" options={sheetOptions(0.92)} />
       </Stack>
-      <UndoToast />
+      {Platform.OS === 'ios' ? (
+        // iOS form sheets are native modals; this keeps the toast above them.
+        <FullWindowOverlay>
+          <UndoToast />
+        </FullWindowOverlay>
+      ) : (
+        <UndoToast />
+      )}
     </View>
   );
 }
