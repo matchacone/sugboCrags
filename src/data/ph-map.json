@@ -1,0 +1,11 @@
+{
+  "source": "PLACEHOLDER: run npm run build:ph-map (Natural Earth 1:50m, public domain)",
+  "viewBox": "0 0 1000 1400",
+  "bounds": {
+    "minLng": 116.8,
+    "maxLng": 126.8,
+    "minLat": 4.5,
+    "maxLat": 21.2
+  },
+  "paths": []
+}

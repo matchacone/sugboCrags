@@ -19,7 +19,12 @@
       "sources": [
         "https://epclimbing.com/en/projects/rock-on-cebu",
         "https://www.rockon.ph/event-details-registration/boulder-fiesta-2026"
-      ]
+      ],
+      "approxLocation": {
+        "lat": 10.32,
+        "lng": 123.9,
+        "precision": "city"
+      }
     },
     {
       "id": "ape-bouldering",
@@ -36,7 +41,12 @@
       "instagramHandle": "@ape_bouldering",
       "sources": [
         "https://www.instagram.com/ape_bouldering/"
-      ]
+      ],
+      "approxLocation": {
+        "lat": 10.32,
+        "lng": 123.9,
+        "precision": "city"
+      }
     },
     {
       "id": "habagat-metrosports",
@@ -54,7 +64,12 @@
         "https://www.mountainproject.com/gyms/philippines",
         "https://cebudailynews.inquirer.net/?p=124280",
         "Local confirmation (project team, 2026-12-09)"
-      ]
+      ],
+      "approxLocation": {
+        "lat": 10.32,
+        "lng": 123.9,
+        "precision": "city"
+      }
     }
   ]
 }

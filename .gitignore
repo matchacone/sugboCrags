@@ -36,3 +36,6 @@ coverage/
 Thumbs.db
 *.log
 npm-debug.log*
+
+# Expo generated types
+expo-env.d.ts

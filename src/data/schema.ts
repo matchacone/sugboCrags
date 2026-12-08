@@ -235,6 +235,15 @@ export interface Gym {
   instagramHandle?: string;
   /** Public URLs backing this entry. Required: no source, no listing. */
   sources: string[];
+  /** Town/city-level position for the offline map only. Never a GPS pin. */
+  approxLocation?: ApproxLocation;
+}
+
+/** Approximate position used only to place a pin on the offline Philippines map. */
+export interface ApproxLocation {
+  lat: number;
+  lng: number;
+  precision: 'city' | 'town' | 'province';
 }
 
 export interface GymDirectory {
@@ -262,6 +271,7 @@ export interface RegionalCrag {
   summary: string;
   sources: string[];
   confidence: SourceConfidence;
+  approxLocation: ApproxLocation;
 }
 
 export interface RegionalGym extends Gym {

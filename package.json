@@ -11,7 +11,9 @@
     "test": "jest",
     "test:watch": "jest --watch",
     "validate:data": "tsx scripts/validate-data.ts",
-    "sync:thecrag": "tsx scripts/sync-thecrag.ts"
+    "sync:thecrag": "tsx scripts/sync-thecrag.ts",
+    "ios": "expo run:ios",
+    "doctor": "npx expo-doctor"
   },
   "dependencies": {
     "@expo-google-fonts/ibm-plex-mono": "^0.4.2",
@@ -51,6 +53,7 @@
     "jest": "~30.5.2",
     "jest-expo": "~58.0.16",
     "tsx": "^4.23.15",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "@react-native/jest-preset": "^0.88.2"
   }
 }

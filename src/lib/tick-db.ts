@@ -1,0 +1,119 @@
+import type { SQLiteDatabase } from 'expo-sqlite';
+import type { TickEntry, TickStyle } from '../data/schema';
+
+export const DB_NAME = 'sugbocrags.db';
+const DATABASE_VERSION = 1;
+
+/** Passed to <SQLiteProvider onInit>. Versioned with PRAGMA user_version so updates never drop ticks. */
+export async function migrateDbIfNeeded(db: SQLiteDatabase): Promise<void> {
+  const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
+  let version = row?.user_version ?? 0;
+  if (version >= DATABASE_VERSION) return;
+  if (version === 0) {
+    await db.execAsync(`
+      PRAGMA journal_mode = 'wal';
+      CREATE TABLE IF NOT EXISTS ticks (
+        id TEXT PRIMARY KEY NOT NULL,
+        route_id TEXT NOT NULL,
+        pitch_label TEXT,
+        style TEXT NOT NULL,
+        date_iso TEXT NOT NULL,
+        stars INTEGER,
+        perceived_grade_fr TEXT,
+        beta_notes TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS ticks_route ON ticks(route_id);
+      CREATE INDEX IF NOT EXISTS ticks_date ON ticks(date_iso);
+      CREATE TABLE IF NOT EXISTS preferences (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL);
+    `);
+    version = 1;
+  }
+  await db.execAsync(`PRAGMA user_version = ${DATABASE_VERSION}`);
+}
+
+interface TickRow {
+  id: string;
+  route_id: string;
+  pitch_label: string | null;
+  style: string;
+  date_iso: string;
+  stars: number | null;
+  perceived_grade_fr: string | null;
+  beta_notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+const fromRow = (r: TickRow): TickEntry => ({
+  id: r.id,
+  routeId: r.route_id,
+  pitchLabel: r.pitch_label ?? undefined,
+  style: r.style as TickStyle,
+  dateIso: r.date_iso,
+  stars: (r.stars ?? undefined) as TickEntry['stars'],
+  perceivedGradeFr: r.perceived_grade_fr ?? undefined,
+  betaNotes: r.beta_notes ?? undefined,
+  createdAt: r.created_at,
+  updatedAt: r.updated_at,
+});
+
+export async function getAllTicks(db: SQLiteDatabase): Promise<TickEntry[]> {
+  const rows = await db.getAllAsync<TickRow>('SELECT * FROM ticks ORDER BY date_iso DESC, created_at DESC');
+  return rows.map(fromRow);
+}
+
+export async function addTick(db: SQLiteDatabase, t: TickEntry): Promise<void> {
+  await db.runAsync(
+    `INSERT INTO ticks (id, route_id, pitch_label, style, date_iso, stars, perceived_grade_fr, beta_notes, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    t.id,
+    t.routeId,
+    t.pitchLabel ?? null,
+    t.style,
+    t.dateIso,
+    t.stars ?? null,
+    t.perceivedGradeFr ?? null,
+    t.betaNotes ?? null,
+    t.createdAt,
+    t.updatedAt,
+  );
+}
+
+export async function addTicks(db: SQLiteDatabase, ticks: TickEntry[]): Promise<void> {
+  await db.withTransactionAsync(async () => {
+    for (const t of ticks) await addTick(db, t);
+  });
+}
+
+export async function updateTick(db: SQLiteDatabase, t: TickEntry): Promise<void> {
+  await db.runAsync(
+    `UPDATE ticks SET pitch_label = ?, style = ?, date_iso = ?, stars = ?, perceived_grade_fr = ?, beta_notes = ?, updated_at = ? WHERE id = ?`,
+    t.pitchLabel ?? null,
+    t.style,
+    t.dateIso,
+    t.stars ?? null,
+    t.perceivedGradeFr ?? null,
+    t.betaNotes ?? null,
+    new Date().toISOString(),
+    t.id,
+  );
+}
+
+export async function deleteTick(db: SQLiteDatabase, id: string): Promise<void> {
+  await db.runAsync('DELETE FROM ticks WHERE id = ?', id);
+}
+
+export async function getPreference(db: SQLiteDatabase, key: string): Promise<string | null> {
+  const row = await db.getFirstAsync<{ value: string }>('SELECT value FROM preferences WHERE key = ?', key);
+  return row?.value ?? null;
+}
+
+export async function setPreference(db: SQLiteDatabase, key: string, value: string): Promise<void> {
+  await db.runAsync(
+    'INSERT INTO preferences (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
+    key,
+    value,
+  );
+}

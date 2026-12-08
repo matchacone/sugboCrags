@@ -1,6 +1,6 @@
 {
   "lastReviewed": "2026-12-09",
-  "note": "Overview only, outside Cebu. Route-level data is not included: link out to the listed guides. Every entry needs a public source; 'confidence' says how fresh and solid those sources are. Gyms marked unverified come from undated directories.",
+  "note": "Overview only, outside Cebu. Route-level data is not included: link out to the listed guides. Every entry needs a public source; 'confidence' says how fresh and solid those sources are. Gyms marked unverified come from undated directories. approxLocation is town/city level, for map placement only; never use it as a GPS pin.",
   "crags": [
     {
       "id": "wawa-montalban",
@@ -33,7 +33,12 @@
         "https://rollingstonephilippines.com/culture/sports/time-for-rock-climbing-guidebook/",
         "https://thetopo.com/crags/montalban"
       ],
-      "confidence": "medium"
+      "confidence": "medium",
+      "approxLocation": {
+        "lat": 14.73,
+        "lng": 121.2,
+        "precision": "town"
+      }
     },
     {
       "id": "masungi",
@@ -52,7 +57,12 @@
       "sources": [
         "https://www.climbphilippines.com/blog/category/masungi"
       ],
-      "confidence": "low"
+      "confidence": "low",
+      "approxLocation": {
+        "lat": 14.6,
+        "lng": 121.31,
+        "precision": "town"
+      }
     },
     {
       "id": "atimonan",
@@ -73,7 +83,12 @@
         "https://www.mountainproject.com/area/107844439/atimonan-quezon",
         "https://thetopo.com/crags/atimonan"
       ],
-      "confidence": "low"
+      "confidence": "low",
+      "approxLocation": {
+        "lat": 14.0,
+        "lng": 121.92,
+        "precision": "town"
+      }
     },
     {
       "id": "mt-palay",
@@ -93,7 +108,12 @@
       "sources": [
         "https://www.ukclimbing.com/logbook/crag.php?id=21630"
       ],
-      "confidence": "low"
+      "confidence": "low",
+      "approxLocation": {
+        "lat": 14.22,
+        "lng": 120.66,
+        "precision": "town"
+      }
     },
     {
       "id": "manalmon",
@@ -115,7 +135,12 @@
         "https://www.mountainproject.com/area/107844535/bulacan-manalmon",
         "https://thetopo.com/crags/manalmon-bulacan"
       ],
-      "confidence": "low"
+      "confidence": "low",
+      "approxLocation": {
+        "lat": 15.05,
+        "lng": 121.06,
+        "precision": "town"
+      }
     },
     {
       "id": "mt-san-miguel-sisiman",
@@ -137,7 +162,12 @@
       "sources": [
         "https://www.mountainproject.com/area/111650065/mt-san-miguel-aka-sisiman"
       ],
-      "confidence": "low"
+      "confidence": "low",
+      "approxLocation": {
+        "lat": 14.43,
+        "lng": 120.5,
+        "precision": "town"
+      }
     },
     {
       "id": "ambongdolan",
@@ -161,7 +191,12 @@
         "https://www.climbphilippines.com/blog/ambongdolan-boulders",
         "https://rollingstonephilippines.com/culture/sports/time-for-rock-climbing-guidebook/"
       ],
-      "confidence": "medium"
+      "confidence": "medium",
+      "approxLocation": {
+        "lat": 16.5,
+        "lng": 120.65,
+        "precision": "town"
+      }
     },
     {
       "id": "lamtang-river",
@@ -183,7 +218,12 @@
         "https://www.climbphilippines.com/baguio.html",
         "https://www.mountainproject.com/area/107650377/philippines"
       ],
-      "confidence": "low"
+      "confidence": "low",
+      "approxLocation": {
+        "lat": 16.42,
+        "lng": 120.56,
+        "precision": "town"
+      }
     },
     {
       "id": "capitol-boulders",
@@ -203,7 +243,12 @@
         "https://www.climbphilippines.com/baguio.html",
         "https://www.climbphilippines.com/blog/photos-the-capitol"
       ],
-      "confidence": "low"
+      "confidence": "low",
+      "approxLocation": {
+        "lat": 16.46,
+        "lng": 120.59,
+        "precision": "town"
+      }
     },
     {
       "id": "sagada-echo-valley",
@@ -223,7 +268,12 @@
       "sources": [
         "https://adrenalineromance.com/2015/01/29/rock-climbing-in-sagada-a-fun-climb-in-a-valley-of-echoes/"
       ],
-      "confidence": "low"
+      "confidence": "low",
+      "approxLocation": {
+        "lat": 17.08,
+        "lng": 120.9,
+        "precision": "town"
+      }
     },
     {
       "id": "nagtipunan-bimmapor",
@@ -245,7 +295,12 @@
       "sources": [
         "https://www.climbphilippines.com/nagtipunan.html"
       ],
-      "confidence": "low"
+      "confidence": "low",
+      "approxLocation": {
+        "lat": 16.22,
+        "lng": 121.59,
+        "precision": "town"
+      }
     },
     {
       "id": "el-nido",
@@ -272,7 +327,12 @@
         "https://www.mountainproject.com/area/111457755/el-nido",
         "https://www.ukclimbing.com/news/item.php?id=68791"
       ],
-      "confidence": "low"
+      "confidence": "low",
+      "approxLocation": {
+        "lat": 11.18,
+        "lng": 119.39,
+        "precision": "town"
+      }
     },
     {
       "id": "mataas-crag",
@@ -298,7 +358,12 @@
         "https://wowlegazpi.com/?p=3430",
         "https://thelasallian.com/2025/02/16/ascending-heights-with-filipino-rock-climbers/"
       ],
-      "confidence": "medium"
+      "confidence": "medium",
+      "approxLocation": {
+        "lat": 13.3,
+        "lng": 123.85,
+        "precision": "town"
+      }
     },
     {
       "id": "dingle",
@@ -320,7 +385,12 @@
         "https://www.climbphilippines.com/dingle.html",
         "https://www.mountainproject.com/area/107844486/dingle-iloilo"
       ],
-      "confidence": "low"
+      "confidence": "low",
+      "approxLocation": {
+        "lat": 11.0,
+        "lng": 122.67,
+        "precision": "town"
+      }
     },
     {
       "id": "igbaras",
@@ -345,7 +415,12 @@
         "https://sterlingrope.com/sterling-solid/philippine-climbers-building-their-own-future",
         "https://www.mountainproject.com/area/200856134/igcabugao-igbaras"
       ],
-      "confidence": "high"
+      "confidence": "high",
+      "approxLocation": {
+        "lat": 10.72,
+        "lng": 122.26,
+        "precision": "town"
+      }
     },
     {
       "id": "rumagayray",
@@ -362,7 +437,12 @@
       "sources": [
         "https://sterlingrope.com/sterling-solid/philippine-climbers-building-their-own-future"
       ],
-      "confidence": "medium"
+      "confidence": "medium",
+      "approxLocation": {
+        "lat": 10.95,
+        "lng": 122.55,
+        "precision": "province"
+      }
     },
     {
       "id": "ilog-crag",
@@ -379,7 +459,12 @@
       "sources": [
         "https://cebu-outdoor-guy.blogspot.com/2023/08/ilog-negros-occidental-sports-climbing.html"
       ],
-      "confidence": "medium"
+      "confidence": "medium",
+      "approxLocation": {
+        "lat": 10.03,
+        "lng": 122.77,
+        "precision": "town"
+      }
     },
     {
       "id": "apo-island",
@@ -398,7 +483,12 @@
         "https://thetopo.com/crags/apo-island",
         "https://tribune.net.ph/2026/09/12/rock-climbing-in-apo-island"
       ],
-      "confidence": "low"
+      "confidence": "low",
+      "approxLocation": {
+        "lat": 9.07,
+        "lng": 123.27,
+        "precision": "town"
+      }
     },
     {
       "id": "crag-dog-beach",
@@ -415,7 +505,12 @@
       "sources": [
         "https://thetopo.com/crags/crag-dog-beach"
       ],
-      "confidence": "low"
+      "confidence": "low",
+      "approxLocation": {
+        "lat": 9.85,
+        "lng": 124.15,
+        "precision": "province"
+      }
     },
     {
       "id": "kiokong",
@@ -445,7 +540,12 @@
         "https://cebu-outdoor-guy.blogspot.com/2026/05/kiokongs-lesser-known-treasures.html",
         "https://thelasallian.com/2025/02/16/ascending-heights-with-filipino-rock-climbers/"
       ],
-      "confidence": "high"
+      "confidence": "high",
+      "approxLocation": {
+        "lat": 7.73,
+        "lng": 125.1,
+        "precision": "town"
+      }
     },
     {
       "id": "gspot-laguindingan",
@@ -468,7 +568,12 @@
       "sources": [
         "https://thelasallian.com/2025/02/16/ascending-heights-with-filipino-rock-climbers/"
       ],
-      "confidence": "low"
+      "confidence": "low",
+      "approxLocation": {
+        "lat": 8.58,
+        "lng": 124.45,
+        "precision": "town"
+      }
     },
     {
       "id": "catanico-boulders",
@@ -489,7 +594,12 @@
         "https://rockrun.com/blogs/the-flash-rock-run-blog/bouldering-in-cagayan-de-oro-philippines-destination-article",
         "https://thetopo.com/crags/catanico-boulders"
       ],
-      "confidence": "low"
+      "confidence": "low",
+      "approxLocation": {
+        "lat": 8.47,
+        "lng": 124.7,
+        "precision": "town"
+      }
     },
     {
       "id": "jasaan-boulders",
@@ -513,7 +623,12 @@
         "https://rockrun.com/blogs/the-flash-rock-run-blog/bouldering-in-cagayan-de-oro-philippines-destination-article",
         "https://thetopo.com/crags/sagpulon-boulders"
       ],
-      "confidence": "low"
+      "confidence": "low",
+      "approxLocation": {
+        "lat": 8.65,
+        "lng": 124.75,
+        "precision": "town"
+      }
     }
   ],
   "gyms": [
@@ -535,7 +650,12 @@
         "https://www.tatlerasia.com/lifestyle/sports/indoor-climbing-spots-ph"
       ],
       "confidence": "high",
-      "googleMapsQuery": "Boulderworld Philippines Pasay"
+      "googleMapsQuery": "Boulderworld Philippines Pasay",
+      "approxLocation": {
+        "lat": 14.54,
+        "lng": 121.0,
+        "precision": "city"
+      }
     },
     {
       "id": "climb-central-manila",
@@ -558,7 +678,12 @@
         "https://www.mountainproject.com/gym/117258134/climb-central-manila"
       ],
       "confidence": "high",
-      "googleMapsQuery": "Climb Central Manila Mandaluyong"
+      "googleMapsQuery": "Climb Central Manila Mandaluyong",
+      "approxLocation": {
+        "lat": 14.58,
+        "lng": 121.04,
+        "precision": "city"
+      }
     },
     {
       "id": "power-up-tandang-sora",
@@ -579,7 +704,12 @@
         "https://www.mountainproject.com/gym/120546472/power-up-tandang-sora"
       ],
       "confidence": "high",
-      "googleMapsQuery": "Power Up – Tandang Sora Quezon City"
+      "googleMapsQuery": "Power Up – Tandang Sora Quezon City",
+      "approxLocation": {
+        "lat": 14.65,
+        "lng": 121.05,
+        "precision": "city"
+      }
     },
     {
       "id": "power-up-centro",
@@ -600,7 +730,12 @@
         "https://www.mountainproject.com/gym/123538947/power-up-climbing-gym-centro"
       ],
       "confidence": "high",
-      "googleMapsQuery": "Power Up – Centro Atletico Quezon City"
+      "googleMapsQuery": "Power Up – Centro Atletico Quezon City",
+      "approxLocation": {
+        "lat": 14.65,
+        "lng": 121.05,
+        "precision": "city"
+      }
     },
     {
       "id": "power-up-rox",
@@ -621,7 +756,12 @@
         "https://www.mountainproject.com/gym/123538939/power-up-climbing-gym-rox-bgc"
       ],
       "confidence": "high",
-      "googleMapsQuery": "Power Up – R.O.X. Taguig"
+      "googleMapsQuery": "Power Up – R.O.X. Taguig",
+      "approxLocation": {
+        "lat": 14.55,
+        "lng": 121.05,
+        "precision": "city"
+      }
     },
     {
       "id": "power-up-alabang",
@@ -643,7 +783,12 @@
         "https://www.mountainproject.com/gym/123538945/power-up-climbing-gym-alabang"
       ],
       "confidence": "high",
-      "googleMapsQuery": "Power Up – Alabang Muntinlupa"
+      "googleMapsQuery": "Power Up – Alabang Muntinlupa",
+      "approxLocation": {
+        "lat": 14.42,
+        "lng": 121.04,
+        "precision": "city"
+      }
     },
     {
       "id": "bhive-circuit-makati",
@@ -664,7 +809,12 @@
         "https://www.mountainproject.com/gym/120542934/the-bouldering-hive"
       ],
       "confidence": "high",
-      "googleMapsQuery": "The Bouldering Hive – Circuit Makati Makati"
+      "googleMapsQuery": "The Bouldering Hive – Circuit Makati Makati",
+      "approxLocation": {
+        "lat": 14.556,
+        "lng": 121.02,
+        "precision": "city"
+      }
     },
     {
       "id": "bhive-greenhills",
@@ -685,7 +835,12 @@
         "https://shopee.ph/blog/indoor-rock-climbing/"
       ],
       "confidence": "high",
-      "googleMapsQuery": "The Bouldering Hive – Greenhills San Juan"
+      "googleMapsQuery": "The Bouldering Hive – Greenhills San Juan",
+      "approxLocation": {
+        "lat": 14.6,
+        "lng": 121.03,
+        "precision": "city"
+      }
     },
     {
       "id": "boulder-space",
@@ -705,7 +860,12 @@
         "https://www.cosmo.ph/lifestyle/cosmo-on-campus/cosmo-handbook-bouldering-spots-near-universities-a0-20260509-bsc"
       ],
       "confidence": "high",
-      "googleMapsQuery": "Boulder Space Quezon City"
+      "googleMapsQuery": "Boulder Space Quezon City",
+      "approxLocation": {
+        "lat": 14.65,
+        "lng": 121.05,
+        "precision": "city"
+      }
     },
     {
       "id": "edge-climb-gym-pasig",
@@ -726,7 +886,12 @@
         "https://climbing.org.ph/gyms"
       ],
       "confidence": "low",
-      "googleMapsQuery": "The Edge Climb Gym (Ortigas) Pasig"
+      "googleMapsQuery": "The Edge Climb Gym (Ortigas) Pasig",
+      "approxLocation": {
+        "lat": 14.58,
+        "lng": 121.08,
+        "precision": "city"
+      }
     },
     {
       "id": "maics-gym",
@@ -745,7 +910,12 @@
         "https://www.climbphilippines.com/gym-directory.html"
       ],
       "confidence": "medium",
-      "googleMapsQuery": "Maic's Gym Marikina"
+      "googleMapsQuery": "Maic's Gym Marikina",
+      "approxLocation": {
+        "lat": 14.65,
+        "lng": 121.1,
+        "precision": "city"
+      }
     },
     {
       "id": "urban-peak",
@@ -766,7 +936,12 @@
         "https://www.mountainproject.com/gym/123538950/urban-peak-climbing-gym"
       ],
       "confidence": "medium",
-      "googleMapsQuery": "Urban Peak Climbing Gym Imus, Cavite"
+      "googleMapsQuery": "Urban Peak Climbing Gym Imus, Cavite",
+      "approxLocation": {
+        "lat": 14.43,
+        "lng": 120.94,
+        "precision": "city"
+      }
     },
     {
       "id": "barnyard-boulders",
@@ -785,7 +960,12 @@
         "https://www.climbphilippines.com/gym-directory.html"
       ],
       "confidence": "medium",
-      "googleMapsQuery": "Barnyard Boulders Indang, Cavite"
+      "googleMapsQuery": "Barnyard Boulders Indang, Cavite",
+      "approxLocation": {
+        "lat": 14.2,
+        "lng": 120.88,
+        "precision": "city"
+      }
     },
     {
       "id": "power-up-lipa",
@@ -803,7 +983,12 @@
         "https://www.climbphilippines.com/gym-directory.html"
       ],
       "confidence": "medium",
-      "googleMapsQuery": "Power Up – Lipa Lipa City, Batangas"
+      "googleMapsQuery": "Power Up – Lipa Lipa City, Batangas",
+      "approxLocation": {
+        "lat": 13.94,
+        "lng": 121.16,
+        "precision": "city"
+      }
     },
     {
       "id": "flow-state-bouldering",
@@ -823,7 +1008,12 @@
         "https://www.gmanetwork.com/news/lifestyle/travel/983384/how-to-spend-a-day-trip-in-pampanga/story/"
       ],
       "confidence": "high",
-      "googleMapsQuery": "Flow State Bouldering Angeles City, Pampanga"
+      "googleMapsQuery": "Flow State Bouldering Angeles City, Pampanga",
+      "approxLocation": {
+        "lat": 15.15,
+        "lng": 120.59,
+        "precision": "city"
+      }
     },
     {
       "id": "kalay-at-baguio",
@@ -842,7 +1032,12 @@
         "https://www.indoorclimbing.com/philippines.html"
       ],
       "confidence": "low",
-      "googleMapsQuery": "Kalay-at Climb Adventures Baguio"
+      "googleMapsQuery": "Kalay-at Climb Adventures Baguio",
+      "approxLocation": {
+        "lat": 16.41,
+        "lng": 120.6,
+        "precision": "city"
+      }
     },
     {
       "id": "puroc-climbing",
@@ -863,7 +1058,12 @@
         "https://climbing.org.ph/gyms"
       ],
       "confidence": "medium",
-      "googleMapsQuery": "Puroc Climbing Bacolod"
+      "googleMapsQuery": "Puroc Climbing Bacolod",
+      "approxLocation": {
+        "lat": 10.68,
+        "lng": 122.95,
+        "precision": "city"
+      }
     },
     {
       "id": "greyhound-climbing-gym",
@@ -881,7 +1081,12 @@
         "https://www.climbphilippines.com/gym-directory.html"
       ],
       "confidence": "low",
-      "googleMapsQuery": "Greyhound Climbing Gym Dumaguete"
+      "googleMapsQuery": "Greyhound Climbing Gym Dumaguete",
+      "approxLocation": {
+        "lat": 9.31,
+        "lng": 123.31,
+        "precision": "city"
+      }
     },
     {
       "id": "adventure-central-iloilo",
@@ -900,7 +1105,12 @@
         "https://climbing.org.ph/gyms"
       ],
       "confidence": "medium",
-      "googleMapsQuery": "Adventure Central Iloilo City"
+      "googleMapsQuery": "Adventure Central Iloilo City",
+      "approxLocation": {
+        "lat": 10.72,
+        "lng": 122.56,
+        "precision": "city"
+      }
     },
     {
       "id": "pump-factory-iloilo",
@@ -921,7 +1131,12 @@
         "https://sterlingrope.com/sterling-solid/philippine-climbers-building-their-own-future"
       ],
       "confidence": "high",
-      "googleMapsQuery": "The Pump Factory Iloilo City"
+      "googleMapsQuery": "The Pump Factory Iloilo City",
+      "approxLocation": {
+        "lat": 10.72,
+        "lng": 122.56,
+        "precision": "city"
+      }
     },
     {
       "id": "vertex-bouldering",
@@ -941,7 +1156,12 @@
         "https://www.climbphilippines.com/gym-directory.html"
       ],
       "confidence": "high",
-      "googleMapsQuery": "Vertex Bouldering Iloilo City"
+      "googleMapsQuery": "Vertex Bouldering Iloilo City",
+      "approxLocation": {
+        "lat": 10.72,
+        "lng": 122.56,
+        "precision": "city"
+      }
     },
     {
       "id": "bukid-outdoor-tacloban",
@@ -959,7 +1179,12 @@
         "https://www.climbphilippines.com/gym-directory.html"
       ],
       "confidence": "low",
-      "googleMapsQuery": "Bukid Outdoor Shop & Climbing Gym Tacloban"
+      "googleMapsQuery": "Bukid Outdoor Shop & Climbing Gym Tacloban",
+      "approxLocation": {
+        "lat": 11.24,
+        "lng": 125.0,
+        "precision": "city"
+      }
     },
     {
       "id": "siargao-climbing",
@@ -979,7 +1204,12 @@
         "https://www.tatlerasia.com/lifestyle/sports/padel-and-palms-siargao-community"
       ],
       "confidence": "medium",
-      "googleMapsQuery": "Siargao Climbing (Padel & Palms) General Luna, Siargao"
+      "googleMapsQuery": "Siargao Climbing (Padel & Palms) General Luna, Siargao",
+      "approxLocation": {
+        "lat": 9.79,
+        "lng": 126.16,
+        "precision": "city"
+      }
     },
     {
       "id": "guru-climbing-gym",
@@ -998,7 +1228,12 @@
         "https://climbing.org.ph/gyms"
       ],
       "confidence": "medium",
-      "googleMapsQuery": "Guru Climbing Gym Cagayan de Oro"
+      "googleMapsQuery": "Guru Climbing Gym Cagayan de Oro",
+      "approxLocation": {
+        "lat": 8.48,
+        "lng": 124.65,
+        "precision": "city"
+      }
     },
     {
       "id": "boulder24-davao",
@@ -1017,7 +1252,12 @@
         "https://www.climbphilippines.com/gym-directory.html"
       ],
       "confidence": "medium",
-      "googleMapsQuery": "Boulder24 Davao City"
+      "googleMapsQuery": "Boulder24 Davao City",
+      "approxLocation": {
+        "lat": 7.07,
+        "lng": 125.61,
+        "precision": "city"
+      }
     },
     {
       "id": "wolfpack-boulder-gym",
@@ -1035,7 +1275,12 @@
         "https://www.climbphilippines.com/gym-directory.html"
       ],
       "confidence": "low",
-      "googleMapsQuery": "Wolfpack Boulder Gym Digos City"
+      "googleMapsQuery": "Wolfpack Boulder Gym Digos City",
+      "approxLocation": {
+        "lat": 6.75,
+        "lng": 125.36,
+        "precision": "city"
+      }
     }
   ],
   "guidebooks": [
