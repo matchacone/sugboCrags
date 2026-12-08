@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Build & PWA outputs
+dist/
+dist-ssr/
+.vercel/
+
+# Test & coverage outputs
+coverage/
+playwright-report/
+test-results/
+
+# Local environment & secrets
+.env
+.env.local
+.env.*.local
+*.pem
+
+# Editor & OS files
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
