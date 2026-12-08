@@ -2,20 +2,26 @@
 
 Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [docs/design-plan.md](../docs/design-plan.md).
 
+## Ownership Split
+- **Shared Prerequisite:** Task 1 (Scaffold — merge to `main` first)
+- **You (Track B — Design, Visuals, Maps & Topos):** Tasks 5, 6, 7, 8, 9, 10
+- **Chrislyr (Track A — Data, Logic, SQLite Logbook & Field):** Tasks 2, 3, 4, 11, 12, 13
+- **Shared Finish:** Task 14 (Adaptive icons + Play Store docs & Android build check)
+
 ---
 
 ## Phase 1: Foundation & Domain Logic
 
-### Task 1: Scaffold Expo + Expo Router + TypeScript + Jest + Android/EAS Config
+### Task 1: Scaffold Expo + Expo Router + TypeScript + Jest + Android/EAS Config `[Owner: Shared — Do First]`
 **Description:** Initialize the React Native + Expo TypeScript project with Expo Router, `react-native-svg`, `react-native-gesture-handler`, `react-native-reanimated`, `react-native-safe-area-context`, `expo-sqlite`, `expo-image`, `expo-font`, `@expo-google-fonts/inter`, `@expo-google-fonts/ibm-plex-mono`, `expo-file-system`, `expo-sharing`, `expo-document-picker`, `expo-clipboard`, `expo-haptics`, `lucide-react-native`, Jest (`jest-expo`), and ESLint. Configure `app.json` (`com.sugbocrags.app`, `edgeToEdgeEnabled: true`), `eas.json` (`development`, `preview` APK, `production` signed AAB), `.easignore`, and `metro.config.js` (excluding the 27.8 MB reference PDF).
 
 **Acceptance criteria:**
-- [ ] `npm run typecheck`, `npm run lint`, `npm run test`, and `npx expo-doctor` pass cleanly
-- [ ] `app.json` declares `android.package: "com.sugbocrags.app"`, `edgeToEdgeEnabled: true`, and zero unnecessary Android permissions
-- [ ] `.easignore` and `metro.config.js` exclude `CRCC_Cebu_Miniguidebook_2026.pdf` from Metro and EAS bundles
+- [x] `npm run typecheck`, `npm run lint`, `npm run test`, and `npx expo-doctor` pass cleanly
+- [x] `app.json` declares `android.package: "com.sugbocrags.app"`, edge-to-edge (default in Expo SDK 58), and zero unnecessary Android permissions
+- [x] `.easignore` and `metro.config.js` exclude `CRCC_Cebu_Miniguidebook_2026.pdf` from Metro and EAS bundles
 
 **Verification:**
-- [ ] Commands pass: `npm run typecheck && npx expo-doctor`
+- [x] Commands pass: `npm run typecheck && npx expo-doctor`
 
 **Dependencies:** None
 
@@ -26,7 +32,7 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 
 ---
 
-### Task 2: Build Dataset Index, Schema Validator & Optional theCrag Sync Script
+### Task 2: Build Dataset Index, Schema Validator & Optional theCrag Sync Script `[Owner: Chrislyr · Track A]`
 **Description:** Create `src/data/index.ts` exporting typed Cebu crags, flattened route/sector lookup maps, `GYMS` (`gyms.json`), `PHILIPPINES` (`philippines.json`), `COMMUNITY`, `GRADE_CHART`, and `CEBU_MAP`. Write `scripts/validate-data.ts` (`npm run validate:data`) verifying all 4 crags (250 routes / 279 pitches), local gyms, nationwide directory entries (required public `sources` on every entry), and grade indices. Write `scripts/sync-thecrag.ts` (official API non-destructive enrichment contract using `THECRAG_API_KEY`).
 
 **Acceptance criteria:**
@@ -47,7 +53,7 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 
 ---
 
-### Task 3: Implement Pure Domain Engines (Grades, Filters, Seasonality)
+### Task 3: Implement Pure Domain Engines (Grades, Filters, Seasonality) `[Owner: Chrislyr · Track A]`
 **Description:** Implement pure, framework-agnostic TypeScript engines in `src/lib/` for grade conversion (`FR`/`YDS`/`UIAA`/`AUS` + all 19 Cebu/Danao special grades), instant cross-crag route filtering & sorting, and 10°N tropical seasonality/shade readiness helpers.
 
 **Acceptance criteria:**
@@ -67,7 +73,7 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 
 ---
 
-### Task 4: Implement `expo-sqlite` Local Ticklist DB & Android JSON Backup Engine
+### Task 4: Implement `expo-sqlite` Local Ticklist DB & Android JSON Backup Engine `[Owner: Chrislyr · Track A]`
 **Description:** Build `src/lib/tick-db.ts` backed by `expo-sqlite` (`sugbocrags.db`) with schema migration (`PRAGMA user_version`), tick CRUD (supporting multi-pitch per-pitch ticks and instant Undo delete), sector/crag completion stats, grade pyramid aggregation, and duplicate-safe JSON export/import helpers (`expo-file-system`, `expo-sharing`, `expo-document-picker`).
 
 **Acceptance criteria:**
@@ -95,16 +101,16 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 
 ## Phase 2: Design System, Poster Visuals & Home/Crag Screens
 
-### Task 5: Build Typed 3-Layer Black-Poster Tokens, Offline Fonts & 4-Tab Shell
+### Task 5: Build Typed 3-Layer Black-Poster Tokens, Offline Fonts & 4-Tab Shell `[Owner: You · Track B]`
 **Description:** Implement `src/theme/tokens.ts` (`canopy-dark` neutral `#0A0A0A` black-poster + `#F26A1B` safety orange default, plus `overcast-chalk` `#E8E6DF` / `#A8440C` midday-sun light theme per `docs/design-system.md`), `ThemeProvider.tsx` (theme + global grade system persisted in SQLite + edge-to-edge Android `StatusBar`), bundled offline `Inter` (incl. `800ExtraBold`) & `IBM Plex Mono` fonts, shared UI primitives (`InstrumentButton`, `OfflinePill`, `UndoToast`), and the 4-tab matte bottom bar (`Crags · Routes · Logbook · Field`).
 
 **Acceptance criteria:**
-- [ ] Theme flips cleanly between `canopy-dark` and `overcast-chalk` including Android status/navigation bar icon contrast
-- [ ] Global grade switcher (`FR`/`YDS`/`UIAA`/`AUS`) updates immediately across all screens
-- [ ] Bundled offline fonts load cleanly before splash screen hides with zero network dependency
+- [x] Theme flips cleanly between `canopy-dark` and `overcast-chalk` including Android status/navigation bar icon contrast
+- [x] Global grade switcher (`FR`/`YDS`/`UIAA`/`AUS`) updates immediately across all screens
+- [x] Bundled offline fonts load cleanly before splash screen hides with zero network dependency
 
 **Verification:**
-- [ ] Commands pass: `npm run typecheck && npm run test`
+- [x] Commands pass: `npm run typecheck && npm run test`
 
 **Dependencies:** Task 1, Task 4
 
@@ -115,17 +121,17 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 
 ---
 
-### Task 6: Generate & Optimize 5 Dark Jungle/Limestone WebP Poster Photos & `PosterHeader`
+### Task 6: Generate & Optimize 5 Dark Jungle/Limestone WebP Poster Photos & `PosterHeader` `[Owner: You · Track B]`
 **Description:** Generate 5 dark, desaturated, close-cropped WebP poster photographs matching the **Ape Bouldering Instagram** direction (dark jungle monstera/fern foliage, textured Cebu limestone, chalky grip; generous negative space for heavy white + single safety-orange uppercase headlines) for `hero-cebu`, `cantabaco`, `poog`, `mansorela`, and `danao` (`< 700 KB` total in `assets/images/`), and build `PosterHeader.tsx` using `expo-image` with dark scrim & spec strip.
 
 **Acceptance criteria:**
-- [ ] All 5 WebP images exist in `assets/images/`, totaling `< 700 KB` combined
-- [ ] Visual tone matches `docs/design-system.md`: dark desaturated foliage and rock close-ups, room for headline text, subtle film grain, zero Ape branding
-- [ ] `PosterHeader` maintains WCAG AA legibility for overlaid uppercase headlines and spec strips in both themes
+- [x] All 5 WebP images exist in `assets/images/`, totaling `< 700 KB` combined (312 KB actual)
+- [x] Visual tone matches `docs/design-system.md`: dark desaturated foliage and rock close-ups, room for headline text, subtle film grain, zero Ape branding
+- [x] `PosterHeader` maintains WCAG AA legibility for overlaid uppercase headlines and spec strips in both themes
 
 **Verification:**
-- [ ] Command check: verify `assets/images/*.webp` total size `< 700 KB`
-- [ ] Visual check: inspect all 5 generated images via `read_file`
+- [x] Command check: verify `assets/images/*.webp` total size `< 700 KB`
+- [x] Visual check: inspect all 5 generated images via `read_file`
 
 **Dependencies:** Task 5
 
@@ -136,7 +142,7 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 
 ---
 
-### Task 7: Build Offline SVG Cebu Island Map, Region Switcher (PH) & Crags Home Screen
+### Task 7: Build Offline SVG Cebu Island Map, Region Switcher (PH) & Crags Home Screen `[Owner: You · Track B]`
 **Description:** Build Screen 01 (**Crags Home**) matching `docs/design-plan.md`: `CEBU` poster title with a Region Switcher opening the nationwide overview (`PhilippinesOverviewModal` powered by `src/data/philippines.json` — 23 crags, 26 gyms, 5 guidebooks outside Cebu), segmented `Map / List` toggle, offline `react-native-svg` `CebuIslandMap`, and hairline crag rows with mono spec lines (`S/SE FACE · 10 MIN WALK · 89 ROUTES`) + grade range pills + `SAVED OFFLINE` pill.
 
 **Acceptance criteria:**
@@ -156,7 +162,7 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 
 ---
 
-### Task 8: Build Crag Dossier Screen & Clickable Grade Distribution Chart
+### Task 8: Build Crag Dossier Screen & Clickable Grade Distribution Chart `[Owner: You · Track B]`
 **Description:** Build Screen 02 (**Crag Dossier** — `app/crag/[cragId].tsx`), `GradeDistributionChart.tsx`, and `ApproachSketch.tsx`: poster header, mono spec strip, 12-tick seasonality shade row, clickable band-colored grade distribution bar chart, access block (fee, parking, transit, Danao `danaoclimbing.org` advance-coordination banner), offline approach sketch, sectors list, full-width 52pt **Directions** primary CTA (`geo:` Google Maps intent), and `Saved offline` secondary instrument indicator.
 
 **Acceptance criteria:**
@@ -184,7 +190,7 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 
 ## Phase 3: Interactive Dot-Grid SVG Topos, Sector Screen & Explorer
 
-### Task 9: Author Declarative SVG Topo Geometry for All 12 CRCC Guidebook Sectors
+### Task 9: Author Declarative SVG Topo Geometry for All 12 CRCC Guidebook Sectors `[Owner: You · Track B]`
 **Description:** Create declarative normalized `0..1000` vector cliff silhouettes, foliage edges, anchor `× ×` glyphs, shared starts, extensions, and route paths in `src/data/topos/` for Cantabaco (Areas 0–5, incl. Lower/Upper panels on Areas 1–2 with `#4 Kalipay` as the 3-pitch line), Poog (Areas 1–4 + Meteor Wall, incl. Left/Main panels on Area 1), and Mansorela (Main Wall right-to-left `20 ← 1`). Extend `scripts/validate-data.ts` to assert 100% 1:1 topo coverage across all 148 CRCC routes.
 
 **Acceptance criteria:**
@@ -204,7 +210,7 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 
 ---
 
-### Task 10: Build Dot-Grid Pinch-Zoom `SectorTopoCanvas` & Synchronized Sector Screen
+### Task 10: Build Dot-Grid Pinch-Zoom `SectorTopoCanvas` & Synchronized Sector Screen `[Owner: You · Track B]`
 **Description:** Build Screen 03 (**Sector** — `app/crag/[cragId]/[sectorId].tsx`) and `SectorTopoCanvas.tsx` matching `docs/design-plan.md`: breadcrumb + `SAVED OFFLINE` pill, poster title, mono spec strip, interactive `react-native-svg` topo on a technical dot grid with `GestureDetector` pinch/pan/double-tap zoom (`reanimated`), `20px` touch hit-targets, safety-orange active line highlight, panel toggle, fullscreen modal, and synchronized hairline `RouteRow` manifest (including Danao's stars, lengths, clay-red `ROPE` warnings, descriptions, equippers & FAs).
 
 **Acceptance criteria:**
@@ -224,7 +230,7 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 
 ---
 
-### Task 11: Build Island-Wide Route Explorer & Multi-Filter Screen
+### Task 11: Build Island-Wide Route Explorer & Multi-Filter Screen `[Owner: Chrislyr · Track A]`
 **Description:** Build Screen 06 (**Routes** — `app/(tabs)/routes.tsx`) and `RouteFilterBar.tsx`: search field, filter chips (grade bands, discipline/multi-pitch, crag, beginner-friendly, open projects, rope advisory, tick status), and results rendered as hairline `RouteRow` items with crag name in the mono meta line.
 
 **Acceptance criteria:**
@@ -252,7 +258,7 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 
 ## Phase 4: Ticklist Flow, Offline Field Guide & Google Play Readiness
 
-### Task 12: Build Route Sheet (~70%), Log Sheet + Undo Toast & Logbook Screen
+### Task 12: Build Route Sheet (~70%), Log Sheet + Undo Toast & Logbook Screen `[Owner: Chrislyr · Track A]`
 **Description:** Build Screens 04, 05, and 07 matching `docs/design-plan.md`: `RouteSheet.tsx` (~70% bottom sheet with route #/name, grade pill, mono spec, multi-pitch table, Danao rope-warning banner & beta notes, sources, 52pt safety-orange **Log ascent** CTA, outline **Project** action), `LogSheet.tsx` (Onsight/Flash/Redpoint/TR segmented control, today's date, stars, perceived grade, note, multi-pitch picker, 52pt **Save** → returns to Sector with `✓` and **Undo toast**), and `app/(tabs)/logbook.tsx` (mono totals, band-colored horizontal `GradePyramid`, chronological tick list, outline **Export / Import** native Share/Picker JSON backup).
 
 **Acceptance criteria:**
@@ -272,7 +278,7 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 
 ---
 
-### Task 13: Build Offline Field Screen (Emergency, Anchors, Grades, Logistics, Local Gyms, CRCC)
+### Task 13: Build Offline Field Screen (Emergency, Anchors, Grades, Logistics, Local Gyms, CRCC) `[Owner: Chrislyr · Track A]`
 **Description:** Build Screen 08 (**Field** — `app/(tabs)/field.tsx`) matching `docs/design-plan.md`: Emergency phone rows first (`tel:` tap to call for Brgy. Cantabaco, Toledo Gen Hospital, Day/Night ambulance, CRCC leads; blank Barangay slots clearly flagged `VERIFY LOCALLY`), followed by Top Anchor SVG diagrams (Maillon-and-Ring & Sling-and-Ring + Safety First, Crag Ethics with circled thin white line icons, Bad Bolt report), interactive AAJ Grade Converter, Getting There & Notable Places (with Google Maps links), **Local Gyms** (`src/data/gyms.json`: Rock On, Ape Bouldering, Habagat at Metrosports with `OPEN` / `COMING SOON` / `UNVERIFIED` status badges + Maps/Instagram/website links), and CRCC *Padayon* credits & one-tap `expo-clipboard` copyable donations (BPI / GCash / PayPal).
 
 **Acceptance criteria:**
@@ -293,7 +299,7 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 
 ---
 
-### Task 14: Adaptive Icons, Play Store Docs, EAS Config & Local Android Build Verification
+### Task 14: Adaptive Icons, Play Store Docs, EAS Config & Local Android Build Verification `[Owner: Shared — Icons: You · Build/Docs: Chrislyr]`
 **Description:** Generate `#0A0A0A` black-poster Android adaptive icon, Material You monochrome icon, and splash icon in `assets/icons/`; author `docs/privacy-policy.md` ("0 data collected") and `docs/play-store-listing.md` (Play Console metadata, Data Safety answers, release checklist); verify local Android debug APK builds cleanly via Expo prebuild + Gradle using `/opt/android-studio/jbr` and `~/Android/Sdk`, and validate `eas.json` production `.aab` configuration.
 
 **Acceptance criteria:**

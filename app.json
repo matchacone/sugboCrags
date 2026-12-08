@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "name": "SugboCrags",
+    "slug": "sugbocrags",
+    "scheme": "sugbocrags",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0A0A0A",
+    "android": {
+      "package": "com.sugbocrags.app",
+      "backgroundColor": "#0A0A0A",
+      "permissions": []
+    },
+    "ios": {
+      "bundleIdentifier": "com.sugbocrags.app",
+      "supportsTablet": false
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0A0A0A"
+        }
+      ],
+      "expo-sqlite",
+      "expo-image",
+      "expo-font",
+      "expo-sharing"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

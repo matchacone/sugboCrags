@@ -1,0 +1,22 @@
+# Reference PDF (27.8 MB) — never bundle into Android APK/AAB
+CRCC_Cebu_Miniguidebook_2026.pdf
+*.pdf
+
+# Documentation, planning, and test suites
+docs/
+tasks/
+tests/
+CAPABILITY-MAP.md
+SPEC.md
+
+# Local build outputs and signing material
+android/
+ios/
+.expo/
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+.env
+.env.*

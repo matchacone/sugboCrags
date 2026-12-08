@@ -36,7 +36,7 @@ Task 1: Expo + Expo Router + TypeScript + Jest + EAS Android Scaffold
 Detailed acceptance criteria, file lists, and verification steps live in [tasks/todo.md](todo.md).
 
 ### Phase 1: Foundation & Domain Logic
-- [ ] **Task 1:** Scaffold Expo + Expo Router + TypeScript + Jest + Android/EAS config
+- [x] **Task 1:** Scaffold Expo + Expo Router + TypeScript + Jest + Android/EAS config
 - [ ] **Task 2:** Build typed dataset loader (`src/data/index.ts`), `validate-data.ts` (incl. `gyms.json` & `philippines.json`), and optional `sync-thecrag.ts`
 - [ ] **Task 3:** Implement pure domain engines (`grades.ts`, `filters.ts`, `seasonality.ts`) with Jest unit tests
 - [ ] **Task 4:** Implement `expo-sqlite` local ticklist DB, grade pyramid & JSON export/import backup with unit tests
@@ -45,8 +45,8 @@ Detailed acceptance criteria, file lists, and verification steps live in [tasks/
 - [ ] `npm run validate:data`, `npm run typecheck`, `npm run test`, and `npx expo-doctor` all pass
 
 ### Phase 2: Design System, Poster Visuals & Home/Crag Screens
-- [ ] **Task 5:** Build typed 3-layer Ape black-poster tokens (`canopy-dark` / `overcast-chalk`), bundled Inter (incl. `800`) + IBM Plex Mono fonts, edge-to-edge StatusBar, Undo Toast & 4-tab Expo Router shell
-- [ ] **Task 6:** Generate & optimize 5 dark jungle-foliage & limestone-texture WebP poster photos (`assets/images/*.webp`) & `PosterHeader` component
+- [x] **Task 5:** Build typed 3-layer Ape black-poster tokens (`canopy-dark` / `overcast-chalk`), bundled Inter (incl. `800`) + IBM Plex Mono fonts, edge-to-edge StatusBar, Undo Toast & 4-tab Expo Router shell
+- [x] **Task 6:** Generate & optimize 5 dark jungle-foliage & limestone-texture WebP poster photos (`assets/images/*.webp`) & `PosterHeader` component
 - [ ] **Task 7:** Build offline `react-native-svg` Cebu Island Map, Philippines Region Switcher (`philippines.json`) & Crags Home Screen (Map/List)
 - [ ] **Task 8:** Build Crag Dossier Screen (poster header, spec strip, 12-tick season row, clickable grade chart, access/Danao advisory, sectors list, Directions CTA)
 
@@ -70,11 +70,19 @@ Detailed acceptance criteria, file lists, and verification steps live in [tasks/
 - [ ] `npm run validate:data && npm run typecheck && npm run lint && npm run test && npx expo-doctor` green
 - [ ] Local Android debug APK builds cleanly against installed Android SDK 36.1 and runs 100% offline in Airplane Mode
 
-## Parallelization Opportunities
+## Parallelization & Team Split (2 Contributors)
 
-- **Tasks 3 & 4** (domain engines vs. SQLite tick store) can proceed in parallel after Task 2.
-- **Task 6** (generating 5 dark poster WebP assets via `image-generator`) can run in parallel with **Task 5** (theme tokens & navigation shell).
-- **Tasks 11, 12, and 13** (Explorer, Logbook UI, Field Screen) can be developed independently after Checkpoint 2.
+After **Task 1** is merged to `main` (so both contributors share the exact same `package.json`, lockfile, and Expo config), work splits into two low-conflict parallel tracks:
+
+- **You — Track B (Design, Visuals, Maps & Interactive Topos):**
+  - **Tasks 5, 6, 7, 8, 9, 10** — `src/theme/`, `assets/images/`, `src/components/ui/`, `src/components/map/`, `src/components/philippines/`, `src/components/topo/`, `src/data/topos/`, `GradeDistributionChart.tsx`, `RouteRow.tsx`, `app/(tabs)/_layout.tsx`, `app/(tabs)/index.tsx`, `app/crag/**`.
+- **Chrislyr — Track A (Data, Domain Logic, SQLite Logbook & Field Guide):**
+  - **Tasks 2, 3, 4, 11, 12, 13** — `src/data/index.ts`, `scripts/`, `src/lib/`, `src/hooks/`, `src/components/ticks/`, `src/components/field/`, `RouteFilterBar.tsx`, `app/(tabs)/routes.tsx`, `app/(tabs)/logbook.tsx`, `app/(tabs)/field.tsx`.
+- **Shared Sync Points on `main`:**
+  1. **Sync 0:** Merge **Task 1** (Scaffold) to `main` before branching.
+  2. **Sync 1:** Merge **Tasks 2–4** (Chrislyr) & **Tasks 5–6** (You) to `main` so Track B has real data/hooks and Track A has real theme tokens/UI primitives.
+  3. **Sync 2:** Merge **Tasks 7–10** (You) & **Tasks 11–13** (Chrislyr) to `main` and wire cross-screen links (`RouteSheet` from Sector/Routes, `GradeDistributionChart` → filtered Routes).
+  4. **Sync 3 (Task 14):** Together — adaptive/splash icons (You) + Play Store docs & local Android APK/AAB build verification (Chrislyr).
 
 ## Risks and Mitigations
 

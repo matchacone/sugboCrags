@@ -1,0 +1,80 @@
+import React from 'react';
+import { Text } from 'react-native';
+import { fireEvent, render } from '@testing-library/react-native';
+import { ThemeProvider, useTheme } from '../../src/theme/ThemeProvider';
+import { InstrumentButton, PrimaryButton, UndoToast } from '../../src/components/ui/Primitives';
+
+jest.mock('expo-status-bar', () => ({
+  StatusBar: () => null,
+}));
+
+jest.mock('expo-system-ui', () => ({
+  setBackgroundColorAsync: jest.fn(() => Promise.resolve()),
+}));
+
+jest.mock('expo-haptics', () => ({
+  impactAsync: jest.fn(() => Promise.resolve()),
+  selectionAsync: jest.fn(() => Promise.resolve()),
+  ImpactFeedbackStyle: { Light: 'light' },
+}));
+
+function Harness() {
+  const { themeName, tokens, toggleTheme, gradeSystem, setGradeSystem, showToast } =
+    useTheme();
+
+  return (
+    <>
+      <Text testID="theme-name">{themeName}</Text>
+      <Text testID="canvas-bg">{tokens.bg.canvas}</Text>
+      <Text testID="grade-system">{gradeSystem}</Text>
+      <InstrumentButton label="Toggle theme" onPress={toggleTheme} testID="btn-theme" />
+      <InstrumentButton
+        label="Set YDS"
+        onPress={() => setGradeSystem('YDS')}
+        testID="btn-yds"
+      />
+      <PrimaryButton
+        label="Log ascent"
+        onPress={() => showToast({ message: 'Saved Jack Sparrow', onUndo: () => {} })}
+        testID="btn-toast"
+      />
+      <UndoToast />
+    </>
+  );
+}
+
+describe('ThemeProvider & UI Primitives', () => {
+  it('defaults to canopy-dark (#0A0A0A) and flips cleanly to overcast-chalk (#E8E6DF)', async () => {
+    const { getByTestId } = await render(
+      <ThemeProvider>
+        <Harness />
+      </ThemeProvider>,
+    );
+
+    expect(getByTestId('theme-name').props.children).toBe('canopy-dark');
+    expect(getByTestId('canvas-bg').props.children).toBe('#0A0A0A');
+
+    await fireEvent.press(getByTestId('btn-theme'));
+
+    expect(getByTestId('theme-name').props.children).toBe('overcast-chalk');
+    expect(getByTestId('canvas-bg').props.children).toBe('#E8E6DF');
+  });
+
+  it('switches global grade system and shows/dismisses UndoToast', async () => {
+    const { getByTestId, getByText, queryByText } = await render(
+      <ThemeProvider>
+        <Harness />
+      </ThemeProvider>,
+    );
+
+    expect(getByTestId('grade-system').props.children).toBe('FR');
+    await fireEvent.press(getByTestId('btn-yds'));
+    expect(getByTestId('grade-system').props.children).toBe('YDS');
+
+    await fireEvent.press(getByTestId('btn-toast'));
+    expect(getByText('Saved Jack Sparrow')).toBeTruthy();
+
+    await fireEvent.press(getByText('UNDO'));
+    expect(queryByText('Saved Jack Sparrow')).toBeNull();
+  });
+});

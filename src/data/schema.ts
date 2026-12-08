@@ -117,7 +117,7 @@ export interface TopoLineAnchor {
   endX: number;
   endY: number;
   /** Optional intermediate control points for curving/traversing lines */
-  waypoints?: Array<[number, number]>;
+  waypoints?: [number, number][];
   panel?: 'main' | 'left' | 'lower' | 'upper';
   continuesUp?: boolean;
   labelAnchor?: boolean;
@@ -131,7 +131,7 @@ export interface Sector {
   order: number;
   isMultiPitch: boolean;
   topoDirection: 'left-to-right' | 'right-to-left';
-  topoPanels?: Array<'main' | 'left' | 'lower' | 'upper'>;
+  topoPanels?: ('main' | 'left' | 'lower' | 'upper')[];
   guidebookPage?: number;
   approachNotes?: string;
   aspect?: AspectDirection;
@@ -225,7 +225,7 @@ export interface Gym {
   name: string;
   /** Only `open` gyms show without a caveat; `unverified` needs a fresh public source before promotion. */
   status: GymStatus;
-  disciplines: Array<'bouldering' | 'top-rope' | 'lead'>;
+  disciplines: ('bouldering' | 'top-rope' | 'lead')[];
   city: string;
   address: string;
   locationSummary: string;
@@ -320,10 +320,10 @@ export interface CommunityGuideData {
   };
   topAnchorSetup: {
     summary: string;
-    setupTypes: Array<{
+    setupTypes: {
       name: string;
       description: string;
-    }>;
+    }[];
     guidance: string[];
     badBoltReport: {
       label: string;
