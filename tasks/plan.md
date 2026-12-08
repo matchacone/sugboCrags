@@ -2,7 +2,7 @@
 
 ## Overview
 
-Build **SugboCrags**, a free, offline-first Progressive Web App (PWA) digital climbing guidebook and personal logbook for all 4 major Cebu limestone crags (**Cantabaco**, **Poog**, **Mansorela**, and **Danao Crag** — **250 routes / 279 pitches across 23 sectors**). The app combines the Arc'teryx / Salomon / ROA / norda overcast matte basalt & wet tropical foliage editorial aesthetic (including 5 bespoke 35mm editorial WebP photographs and a quiet midday-sun light toggle) with custom interactive SVG sector topos, an offline SVG Cebu island map, instant cross-crag filtering, local IndexedDB ticklist & grade pyramid analytics, an offline emergency/safety quick-sheet, and zero-config Vercel deployment.
+Build **SugboCrags**, a free, offline-first Progressive Web App (PWA) digital climbing guidebook and personal logbook for all 4 major Cebu limestone crags (**Cantabaco**, **Poog**, **Mansorela**, and **Danao Crag** — **250 routes / 279 pitches across 23 sectors**). The app combines the Ape Bouldering Instagram black-poster aesthetic (including 5 bespoke 35mm editorial WebP photographs and a quiet midday-sun light toggle) with custom interactive SVG sector topos, an offline SVG Cebu island map, instant cross-crag filtering, local IndexedDB ticklist & grade pyramid analytics, an offline emergency/safety quick-sheet, and zero-config Vercel deployment.
 
 ## Architecture Decisions
 

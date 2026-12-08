@@ -118,11 +118,11 @@ Tracked against [tasks/plan.md](plan.md) and [SPEC.md](../SPEC.md).
 ---
 
 ### Task 6: Generate & Optimize 5 Overcast 35mm Editorial WebP Photographs
-**Description:** Generate 5 bespoke heavily-underexposed 35mm overcast wet-tropical-limestone editorial images matching the Arc'teryx / Salomon / ROA / norda brief (hero Cebu karst + Cantabaco, Poog, Mansorela, Danao), resize and compress them to lightweight WebP (`~70–130 KB` each) in `public/images/`, and create a reusable `EditorialHero` component with matte vignette framing and subtle metadata spec tags.
+**Description:** Generate 5 bespoke heavily-underexposed 35mm overcast wet-tropical-limestone editorial images matching the Ape Bouldering Instagram direction (dark jungle foliage, limestone texture, chalky hands; text-safe for poster headlines) (hero Cebu karst + Cantabaco, Poog, Mansorela, Danao), resize and compress them to lightweight WebP (`~70–130 KB` each) in `public/images/`, and create a reusable `EditorialHero` component with matte vignette framing and subtle metadata spec tags.
 
 **Acceptance criteria:**
 - [ ] All 5 WebP assets exist in `public/images/` (`hero-cebu.webp`, `cantabaco.webp`, `poog.webp`, `mansorela.webp`, `danao.webp`), total combined size `< 700 KB`
-- [ ] Visual tone is cohesive: matte basalt shadows, wet dark tropical foliage, low-key overcast light, fine 35mm grain, zero harsh highlights
+- [ ] Visual tone is cohesive: dark desaturated foliage and rock close-ups, room for headline text, fine grain
 - [ ] `EditorialHero` renders cleanly in both `canopy-dark` and `overcast-chalk` themes without text contrast loss
 
 **Verification:**

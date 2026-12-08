@@ -30,7 +30,7 @@ Build **SugboCrags**, a free, non-commercial, offline-first digital climbing gui
   - **Poog** (Toledo City) — 5 sectors (Cotton Tree Wall, Beginner's Wall, Candy Crush Wall, Captain's Wall, Meteor Wall), 39 routes, grades `5a`–`7b/+` *(CRCC 2026)*.
   - **Mansorela** (Sitio Mapa, Brgy. Tagbao) — Main Wall (right-to-left numbering), 20 route lines (31 pitches, incl. 8-pitch *Kalandrakas*), grades `6b+`–`8a+` + open projects *(CRCC 2026)*.
   - **Danao Crag** (Brgys. Togonon & Ibo, Danao City) — 11 sectors (Lower/Upper Monkey Wall, Fury Road Wall, Lower/Upper Tookay, Pocket Wall, Tago Tower, Dihedral Wall, Cito's Garden, Sikwate Tower, Crystal Wall), 102 route lines (103 pitches, incl. 2-pitch *The King of Danao* and *Quixotic* `8c`), star ratings, lengths, 70m/80m rope warnings, descriptions, equippers & first ascents *(Danao Routes official sheet + CRCC 2026 transit + `danaoclimbing.org` access advisory)*.
-- **Editorial Visual Atmosphere:** 5 bespoke heavily-underexposed 35mm overcast wet-tropical-limestone editorial images (hero + 4 crag headers, optimized WebP ~80–120 KB each, precached offline) matching the Arc'teryx / Salomon / ROA / norda visual direction.
+- **Editorial Visual Atmosphere:** 5 dark, desaturated jungle-foliage and limestone-texture images (hero + 4 crag headers, optimized WebP ~80–120 KB each, precached offline) used as poster backgrounds, matching the Ape Bouldering Instagram direction (docs/design-system.md).
 
 ### Primary User Journeys
 1. **Trip Planning (Online / Desktop or Mobile):** Explore Cebu crags on the Cebu SVG map, check seasonality/aspect shade windows (Mar–Sep S/SE vs. Oct–Feb N vs. Nov–Mar Danao), filter routes across Cebu by target grade & quickdraw count, inspect transit/parking/guesthouses/coffee spots.
@@ -47,7 +47,7 @@ Build **SugboCrags**, a free, non-commercial, offline-first digital climbing gui
 | UI Framework | **React** + **TypeScript** | `^19.x` / `^5.7` | Strict typing for route schemas, clean declarative SVG components |
 | Routing | **React Router** (`HashRouter` or SPA `BrowserRouter` with fallback) | `^7.x` | Clean deep-linking (`/crags/cantabaco/cantabaco-area-5`) that works reliably offline on any static host |
 | Styling | **Tailwind CSS** | `^4.x` | CSS-first `@theme` mapped cleanly to our three-layer design tokens |
-| Icons | **Lucide React** | `^0.475+` | Crisp thin-stroke (`1.5px`) utilitarian iconography matching ROA/Arc'teryx aesthetic |
+| Icons | **Lucide React** | `^0.475+` | Thin-stroke (`1.5px`) white line icons, poster style |
 | Offline / PWA | **`vite-plugin-pwa`** (Workbox `generateSW`) | `^0.21+` | Automatic precaching of app shell, bundled JSON, SVG topos, and self-hosted fonts |
 | Local Persistence | **`idb`** (tiny IndexedDB wrapper) + `localStorage` for prefs | `^8.x` | Durable offline ticklist storage without 5 MB quota risks; easy JSON export/import |
 | Fonts | **`@fontsource-variable/inter`** + **`@fontsource/ibm-plex-mono`** | latest | 100% offline self-hosted grotesque sans + technical tabular monospace |
@@ -100,7 +100,7 @@ sugboCrags/
 ├── docs/
 │   ├── intent/
 │   │   └── sugbocrags.md              # Confirmed Statement of Intent
-│   └── design-system.md               # Three-layer token & ROA/norda aesthetic spec
+│   └── design-system.md               # Three-layer tokens & black-poster aesthetic spec
 ├── scripts/
 │   ├── validate-data.ts               # Schema, duplicate ID, & grade-index integrity checks
 │   └── sync-thecrag.ts                # Optional official theCrag API merge script (non-destructive)
@@ -262,7 +262,7 @@ export function formatGrade(gradeFr: string, system: GradeSystem): string {
 1. **Offline Completeness:** After a single initial load, enabling Airplane Mode / Playwright `offline: true` allows browsing all 4 Cebu crags, all 250 routes / 279 pitches, interactive SVG topos for Cantabaco/Poog/Mansorela (12 sectors), rich Danao sector manifests (11 sectors with descriptions/stars/rope warnings), 5 overcast editorial WebP headers, offline Cebu map, AAJ grade converter, safety/emergency sheet, and full local ticklist CRUD with zero failed resource errors.
 2. **Performance & Footprint:** Total PWA precache size `< 3.0 MB` (including 5 optimized WebP editorial images + self-hosted fonts); Lighthouse PWA & Accessibility scores `≥ 95`; cross-crag filter updates in `< 50ms`.
 3. **Data Fidelity:** 100% of routes, multi-pitch breakdowns, quickdraw counts, grades, emergency contacts, transport notes, notable places, and CRCC donation channels from `CRCC_Cebu_Miniguidebook_2026.pdf` and the official Danao Routes sheet pass automated validation.
-4. **Visual Craft:** Faithfully embodies the Arc'teryx / Salomon / ROA / norda overcast matte basalt & wet tropical foliage editorial identity in both dark default and quiet overcast-chalk daylight mode.
+4. **Visual Craft:** Matches the Ape Bouldering Instagram look (black poster layouts, heavy white uppercase headlines, single safety-orange accent, dark jungle/rock imagery) in both dark default and quiet overcast-chalk daylight mode.
 
 ---
 
