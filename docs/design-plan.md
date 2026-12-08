@@ -52,4 +52,4 @@ States to draw for each: empty (no ticks, no results), offline (no change; the d
 
 ## Note
 
-SPEC.md still describes a PWA (Vite + vite-plugin-pwa). The team now calls this a mobile app. Decide before building: ship the PWA installable on phones, or go native (React Native / Expo). The designs work for either.
+**Resolved (2026-12-09):** Going native with **React Native + Expo (TypeScript)** targeting **Android / Google Play Store** first (signed `.aab` via EAS Build, iOS-ready codebase). `SPEC.md` (v2.0), `docs/design-system.md`, `tasks/plan.md`, and `tasks/todo.md` are now aligned to this stack.

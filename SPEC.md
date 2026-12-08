@@ -1,42 +1,46 @@
-# Technical Specification: SugboCrags
+# Technical Specification: SugboCrags (Android Mobile App)
 
-**Version:** 1.1 (Approved)  
+**Version:** 2.0 (Android / React Native + Expo Pivot)  
 **Intent Source:** [docs/intent/sugbocrags.md](docs/intent/sugbocrags.md)  
 **Capability Map:** [CAPABILITY-MAP.md](CAPABILITY-MAP.md)  
 **Design System:** [docs/design-system.md](docs/design-system.md)  
-**Deployment Target:** Vercel (static SPA + PWA)
+**Mobile Screen Plan & Figma:** [docs/design-plan.md](docs/design-plan.md)  
+**Distribution Target:** Android — Google Play Store (signed `.aab` via EAS Build) + internal `.apk` testing  
 
 ---
 
 ## Surfaced Assumptions
 
-Before any implementation begins, please verify these assumptions (correct anything that does not match your intent):
+Before scaffolding begins, verify these Android-specific assumptions:
 
-1. **Web App First (PWA):** Delivered as a mobile-first responsive web app installable via *"Add to Home Screen"* on iOS/Android; no App Store or Play Store wrapper in v1.
-2. **Modern Browsers Only:** Targets evergreen Chromium, Safari (iOS 16+), and Firefox; no legacy browser polyfills.
-3. **Zero Backend / Local-First Storage:** All user state (ticks, projects, notes, preferred grade system, theme) lives on-device in `IndexedDB` (with clean JSON export/import backup). Clearing browser site data without a backup clears local ticks.
-4. **CRCC 2026 Precedence:** For Cantabaco, Poog, and Mansorela, `CRCC_Cebu_Miniguidebook_2026.pdf` is authoritative for route names, sector numbering, French grades, and quickdraw counts. Optional theCrag API sync enriches metadata (`description`, `lengthMeters`, `firstAscent`, `theCragRouteId`) without overwriting CRCC 2026 core fields.
-5. **No Raw PDF Asset Extraction:** Sector topos and maps are redrawn as clean custom SVG geometry rather than extracting watermarked/copy-restricted images from the 27.8 MB PDF.
-6. **Self-Hosted Fonts:** Typography (`Inter` / `IBM Plex Mono` or `Instrument Sans` / `JetBrains Mono`) is bundled via `@fontsource` so the app renders identically offline with zero external CDN requests.
+1. **Native Mobile (React Native + Expo) — Android First, iOS-Ready:** Resolves the platform note in `docs/design-plan.md` by building natively in React Native + Expo (TypeScript) targeting Android first (`com.sugbocrags.app`), keeping the codebase clean for a future iOS build.
+2. **Android Minimum & Target SDK:** `minSdkVersion: 24` (Android 7.0+, covers >98% of active Android devices in the Philippines), `targetSdkVersion: 35` / `compileSdkVersion: 36` (Play Store compliant with `edgeToEdgeEnabled: true`).
+3. **Zero Backend & Zero Data Collection:** All ticks, projects, beta notes, and preferences live strictly on-device in `expo-sqlite` — enabling a clean **"No data collected, no data shared"** Google Play Data Safety declaration.
+4. **Zero Invasive Permissions:** No GPS/location, camera, contacts, or `CALL_PHONE` permissions required. Emergency phone numbers open the system dialer (`Linking.openURL('tel:...')`), GPS pins open Google Maps (`geo:` / `https://maps.google.com/?q=...`), and JSON backup uses Android's native Share Sheet & Storage Access Framework (`expo-sharing` / `expo-document-picker`).
+5. **Typed Theme Tokens (`src/theme/tokens.ts`):** Use strict TypeScript three-layer theme tokens + React Native `StyleSheet` so the Ape Bouldering black-poster + safety-orange tokens plug directly into both native Views and `react-native-svg` props with zero Metro/Tailwind-v4 fragility.
+6. **Data Source Precedence:** `CRCC_Cebu_Miniguidebook_2026.pdf` is authoritative for Cantabaco, Poog, and Mansorela; the official Danao Routes Google Sheet is authoritative for Danao Crag; `gyms.json` and `philippines.json` follow source-backed directory rules; optional `scripts/sync-thecrag.ts` performs non-destructive official API metadata enrichment only.
 
 ---
 
 ## 1. Objective
 
-Build **SugboCrags**, a free, non-commercial, offline-first digital climbing guidebook and personal logbook covering all documented outdoor climbing crags in Cebu, Philippines:
+Build **SugboCrags**, a free, non-commercial, 100% offline-first Android climbing guidebook and personal logbook covering Cebu's 4 major limestone sport-climbing crags (**250 routes / 279 pitches across 23 sectors**), Cebu's local gyms, and a nationwide Philippines climbing overview:
 
-- **Full Verified Dataset Coverage (250 route entries / 279 individual pitches & variants across 4 crags and 23 sectors):**
-  - **Cantabaco** (Toledo City) — 6 sectors (Areas 0–5, incl. Multi-pitch Areas 1–2), 89 route lines (106 pitches/variants), grades `4`–`8b+` *(CRCC 2026)*.
-  - **Poog** (Toledo City) — 5 sectors (Cotton Tree Wall, Beginner's Wall, Candy Crush Wall, Captain's Wall, Meteor Wall), 39 routes, grades `5a`–`7b/+` *(CRCC 2026)*.
-  - **Mansorela** (Sitio Mapa, Brgy. Tagbao) — Main Wall (right-to-left numbering), 20 route lines (31 pitches, incl. 8-pitch *Kalandrakas*), grades `6b+`–`8a+` + open projects *(CRCC 2026)*.
-  - **Danao Crag** (Brgys. Togonon & Ibo, Danao City) — 11 sectors (Lower/Upper Monkey Wall, Fury Road Wall, Lower/Upper Tookay, Pocket Wall, Tago Tower, Dihedral Wall, Cito's Garden, Sikwate Tower, Crystal Wall), 102 route lines (103 pitches, incl. 2-pitch *The King of Danao* and *Quixotic* `8c`), star ratings, lengths, 70m/80m rope warnings, descriptions, equippers & first ascents *(Danao Routes official sheet + CRCC 2026 transit + `danaoclimbing.org` access advisory)*.
-- **Local Indoor Gyms:** Cebu climbing gyms in `src/data/gyms.json` (Rock On Boulder Gym, Ape Bouldering Gym *(coming soon)*, Habagat Sports Climbing Gym at Metrosports), each with a status badge and public sources. No hours or prices (they go stale); link out to the gym instead.
-- **Editorial Visual Atmosphere:** 5 dark, desaturated jungle-foliage and limestone-texture images (hero + 4 crag headers, optimized WebP ~80–120 KB each, precached offline) used as poster backgrounds, matching the Ape Bouldering Instagram direction (docs/design-system.md).
+- **Cantabaco** (Toledo City) — 6 sectors (Areas 0–5, incl. Multi-pitch Areas 1–2), **89 route lines (106 pitches/variants)**, grades `4`–`8b+` *(CRCC 2026)*.
+- **Poog** (Toledo City) — 5 sectors (Cotton Tree Wall, Beginner's Wall, Candy Crush Wall, Captain's Wall, Meteor Wall), **39 routes**, grades `5a`–`7b/+` *(CRCC 2026)*.
+- **Mansorela** (Sitio Mapa, Brgy. Tagbao) — Main Wall (right-to-left numbering `20 ← 1`), **20 route lines (31 pitches, incl. 8-pitch *Kalandrakas*)**, grades `6b+`–`8a+` + open projects *(CRCC 2026)*.
+- **Danao Crag** (Brgys. Togonon & Ibo, Danao City) — 11 sectors (Lower/Upper Monkey Wall, Fury Road Wall, Lower/Upper Tookay, Pocket Wall, Tago Tower, Dihedral Wall, Cito's Garden, Sikwate Tower, Crystal Wall), **102 route lines (103 pitches, incl. 2-pitch *The King of Danao* and *Quixotic* `8c`)**, star ratings, lengths, 70m/80m rope warnings, descriptions, equippers & first ascents *(Official Danao Routes Sheet + CRCC 2026 transit + `danaoclimbing.org` access advisory)*.
+- **Local Indoor Gyms (`src/data/gyms.json`):** Cebu climbing gyms (**Rock On Boulder Gym**, **Ape Bouldering Gym** *coming soon*, **Habagat Sports Climbing Gym** at Metrosports), each with a status badge and public sources. No hours or prices (they go stale); link out to the gym instead.
+- **Nationwide Philippines Overview (`src/data/philippines.json`):** 23 crags, 26 gyms, and 5 guidebooks outside Cebu (overview only, no route data, each with public sources and a confidence level), accessed via a region switcher in the Home screen title row.
+- **Editorial Visual Atmosphere:** 5 dark, desaturated jungle-foliage and limestone-texture WebP images bundled directly inside the app (`assets/images/hero-cebu.webp`, `cantabaco.webp`, `poog.webp`, `mansorela.webp`, `danao.webp`, `< 700 KB` combined) used as poster backgrounds matching the **Ape Bouldering Instagram** direction (`docs/design-system.md`).
 
-### Primary User Journeys
-1. **Trip Planning (Online / Desktop or Mobile):** Explore Cebu crags on the Cebu SVG map, check seasonality/aspect shade windows (Mar–Sep S/SE vs. Oct–Feb N vs. Nov–Mar Danao), filter routes across Cebu by target grade & quickdraw count, inspect transit/parking/guesthouses/coffee spots.
-2. **At the Crag (Offline / Airplane Mode on Mobile):** Open the installed PWA with zero signal, switch to Cantabaco Area 5 or Poog Area 2, tap numbered lines on the interactive SVG topo to check draws (`14+anchor`), shared starts, extensions, and pitch breakdowns, toggle grade scale (`FR` ↔ `YDS`), and log an `Onsight` / `Redpoint` / `Project` with private beta notes.
-3. **Safety & Community Stewardship (Offline):** One-tap access to the Emergency Quick-Sheet (`tel:` dial links for Brgy. Cantabaco, Toledo Gen Hospital, Day/Night ambulance, CRCC leads), maillon-and-ring / sling-and-ring top-anchor inspection guide, crag ethics, bad-bolt reporting, and CRCC donation channels.
+### Primary User Journeys (8 Screens per `docs/design-plan.md`)
+1. **Crags Home & Region Switcher:** Poster title `CEBU`, segmented Map / List toggle, offline SVG Cebu map, crag spec lines (`S/SE FACE · 10 MIN WALK · 89 ROUTES`) + grade range pills, plus Region Switcher to explore the rest of the Philippines (`philippines.json`).
+2. **Crag Dossier:** Poster header, spec strip, 12-month seasonality shade strip (`Mar–Sep` Cantabaco/Mansorela, `Oct–Feb` Poog, `Nov–Mar` Danao), clickable grade distribution chart, access block (fee, parking, transit, Danao advance-coordination advisory), and sectors list. Primary CTA: **Directions**; Secondary: **Saved offline** badge/sheet.
+3. **Sector Workspace (Offline in Airplane Mode):** Crumb + `SAVED OFFLINE` pill, poster title, spec strip, pinch-to-zoom interactive SVG topo on a technical dot grid, synchronized numbered route rows (and rich Danao beta/star/70m–80m rope-advisory rows).
+4. **Route Sheet & Log Sheet:** Bottom sheet (~70%) with route number/name, grade pill, mono spec (length, QD, pitches), pitch table for multi-pitch, beta notes, sources. Primary: **Log ascent**; Secondary: **Project**. Opens streamlined Log Sheet (Onsight/Flash/Redpoint/TR, today's date, stars, perceived grade, note, pitch picker) → **Save** returns to Sector with `✓` and an **Undo toast**.
+5. **Routes Explorer & Logbook:** Cross-crag search + filter chips across all 250 routes; personal Logbook with mono totals, band-colored horizontal Grade Pyramid, chronological ticks, and outline **Export / Import** JSON backup actions.
+6. **Field Utilities (Offline):** Emergency phone rows first (`tel:` tap to call), Top Anchor SVG diagrams (maillon-and-ring & sling-and-ring), AAJ Grade Converter, Getting There & Notable Places, **Local Gyms** (`gyms.json` with `OPEN` / `COMING SOON` / `UNVERIFIED` status labels), and CRCC credits & one-tap copy donations.
 
 ---
 
@@ -44,49 +48,49 @@ Build **SugboCrags**, a free, non-commercial, offline-first digital climbing gui
 
 | Layer | Choice | Version | Rationale |
 |---|---|---|---|
-| Build & Dev | **Vite** | `^6.x` | Instant HMR, fast static bundle, best-in-class PWA plugin ecosystem |
-| UI Framework | **React** + **TypeScript** | `^19.x` / `^5.7` | Strict typing for route schemas, clean declarative SVG components |
-| Routing | **React Router** (`HashRouter` or SPA `BrowserRouter` with fallback) | `^7.x` | Clean deep-linking (`/crags/cantabaco/cantabaco-area-5`) that works reliably offline on any static host |
-| Styling | **Tailwind CSS** | `^4.x` | CSS-first `@theme` mapped cleanly to our three-layer design tokens |
-| Icons | **Lucide React** | `^0.475+` | Thin-stroke (`1.5px`) white line icons, poster style |
-| Offline / PWA | **`vite-plugin-pwa`** (Workbox `generateSW`) | `^0.21+` | Automatic precaching of app shell, bundled JSON, SVG topos, and self-hosted fonts |
-| Local Persistence | **`idb`** (tiny IndexedDB wrapper) + `localStorage` for prefs | `^8.x` | Durable offline ticklist storage without 5 MB quota risks; easy JSON export/import |
-| Fonts | **`@fontsource-variable/inter`** + **`@fontsource/ibm-plex-mono`** | latest | 100% offline self-hosted grotesque sans + technical tabular monospace |
-| Testing | **Vitest** + **React Testing Library** + **Playwright** | latest | Fast unit/integration tests + real browser offline PWA verification |
-| Hosting | **Vercel** (`vercel.json` SPA rewrites + SW headers) | Free tier | Instant global CDN, zero-config Vite deployment, clean `/crags/:id` SPA routes |
+| Mobile Framework | **React Native + Expo** | Expo SDK `53` / RN `0.79` (latest stable) | Reuses `src/data/*.json` & `schema.ts` directly, native Android performance, iOS-ready |
+| Language | **TypeScript** | `^5.8` | Strict typing (`strict: true`, `noUncheckedIndexedAccess: true`) |
+| Navigation | **Expo Router** | `^5.x` | Native 4-tab bottom bar (`Crags · Routes · Logbook · Field`) + stack screens & deep links |
+| Vector Topos & Maps | **`react-native-svg`** + **`react-native-gesture-handler`** + **`react-native-reanimated`** | Expo SDK-matched | Smooth 60fps native pinch-to-zoom, drag-pan, dot-grid canvas & `20px` touch hit-targets |
+| Styling & Theme | **Typed 3-layer Theme Tokens (`src/theme/tokens.ts`)** + RN `StyleSheet` | Built-in | Zero Metro/Tailwind fragility; direct token injection into SVG strokes, StatusBar, and Views |
+| Local Database | **`expo-sqlite`** | Expo SDK-matched | Durable native SQLite for ticks, projects, beta notes & preferences |
+| Backup & Native Actions | **`expo-file-system`**, **`expo-sharing`**, **`expo-document-picker`**, **`expo-clipboard`**, **`expo-haptics`** | Expo SDK-matched | Native JSON export/import backup (zero storage permissions), one-tap copy, crisp haptics |
+| Images & Fonts | **`expo-image`**, **`expo-font`**, **`@expo-google-fonts/inter`** (incl. `800ExtraBold`), **`@expo-google-fonts/ibm-plex-mono`** | Expo SDK-matched | 100% bundled offline WebP decode & offline poster-heavy grotesque + tabular monospace |
+| Icons | **`lucide-react-native`** | latest | Thin-stroke (`1.5px`) white line icons, poster style (matching `docs/design-system.md`) |
+| Testing | **Jest (`jest-expo`)** + **`@testing-library/react-native`** + **`tsx`** | latest | Fast unit tests for domain/SQLite logic + React Native component tests + build-time data validator |
+| Android Build & Release | **EAS Build** (`eas.json`) + local Android SDK (`adb` / Gradle) | Android SDK 35/36 | Local APK debugging via Android Studio/SDK 36.1 + signed Play Store `.aab` releases |
 
 ---
 
 ## 3. Commands
 
-Full executable commands to be wired into `package.json`:
+Full executable commands wired into `package.json`:
 
 ```bash
-# Development server (local network exposed for phone testing)
-npm run dev -- --host
-
-# Type-check without emitting
-npm run typecheck          # tsc --noEmit
-
-# Lint & format check
-npm run lint               # eslint . --max-warnings=0
-
-# Validate all bundled crag/route/grade JSON files against schema & invariants
+# Validate all bundled JSON datasets (crags, gyms, philippines, grades, map) & SVG topo coverage
 npm run validate:data      # tsx scripts/validate-data.ts
 
 # Optional: Enrich bundled JSON from official theCrag API (requires THECRAG_API_KEY env)
 npm run sync:thecrag       # tsx scripts/sync-thecrag.ts
 
-# Unit & component test suite
-npm run test               # vitest run
-npm run test:watch         # vitest
+# Start Expo dev server (Android emulator or Dev Client)
+npm run start              # expo start
+npm run android            # expo run:android
 
-# End-to-end tests (including offline airplane-mode PWA check)
-npm run test:e2e           # playwright test
+# Type-check & lint
+npm run typecheck          # tsc --noEmit
+npm run lint               # eslint . --max-warnings=0
 
-# Production build & local PWA preview
-npm run build              # npm run validate:data && tsc -b && vite build
-npm run preview            # vite preview --port 4173
+# Unit & component tests
+npm run test               # jest
+npm run test:watch         # jest --watch
+
+# Verify Expo config & Android Play Store readiness
+npx expo-doctor
+
+# Build Android deliverables via EAS Build
+eas build --platform android --profile preview       # Sideloadable internal .apk
+eas build --platform android --profile production    # Signed Google Play Store .aab
 ```
 
 ---
@@ -95,135 +99,148 @@ npm run preview            # vite preview --port 4173
 
 ```text
 sugboCrags/
-├── CRCC_Cebu_Miniguidebook_2026.pdf   # Reference source (excluded from dist/ build)
+├── CRCC_Cebu_Miniguidebook_2026.pdf   # Reference source (excluded from app bundle via metro/.easignore)
 ├── CAPABILITY-MAP.md                  # Module boundary & build-order index
-├── SPEC.md                            # This technical specification
+├── SPEC.md                            # This technical specification (v2.0)
+├── app.json                           # Expo Android Play Store manifest (com.sugbocrags.app)
+├── eas.json                           # EAS Build profiles (development, preview APK, production AAB)
+├── .easignore                         # Excludes PDF, docs/, tests/, scratch from cloud builds
 ├── docs/
-│   ├── intent/
-│   │   └── sugbocrags.md              # Confirmed Statement of Intent
-│   └── design-system.md               # Three-layer tokens & black-poster aesthetic spec
+│   ├── intent/sugbocrags.md           # Confirmed Statement of Intent
+│   ├── design-system.md               # Three-layer RN tokens & Ape black-poster aesthetic spec
+│   ├── design-plan.md                 # Figma & 8-screen mobile flow spec
+│   ├── privacy-policy.md              # Zero-collection privacy policy for Google Play Console
+│   └── play-store-listing.md          # Play Store title, descriptions, Data Safety & screenshot checklist
+├── tasks/
+│   ├── plan.md                        # Implementation plan
+│   └── todo.md                        # 14 vertical tasks + checkpoints
 ├── scripts/
-│   ├── validate-data.ts               # Schema, duplicate ID, & grade-index integrity checks
-│   └── sync-thecrag.ts                # Optional official theCrag API merge script (non-destructive)
-├── vercel.json                        # SPA rewrite rules + Service Worker no-cache headers
-├── public/
-│   ├── manifest.webmanifest           # Generated/configured via vite-plugin-pwa
-│   ├── images/                        # 5 optimized overcast 35mm WebP hero/crag editorial photos
-│   └── icons/                         # Matte monochrome PWA app icons (192, 512, maskable)
+│   ├── validate-data.ts               # Schema, duplicate ID, grade-index, gyms/PH & topo validator
+│   └── sync-thecrag.ts                # Optional official theCrag API non-destructive merge script
+├── assets/
+│   ├── icons/                         # Adaptive icon foreground/monochrome, splash icon (#0A0A0A)
+│   └── images/                        # 5 dark desaturated jungle/limestone WebP poster headers (<700 KB)
+├── app/                               # Expo Router file-based screens (8 screens from design-plan.md)
+│   ├── _layout.tsx                    # Root providers (Theme, Preferences, SQLite, GestureHandler, Toast)
+│   ├── (tabs)/
+│   │   ├── _layout.tsx                # 4-tab matte bottom bar (Crags · Routes · Logbook · Field)
+│   │   ├── index.tsx                  # 01 Crags (Home): CEBU poster, Region Switcher (PH), Map/List
+│   │   ├── routes.tsx                 # 06 Routes: cross-crag search & filter chips across 250 routes
+│   │   ├── logbook.tsx                # 07 Logbook: mono totals, grade pyramid, ticks, Export/Import
+│   │   └── field.tsx                  # 08 Field: Emergency, Anchors, Grades, Logistics, Local Gyms, CRCC
+│   └── crag/
+│       ├── [cragId].tsx               # 02 Crag: poster, spec strip, season ticks, grade chart, sectors
+│       └── [cragId]/
+│           └── [sectorId].tsx         # 03 Sector: crumb + offline pill, dot-grid SVG topo + route rows
 ├── src/
-│   ├── main.tsx
-│   ├── App.tsx
-│   ├── styles/
-│   │   ├── tokens.css                 # Primitive → Semantic → Component CSS variables
-│   │   └── global.css                 # Tailwind v4 entry, 35mm grain overlay, tabular utils
+│   ├── theme/
+│   │   ├── tokens.ts                  # Primitive → Semantic → Component tokens (canopyDark & overcastChalk)
+│   │   └── ThemeProvider.tsx          # Theme + SystemBars + global GradeSystem context
 │   ├── data/
-│   │   ├── schema.ts                  # Canonical TypeScript data interfaces
+│   │   ├── schema.ts                  # Canonical TypeScript data interfaces (Crag, Gym, Philippines, Tick)
 │   │   ├── index.ts                   # Typed dataset loader & derived selectors
-│   │   ├── community.json             # CRCC contacts, safety, ethics, places, donations
-│   │   ├── gyms.json                  # Cebu indoor climbing gyms (status + sources)
-│   │   ├── grade-conversion.json      # AAJ International Grade Chart + Cebu slash grades
+│   │   ├── community.json             # CRCC contacts, safety, ethics, notable places, donations
+│   │   ├── gyms.json                  # Cebu indoor climbing gyms (Rock On, Ape, Habagat)
+│   │   ├── philippines.json           # Nationwide overview (23 crags, 26 gyms, 5 guidebooks)
+│   │   ├── grade-conversion.json      # AAJ International Grade Chart + Cebu/Danao slash grades
 │   │   ├── cebu-map.json              # Offline Cebu SVG map landmarks & crag pins
 │   │   ├── crags/
-│   │   │   ├── cantabaco.json
-│   │   │   ├── poog.json
-│   │   │   ├── mansorela.json
-│   │   │   └── danao.json
-│   │   └── topos/                     # Normalized 0..100 vector wall profiles & route paths
+│   │   │   ├── cantabaco.json         # 89 routes / 106 pitches
+│   │   │   ├── poog.json              # 39 routes
+│   │   │   ├── mansorela.json         # 20 routes / 31 pitches
+│   │   │   └── danao.json             # 102 routes / 103 pitches
+│   │   └── topos/                     # Declarative 0..1000 vector wall geometry for 12 CRCC sectors
+│   │       ├── types.ts
 │   │       ├── cantabaco-topos.ts
 │   │       ├── poog-topos.ts
-│   │       └── mansorela-topos.ts
+│   │       ├── mansorela-topos.ts
+│   │       └── index.ts
 │   ├── lib/
 │   │   ├── grades.ts                  # FR ↔ YDS / UIAA / AUS conversion & sort helpers
-│   │   ├── filters.ts                 # Pure cross-crag route search & filter engine
-│   │   ├── tick-store.ts              # IndexedDB ticklist CRUD, pyramid stats, JSON export/import
-│   │   └── seasonality.ts             # Current-month shade/season readiness helper
+│   │   ├── filters.ts                 # Pure cross-crag route search & multi-filter engine
+│   │   ├── seasonality.ts             # 10°N tropical shade & prime-month calculator
+│   │   └── tick-db.ts                 # expo-sqlite schema, CRUD, grade pyramid & JSON export/import
 │   ├── hooks/
 │   │   ├── useTicks.ts
-│   │   ├── usePreferences.ts          # Grade system + theme (canopy-dark / overcast-chalk)
-│   │   └── useOfflineStatus.ts
-│   ├── components/
-│   │   ├── ui/                        # Token-driven primitives (Badge, Sheet, Tabs, Switch)
-│   │   ├── layout/                    # Top utility bar, mobile bottom tab bar, offline pill
-│   │   ├── map/                       # Interactive offline Cebu SVG map & approach sketches
-│   │   ├── topo/                      # Interactive SVG sector topo canvas (tap/hover/zoom)
-│   │   ├── routes/                    # Route table/cards, filter bar, grade distribution chart
-│   │   ├── ticks/                     # Tick log drawer, grade pyramid chart, backup modal
-│   │   └── field/                     # Emergency sheet, top-anchor SVG guide, AAJ converter
-│   └── pages/
-│       ├── HomePage.tsx               # Overcast Cebu hero, offline map, crag overview grid
-│       ├── CragPage.tsx               # Crag dossier: conditions, grade chart, sectors, access
-│       ├── SectorPage.tsx             # Interactive SVG topo + synchronized route table
-│       ├── RoutesExplorerPage.tsx     # Island-wide search & multi-filter across all Cebu routes
-│       ├── LogbookPage.tsx            # Personal ticklist, projects, grade pyramid, export/import
-│       └── FieldGuidePage.tsx         # Emergency quick-dial, safety, ethics, places, AAJ chart, CRCC support
+│   │   └── usePreferences.ts
+│   └── components/
+│       ├── ui/                        # PosterHeader, SpecStrip, GradePill, InstrumentButton, OfflinePill, UndoToast
+│       ├── map/                       # CebuIslandMap, ApproachSketch (react-native-svg)
+│       ├── topo/                      # SectorTopoCanvas (dot-grid + pinch/pan zoom + safety-orange active line)
+│       ├── routes/                    # RouteRow, RouteFilterBar, GradeDistributionChart
+│       ├── ticks/                     # RouteSheet (~70%), LogSheet, GradePyramid, BackupModal
+│       ├── philippines/               # PhilippinesOverviewModal (crags, gyms, guidebooks outside Cebu)
+│       └── field/                     # EmergencyList, TopAnchorDiagrams, GradeConverter, GymsList, CrccSupport
 └── tests/
-    ├── unit/                          # grades.test.ts, filters.test.ts, tick-store.test.ts, data.test.ts
-    ├── components/                    # SectorTopo.test.tsx, RouteFilter.test.tsx
-    └── e2e/                           # offline-pwa.spec.ts
+    ├── unit/                          # data.test.ts, grades.test.ts, filters.test.ts, tick-db.test.ts
+    └── components/                    # SectorTopoCanvas.test.tsx, RouteFilterBar.test.tsx, FieldScreen.test.tsx
 ```
 
 ---
 
-## 5. Key Architectural Designs
+## 5. Key Mobile Architectural Designs
 
-### 5.1 Interactive SVG Sector Topo Architecture
-Every sector in Cantabaco (6), Poog (5), and Mansorela (1) gets a declarative vector specification in `src/data/topos/*.ts`:
-- **Coordinate System:** Normalized `viewBox="0 0 1000 620"` (single panel) or dual-panel toggle/split (`lower` / `upper` for Cantabaco Areas 1–2 multi-pitch; `left` / `main` for Poog Area 1 Cotton Tree Wall).
-- **Visual Layers (back to front):**
-  1. Matte atmospheric rock face silhouette & subtle contour hatching lines (inspired by topographic maps & limestone strata, zero busy clipart).
-  2. Subtle foliage edge markers (deep dark forest green `#1F2E24`, low opacity).
-  3. Route paths (`<path>` dashed or crisp thin `2px` hairline vectors with generous `18px` invisible touch hit-target paths so thumbs at the crag can tap effortlessly!).
-  4. Shared-start junction nodes, extension continuation arrows, and top-anchor `× ×` glyphs.
-  5. Numbered route pills anchored cleanly along the base line — preserving **left-to-right** order on Cantabaco & Poog and **right-to-left (`20 ← 1`)** order on Mansorela!
-- **Synchronized Interaction:**
-  - Tapping/hovering a route line on the SVG highlights the line in crisp bone-chalk (`--topo-line-active`), dims non-selected lines to `35%`, scrolls to / highlights the matching row in the route list, and opens a compact bottom strip showing `Name · Grade · Draws · Quick-Tick`.
-  - Ticked routes display a subtle muted moss-sage completion marker (`✓`) on their topo pill; active `Project` routes display an understated amber-clay ring.
-  - Supports pinch/button zoom (`1x`, `1.5x`, `2.25x`) and drag-pan for dense walls like Cantabaco Area 5 (30 routes) and Mansorela (20 routes).
+### 5.1 Native Pinch-Zoom SVG Sector Topo (`SectorTopoCanvas`)
+- Rendered with `react-native-svg` on a subtle technical dot grid (matching `docs/design-plan.md` & `basement.studio` aesthetic) inside a `GestureDetector` (`Gesture.Simultaneous(pinch, pan, doubleTap)`) driven on the UI thread via `react-native-reanimated` (`useSharedValue` + `useAnimatedStyle`) for 60fps zoom (`1x` to `3x`) and pan on dense walls like Cantabaco Area 5 (30 routes) and Mansorela (20 routes, right-to-left `20 ← 1`).
+- Every route path renders a crisp `2px` hairline vector PLUS a transparent `20px` stroke hit-target (`onPress`) so chalky thumbs select lines reliably, triggering subtle `Haptics.selectionAsync()`.
+- Active tapped route highlights in **safety orange (`tokens.topo.lineActive`: `#F26A1B` dark / `#A8440C` chalk)** — obeying the "one orange thing per screen" rule — while dimming other lines to `0.16`, scrolling the `FlatList` route manifest to the matching row, and pinning a compact bottom strip.
+- Supports dual-panel switching (`Lower` / `Upper` on Cantabaco Areas 1–2; `Left` / `Main` on Poog Area 1) and a full-screen expand modal.
 
-### 5.2 Official theCrag API Sync Script (`scripts/sync-thecrag.ts`)
-- **ToS & Safety Compliant:** Uses ONLY the official theCrag API (`THECRAG_API_KEY` environment variable provided by the user, respecting rate limits and attribution). Never scrapes HTML or bypasses anti-bot/Cloudflare protections.
-- **Non-Destructive Merge Contract:**
-  - For crags with `dataCompleteness: "full-guidebook"` (`cantabaco`, `poog`, `mansorela`), the script **never overwrites** `name`, `topoNumber`, `gradeFr`, `quickdraws`, `quickdrawsDisplay`, or `pitches` sourced from `crcc-2026`. It only fills optional enrichment fields (`description`, `lengthMeters`, `firstAscent`, `theCragRouteId`) matched by normalized route name + sector.
-  - For `overview-plus-sync-ready` crags (`danao`, `dreamland-boulders`, or newly discovered Cebu child areas on theCrag), the script populates/updates sectors and routes tagged with `sources: ["thecrag-api"]`, then runs `validate-data.ts` before writing JSON.
+### 5.2 On-Device SQLite Ticklist, Undo Toast & Android JSON Backup (`src/lib/tick-db.ts`)
+- Uses `expo-sqlite` (`sugbocrags.db`) with schema migrations (`PRAGMA user_version`):
+  - `ticks` table (`id TEXT PRIMARY KEY`, `route_id TEXT`, `pitch_label TEXT`, `style TEXT`, `date_iso TEXT`, `stars INTEGER`, `perceived_grade_fr TEXT`, `beta_notes TEXT`, `created_at TEXT`, `updated_at TEXT`).
+  - `preferences` key-value table (`theme`, `grade_system`).
+- Logging an ascent in the Log Sheet saves immediately to SQLite (supporting per-pitch logging on multi-pitch climbs like *Kalipay P2*, *No Place Like 'Haven' P1*, or *The King of Danao P2*), returns to the Sector screen with a `✓` marker, and surfaces an **Undo toast** that deletes the newly inserted row on tap.
+- **Backup / Restore (Play Store safe, zero storage permissions):**
+  - Export writes `sugbocrags-ticks-YYYY-MM-DD.json` into `FileSystem.cacheDirectory` and opens Android's native Share Sheet (`Sharing.shareAsync`).
+  - Import opens Android's native file picker (`DocumentPicker.getDocumentAsync({ type: 'application/json' })`), validates `schemaVersion === 1`, and merges without duplicating existing tick IDs.
 
-### 5.3 Offline-First PWA Caching Strategy
-- **Precache Everything Critical:** Workbox `generateSW` precaches `index.html`, JS/CSS bundles (which inline all Cebu JSON datasets & SVG topo geometry), self-hosted `@fontsource` WOFF2 subsets, and icons.
-- **Target Cache Footprint:** `< 2.0 MB` total precache (contrast with 27.8 MB PDF!) — installs in ~2 seconds on Philippine mobile 4G before leaving Cebu City.
-- **No Network Dependency at Runtime:** Zero runtime calls to external APIs, Google Fonts, or map tile servers. External links (Google Maps GPS pins, `danaoclimbing.org`, `ceburockclimbing.org`, `thecrag.com`) degrade gracefully when offline with a subtle `"Requires signal"` micro-hint.
-- **Offline Indicator:** Subtle status indicator in the top utility bar (`OFFLINE READY` once service worker is active; `OFFLINE MODE` pill when `navigator.onLine === false`).
+### 5.3 Android Play Store Compliance & Bundle Hygiene
+- **Package ID:** `com.sugbocrags.app`
+- **Edge-to-Edge UI:** `edgeToEdgeEnabled: true` in `app.json` + `react-native-safe-area-context` + `expo-status-bar` adapting light/dark system icons seamlessly between `canopy-dark` and `overcast-chalk`.
+- **Adaptive Icon & Splash:** Near-black `#0A0A0A` canvas with crisp white/safety-orange minimalist climbing mark (plus Android 13+ Material You monochrome foreground).
+- **Lean APK/AAB Size:** Exclude `CRCC_Cebu_Miniguidebook_2026.pdf` (27.8 MB) via `.easignore` and Metro blocklist; keep 5 WebP poster photos `< 700 KB` total.
+- **Google Play Privacy & Data Safety:** Documented in `docs/privacy-policy.md` and `docs/play-store-listing.md` — zero network tracking, zero ads, zero personal data collected.
 
-### 5.4 Local Ticklist & Backup Contract
-- Stored in `IndexedDB` (`sugbocrags-db`, store `ticks`, indexed by `routeId`, `style`, `dateIso`).
-- Supports logging multiple ascents per route (or per pitch on multi-pitch climbs like *Kalipay P2* or *No Place Like 'Haven' P1*).
-- **Derived Analytics:**
-  - Sector & crag progress (`Sent / Total established routes`, excluding Open projects unless sent).
-  - Personal Grade Pyramid (horizontal matte bar chart grouped by user's selected grade scale, segmented by Onsight / Flash / Redpoint).
-  - **Backup/Restore:** One-tap `Export JSON` (`sugbocrags-ticks-YYYY-MM-DD.json`) and `Import JSON` with merge/deduplicate preview so switching phones never loses send history.
+### 5.4 Official theCrag API Sync Script (`scripts/sync-thecrag.ts`)
+- Unchanged contract: optional build-time developer script using official `THECRAG_API_KEY` env var to non-destructively enrich optional metadata without overwriting `crcc-2026` or `danao-routes-sheet` core route fields.
 
 ---
 
 ## 6. Code Style
 
-- **TypeScript Strict Mode:** `strict: true`, `noUncheckedIndexedAccess: true`, zero `any`.
-- **Pure Domain Logic:** Keep grade conversion, filtering, and analytics as pure functions in `src/lib/` completely decoupled from React state so they are trivially unit-tested.
-- **Token-Only Styling:** Never hardcode hex values in components; always reference semantic CSS variables / Tailwind theme tokens from `src/styles/tokens.css`.
-- **Example Pattern (`src/lib/grades.ts`):**
+- Strict TypeScript (`strict: true`, `noUncheckedIndexedAccess: true`, zero `any`).
+- Pure domain logic (`src/lib/grades.ts`, `filters.ts`, `seasonality.ts`) remains 100% framework-agnostic TypeScript (no React Native imports) so it runs in plain Node/Jest in milliseconds.
+- Token-only styling: zero hardcoded hex colors in screens/components — always read from `useTheme().tokens`.
 
-```ts
-import gradeChart from '../data/grade-conversion.json';
-import type { GradeSystem } from '../data/schema';
+```tsx
+// Example component pattern using typed three-layer theme tokens
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useTheme } from '../../theme/ThemeProvider';
+import { formatGrade } from '../../lib/grades';
+import type { Route } from '../../data/schema';
 
-export function formatGrade(gradeFr: string, system: GradeSystem): string {
-  if (system === 'FR' || gradeFr === 'Open' || gradeFr === '-') {
-    return gradeFr;
-  }
-  const special = gradeChart.specialGrades[gradeFr as keyof typeof gradeChart.specialGrades];
-  if (special) {
-    return special[system.toLowerCase() as 'yds' | 'uiaa' | 'aus'] ?? gradeFr;
-  }
-  const row = gradeChart.rows.find((entry) => entry.fr === gradeFr);
-  if (!row) return gradeFr;
-  return row[system.toLowerCase() as 'yds' | 'uiaa' | 'aus'] ?? gradeFr;
+export function RouteRow({ route, onPress }: { route: Route; onPress: () => void }) {
+  const { tokens, gradeSystem } = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      style={[styles.row, { backgroundColor: tokens.bg.surface, borderBottomColor: tokens.border.hairline }]}
+      accessibilityRole="button"
+    >
+      <Text style={[styles.mono, { color: tokens.text.secondary }]}>
+        {String(route.topoNumber).padStart(2, '0')}
+      </Text>
+      <View style={styles.main}>
+        <Text style={[styles.name, { color: tokens.text.primary }]} numberOfLines={1}>
+          {route.name}
+        </Text>
+      </View>
+      <Text style={[styles.grade, { color: tokens.text.primary }]}>
+        {formatGrade(route.gradeFr, gradeSystem)}
+      </Text>
+    </Pressable>
+  );
 }
 ```
 
@@ -233,43 +250,35 @@ export function formatGrade(gradeFr: string, system: GradeSystem): string {
 
 | Level | Tool | Scope | Target |
 |---|---|---|---|
-| **Data Integrity** | `scripts/validate-data.ts` + Vitest | Every JSON file in `src/data/`: unique IDs, valid `gradeSortIndex`, pitch count accuracy, contiguous `topoNumber`, no orphan crag/sector refs | 100% pass gated on every build |
-| **Unit Tests** | Vitest (`tests/unit/`) | `grades.ts` (all AAJ rows + Cebu slash/project grades), `filters.ts`, `seasonality.ts`, `tick-store.ts` (CRUD, pyramid calc, export/import merge) | ≥ 90% branch coverage on `src/lib/` |
-| **Component Tests** | Vitest + React Testing Library | Interactive SVG topo route selection, multi-panel switch, grade system toggle, route filter bar, emergency call links | All critical interactive states |
-| **E2E & Offline PWA** | Playwright (`tests/e2e/`) | Load app, wait for Service Worker activation, flip browser context `offline: true`, navigate Crag → Sector → SVG Topo → log tick → reload offline → verify tick & topo still render with zero console errors | Pass on mobile (`390×844`) & desktop (`1280×800`) |
+| **Data & Topo Integrity** | `scripts/validate-data.ts` + Jest | All 4 crag JSONs (250 routes / 279 pitches), `gyms.json`, `philippines.json`, grade indices, unique IDs, 100% 1:1 SVG topo coverage on all 12 CRCC sectors | 100% pass gated before every commit/build |
+| **Unit Tests** | Jest (`tests/unit/`) | `grades.ts` (all 31 AAJ + 19 Cebu/Danao special grades), `filters.ts`, `seasonality.ts`, `tick-db.ts` (SQLite CRUD, grade pyramid, JSON backup merge) | ≥ 90% branch coverage on `src/lib/` |
+| **Component Tests** | `jest-expo` + `@testing-library/react-native` | `SectorTopoCanvas`, `RouteFilterBar`, `GradeDistributionChart`, `LogbookScreen`, `FieldScreen` (emergency `tel:` links, Local Gyms status badges & donation copy) | All critical interactive states |
+| **Android Build & Offline Verification** | `npx expo-doctor` + Android Gradle / `adb` | Verify local Android debug APK compiles cleanly against installed SDK 36.1, launches offline with zero redbox/console errors, and `eas.json` production `.aab` config validates | Zero build warnings/errors |
 
 ---
 
 ## 8. Boundaries
 
 - **Always do:**
-  - Run `npm run validate:data`, `npm run typecheck`, and `npm run test` before considering any implementation slice complete.
-  - Preserve CRCC 2026 attribution, safety disclaimers, and exact emergency numbers.
-  - Enforce WCAG AA contrast (`≥ 4.5:1` body text, `≥ 3:1` UI graphics/topo lines) in both `canopy-dark` and `overcast-chalk` themes.
-  - Keep touch targets `≥ 44×44px` on mobile for crag-side usability with chalky fingers.
+  - Run `npm run validate:data`, `npm run typecheck`, and `npm run test` before marking any task complete.
+  - Keep minimum interactive touch targets `≥ 48×48dp` on Android and follow every screen rule in `docs/design-plan.md` (one orange thing per screen, 52pt primary bottom CTA, hairline rows, `Saved offline` pill).
+  - Preserve CRCC 2026 attribution, exact emergency numbers, Danao 70m/80m rope warnings, Danao advance-coordination advisories, and public source links on `gyms.json` / `philippines.json`.
+  - Enforce WCAG AA contrast in both `canopy-dark` and `overcast-chalk` themes.
 - **Ask first:**
-  - Adding any new third-party runtime dependency beyond the stack listed in Section 2.
-  - Modifying the canonical `Route` / `Crag` / `TickEntry` JSON schemas after v1 launch (breaking local backups).
-  - Adding any backend service, analytics tracker, or external network call.
+  - Adding any native Expo plugin or Android permission to `app.json`.
+  - Modifying the canonical `Route` / `Crag` / `TickEntry` schemas after v1 launch.
+  - Adding any backend service, crash reporter, or external network call.
 - **Never do:**
-  - Commit API keys (`THECRAG_API_KEY`) or secrets to git.
-  - Bundle `CRCC_Cebu_Miniguidebook_2026.pdf` (27.8 MB) or ripped/watermarked PDF pages into `public/` or `dist/`.
-  - Bypass CAPTCHAs, Cloudflare challenges, or anti-bot restrictions on theCrag or any third-party site.
-  - Fabricate unverified route names, bolt counts, or GPS pins for crags whose full catalogs are not yet verified.
+  - Commit keystores (`*.jks`, `*.keystore`), Google Play service account keys, or `THECRAG_API_KEY`.
+  - Bundle `CRCC_Cebu_Miniguidebook_2026.pdf` (27.8 MB) into Android `.apk` / `.aab` assets.
+  - Use Ape Bouldering's name, gorilla mark, or copyrighted photos for branding (only list Ape as a factual entry in `gyms.json`).
+  - Bypass CAPTCHAs or anti-bot restrictions on theCrag or any third-party site.
 
 ---
 
 ## 9. Success Criteria
 
-1. **Offline Completeness:** After a single initial load, enabling Airplane Mode / Playwright `offline: true` allows browsing all 4 Cebu crags, all 250 routes / 279 pitches, interactive SVG topos for Cantabaco/Poog/Mansorela (12 sectors), rich Danao sector manifests (11 sectors with descriptions/stars/rope warnings), 5 overcast editorial WebP headers, offline Cebu map, AAJ grade converter, safety/emergency sheet, and full local ticklist CRUD with zero failed resource errors.
-2. **Performance & Footprint:** Total PWA precache size `< 3.0 MB` (including 5 optimized WebP editorial images + self-hosted fonts); Lighthouse PWA & Accessibility scores `≥ 95`; cross-crag filter updates in `< 50ms`.
-3. **Data Fidelity:** 100% of routes, multi-pitch breakdowns, quickdraw counts, grades, emergency contacts, transport notes, notable places, and CRCC donation channels from `CRCC_Cebu_Miniguidebook_2026.pdf` and the official Danao Routes sheet pass automated validation.
-4. **Visual Craft:** Matches the Ape Bouldering Instagram look (black poster layouts, heavy white uppercase headlines, single safety-orange accent, dark jungle/rock imagery) in both dark default and quiet overcast-chalk daylight mode.
-
----
-
-## 10. Resolved Decisions (Formerly Open Questions)
-
-1. **Editorial Photography:** Approved — generate 5 heavily-underexposed 35mm overcast wet-tropical-limestone editorial WebP images (`hero-cebu`, `cantabaco`, `poog`, `mansorela`, `danao`) precached offline alongside matte SVG topos and typography.
-2. **Crag Scope & Danao Data:** Dreamland Boulders removed; Danao Crag fully populated with all 102 routes across 11 sectors from the official Danao Routes spreadsheet (`1bORZEXYr2gu10n5PO2fWr0J0ofkeTBya-VGCzgLmE4I`), while retaining `scripts/sync-thecrag.ts` for optional future enrichment.
-3. **Hosting Target:** **Vercel** (`vercel.json` with SPA rewrite and Service Worker caching headers).
+1. **100% Offline Cold Start on Android:** With Airplane Mode enabled from fresh launch, users can browse all 4 Cebu crags (250 routes / 279 pitches), pinch-zoom all 12 CRCC dot-grid SVG topos, inspect all 11 Danao walls with descriptions & rope warnings, view 5 dark poster WebP photos, switch regions to view `philippines.json`, browse Local Gyms (`gyms.json`), convert grades, dial emergency contacts, and log/undo/export/import ticks in SQLite with zero errors.
+2. **Play Store Release Readiness:** Valid `app.json` (`com.sugbocrags.app`, adaptive icon, `edgeToEdgeEnabled: true`), `eas.json` (`preview` APK + `production` signed AAB), clean `npx expo-doctor`, zero invasive permissions, and complete `docs/privacy-policy.md` + `docs/play-store-listing.md`.
+3. **Data Fidelity:** 100% of CRCC 2026, Danao official sheet, `gyms.json`, and `philippines.json` entries pass `npm run validate:data` with 0 errors.
+4. **Visual Craft:** Cohesively executes the **Ape Bouldering black-poster + safety-orange** + **basement.studio / Anduril** specification (`docs/design-system.md` & `docs/design-plan.md`) in both `canopy-dark` and `overcast-chalk` daylight modes.

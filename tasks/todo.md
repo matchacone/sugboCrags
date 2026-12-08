@@ -1,43 +1,42 @@
-# SugboCrags — Implementation Task List
+# SugboCrags (Android / Expo) — Implementation Task List
 
-Tracked against [tasks/plan.md](plan.md) and [SPEC.md](../SPEC.md).
+Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [docs/design-plan.md](../docs/design-plan.md).
 
 ---
 
 ## Phase 1: Foundation & Domain Logic
 
-### Task 1: Scaffold Vite + React + TS + Tailwind v4 + Vitest + Vercel Config
-**Description:** Initialize the Node/TypeScript project with Vite 6, React 19, Tailwind CSS v4, React Router, Lucide icons, `idb`, `vite-plugin-pwa`, `@fontsource-variable/inter`, `@fontsource/ibm-plex-mono`, Vitest, ESLint, and `vercel.json` (SPA rewrites + SW caching headers). Ensure `CRCC_Cebu_Miniguidebook_2026.pdf` is excluded from build outputs.
+### Task 1: Scaffold Expo + Expo Router + TypeScript + Jest + Android/EAS Config
+**Description:** Initialize the React Native + Expo TypeScript project with Expo Router, `react-native-svg`, `react-native-gesture-handler`, `react-native-reanimated`, `react-native-safe-area-context`, `expo-sqlite`, `expo-image`, `expo-font`, `@expo-google-fonts/inter`, `@expo-google-fonts/ibm-plex-mono`, `expo-file-system`, `expo-sharing`, `expo-document-picker`, `expo-clipboard`, `expo-haptics`, `lucide-react-native`, Jest (`jest-expo`), and ESLint. Configure `app.json` (`com.sugbocrags.app`, `edgeToEdgeEnabled: true`), `eas.json` (`development`, `preview` APK, `production` signed AAB), `.easignore`, and `metro.config.js` (excluding the 27.8 MB reference PDF).
 
 **Acceptance criteria:**
-- [ ] `npm run dev`, `npm run typecheck`, `npm run lint`, `npm run test`, and `npm run build` execute cleanly with zero errors
-- [ ] Strict TypeScript (`strict: true`, `noUncheckedIndexedAccess: true`) configured in `tsconfig.json`
-- [ ] `vercel.json` includes SPA fallback rewrite and proper `Cache-Control` headers for `/sw.js` and `/manifest.webmanifest`
+- [ ] `npm run typecheck`, `npm run lint`, `npm run test`, and `npx expo-doctor` pass cleanly
+- [ ] `app.json` declares `android.package: "com.sugbocrags.app"`, `edgeToEdgeEnabled: true`, and zero unnecessary Android permissions
+- [ ] `.easignore` and `metro.config.js` exclude `CRCC_Cebu_Miniguidebook_2026.pdf` from Metro and EAS bundles
 
 **Verification:**
-- [ ] Build succeeds: `npm run typecheck && npm run build`
-- [ ] Manual check: verify `dist/` does not include `CRCC_Cebu_Miniguidebook_2026.pdf`
+- [ ] Commands pass: `npm run typecheck && npx expo-doctor`
 
 **Dependencies:** None
 
 **Files likely touched:**
-- `package.json`, `tsconfig.json`, `vite.config.ts`, `vercel.json`, `index.html`
+- `package.json`, `tsconfig.json`, `app.json`, `eas.json`, `.easignore`, `metro.config.js`
 
-**Estimated scope:** Medium (5 files)
+**Estimated scope:** Medium (5–6 config files)
 
 ---
 
 ### Task 2: Build Dataset Index, Schema Validator & Optional theCrag Sync Script
-**Description:** Create `src/data/index.ts` exporting typed crags, flattened route/sector lookup maps, and summary stats across all 4 Cebu crags (250 routes / 279 pitches). Write `scripts/validate-data.ts` (wired to `npm run validate:data`) and `scripts/sync-thecrag.ts` (official API non-destructive enrichment contract using `THECRAG_API_KEY`).
+**Description:** Create `src/data/index.ts` exporting typed Cebu crags, flattened route/sector lookup maps, `GYMS` (`gyms.json`), `PHILIPPINES` (`philippines.json`), `COMMUNITY`, `GRADE_CHART`, and `CEBU_MAP`. Write `scripts/validate-data.ts` (`npm run validate:data`) verifying all 4 crags (250 routes / 279 pitches), local gyms, nationwide directory entries (required public `sources` on every entry), and grade indices. Write `scripts/sync-thecrag.ts` (official API non-destructive enrichment contract using `THECRAG_API_KEY`).
 
 **Acceptance criteria:**
-- [ ] `npm run validate:data` validates all 4 crag JSON files, 23 sectors, 250 routes, 279 pitches, grade sort indices, and community/map references with 0 errors
-- [ ] `src/data/index.ts` exposes `CRAGS`, `ALL_ROUTES`, `getCragById`, `getSectorById`, `getRouteById`, `COMMUNITY`, `GRADE_CHART`, and `CEBU_MAP`
-- [ ] `scripts/sync-thecrag.ts` fails gracefully with setup instructions if `THECRAG_API_KEY` is unset and preserves `crcc-2026` fields when merging
+- [ ] `npm run validate:data` validates all 4 Cebu crags, 23 sectors, 250 routes, 279 pitches, `gyms.json` (3 gyms), `philippines.json` (23 crags / 26 gyms / 5 guidebooks), grade indices, and map/community references with 0 errors
+- [ ] `src/data/index.ts` exports `CRAGS`, `ALL_ROUTES`, `GYMS`, `PHILIPPINES`, `COMMUNITY`, `GRADE_CHART`, `CEBU_MAP`, and lookup helpers
+- [ ] `scripts/sync-thecrag.ts` exits cleanly with setup guidance if `THECRAG_API_KEY` is unset and protects `crcc-2026` & `danao-routes-sheet` core fields
 
 **Verification:**
 - [ ] Validation passes: `npm run validate:data`
-- [ ] Tests pass: `npx vitest run tests/unit/data.test.ts`
+- [ ] Tests pass: `npx jest tests/unit/data.test.ts`
 
 **Dependencies:** Task 1
 
@@ -49,15 +48,15 @@ Tracked against [tasks/plan.md](plan.md) and [SPEC.md](../SPEC.md).
 ---
 
 ### Task 3: Implement Pure Domain Engines (Grades, Filters, Seasonality)
-**Description:** Build pure, side-effect-free modules in `src/lib/` for grade conversion (`FR`/`YDS`/`UIAA`/`AUS` + all Cebu/Danao slash & uncertain grades), multi-criteria cross-crag route filtering & sorting, and 10°N tropical seasonality/shade readiness helpers.
+**Description:** Implement pure, framework-agnostic TypeScript engines in `src/lib/` for grade conversion (`FR`/`YDS`/`UIAA`/`AUS` + all 19 Cebu/Danao special grades), instant cross-crag route filtering & sorting, and 10°N tropical seasonality/shade readiness helpers.
 
 **Acceptance criteria:**
-- [ ] `formatGrade()` accurately converts all 31 AAJ rows plus all 19 Cebu/Danao `specialGrades` (`6b/+`, `7a+/b`, `7c+/8a`, `8?`, `Open`, etc.)
-- [ ] `filterRoutes()` supports search text (route name, sector, crag, description, FA), crag filter, grade min/max range, max quickdraws, discipline/multi-pitch, stars, open-project toggle, and tick status
-- [ ] `getSeasonStatus()` identifies prime shade/season months for Cantabaco/Mansorela (Mar–Sep), Poog (Oct–Feb), and Danao (Nov–Mar)
+- [ ] `formatGrade()` accurately converts all 31 AAJ rows plus all 19 Cebu/Danao slash/uncertain/open grades (`6b/+`, `7a+/b`, `7c+/8a`, `8?`, `Open`)
+- [ ] `filterRoutes()` filters all 250 routes by search query (name, sector, crag, beta description, FA), crag, grade band/range, max draws, discipline/multi-pitch, beginner-friendly, min stars, open projects, rope advisory, and tick status
+- [ ] `getSeasonStatus()` accurately scores prime shade windows for Cantabaco/Mansorela (Mar–Sep), Poog (Oct–Feb), and Danao (Nov–Mar)
 
 **Verification:**
-- [ ] Tests pass: `npx vitest run tests/unit/grades.test.ts tests/unit/filters.test.ts tests/unit/seasonality.test.ts`
+- [ ] Tests pass: `npx jest tests/unit/grades.test.ts tests/unit/filters.test.ts tests/unit/seasonality.test.ts`
 
 **Dependencies:** Task 2
 
@@ -68,133 +67,130 @@ Tracked against [tasks/plan.md](plan.md) and [SPEC.md](../SPEC.md).
 
 ---
 
-### Task 4: Implement Local IndexedDB Ticklist Store & JSON Backup Engine
-**Description:** Build `src/lib/tick-store.ts` backed by `IndexedDB` (via `idb`, with clean in-memory/localStorage fallback for restricted environments) supporting full tick CRUD, per-pitch multi-pitch ticks, sector/crag progress stats, grade pyramid aggregation, and duplicate-safe JSON export/import.
+### Task 4: Implement `expo-sqlite` Local Ticklist DB & Android JSON Backup Engine
+**Description:** Build `src/lib/tick-db.ts` backed by `expo-sqlite` (`sugbocrags.db`) with schema migration (`PRAGMA user_version`), tick CRUD (supporting multi-pitch per-pitch ticks and instant Undo delete), sector/crag completion stats, grade pyramid aggregation, and duplicate-safe JSON export/import helpers (`expo-file-system`, `expo-sharing`, `expo-document-picker`).
 
 **Acceptance criteria:**
-- [ ] Supports `addTick`, `updateTick`, `deleteTick`, `getAllTicks`, `getTicksByRoute` with `onsight | flash | redpoint | pinkpoint | toprope | project`
-- [ ] `computeGradePyramid()` and `computeSectorProgress()` handle multi-pitch & duplicate attempts cleanly (only counting sent styles toward completion)
-- [ ] `exportTicksJson()` and `importTicksJson()` validate schema version 1 and deduplicate on import without losing existing ticks
+- [ ] Supports `addTick`, `updateTick`, `deleteTick`, `getAllTicks`, `getTicksByRoute` across `onsight | flash | redpoint | pinkpoint | toprope | project`
+- [ ] `computeGradePyramid()` and `computeSectorProgress()` accurately separate sent ascents from project attempts
+- [ ] JSON export/import validates `schemaVersion === 1` and merges without duplicating existing tick IDs
 
 **Verification:**
-- [ ] Tests pass: `npx vitest run tests/unit/tick-store.test.ts`
+- [ ] Tests pass: `npx jest tests/unit/tick-db.test.ts`
 
 **Dependencies:** Task 2, Task 3
 
 **Files likely touched:**
-- `src/lib/tick-store.ts`, `src/hooks/useTicks.ts`, `tests/unit/tick-store.test.ts`
+- `src/lib/tick-db.ts`, `src/hooks/useTicks.ts`, `tests/unit/tick-db.test.ts`
 
 **Estimated scope:** Small (3 files)
 
 ---
 
 ## Checkpoint 1: Foundation Verified
-- [ ] `npm run validate:data` passes (4 crags, 23 sectors, 250 routes, 279 pitches, 0 errors)
-- [ ] `npm run typecheck && npm run test && npm run build` all pass cleanly
+- [ ] `npm run validate:data` passes (4 Cebu crags / 250 routes / 279 pitches + `gyms.json` + `philippines.json`, 0 errors)
+- [ ] `npm run typecheck && npm run test` all green
 
 ---
 
-## Phase 2: Design System, Editorial Visuals & Home/Crag Views
+## Phase 2: Design System, Poster Visuals & Home/Crag Screens
 
-### Task 5: Implement Design Tokens, Self-Hosted Fonts, 35mm Grain & App Shell
-**Description:** Implement the three-layer CSS tokens (`canopy-dark` default matte basalt/wet-canopy green + `overcast-chalk` midday-sun light theme) from [docs/design-system.md](../docs/design-system.md), import self-hosted Inter Variable & IBM Plex Mono fonts, add the subtle inline SVG 35mm film-grain overlay, preferences hook (`usePreferences`), and responsive App Shell (48px top utility bar with `FR/YDS/UIAA/AUS` switcher, theme toggle, offline indicator + mobile bottom tab bar).
+### Task 5: Build Typed 3-Layer Black-Poster Tokens, Offline Fonts & 4-Tab Shell
+**Description:** Implement `src/theme/tokens.ts` (`canopy-dark` neutral `#0A0A0A` black-poster + `#F26A1B` safety orange default, plus `overcast-chalk` `#E8E6DF` / `#A8440C` midday-sun light theme per `docs/design-system.md`), `ThemeProvider.tsx` (theme + global grade system persisted in SQLite + edge-to-edge Android `StatusBar`), bundled offline `Inter` (incl. `800ExtraBold`) & `IBM Plex Mono` fonts, shared UI primitives (`InstrumentButton`, `OfflinePill`, `UndoToast`), and the 4-tab matte bottom bar (`Crags · Routes · Logbook · Field`).
 
 **Acceptance criteria:**
-- [ ] Theme switches instantaneously between `canopy-dark` and `overcast-chalk` and persists in `localStorage`
-- [ ] Global grade system switcher updates across all routes/pages immediately and persists in `localStorage`
-- [ ] Zero external font/CDN network requests; WCAG AA contrast verified in both themes
+- [ ] Theme flips cleanly between `canopy-dark` and `overcast-chalk` including Android status/navigation bar icon contrast
+- [ ] Global grade switcher (`FR`/`YDS`/`UIAA`/`AUS`) updates immediately across all screens
+- [ ] Bundled offline fonts load cleanly before splash screen hides with zero network dependency
 
 **Verification:**
-- [ ] Build succeeds: `npm run typecheck && npm run build`
-- [ ] Manual check: inspect top bar, bottom tab bar, and theme/grade toggles at `390×844` and `1280×800`
+- [ ] Commands pass: `npm run typecheck && npm run test`
 
-**Dependencies:** Task 1
+**Dependencies:** Task 1, Task 4
 
 **Files likely touched:**
-- `src/styles/tokens.css`, `src/styles/global.css`, `src/hooks/usePreferences.ts`, `src/components/layout/AppShell.tsx`, `src/App.tsx`
+- `src/theme/tokens.ts`, `src/theme/ThemeProvider.tsx`, `src/components/ui/Primitives.tsx`, `app/_layout.tsx`, `app/(tabs)/_layout.tsx`
 
 **Estimated scope:** Medium (5 files)
 
 ---
 
-### Task 6: Generate & Optimize 5 Overcast 35mm Editorial WebP Photographs
-**Description:** Generate 5 bespoke heavily-underexposed 35mm overcast wet-tropical-limestone editorial images matching the Ape Bouldering Instagram direction (dark jungle foliage, limestone texture, chalky hands; text-safe for poster headlines) (hero Cebu karst + Cantabaco, Poog, Mansorela, Danao), resize and compress them to lightweight WebP (`~70–130 KB` each) in `public/images/`, and create a reusable `EditorialHero` component with matte vignette framing and subtle metadata spec tags.
+### Task 6: Generate & Optimize 5 Dark Jungle/Limestone WebP Poster Photos & `PosterHeader`
+**Description:** Generate 5 dark, desaturated, close-cropped WebP poster photographs matching the **Ape Bouldering Instagram** direction (dark jungle monstera/fern foliage, textured Cebu limestone, chalky grip; generous negative space for heavy white + single safety-orange uppercase headlines) for `hero-cebu`, `cantabaco`, `poog`, `mansorela`, and `danao` (`< 700 KB` total in `assets/images/`), and build `PosterHeader.tsx` using `expo-image` with dark scrim & spec strip.
 
 **Acceptance criteria:**
-- [ ] All 5 WebP assets exist in `public/images/` (`hero-cebu.webp`, `cantabaco.webp`, `poog.webp`, `mansorela.webp`, `danao.webp`), total combined size `< 700 KB`
-- [ ] Visual tone is cohesive: dark desaturated foliage and rock close-ups, room for headline text, fine grain
-- [ ] `EditorialHero` renders cleanly in both `canopy-dark` and `overcast-chalk` themes without text contrast loss
+- [ ] All 5 WebP images exist in `assets/images/`, totaling `< 700 KB` combined
+- [ ] Visual tone matches `docs/design-system.md`: dark desaturated foliage and rock close-ups, room for headline text, subtle film grain, zero Ape branding
+- [ ] `PosterHeader` maintains WCAG AA legibility for overlaid uppercase headlines and spec strips in both themes
 
 **Verification:**
-- [ ] Command check: verify `public/images/*.webp` file sizes sum to `< 700 KB`
-- [ ] Manual check: visually inspect generated images via `read_file`
+- [ ] Command check: verify `assets/images/*.webp` total size `< 700 KB`
+- [ ] Visual check: inspect all 5 generated images via `read_file`
 
 **Dependencies:** Task 5
 
 **Files likely touched:**
-- `public/images/hero-cebu.webp`, `public/images/cantabaco.webp`, `public/images/poog.webp`, `public/images/mansorela.webp`, `public/images/danao.webp`, `src/components/ui/EditorialHero.tsx`
+- `assets/images/hero-cebu.webp`, `assets/images/cantabaco.webp`, `assets/images/poog.webp`, `assets/images/mansorela.webp`, `assets/images/danao.webp`, `src/components/ui/PosterHeader.tsx`
 
 **Estimated scope:** Medium (assets + 1 component)
 
 ---
 
-### Task 7: Build Offline Interactive SVG Cebu Island Map & Home Page
-**Description:** Build `CebuIslandMap.tsx` (crisp matte vector map of central/north/west Cebu adapted from CRCC 2026 p. 3 + `src/data/cebu-map.json` with clickable pins for Cantabaco, Poog, Mansorela, and Danao) and `HomePage.tsx` featuring the overcast editorial hero, live season-readiness strip ("In Prime Shade Now"), interactive offline map, and asymmetric 4-crag index grid.
+### Task 7: Build Offline SVG Cebu Island Map, Region Switcher (PH) & Crags Home Screen
+**Description:** Build Screen 01 (**Crags Home**) matching `docs/design-plan.md`: `CEBU` poster title with a Region Switcher opening the nationwide overview (`PhilippinesOverviewModal` powered by `src/data/philippines.json` — 23 crags, 26 gyms, 5 guidebooks outside Cebu), segmented `Map / List` toggle, offline `react-native-svg` `CebuIslandMap`, and hairline crag rows with mono spec lines (`S/SE FACE · 10 MIN WALK · 89 ROUTES`) + grade range pills + `SAVED OFFLINE` pill.
 
 **Acceptance criteria:**
-- [ ] Tapping/hovering any crag pin on the SVG map highlights its summary card and navigates to `/crags/:cragId`
-- [ ] Home page displays total island stats (4 crags, 23 sectors, 250 routes), current-month shade badges, and personal tick progress per crag
-- [ ] Works 100% offline with zero external map tile requests
+- [ ] Tapping any pin on the Cebu SVG map previews its specs and navigates to `/crag/[cragId]`
+- [ ] Region Switcher displays nationwide Philippines crags, gyms, and guidebooks from `philippines.json` with source confidence labels and external links
+- [ ] Zero network requests; renders immediately offline
 
 **Verification:**
-- [ ] Build succeeds: `npm run typecheck && npm run build`
-- [ ] Manual check: verify mobile & desktop layout and map pin interactivity
+- [ ] Commands pass: `npm run typecheck && npm run test`
 
 **Dependencies:** Task 3, Task 4, Task 5, Task 6
 
 **Files likely touched:**
-- `src/components/map/CebuIslandMap.tsx`, `src/pages/HomePage.tsx`, `src/components/ui/GradeBadge.tsx`
+- `src/components/map/CebuIslandMap.tsx`, `src/components/philippines/PhilippinesOverviewModal.tsx`, `src/components/ui/GradePill.tsx`, `app/(tabs)/index.tsx`
 
-**Estimated scope:** Small (3 files)
+**Estimated scope:** Medium (4 files)
 
 ---
 
-### Task 8: Build Crag Dossier Page & Clickable Grade Distribution Chart
-**Description:** Build `CragPage.tsx` and `GradeDistributionChart.tsx` presenting each crag's overcast editorial header, technical spec strip (aspect, approach, rock, hardware, GPS + Google Maps link), 12-month seasonality bar, clickable grade distribution chart (clicking a grade bar jumps to filtered routes), Danao coordination / access advisory banner, transit & parking instructions, and sector directory cards.
+### Task 8: Build Crag Dossier Screen & Clickable Grade Distribution Chart
+**Description:** Build Screen 02 (**Crag Dossier** — `app/crag/[cragId].tsx`), `GradeDistributionChart.tsx`, and `ApproachSketch.tsx`: poster header, mono spec strip, 12-tick seasonality shade row, clickable band-colored grade distribution bar chart, access block (fee, parking, transit, Danao `danaoclimbing.org` advance-coordination banner), offline approach sketch, sectors list, full-width 52pt **Directions** primary CTA (`geo:` Google Maps intent), and `Saved offline` secondary instrument indicator.
 
 **Acceptance criteria:**
-- [ ] Displays accurate spec metrics, access notes, and offline approach schematics for Cantabaco, Poog, Mansorela, and Danao
-- [ ] Clicking any bar on `GradeDistributionChart` filters or navigates directly to routes of that grade in that crag
-- [ ] Shows Danao's advance-coordination advisory (`danaoclimbing.org`) prominently on Danao Crag
+- [ ] Tapping any bar in `GradeDistributionChart` navigates to the Routes tab pre-filtered to that crag + grade
+- [ ] Danao Crag prominently displays the `danaoclimbing.org` advance-coordination banner and 70m/80m rope hardware note
+- [ ] Offline SVG approach sketches render for Cantabaco and Poog without external tiles
 
 **Verification:**
-- [ ] Tests pass: `npx vitest run tests/components/GradeDistributionChart.test.tsx`
-- [ ] Build succeeds: `npm run typecheck && npm run build`
+- [ ] Tests pass: `npx jest tests/components/GradeDistributionChart.test.tsx`
 
 **Dependencies:** Task 7
 
 **Files likely touched:**
-- `src/components/routes/GradeDistributionChart.tsx`, `src/components/map/ApproachSketch.tsx`, `src/pages/CragPage.tsx`, `tests/components/GradeDistributionChart.test.tsx`
+- `src/components/routes/GradeDistributionChart.tsx`, `src/components/map/ApproachSketch.tsx`, `app/crag/[cragId].tsx`, `tests/components/GradeDistributionChart.test.tsx`
 
 **Estimated scope:** Medium (4 files)
 
 ---
 
 ## Checkpoint 2: Visual Identity & Navigation Verified
-- [ ] All unit & component tests pass; app builds cleanly
-- [ ] Visual review of Home + Crag Dossier on mobile (`390×844`) and desktop (`1280×800`) in both `canopy-dark` and `overcast-chalk`
+- [ ] All unit & component tests pass; `npm run typecheck` clean
+- [ ] Home (incl. Philippines Region Switcher) & Crag Dossier verified in both `canopy-dark` and `overcast-chalk`
 
 ---
 
-## Phase 3: Interactive SVG Topos, Sector Workspace & Explorer
+## Phase 3: Interactive Dot-Grid SVG Topos, Sector Screen & Explorer
 
-### Task 9: Author Declarative SVG Topo Geometry for All 12 Guidebook Sectors
-**Description:** Create declarative normalized vector wall contours, foliage silhouettes, shared starts, extensions, anchor glyphs, and route paths in `src/data/topos/` for Cantabaco (Areas 0–5, incl. Lower/Upper panels for Areas 1 & 2), Poog (Areas 1–4 + Meteor Wall, incl. Left/Main panels for Area 1), and Mansorela (Main Wall numbered right-to-left `20 ← 1`).
+### Task 9: Author Declarative SVG Topo Geometry for All 12 CRCC Guidebook Sectors
+**Description:** Create declarative normalized `0..1000` vector cliff silhouettes, foliage edges, anchor `× ×` glyphs, shared starts, extensions, and route paths in `src/data/topos/` for Cantabaco (Areas 0–5, incl. Lower/Upper panels on Areas 1–2 with `#4 Kalipay` as the 3-pitch line), Poog (Areas 1–4 + Meteor Wall, incl. Left/Main panels on Area 1), and Mansorela (Main Wall right-to-left `20 ← 1`). Extend `scripts/validate-data.ts` to assert 100% 1:1 topo coverage across all 148 CRCC routes.
 
 **Acceptance criteria:**
-- [ ] Every single one of the 148 CRCC guidebook routes across all 12 sectors has a valid corresponding SVG path entry matched by `topoNumber`
-- [ ] Multi-panel sectors (`cantabaco-area-1`, `cantabaco-area-2`, `poog-area-1`) define clean panel assignments (`lower`/`upper`, `left`/`main`)
-- [ ] `validate-data.ts` extended to verify 100% 1:1 coverage between CRCC routes and SVG topo paths
+- [ ] All 148 routes across all 12 CRCC sectors have a matching SVG path keyed by `topoNumber`
+- [ ] Multi-panel sectors (`cantabaco-area-1`, `cantabaco-area-2`, `poog-area-1`) cleanly separate `lower`/`upper` and `left`/`main` paths
+- [ ] `npm run validate:data` enforces 1:1 route-to-topo integrity
 
 **Verification:**
 - [ ] Validation passes: `npm run validate:data`
@@ -208,121 +204,117 @@ Tracked against [tasks/plan.md](plan.md) and [SPEC.md](../SPEC.md).
 
 ---
 
-### Task 10: Build Interactive `SectorTopoCanvas` & Sector Workspace Page
-**Description:** Build `SectorTopoCanvas.tsx` (zoom controls `1x/1.5x/2.25x`, drag pan, fullscreen expand, panel switcher, `18px` touch hit-targets, synchronized active-route highlighting, sent/project visual indicators) and `SectorPage.tsx` pairing the sticky topo (on CRCC sectors) with the synchronized route manifest table (including Danao's star ratings, lengths, 70m/80m rope warnings, descriptions, equippers, and first ascents).
+### Task 10: Build Dot-Grid Pinch-Zoom `SectorTopoCanvas` & Synchronized Sector Screen
+**Description:** Build Screen 03 (**Sector** — `app/crag/[cragId]/[sectorId].tsx`) and `SectorTopoCanvas.tsx` matching `docs/design-plan.md`: breadcrumb + `SAVED OFFLINE` pill, poster title, mono spec strip, interactive `react-native-svg` topo on a technical dot grid with `GestureDetector` pinch/pan/double-tap zoom (`reanimated`), `20px` touch hit-targets, safety-orange active line highlight, panel toggle, fullscreen modal, and synchronized hairline `RouteRow` manifest (including Danao's stars, lengths, clay-red `ROPE` warnings, descriptions, equippers & FAs).
 
 **Acceptance criteria:**
-- [ ] Tapping a route line on the SVG highlights the line, dims others, highlights & scrolls to the matching route row, and shows a quick-action summary strip
-- [ ] Mansorela renders clearly labeled right-to-left numbering (`20 ← 1`); Cantabaco Areas 1–2 and Poog Area 1 switch panels smoothly
-- [ ] Danao sectors display rich expandable route manifests with prominent `ROPE ADVISORY` badges whenever `ropeWarning` is present
+- [ ] Tapping any SVG route line triggers haptic feedback, highlights the line in safety orange (`#F26A1B`/`#A8440C`), dims others to `0.16`, and highlights/scrolls to the matching route row
+- [ ] Mansorela renders clearly labeled `20 ← 1` right-to-left numbering; multi-panel sectors switch smoothly
+- [ ] Every Danao route with `ropeWarning` displays a prominent clay-red rope advisory tag
 
 **Verification:**
-- [ ] Tests pass: `npx vitest run tests/components/SectorTopoCanvas.test.tsx`
-- [ ] Build succeeds: `npm run typecheck && npm run build`
+- [ ] Tests pass: `npx jest tests/components/SectorTopoCanvas.test.tsx`
 
 **Dependencies:** Task 8, Task 9
 
 **Files likely touched:**
-- `src/components/topo/SectorTopoCanvas.tsx`, `src/components/routes/RouteRow.tsx`, `src/pages/SectorPage.tsx`, `tests/components/SectorTopoCanvas.test.tsx`
+- `src/components/topo/SectorTopoCanvas.tsx`, `src/components/routes/RouteRow.tsx`, `app/crag/[cragId]/[sectorId].tsx`, `tests/components/SectorTopoCanvas.test.tsx`
 
 **Estimated scope:** Medium (4 files)
 
 ---
 
-### Task 11: Build Island-Wide Route Explorer & Multi-Filter Page
-**Description:** Build `RoutesExplorerPage.tsx` and `RouteFilterBar.tsx` enabling instant search and multi-filtering across all 250 Cebu routes (text query, crag selector, grade min/max range, max quickdraws, multi-pitch only, open projects, star minimum, and unticked/sent/project filter) with sortable tabular columns.
+### Task 11: Build Island-Wide Route Explorer & Multi-Filter Screen
+**Description:** Build Screen 06 (**Routes** — `app/(tabs)/routes.tsx`) and `RouteFilterBar.tsx`: search field, filter chips (grade bands, discipline/multi-pitch, crag, beginner-friendly, open projects, rope advisory, tick status), and results rendered as hairline `RouteRow` items with crag name in the mono meta line.
 
 **Acceptance criteria:**
-- [ ] Filtering across all 250 routes responds instantaneously (`< 50ms`) with live match count and URL query-param persistence (deep-linkable filters!)
-- [ ] Supports one-tap reset and displays grade values in the user's currently selected global grade system
-- [ ] Clicking any route opens its detail/tick drawer or jumps directly to its sector topo
+- [ ] Filtering all 250 routes updates smoothly with live match count and one-tap reset
+- [ ] Displays grades in the active global grade system and respects pre-selected filter params passed from `GradeDistributionChart`
+- [ ] Tapping any route opens `RouteSheet` or jumps directly to its sector topo
 
 **Verification:**
-- [ ] Tests pass: `npx vitest run tests/components/RouteFilterBar.test.tsx`
-- [ ] Build succeeds: `npm run typecheck && npm run build`
+- [ ] Tests pass: `npx jest tests/components/RouteFilterBar.test.tsx`
 
 **Dependencies:** Task 3, Task 4, Task 10
 
 **Files likely touched:**
-- `src/components/routes/RouteFilterBar.tsx`, `src/pages/RoutesExplorerPage.tsx`, `tests/components/RouteFilterBar.test.tsx`
+- `src/components/routes/RouteFilterBar.tsx`, `app/(tabs)/routes.tsx`, `tests/components/RouteFilterBar.test.tsx`
 
 **Estimated scope:** Small (3 files)
 
 ---
 
 ## Checkpoint 3: Core Crag Experience Verified
-- [ ] All unit & component tests pass; zero TypeScript/ESLint errors
-- [ ] Manual check of Cantabaco Area 5 (30-route SVG zoom), Poog Area 1 (Left/Main), Mansorela (R→L), Danao (rope advisories & descriptions), and cross-crag search
+- [ ] All unit & component tests pass; `npm run typecheck && npm run lint` green
+- [ ] Dot-grid pinch-zoom SVG topos (Cantabaco Area 5, Poog Area 1, Mansorela R→L), Danao manifests, and 250-route explorer verified
 
 ---
 
-## Phase 4: Ticklist UI, Field Guide & Offline PWA Verification
+## Phase 4: Ticklist Flow, Offline Field Guide & Google Play Readiness
 
-### Task 12: Build Route Detail Sheet, Quick-Tick Drawer & Logbook Page
-**Description:** Build `RouteDetailSheet.tsx` (full route specs, multi-pitch breakdown table, Danao description/FA/equipper, quick-tick logger for `Onsight`/`Flash`/`Redpoint`/`Pinkpoint`/`Toprope`/`Project`, personal stars & private beta notes) and `LogbookPage.tsx` (sent history, active projects list, horizontal matte Grade Pyramid chart, per-crag completion bars, and JSON Export/Import backup modal).
+### Task 12: Build Route Sheet (~70%), Log Sheet + Undo Toast & Logbook Screen
+**Description:** Build Screens 04, 05, and 07 matching `docs/design-plan.md`: `RouteSheet.tsx` (~70% bottom sheet with route #/name, grade pill, mono spec, multi-pitch table, Danao rope-warning banner & beta notes, sources, 52pt safety-orange **Log ascent** CTA, outline **Project** action), `LogSheet.tsx` (Onsight/Flash/Redpoint/TR segmented control, today's date, stars, perceived grade, note, multi-pitch picker, 52pt **Save** → returns to Sector with `✓` and **Undo toast**), and `app/(tabs)/logbook.tsx` (mono totals, band-colored horizontal `GradePyramid`, chronological tick list, outline **Export / Import** native Share/Picker JSON backup).
 
 **Acceptance criteria:**
-- [ ] Logging, editing, or deleting a tick immediately updates sector progress bars, topo indicators, and the Grade Pyramid
-- [ ] Multi-pitch routes allow logging either the full line or individual pitches (e.g., `P1`, `P2`)
-- [ ] Export downloads a valid `sugbocrags-ticks-YYYY-MM-DD.json` file; Import merges cleanly with duplicate prevention and summary feedback
+- [ ] Saving a tick persists immediately in `expo-sqlite`, updates the Sector row with `✓`, and displays an Undo toast that cleanly reverts the save if tapped
+- [ ] Multi-pitch routes support logging either the full line or individual pitches (e.g., *Kalipay P2*, *The King of Danao P1*)
+- [ ] Export opens Android Share Sheet with `sugbocrags-ticks-YYYY-MM-DD.json`; Import reads & merges via `expo-document-picker` without duplicating IDs
 
 **Verification:**
-- [ ] Tests pass: `npx vitest run tests/components/LogbookPage.test.tsx`
-- [ ] Build succeeds: `npm run typecheck && npm run build`
+- [ ] Tests pass: `npx jest tests/components/LogbookScreen.test.tsx`
 
 **Dependencies:** Task 4, Task 10
 
 **Files likely touched:**
-- `src/components/ticks/RouteDetailSheet.tsx`, `src/components/ticks/GradePyramid.tsx`, `src/components/ticks/BackupModal.tsx`, `src/pages/LogbookPage.tsx`, `tests/components/LogbookPage.test.tsx`
+- `src/components/ticks/RouteSheet.tsx`, `src/components/ticks/LogSheet.tsx`, `src/components/ticks/GradePyramid.tsx`, `app/(tabs)/logbook.tsx`, `tests/components/LogbookScreen.test.tsx`
 
 **Estimated scope:** Medium (5 files)
 
 ---
 
-### Task 13: Build Offline Field Guide Page (Emergency, Anchors, AAJ Converter, Logistics, CRCC)
-**Description:** Build `FieldGuidePage.tsx` organizing all offline crag-day utilities into clean tabs: (1) **Emergency & Safety** (one-tap `tel:` dial cards for Brgy. Cantabaco, Toledo Gen Hospital, Day/Night ambulance, CRCC leads, Safety First, Crag Ethics, custom matte SVG diagrams for Maillon-and-Ring & Sling-and-Ring top anchors, Bad Bolt report action), (2) **Grade Converter** (interactive AAJ chart + quick calculator), (3) **Trip Logistics & Notable Places** (Cebu transit, airport fares, coffee/food/guesthouses/ATM with one-tap Google Maps links), (3b) **Local Gyms** (from `src/data/gyms.json`: name, area, status badge `OPEN` / `COMING SOON` / `UNVERIFIED`, Maps + Instagram/website links; rainy-day fallback), and (4) **Community & Support** (*Padayon* dedication, CRCC BPI/GCash/PayPal one-tap copy buttons).
+### Task 13: Build Offline Field Screen (Emergency, Anchors, Grades, Logistics, Local Gyms, CRCC)
+**Description:** Build Screen 08 (**Field** — `app/(tabs)/field.tsx`) matching `docs/design-plan.md`: Emergency phone rows first (`tel:` tap to call for Brgy. Cantabaco, Toledo Gen Hospital, Day/Night ambulance, CRCC leads; blank Barangay slots clearly flagged `VERIFY LOCALLY`), followed by Top Anchor SVG diagrams (Maillon-and-Ring & Sling-and-Ring + Safety First, Crag Ethics with circled thin white line icons, Bad Bolt report), interactive AAJ Grade Converter, Getting There & Notable Places (with Google Maps links), **Local Gyms** (`src/data/gyms.json`: Rock On, Ape Bouldering, Habagat at Metrosports with `OPEN` / `COMING SOON` / `UNVERIFIED` status badges + Maps/Instagram/website links), and CRCC *Padayon* credits & one-tap `expo-clipboard` copyable donations (BPI / GCash / PayPal).
 
 **Acceptance criteria:**
-- [ ] Every phone number from CRCC 2026 p. 2 renders as an accessible `tel:` link; blank Barangay entries clearly show `VERIFY LOCALLY`
-- [ ] Custom matte vector diagrams illustrate Maillon-and-Ring and Sling-and-Ring top-anchor setups cleanly in both themes
-- [ ] One-tap copy works offline for BPI, GCash, and PayPal donation channels with confirmation toast
-- [ ] Gyms list renders every entry in `gyms.json`; non-`open` gyms show their status badge
+- [ ] Every listed emergency number launches Android's native dialer (`tel:`) offline; blank Barangay slots show `VERIFY LOCALLY`
+- [ ] Custom `react-native-svg` anchor diagrams render crisply in both `canopy-dark` and `overcast-chalk` themes
+- [ ] Local Gyms section renders every entry in `src/data/gyms.json` with its status badge and source links (no stale hours/prices)
+- [ ] One-tap copy copies BPI, GCash, or PayPal details with haptic confirmation
 
 **Verification:**
-- [ ] Tests pass: `npx vitest run tests/components/FieldGuidePage.test.tsx`
-- [ ] Build succeeds: `npm run typecheck && npm run build`
+- [ ] Tests pass: `npx jest tests/components/FieldScreen.test.tsx`
 
 **Dependencies:** Task 3, Task 5
 
 **Files likely touched:**
-- `src/components/field/TopAnchorDiagrams.tsx`, `src/components/field/GradeConverter.tsx`, `src/pages/FieldGuidePage.tsx`, `tests/components/FieldGuidePage.test.tsx`
-
-**Estimated scope:** Medium (4 files)
-
----
-
-### Task 14: Configure PWA Precaching, Monochrome Icons & Offline E2E Verification
-**Description:** Generate matte monochrome PWA icons (`192`, `512`, `maskable`, `apple-touch-icon`), finalize Workbox `vite-plugin-pwa` manifest & precache glob patterns (verifying total precache `< 3.0 MB`), add `useOfflineStatus` indicator (`OFFLINE READY` / `OFFLINE MODE`), and write Playwright E2E test (`tests/e2e/offline-pwa.spec.ts`) verifying full app navigation, SVG topo interaction, and tick logging while `offline: true`.
-
-**Acceptance criteria:**
-- [ ] `npm run build` outputs valid `dist/sw.js` and `dist/manifest.webmanifest` with total precache `< 3.0 MB`
-- [ ] Playwright E2E passes in `offline: true` mode after initial load: Home → Cantabaco → Area 5 SVG Topo → Log Tick → Reload Offline → Tick Persists → Field Guide Emergency Sheet, with zero console errors
-- [ ] Zero broken assets or layout overflow on mobile (`390×844`) and desktop (`1280×800`)
-
-**Verification:**
-- [ ] Full validation & build: `npm run validate:data && npm run typecheck && npm run lint && npm run test && npm run build`
-- [ ] E2E offline suite: `npm run test:e2e`
-
-**Dependencies:** Task 11, Task 12, Task 13
-
-**Files likely touched:**
-- `public/icons/*`, `src/hooks/useOfflineStatus.ts`, `vite.config.ts`, `playwright.config.ts`, `tests/e2e/offline-pwa.spec.ts`
+- `src/components/field/TopAnchorDiagrams.tsx`, `src/components/field/GradeConverter.tsx`, `src/components/field/GymsList.tsx`, `app/(tabs)/field.tsx`, `tests/components/FieldScreen.test.tsx`
 
 **Estimated scope:** Medium (5 files)
 
 ---
 
-## Checkpoint 4: Launch Ready
-- [ ] All unit, component, and Playwright offline E2E tests pass
-- [ ] Total PWA precache `< 3.0 MB` verified from `vite build` manifest output
-- [ ] Ready for `vercel` deploy and final human walkthrough
+### Task 14: Adaptive Icons, Play Store Docs, EAS Config & Local Android Build Verification
+**Description:** Generate `#0A0A0A` black-poster Android adaptive icon, Material You monochrome icon, and splash icon in `assets/icons/`; author `docs/privacy-policy.md` ("0 data collected") and `docs/play-store-listing.md` (Play Console metadata, Data Safety answers, release checklist); verify local Android debug APK builds cleanly via Expo prebuild + Gradle using `/opt/android-studio/jbr` and `~/Android/Sdk`, and validate `eas.json` production `.aab` configuration.
+
+**Acceptance criteria:**
+- [ ] Android adaptive + monochrome icons and splash configured cleanly in `app.json`
+- [ ] `docs/privacy-policy.md` and `docs/play-store-listing.md` cover every Google Play Console requirement (Data Safety, permissions justification, store copy)
+- [ ] Local Android build compiles cleanly against SDK 36.1 (`npx expo-doctor`, `npm run validate:data`, `npm run typecheck`, `npm run lint`, `npm run test` all green) and excludes the 27.8 MB reference PDF
+
+**Verification:**
+- [ ] Full check: `npm run validate:data && npm run typecheck && npm run lint && npm run test && npx expo-doctor`
+- [ ] Local Android build check with `ANDROID_HOME=$HOME/Android/Sdk JAVA_HOME=/opt/android-studio/jbr`
+
+**Dependencies:** Task 11, Task 12, Task 13
+
+**Files likely touched:**
+- `assets/icons/*`, `app.json`, `eas.json`, `docs/privacy-policy.md`, `docs/play-store-listing.md`
+
+**Estimated scope:** Medium (5 files)
+
+---
+
+## Checkpoint 4: Google Play Release Ready
+- [ ] All unit, component, and data validation suites pass
+- [ ] Local Android build compiles cleanly and runs 100% offline in Airplane Mode
+- [ ] Ready to run `eas build --platform android --profile production` for Play Console upload
