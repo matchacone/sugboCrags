@@ -12,6 +12,7 @@
     "test:watch": "jest --watch",
     "validate:data": "tsx scripts/validate-data.ts",
     "sync:thecrag": "tsx scripts/sync-thecrag.ts",
+    "build:icons": "tsx scripts/build-icons.ts",
     "ios": "expo run:ios",
     "doctor": "npx expo-doctor"
   },
@@ -46,6 +47,7 @@
   },
   "devDependencies": {
     "@react-native/jest-preset": "^0.88.2",
+    "@resvg/resvg-js": "^2.6.2",
     "@testing-library/react-native": "^14.1.1",
     "@types/jest": "30.0.0",
     "@types/node": "^24.19.4",

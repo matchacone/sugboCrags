@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Splash mark, transparent. Shown at 160dp wide on #0A0A0A. -->
+  <defs><clipPath id="rock"><path d="M118 500 L150 338 L36 228 L92 52 L196 0 L296 46 L440 500 Z"/></clipPath></defs>
+  <g transform="translate(104 62) scale(1.8)">
+    <path d="M118 500 L150 338 L36 228 L92 52 L196 0 L296 46 L440 500 Z" fill="#E8E6DF"/>
+    <path d="M296 46 L440 500 L326 500 L298 318 L334 190 Z" fill="#B9B7AE"/>
+    <g clip-path="url(#rock)">
+      <polyline points="226,520 246,372 136,262 200,96" fill="none" stroke="#0A0A0A" stroke-width="72" stroke-linejoin="miter" stroke-miterlimit="6"/>
+      <circle cx="200" cy="96" r="60" fill="#0A0A0A"/>
+      <polyline points="226,520 246,372 136,262 200,96" fill="none" stroke="#F26A1B" stroke-width="42" stroke-linejoin="miter" stroke-miterlimit="6"/>
+      <circle cx="200" cy="96" r="45" fill="#F26A1B"/>
+      <circle cx="200" cy="96" r="17" fill="#0A0A0A"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Android themed (monochrome) icon: white mark, route line cut out, same safe zone as the foreground. -->
+  <defs>
+    <mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="440" height="500">
+      <rect width="440" height="500" fill="#fff"/>
+      <polyline points="226,520 246,372 136,262 200,96" fill="none" stroke="#000" stroke-width="46" stroke-linejoin="miter" stroke-miterlimit="6"/>
+      <circle cx="200" cy="96" r="49" fill="#000"/>
+      <circle cx="200" cy="96" r="19" fill="#fff"/>
+    </mask>
+  </defs>
+  <g transform="translate(292 269.5) scale(0.97)">
+    <path d="M118 500 L150 338 L36 228 L92 52 L196 0 L296 46 L440 500 Z" fill="#FFFFFF" mask="url(#cut)"/>
+  </g>
+</svg>

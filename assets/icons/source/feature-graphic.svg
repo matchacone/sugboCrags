@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
+  <!-- Play Store feature graphic. Text is live Inter 900; build-icons.ts renders it with the bundled Inter_900Black.ttf. -->
+  <rect width="1024" height="500" fill="#0A0A0A"/>
+  <defs><clipPath id="rock"><path d="M118 500 L150 338 L36 228 L92 52 L196 0 L296 46 L440 500 Z"/></clipPath></defs>
+  <g transform="translate(84 80) scale(0.68)">
+    <path d="M118 500 L150 338 L36 228 L92 52 L196 0 L296 46 L440 500 Z" fill="#E8E6DF"/>
+    <path d="M296 46 L440 500 L326 500 L298 318 L334 190 Z" fill="#B9B7AE"/>
+    <g clip-path="url(#rock)">
+      <polyline points="226,520 246,372 136,262 200,96" fill="none" stroke="#0A0A0A" stroke-width="72" stroke-linejoin="miter" stroke-miterlimit="6"/>
+      <circle cx="200" cy="96" r="60" fill="#0A0A0A"/>
+      <polyline points="226,520 246,372 136,262 200,96" fill="none" stroke="#F26A1B" stroke-width="42" stroke-linejoin="miter" stroke-miterlimit="6"/>
+      <circle cx="200" cy="96" r="45" fill="#F26A1B"/>
+      <circle cx="200" cy="96" r="17" fill="#0A0A0A"/>
+    </g>
+  </g>
+  <g font-family="Inter" font-weight="900">
+    <text x="452" y="214" font-size="124" letter-spacing="-4" fill="#E8E6DF">SUGBO</text>
+    <text x="452" y="324" font-size="124" letter-spacing="-4" fill="#F26A1B">CRAGS</text>
+    <rect x="456" y="362" width="484" height="1" fill="#E8E6DF" fill-opacity="0.2"/>
+    <text x="456" y="404" font-size="22" letter-spacing="3.5" fill="#8E968F">CEBU CLIMBING, OFFLINE</text>
+  </g>
+</svg>

@@ -11,6 +11,7 @@ import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import type { GradeSystem } from '../data/schema';
 import { themes, type ThemeName, type ThemeTokens } from './tokens';
+import { loadGradeSystem, loadThemeName, saveGradeSystem, saveThemeName } from './persist';
 
 export interface ToastPayload {
   id: number;
@@ -34,8 +35,8 @@ interface ThemeContextValue {
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [themeName, setThemeNameState] = useState<ThemeName>('canopy-dark');
-  const [gradeSystem, setGradeSystemState] = useState<GradeSystem>('FR');
+  const [themeName, setThemeNameState] = useState<ThemeName>(loadThemeName);
+  const [gradeSystem, setGradeSystemState] = useState<GradeSystem>(loadGradeSystem);
   const [toast, setToast] = useState<ToastPayload | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const toastCounterRef = useRef(0);
@@ -55,6 +56,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       }
     };
   }, []);
+
+  // Persist theme and grade system so they survive restarts.
+  useEffect(() => saveThemeName(themeName), [themeName]);
+  useEffect(() => saveGradeSystem(gradeSystem), [gradeSystem]);
 
   const setThemeName = useCallback((name: ThemeName) => {
     setThemeNameState(name);
