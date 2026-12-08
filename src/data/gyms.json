@@ -6,7 +6,9 @@
       "id": "rock-on-cebu",
       "name": "Rock On Boulder Gym",
       "status": "open",
-      "disciplines": ["bouldering"],
+      "disciplines": [
+        "bouldering"
+      ],
       "city": "Cebu City",
       "address": "Level 2, Ayala Malls Central Bloc, Cebu IT Park, Lahug, Cebu City",
       "locationSummary": "Ayala Malls Central Bloc, IT Park",
@@ -23,26 +25,36 @@
       "id": "ape-bouldering",
       "name": "Ape Bouldering Gym",
       "status": "coming-soon",
-      "disciplines": ["bouldering"],
+      "disciplines": [
+        "bouldering"
+      ],
       "city": "Cebu City",
       "address": "Acacia St., Calomarde Corner Lot, Camputhaw, Cebu City",
       "locationSummary": "Camputhaw, Cebu City",
       "description": "New bouldering gym announced for Cebu City. Not open yet; check their Instagram for opening date.",
       "googleMapsQuery": "Acacia St Camputhaw Cebu City",
       "instagramHandle": "@ape_bouldering",
-      "sources": ["https://www.instagram.com/ape_bouldering/"]
+      "sources": [
+        "https://www.instagram.com/ape_bouldering/"
+      ]
     },
     {
-      "id": "the-edge-banilad",
-      "name": "The Edge Climb Gym",
-      "status": "unverified",
-      "disciplines": ["bouldering"],
+      "id": "habagat-metrosports",
+      "name": "Habagat Sports Climbing Gym",
+      "status": "open",
+      "disciplines": [
+        "bouldering"
+      ],
       "city": "Cebu City",
-      "address": "Banilad Town Center, Banilad, Cebu City",
-      "locationSummary": "Banilad Town Center (BTC)",
-      "description": "Bouldering gym reported at Banilad Town Center. Only one public source found; confirm it is still operating before listing as open.",
-      "googleMapsQuery": "The Edge Climb Gym Banilad Town Center Cebu",
-      "sources": ["https://3d-universal.com/en/blogs/climb-indoors-in-cebu-a-beginners-guide-to-bouldering-gyms.html"]
+      "address": "Metrosports, Lahug, Cebu City",
+      "locationSummary": "Metrosports, Lahug",
+      "description": "Long-running Cebu climbing wall inside the Metrosports complex. Habagat, the Cebu outdoor brand, has backed local climbing walls since the 1990s.",
+      "googleMapsQuery": "Metro Sports Center Lahug Cebu City",
+      "sources": [
+        "https://www.mountainproject.com/gyms/philippines",
+        "https://cebudailynews.inquirer.net/?p=124280",
+        "Local confirmation (project team, 2026-12-09)"
+      ]
     }
   ]
 }

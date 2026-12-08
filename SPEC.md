@@ -30,7 +30,7 @@ Build **SugboCrags**, a free, non-commercial, offline-first digital climbing gui
   - **Poog** (Toledo City) — 5 sectors (Cotton Tree Wall, Beginner's Wall, Candy Crush Wall, Captain's Wall, Meteor Wall), 39 routes, grades `5a`–`7b/+` *(CRCC 2026)*.
   - **Mansorela** (Sitio Mapa, Brgy. Tagbao) — Main Wall (right-to-left numbering), 20 route lines (31 pitches, incl. 8-pitch *Kalandrakas*), grades `6b+`–`8a+` + open projects *(CRCC 2026)*.
   - **Danao Crag** (Brgys. Togonon & Ibo, Danao City) — 11 sectors (Lower/Upper Monkey Wall, Fury Road Wall, Lower/Upper Tookay, Pocket Wall, Tago Tower, Dihedral Wall, Cito's Garden, Sikwate Tower, Crystal Wall), 102 route lines (103 pitches, incl. 2-pitch *The King of Danao* and *Quixotic* `8c`), star ratings, lengths, 70m/80m rope warnings, descriptions, equippers & first ascents *(Danao Routes official sheet + CRCC 2026 transit + `danaoclimbing.org` access advisory)*.
-- **Local Indoor Gyms:** Cebu climbing gyms in `src/data/gyms.json` (Rock On Boulder Gym, Ape Bouldering Gym *(coming soon)*, The Edge *(unverified)*), each with a status badge and public sources. No hours or prices (they go stale); link out to the gym instead.
+- **Local Indoor Gyms:** Cebu climbing gyms in `src/data/gyms.json` (Rock On Boulder Gym, Ape Bouldering Gym *(coming soon)*, Habagat Sports Climbing Gym at Metrosports), each with a status badge and public sources. No hours or prices (they go stale); link out to the gym instead.
 - **Editorial Visual Atmosphere:** 5 dark, desaturated jungle-foliage and limestone-texture images (hero + 4 crag headers, optimized WebP ~80–120 KB each, precached offline) used as poster backgrounds, matching the Ape Bouldering Instagram direction (docs/design-system.md).
 
 ### Primary User Journeys
