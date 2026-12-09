@@ -18,6 +18,7 @@ import { GradeBadge } from '../routes/GradeBadge';
 import { formatDate, shiftIso } from './dates';
 import { StarInput, type StarValue } from './Stars';
 import { UNDO_MS } from './useDeleteTick';
+import { clearLogDraft, getLogDraft, setLogDraft } from './logDraft';
 
 // Sends only. "Project" is set with the Project button on the route sheet.
 const STYLES: TickStyle[] = ['onsight', 'flash', 'redpoint', 'pinkpoint', 'toprope'];
@@ -28,12 +29,15 @@ export function LogSheet({
   routeId,
   onClose,
   onCancel,
+  onDirtyChange,
 }: {
   routeId: string;
   /** Called after a save. */
   onClose: () => void;
   /** Called when the sheet is closed without saving. Defaults to onClose. */
   onCancel?: () => void;
+  /** Called when unsaved input appears or clears. */
+  onDirtyChange?: (dirty: boolean) => void;
 }) {
   const { tokens, gradeSystem, showToast } = useTheme();
   const insets = useSafeAreaInsets();
@@ -41,19 +45,20 @@ export function LogSheet({
   const route = getRoute(routeId);
 
   const today = todayIso();
-  const [style, setStyle] = useState<TickStyle>(DEFAULT_STYLE);
-  const [dateIso, setDateIso] = useState(today);
-  const [pitchLabel, setPitchLabel] = useState<string | undefined>();
-  const [stars, setStars] = useState<StarValue | undefined>();
-  const [perceived, setPerceived] = useState<string | undefined>();
-  const [notes, setNotes] = useState('');
+  // A sheet swiped away with input keeps it; reopening the same route restores it.
+  const [draft] = useState(() => getLogDraft(routeId));
+  const [style, setStyle] = useState<TickStyle>(draft?.style ?? DEFAULT_STYLE);
+  const [dateIso, setDateIso] = useState(draft?.dateIso ?? today);
+  const [pitchLabel, setPitchLabel] = useState<string | undefined>(draft?.pitchLabel);
+  const [stars, setStars] = useState<StarValue | undefined>(draft?.stars);
+  const [perceived, setPerceived] = useState<string | undefined>(draft?.perceived);
+  const [notes, setNotes] = useState(draft?.notes ?? '');
   const [saving, setSaving] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const noteFocused = useRef(false);
 
-  const cancel = onCancel ?? onClose;
   const dirty =
     style !== DEFAULT_STYLE ||
     dateIso !== today ||
@@ -61,6 +66,20 @@ export function LogSheet({
     stars != null ||
     perceived != null ||
     notes.trim() !== '';
+
+  const cancel = () => {
+    clearLogDraft(routeId);
+    (onCancel ?? onClose)();
+  };
+
+  useEffect(() => {
+    if (dirty) setLogDraft(routeId, { style, dateIso, pitchLabel, stars, perceived, notes });
+    else clearLogDraft(routeId);
+  }, [routeId, dirty, style, dateIso, pitchLabel, stars, perceived, notes]);
+
+  useEffect(() => {
+    onDirtyChange?.(dirty);
+  }, [dirty, onDirtyChange]);
 
   /** Close, or ask first when something was entered. */
   const requestClose = () => {
@@ -135,6 +154,7 @@ export function LogSheet({
       });
       await Promise.all(projectTicks.map((t) => removeTick(t.id)));
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      clearLogDraft(route.id);
       onClose();
       showToast(
         {

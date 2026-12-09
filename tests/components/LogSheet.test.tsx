@@ -166,6 +166,37 @@ describe('LogSheet: grades, project, closing', () => {
     expect(onCancel).toHaveBeenCalledTimes(2);
     expect(onClose).not.toHaveBeenCalled();
   });
+
+  it('keeps a draft when the sheet is swiped away, and reports unsaved input', async () => {
+    const onDirtyChange = jest.fn();
+    const first = await render(
+      <Harness>
+        <LogSheet routeId={single.id} onClose={jest.fn()} onDirtyChange={onDirtyChange} />
+      </Harness>,
+    );
+    expect(onDirtyChange).toHaveBeenLastCalledWith(false);
+    await fireEvent.changeText(first.getByTestId('log-notes'), 'heel hook at the roof');
+    expect(onDirtyChange).toHaveBeenLastCalledWith(true);
+    await first.unmount(); // swipe-dismiss: no save, no Discard
+
+    const second = await render(
+      <Harness>
+        <LogSheet routeId={single.id} onClose={jest.fn()} onCancel={jest.fn()} />
+      </Harness>,
+    );
+    expect(second.getByTestId('log-notes').props.value).toBe('heel hook at the roof');
+
+    // Discard clears it for next time.
+    await fireEvent.press(second.getByTestId('sheet-close'));
+    await fireEvent.press(second.getByTestId('discard-yes'));
+    await second.unmount();
+    const third = await render(
+      <Harness>
+        <LogSheet routeId={single.id} onClose={jest.fn()} />
+      </Harness>,
+    );
+    expect(third.getByTestId('log-notes').props.value).toBe('');
+  });
 });
 
 describe('RouteSheet', () => {

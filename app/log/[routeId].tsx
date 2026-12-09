@@ -1,5 +1,5 @@
-import React from 'react';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import React, { useCallback } from 'react';
+import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { LogSheet } from '../../src/components/ticks/LogSheet';
 
 /**
@@ -10,12 +10,22 @@ import { LogSheet } from '../../src/components/ticks/LogSheet';
 export default function LogSheetScreen() {
   const { routeId, over } = useLocalSearchParams<{ routeId: string; over?: string }>();
   const router = useRouter();
+  const navigation = useNavigation();
+
+  // iOS: no swipe-to-dismiss while there's input, so closing goes through the
+  // Discard prompt. Android sheets can always be swiped away; LogSheet keeps
+  // the draft and restores it when the same route is logged again.
+  const onDirtyChange = useCallback(
+    (dirty: boolean) => navigation.setOptions({ gestureEnabled: !dirty }),
+    [navigation],
+  );
 
   return (
     <LogSheet
       routeId={routeId}
       onClose={() => router.dismiss(over === 'route' ? 2 : 1)}
       onCancel={() => router.dismiss()}
+      onDirtyChange={onDirtyChange}
     />
   );
 }
