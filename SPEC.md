@@ -159,6 +159,8 @@ sugboCrags/
 │   │   ├── community.json             # CRCC contacts, safety, ethics, notable places, donations
 │   │   ├── gyms.json                  # Cebu indoor climbing gyms (Rock On, Ape, Habagat)
 │   │   ├── philippines.json           # Nationwide overview (23 crags, 26 gyms, 5 guidebooks)
+│   │   ├── regions.ts                 # PhRegion → IslandGroup (Luzon · Visayas · Mindanao)
+│   │   ├── ph-map.json                # Offline Philippines outline (Natural Earth 1:10m, built by scripts/build-ph-map.ts)
 │   │   ├── grade-conversion.json      # AAJ International Grade Chart + Cebu/Danao slash grades
 │   │   ├── cebu-map.json              # Offline Cebu SVG map landmarks & crag pins
 │   │   ├── crags/
@@ -231,6 +233,11 @@ sugboCrags/
 - Unchanged contract: optional build-time developer script using official `THECRAG_API_KEY` env var to non-destructively enrich optional metadata without overwriting `crcc-2026` or `danao-routes-sheet` core route fields.
 
 ---
+
+### 5.6 Nationwide Directory & Offline Philippines Map (Task 15, data layer)
+- **Regions (`src/data/regions.ts`):** `IslandGroup = 'Luzon' | 'Visayas' | 'Mindanao'` and `PhRegion`, the 18 official PSA regions (incl. Negros Island Region, 2024). `REGION_ISLAND_GROUP` maps each region to its island group. Every `RegionalCrag.region` and `RegionalGym.region` must be a `PhRegion` (enforced by `validate:data`). Cebu crags belong to `Central Visayas` / `Visayas`.
+- **Unified directory (`src/data/index.ts`):** `CRAG_DIRECTORY: DirectoryCrag[]` lists every catalogued Philippine crag in one shape: the full-dataset Cebu crags (`kind: 'full'`, opens `/crag/[cragId]`) and the `philippines.json` overview entries (`kind: 'overview'`, source-backed summary + external links). Fields: `id, name, kind, region, islandGroup, province, municipality?, approxLocation, status`. `cragsByIslandGroup()` returns them grouped `Luzon → Visayas → Mindanao`, sorted by name. A crag that graduates to `src/data/crags/<id>.json` is listed once, as `full`.
+- **Map (`src/data/ph-map.json`):** built by `npm run build:ph-map` (`scripts/build-ph-map.ts`) from Natural Earth 1:10m admin-0 (public domain), simplified to ≤ 60 KB of SVG path data. ViewBox `0 0 1000 1400`; bounds lat `4.5–21.2`, lng `115.7–127.9` so one unit is the same ground distance on both axes (no east–west stretch). Pins use `projectToPhMap(lat, lng)` from each entry's town-level `approxLocation`; never GPS-precise. The source GeoJSON is fetched at build time into a cache folder and never bundled.
 
 ## 6. Code Style
 

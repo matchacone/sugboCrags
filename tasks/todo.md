@@ -303,13 +303,13 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 **Description:** Generate `#0A0A0A` black-poster Android adaptive icon, Material You monochrome icon, and splash icon in `assets/icons/`; author `docs/privacy-policy.md` ("0 data collected") and `docs/play-store-listing.md` (Play Console metadata, Data Safety answers, release checklist); verify local Android debug APK builds cleanly via Expo prebuild + Gradle using `/opt/android-studio/jbr` and `~/Android/Sdk`, and validate `eas.json` production `.aab` configuration.
 
 **Acceptance criteria:**
-- [ ] Android adaptive + monochrome icons and splash configured cleanly in `app.json`
-- [ ] `docs/privacy-policy.md` and `docs/play-store-listing.md` cover every Google Play Console requirement (Data Safety, permissions justification, store copy)
-- [ ] Local Android build compiles cleanly against SDK 36.1 (`npx expo-doctor`, `npm run validate:data`, `npm run typecheck`, `npm run lint`, `npm run test` all green) and excludes the 27.8 MB reference PDF
+- [x] Android adaptive + monochrome icons and splash configured cleanly in `app.json`
+- [x] `docs/privacy-policy.md` and `docs/play-store-listing.md` cover every Google Play Console requirement (Data Safety, permissions justification, store copy) *(support email + CRCC permission still TODO, owner: Chrislyr)*
+- [x] Android build compiles cleanly against SDK 36 and excludes the 27.8 MB reference PDF. Built in the cloud with EAS (`eas build -p android --profile preview`, APK installs); a local Gradle build is not used on the Track A machine (Java 25 only, 16 GB RAM)
 
 **Verification:**
-- [ ] Full check: `npm run validate:data && npm run typecheck && npm run lint && npm run test && npx expo-doctor`
-- [ ] Local Android build check with `ANDROID_HOME=$HOME/Android/Sdk JAVA_HOME=/opt/android-studio/jbr`
+- [x] Full check: `npm run validate:data && npm run typecheck && npm run lint && npm run test && npx expo-doctor`
+- [x] EAS preview build (APK) finished; production `.aab` profile configured in `eas.json`
 
 **Dependencies:** Task 11, Task 12, Task 13
 
@@ -332,9 +332,12 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 ### Task 15: Nationwide Region Architecture & Offline Philippines Map `[Owner: Shared]`
 **Description:** Extend `src/data/schema.ts` and `src/data/index.ts` so `Crag.region` supports all Philippine regions (Luzon, Visayas, Mindanao) alongside Cebu sub-regions, and wire the interactive offline Philippines SVG map (`src/data/ph-map.json`) + region filter into the Crags Home screen so every catalogued Philippine crag (full dataset or overview-stage) is browsable from one unified home flow.
 
+**Split:** data layer (regions, `CRAG_DIRECTORY`, validator, `ph-map.json` outline) — Chrislyr · Track A. Map + region switcher UI on Crags Home — Track B.
+
 **Acceptance criteria:**
-- [ ] Docs updated first (`SPEC.md`, `docs/design-plan.md`) before schema or UI changes
-- [ ] All 23+ crags in `philippines.json` and 4 Cebu crags are browsable by island group / region offline
+- [x] Docs updated first (`SPEC.md` §5.6, `docs/design-plan.md`) before schema or UI changes
+- [ ] Data layer: every `philippines.json` region is a known `PhRegion`; `CRAG_DIRECTORY` lists all 23 overview + 4 Cebu crags by island group; `ph-map.json` has real outlines *(Track A)*
+- [ ] All 23+ crags in `philippines.json` and 4 Cebu crags are browsable by island group / region offline *(Track B UI)*
 - [ ] `npm run validate:data && npm run typecheck && npm run lint && npm run test` pass
 
 ---
