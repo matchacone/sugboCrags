@@ -14,7 +14,8 @@
     "sync:thecrag": "tsx scripts/sync-thecrag.ts",
     "build:icons": "tsx scripts/build-icons.ts",
     "ios": "expo run:ios",
-    "doctor": "npx expo-doctor"
+    "doctor": "npx expo-doctor",
+    "build:ph-map": "tsx scripts/build-ph-map.ts"
   },
   "dependencies": {
     "@expo-google-fonts/ibm-plex-mono": "^0.4.2",

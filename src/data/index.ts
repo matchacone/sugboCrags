@@ -1,9 +1,12 @@
 import type {
+  ApproxLocation,
   CommunityGuideData,
   Crag,
   GradeConversionRow,
   GymDirectory,
+  IslandGroup,
   PhilippinesDirectory,
+  PhRegion,
   Route,
   Sector,
 } from './schema';
@@ -17,6 +20,7 @@ import communityJson from './community.json';
 import gradeJson from './grade-conversion.json';
 import cebuMapJson from './cebu-map.json';
 import phMapJson from './ph-map.json';
+import { ISLAND_GROUPS, islandGroupOf } from './regions';
 
 export interface GradeChart {
   source: string;
@@ -68,4 +72,62 @@ export function projectToPhMap(lat: number, lng: number): { x: number; y: number
     x: ((lng - minLng) / (maxLng - minLng)) * w,
     y: ((maxLat - lat) / (maxLat - minLat)) * h,
   };
+}
+
+/** One catalogued Philippine crag, full dataset or overview entry (SPEC §5.6). */
+export interface DirectoryCrag {
+  id: string;
+  name: string;
+  /** full: bundled routes, opens /crag/[cragId]. overview: philippines.json summary + links. */
+  kind: 'full' | 'overview';
+  region: PhRegion;
+  islandGroup: IslandGroup;
+  province: string;
+  municipality?: string;
+  /** Town-level only: for map pins, never navigation. */
+  approxLocation: ApproxLocation;
+  status: 'active' | 'unknown' | 'closed';
+}
+
+// The bundled full datasets are all in Cebu for now. A graduated crag adds its own entry here.
+const FULL_CRAG_REGION: PhRegion = 'Central Visayas';
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
+const fullEntries: DirectoryCrag[] = CRAGS.map((c) => ({
+  id: c.id,
+  name: c.name,
+  kind: 'full',
+  region: FULL_CRAG_REGION,
+  islandGroup: islandGroupOf(FULL_CRAG_REGION),
+  province: 'Cebu',
+  municipality: c.municipality,
+  approxLocation: { lat: round2(c.coordinates.lat), lng: round2(c.coordinates.lng), precision: 'town' },
+  status: 'active',
+}));
+
+// A crag that graduates to a full dataset keeps its id, so it is listed once, as full.
+const overviewEntries: DirectoryCrag[] = PHILIPPINES.crags
+  .filter((c) => !cragById.has(c.id))
+  .map((c) => ({
+    id: c.id,
+    name: c.name,
+    kind: 'overview',
+    region: c.region,
+    islandGroup: islandGroupOf(c.region),
+    province: c.province,
+    municipality: c.municipality,
+    approxLocation: c.approxLocation,
+    status: c.status,
+  }));
+
+export const CRAG_DIRECTORY: readonly DirectoryCrag[] = [...fullEntries, ...overviewEntries];
+
+/** Directory crags grouped Luzon → Visayas → Mindanao, each group sorted by name. */
+export function cragsByIslandGroup(
+  crags: readonly DirectoryCrag[] = CRAG_DIRECTORY,
+): { islandGroup: IslandGroup; crags: DirectoryCrag[] }[] {
+  return ISLAND_GROUPS.map((islandGroup) => ({
+    islandGroup,
+    crags: crags.filter((c) => c.islandGroup === islandGroup).sort((a, b) => a.name.localeCompare(b.name)),
+  }));
 }

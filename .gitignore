@@ -39,3 +39,6 @@ npm-debug.log*
 
 # Expo generated types
 expo-env.d.ts
+
+# Build caches (scripts/build-ph-map.ts source data)
+.cache/

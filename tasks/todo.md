@@ -336,7 +336,7 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 
 **Acceptance criteria:**
 - [x] Docs updated first (`SPEC.md` §5.6, `docs/design-plan.md`) before schema or UI changes
-- [ ] Data layer: every `philippines.json` region is a known `PhRegion`; `CRAG_DIRECTORY` lists all 23 overview + 4 Cebu crags by island group; `ph-map.json` has real outlines *(Track A)*
+- [x] Data layer: every `philippines.json` region is a known `PhRegion`; `CRAG_DIRECTORY` lists all 23 overview + 4 Cebu crags by island group; `ph-map.json` has real outlines *(Track A)*
 - [ ] All 23+ crags in `philippines.json` and 4 Cebu crags are browsable by island group / region offline *(Track B UI)*
 - [ ] `npm run validate:data && npm run typecheck && npm run lint && npm run test` pass
 

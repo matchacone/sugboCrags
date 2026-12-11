@@ -1,8 +1,23 @@
-import { ALL_ROUTES, ALL_SECTORS, COMMUNITY, CRAGS, GRADE_CHART, GYMS, PHILIPPINES } from './index';
+import {
+  ALL_ROUTES,
+  ALL_SECTORS,
+  COMMUNITY,
+  CRAG_DIRECTORY,
+  CRAGS,
+  GRADE_CHART,
+  GYMS,
+  PH_MAP,
+  PHILIPPINES,
+  projectToPhMap,
+} from './index';
+import { isIslandGroup, isPhRegion } from './regions';
 
 export interface ValidationResult {
   errors: string[];
-  stats: Record<'crags' | 'sectors' | 'routes' | 'pitches' | 'gyms' | 'phCrags' | 'phGyms' | 'guidebooks', number>;
+  stats: Record<
+    'crags' | 'sectors' | 'routes' | 'pitches' | 'gyms' | 'phCrags' | 'phGyms' | 'guidebooks' | 'directoryCrags' | 'mapPaths',
+    number
+  >;
 }
 
 const STATUSES = new Set(['established', 'open-project', 'unconfirmed-grade']);
@@ -64,8 +79,10 @@ export function validateAll(): ValidationResult {
     if (!c.sources.length) err(`${c.id}: no sources`);
     if (!CONFIDENCE.has(c.confidence)) err(`${c.id}: bad confidence`);
     if (!c.approxLocation || !inPH(c.approxLocation.lat, c.approxLocation.lng)) err(`${c.id}: missing/invalid approxLocation`);
+    if (!isPhRegion(c.region)) err(`${c.id}: unknown region "${c.region}" (see src/data/regions.ts)`);
   }
   for (const g of PHILIPPINES.gyms) {
+    if (!isPhRegion(g.region)) err(`${g.id}: unknown region "${g.region}" (see src/data/regions.ts)`);
     unique(g.id, 'ph gym');
     if (!g.sources.length) err(`${g.id}: no sources`);
     if (!GYM_STATUS.has(g.status)) err(`${g.id}: bad status`);
@@ -74,6 +91,20 @@ export function validateAll(): ValidationResult {
   for (const b of PHILIPPINES.guidebooks) {
     unique(b.id, 'guidebook');
     if (!b.sources.length) err(`${b.id}: no sources`);
+    for (const r of b.regionsCovered) {
+      if (!isPhRegion(r) && !isIslandGroup(r)) err(`${b.id}: unknown region "${r}"`);
+    }
+  }
+
+  // Philippines map and directory (SPEC §5.6).
+  if (!PH_MAP.paths.length) err('ph-map.json: no outline paths (run npm run build:ph-map)');
+  const [, , mapW, mapH] = PH_MAP.viewBox.split(' ').map(Number) as [number, number, number, number];
+  const dirIds = new Set<string>();
+  for (const c of CRAG_DIRECTORY) {
+    if (dirIds.has(c.id)) err(`directory: duplicate crag id ${c.id}`);
+    dirIds.add(c.id);
+    const { x, y } = projectToPhMap(c.approxLocation.lat, c.approxLocation.lng);
+    if (x < 0 || x > mapW || y < 0 || y > mapH) err(`${c.id}: pin falls outside the Philippines map`);
   }
   for (const e of COMMUNITY.emergencyContacts) {
     if (e.phone && !/^\+?[0-9 ()-]{7,}$/.test(e.phone)) err(`emergency ${e.id}: odd phone ${e.phone}`);
@@ -90,6 +121,8 @@ export function validateAll(): ValidationResult {
       phCrags: PHILIPPINES.crags.length,
       phGyms: PHILIPPINES.gyms.length,
       guidebooks: PHILIPPINES.guidebooks.length,
+      directoryCrags: CRAG_DIRECTORY.length,
+      mapPaths: PH_MAP.paths.length,
     },
   };
 }
