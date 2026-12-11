@@ -71,6 +71,7 @@ export function InstrumentButton({
   active = false,
   icon,
   compact = false,
+  onDarkPoster = false,
   style,
   testID,
 }: {
@@ -79,10 +80,15 @@ export function InstrumentButton({
   active?: boolean;
   icon?: React.ReactNode;
   compact?: boolean;
+  onDarkPoster?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }) {
   const { tokens } = useTheme();
+  const posterBorder = active
+    ? primitives.chalk[100]
+    : 'rgba(242, 242, 240, 0.34)';
+  const posterFg = active ? primitives.chalk[100] : primitives.chalk[200];
 
   return (
     <Pressable
@@ -94,11 +100,19 @@ export function InstrumentButton({
       style={({ pressed }) => [
         styles.instrumentButton,
         compact ? styles.instrumentCompact : styles.instrumentStandard,
-        {
-          backgroundColor:
-            pressed || active ? tokens.bg.surfaceRaised : 'transparent',
-          borderColor: active ? tokens.text.primary : tokens.border.strong,
-        },
+        onDarkPoster
+          ? {
+              backgroundColor:
+                pressed || active
+                  ? 'rgba(242, 242, 240, 0.14)'
+                  : 'rgba(10, 10, 10, 0.55)',
+              borderColor: posterBorder,
+            }
+          : {
+              backgroundColor:
+                pressed || active ? tokens.bg.surfaceRaised : 'transparent',
+              borderColor: active ? tokens.text.primary : tokens.border.strong,
+            },
         style,
       ]}
     >
@@ -106,7 +120,13 @@ export function InstrumentButton({
       <Text
         style={[
           typography.microLabel,
-          { color: active ? tokens.text.primary : tokens.text.secondary },
+          {
+            color: onDarkPoster
+              ? posterFg
+              : active
+                ? tokens.text.primary
+                : tokens.text.secondary,
+          },
         ]}
         numberOfLines={1}
       >
