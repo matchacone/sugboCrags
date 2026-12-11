@@ -1,0 +1,57 @@
+# SugboCrags — Agent & Contributor Instructions (Docs-First)
+
+> This file is mirrored in `CLAUDE.md`. Keep `GEMINI.md` and `CLAUDE.md` synchronized whenever project rules change.
+
+## 1. Docs-First Rule (Mandatory)
+
+SugboCrags is a **Docs-First** repository. Documentation is the single source of truth — never treat code as ahead of docs.
+
+1. **Read before writing:** Before starting any non-trivial task, read the relevant docs:
+   - Scope & goals: `docs/intent/sugbocrags.md`
+   - Architecture & contracts: `SPEC.md`, `CAPABILITY-MAP.md`
+   - Visuals & screens: `docs/design-system.md`, `docs/design-plan.md`, `docs/review-notes-track-b.md`
+   - Execution & ownership: `tasks/plan.md`, `tasks/todo.md`
+2. **Update docs BEFORE implementing code:** Whenever you change scope, add a screen/flow, change data schemas (`src/data/schema.ts`), add a new Philippine crag dataset, or alter architecture/tokens, **update the relevant doc(s) first** (in the same commit or an earlier docs commit) before writing implementation code.
+3. **Keep docs synchronized on completion:** When finishing a task, check off completed items in `tasks/todo.md` and `tasks/plan.md`, and update `SPEC.md` or `docs/design-plan.md` if any route path, component contract, or dataset count changed.
+4. **No silent assumptions:** If a requirement conflicts with the docs or is underspecified, surface the conflict and update the docs with the user before coding.
+
+---
+
+## 2. Project Scope — All Philippine Crags
+
+- **Product:** Free, non-commercial, 100% offline-first **Android & iOS** climbing guidebook and personal logbook (React Native + Expo, TypeScript) covering **all Philippine climbing crags** (Luzon, Visayas, Mindanao).
+- **Flagship v1 Dataset (Cebu):** Complete route and topo coverage for **Cantabaco, Poog, Mansorela, and Danao Crag** (`250 routes / 279 pitches across 23 sectors`).
+- **Nationwide Expansion Model:** All other Philippine crags start as source-backed entries in `src/data/philippines.json` (with public `sources` and `confidence` tags, plotted on offline `src/data/ph-map.json`) and graduate incrementally to full offline crag datasets under `src/data/crags/<crag-id>.json` with sectors, routes, logistics, and optional SVG topos as verified public or community-approved datasets are curated.
+- **No source, no listing:** Every crag, gym, route, and guidebook entry must cite verifiable public/community sources. Never fabricate grades, bolts, lengths, or access info.
+
+---
+
+## 3. Team Split & Ownership
+
+- **Track A (Chrislyr):** Data loader/validator (`src/data/index.ts`, `scripts/`), pure domain engines (`src/lib/`), SQLite ticklist & backup (`src/lib/tick-db.ts`, `src/state/`), Routes Explorer (`app/(tabs)/routes.tsx`), Route/Log sheets & Logbook (`app/route/`, `app/log/`, `app/(tabs)/logbook.tsx`), Field screen (`app/(tabs)/field.tsx`), store/build verification.
+- **Track B (Design Lead):** Design tokens & primitives (`src/theme/`, `src/components/ui/`), poster imagery (`assets/images/`), Crags Home & cards (`app/(tabs)/index.tsx`, `src/components/crags/`), Offline Maps & Philippines switcher (`src/components/map/`, `src/components/philippines/`), Crag Dossier (`app/crag/[cragId].tsx`), SVG Topo geometry & pinch-zoom Sector screen (`src/data/topos/`, `src/components/topo/`, `app/crag/[cragId]/[sectorId].tsx`).
+- **Phase 5 (Shared):** Nationwide Philippine crag onboarding (`Tasks 15–16`).
+
+---
+
+## 4. Verification Commands
+
+Run these before committing code changes:
+
+```bash
+npm run validate:data   # Schema, routes, gyms, philippines.json, grade indices
+npm run typecheck       # tsc --noEmit (strict TypeScript)
+npm run lint            # eslint . --max-warnings=0
+npm run test            # Jest unit & component suites
+npx expo-doctor         # Expo SDK & native dependency health
+```
+
+---
+
+## 5. Non-Negotiable Guardrails
+
+- **100% Offline, Zero Backend, Zero Data Collection:** No accounts, analytics, ads, or network calls required at runtime. All ticks and preferences stay on-device in `expo-sqlite`.
+- **Zero Invasive Permissions:** Never add GPS/location, camera, contacts, or `CALL_PHONE` permissions. Use native `tel:`, `geo:` / Apple Maps URLs, Share Sheet, and document picker.
+- **Design System Discipline:** Follow `docs/design-system.md` (black-poster `#0A0A0A` + single safety-orange `#F26A1B` focal point + `overcast-chalk` `#E8E6DF` high-sun mode, `shape.*` continuous corners, `GlassSurface` strictly for floating chrome, `tabBarSpace()` bottom padding on tab screens). Never hardcode hex colors in screens/components — always read from `useTheme().tokens`.
+- **Copyright & Attribution:** Never bundle `CRCC_Cebu_Miniguidebook_2026.pdf` (27.8 MB) into app assets. Never use Ape Bouldering's name, logo, or photos for branding. Respect CRCC, Danao Climbing, and local Philippine climbing community attribution and access advisories.
+- **Low-RAM Local Android Builds:** When building locally on laptops with ≤16 GB RAM, never run Gradle and the Android emulator simultaneously; build `x86_64` with `--no-daemon --max-workers=2` first, then run the emulator with `-memory 2048 -cores 2`.

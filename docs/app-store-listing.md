@@ -14,7 +14,7 @@ Bundle ID: `com.sugbocrags.app` · Build: `eas build -p ios --profile production
 | Field | Value | Limit |
 |---|---|---|
 | Name | SugboCrags | 30 |
-| Subtitle | Cebu climbing guide, offline | 30 |
+| Subtitle | PH climbing guide, offline | 30 |
 | Primary category | Sports | |
 | Secondary category | Travel | |
 | Keywords | climbing,bouldering,sport climbing,crag,topo,logbook,ticklist,Cebu,Philippines,Cantabaco,Danao | 100 |
@@ -26,7 +26,7 @@ Bundle ID: `com.sugbocrags.app` · Build: `eas build -p ios --profile production
 ### Promotional text (170)
 
 ```
-Every bolted route in Cebu, offline. Grades, draws, topos and your ticks. No signal, no account.
+Offline Philippine climbing guide & logbook. Full Cebu routes, grades, draws, topos, nationwide crags and your ticks. No signal, no account.
 ```
 
 ### Description

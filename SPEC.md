@@ -1,10 +1,11 @@
 # Technical Specification: SugboCrags (Android + iOS Mobile App)
 
-**Version:** 2.1 (React Native + Expo, Android and iOS)  
+**Version:** 2.2 (React Native + Expo, Android + iOS, All-Philippines Scope, Docs-First)  
 **Intent Source:** [docs/intent/sugbocrags.md](docs/intent/sugbocrags.md)  
 **Capability Map:** [CAPABILITY-MAP.md](CAPABILITY-MAP.md)  
 **Design System:** [docs/design-system.md](docs/design-system.md)  
 **Mobile Screen Plan & Figma:** [docs/design-plan.md](docs/design-plan.md)  
+**Agent Rules (Docs-First):** [CLAUDE.md](CLAUDE.md) · [GEMINI.md](GEMINI.md)  
 **Distribution Target:** Android — Google Play Store (signed `.aab` via EAS Build) + internal `.apk` testing; iOS — Apple App Store (EAS Build + EAS Submit) + TestFlight testing  
 
 ---
@@ -25,15 +26,18 @@ Before scaffolding begins, verify these assumptions:
 
 ## 1. Objective
 
-Build **SugboCrags**, a free, non-commercial, 100% offline-first Android and iOS climbing guidebook and personal logbook covering Cebu's 4 major limestone sport-climbing crags (**250 routes / 279 pitches across 23 sectors**), Cebu's local gyms, and a nationwide Philippines climbing overview:
+Build **SugboCrags**, a free, non-commercial, 100% offline-first Android and iOS climbing guidebook and personal logbook covering **all Philippine climbing crags** (Luzon, Visayas, and Mindanao), launching with **Cebu** as the complete flagship dataset (**250 routes / 279 pitches across 23 sectors**), indoor gyms, and a nationwide Philippines directory (`philippines.json`, `ph-map.json`) engineered to onboard full route/topo datasets for every Philippine crag incrementally:
 
-- **Cantabaco** (Toledo City) — 6 sectors (Areas 0–5, incl. Multi-pitch Areas 1–2), **89 route lines (106 pitches/variants)**, grades `4`–`8b+` *(CRCC 2026)*.
-- **Poog** (Toledo City) — 5 sectors (Cotton Tree Wall, Beginner's Wall, Candy Crush Wall, Captain's Wall, Meteor Wall), **39 routes**, grades `5a`–`7b/+` *(CRCC 2026)*.
-- **Mansorela** (Sitio Mapa, Brgy. Tagbao) — Main Wall (right-to-left numbering `20 ← 1`), **20 route lines (31 pitches, incl. 8-pitch *Kalandrakas*)**, grades `6b+`–`8a+` + open projects *(CRCC 2026)*.
-- **Danao Crag** (Brgys. Togonon & Ibo, Danao City) — 11 sectors (Lower/Upper Monkey Wall, Fury Road Wall, Lower/Upper Tookay, Pocket Wall, Tago Tower, Dihedral Wall, Cito's Garden, Sikwate Tower, Crystal Wall), **102 route lines (103 pitches, incl. 2-pitch *The King of Danao* and *Quixotic* `8c`)**, star ratings, lengths, 70m/80m rope warnings, descriptions, equippers & first ascents *(Official Danao Routes Sheet + CRCC 2026 transit + `danaoclimbing.org` access advisory)*.
-- **Local Indoor Gyms (`src/data/gyms.json`):** Cebu climbing gyms (**Rock On Boulder Gym**, **Ape Bouldering Gym** *coming soon*, **Habagat Sports Climbing Gym** at Metrosports), each with a status badge and public sources. No hours or prices (they go stale); link out to the gym instead.
-- **Nationwide Philippines Overview (`src/data/philippines.json`):** 23 crags, 26 gyms, and 5 guidebooks outside Cebu (overview only, no route data, each with public sources and a confidence level), accessed via a region switcher in the Home screen title row.
-- **Editorial Visual Atmosphere:** 5 dark, desaturated jungle-foliage and limestone-texture WebP images bundled directly inside the app (`assets/images/hero-cebu.webp`, `cantabaco.webp`, `poog.webp`, `mansorela.webp`, `danao.webp`, `< 700 KB` combined) used as poster backgrounds matching the **Ape Bouldering Instagram** direction (`docs/design-system.md`).
+- **Cebu Flagship Crags (Full v1 Route + Topo Datasets):**
+  - **Cantabaco** (Toledo City) — 6 sectors (Areas 0–5, incl. Multi-pitch Areas 1–2), **89 route lines (106 pitches/variants)**, grades `4`–`8b+` *(CRCC 2026)*.
+  - **Poog** (Toledo City) — 5 sectors (Cotton Tree Wall, Beginner's Wall, Candy Crush Wall, Captain's Wall, Meteor Wall), **39 routes**, grades `5a`–`7b/+` *(CRCC 2026)*.
+  - **Mansorela** (Sitio Mapa, Brgy. Tagbao) — Main Wall (right-to-left numbering `20 ← 1`), **20 route lines (31 pitches, incl. 8-pitch *Kalandrakas*)**, grades `6b+`–`8a+` + open projects *(CRCC 2026)*.
+  - **Danao Crag** (Brgys. Togonon & Ibo, Danao City) — 11 sectors (Lower/Upper Monkey Wall, Fury Road Wall, Lower/Upper Tookay, Pocket Wall, Tago Tower, Dihedral Wall, Cito's Garden, Sikwate Tower, Crystal Wall), **102 route lines (103 pitches, incl. 2-pitch *The King of Danao* and *Quixotic* `8c`)**, star ratings, lengths, 70m/80m rope warnings, descriptions, equippers & first ascents *(Official Danao Routes Sheet + CRCC 2026 transit + `danaoclimbing.org` access advisory)*.
+- **All Other Philippine Crags (`src/data/philippines.json` → `src/data/crags/<crag-id>.json`):**
+  - 23+ crags, 26+ gyms, and 5+ guidebooks outside Cebu across Luzon, Visayas, and Mindanao (each with public sources and confidence level), mapped onto the offline Philippines SVG (`src/data/ph-map.json`) and accessed via the region switcher on the Crags Home screen.
+  - **Graduation Model:** Any regional crag starts as a source-backed overview entry in `philippines.json` (`dataCompleteness: 'overview-plus-sync-ready'`) and graduates to a full `src/data/crags/<crag-id>.json` dataset (`full-guidebook` or `full-sheet`) with sectors, routes, access/emergency info, and optional SVG topos once verified public/author-approved data is curated — automatically appearing in Crags Home, Routes Explorer, Logbook, and offline maps without architectural changes.
+- **Indoor Gyms (`src/data/gyms.json` + nationwide gyms in `philippines.json`):** Cebu climbing gyms (**Rock On Boulder Gym**, **Ape Bouldering Gym** *coming soon*, **Habagat Sports Climbing Gym** at Metrosports) plus regional Philippine gyms, each with a status badge and public sources. No hours or prices (they go stale); link out to the gym instead.
+- **Editorial Visual Atmosphere:** Dark, desaturated jungle-foliage and limestone-texture WebP images bundled directly inside the app (`assets/images/hero-cebu.webp`, `cantabaco.webp`, `poog.webp`, `mansorela.webp`, `danao.webp`, `< 700 KB` combined for v1, extensible per region) used as poster backgrounds matching the **Ape Bouldering Instagram** direction (`docs/design-system.md`).
 
 ### Primary User Journeys (8 Screens per `docs/design-plan.md`)
 1. **Crags Home & Region Switcher:** Poster title `CEBU`, segmented Map / List toggle, offline SVG Cebu map, crag spec lines (`S/SE FACE · 10 MIN WALK · 89 ROUTES`) + grade range pills, plus Region Switcher to explore the rest of the Philippines (`philippines.json`).
@@ -282,6 +286,7 @@ export function RouteRow({ route, onPress }: { route: Route; onPress: () => void
 ## 8. Boundaries
 
 - **Always do:**
+  - **Docs-First:** Before implementing any new feature, scope expansion, screen, schema change, or regional crag dataset, update the relevant documentation (`docs/intent/sugbocrags.md`, `SPEC.md`, `docs/design-plan.md`, `docs/design-system.md`, `tasks/plan.md`, `tasks/todo.md`) first, and keep docs synchronized with code (see `CLAUDE.md` and `GEMINI.md`).
   - Run `npm run validate:data`, `npm run typecheck`, and `npm run test` before marking any task complete.
   - Keep minimum interactive touch targets `≥ 48×48dp` on Android and `≥ 44×44pt` on iOS, and follow every screen rule in `docs/design-plan.md` (one orange thing per screen, 52pt primary bottom CTA, hairline rows, `Saved offline` pill).
   - Preserve CRCC 2026 attribution, exact emergency numbers, Danao 70m/80m rope warnings, Danao advance-coordination advisories, and public source links on `gyms.json` / `philippines.json`.

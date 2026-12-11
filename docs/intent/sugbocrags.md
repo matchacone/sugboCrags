@@ -1,18 +1,24 @@
 # Statement of Intent — SugboCrags
 
-**Date:** 2026-12-09  
-**Status:** Confirmed (Updated for Android Mobile Pivot)  
+**Date:** 2026-12-11  
+**Status:** Confirmed (Updated for All-Philippines Scope, Android + iOS, Docs-First)  
 
 ## Intent Summary
 
-- **Outcome:** **SugboCrags** — a free, non-commercial, offline-first **Android mobile app** (React Native + Expo, iOS-ready architecture) serving as a digital climbing guidebook and personal logbook covering Cebu's 4 major limestone crags (Cantabaco, Poog, Mansorela, and Danao Crag — 250 routes / 279 pitches), Cebu's local indoor gyms (`gyms.json`), and a nationwide Philippines overview directory (`philippines.json`).
-- **Users:** Local Cebu climbers and visiting climbers planning trips or checking beta directly at the crag where cellular signal is spotty or absent.
-- **Why Now:** Cebu's climbing info is split between the 2026 CRCC mini-guidebook PDF (27.8 MB, static, Cantabaco/Poog/Mansorela only), Danao's Google Sheet & `danaoclimbing.org`, and theCrag (which requires signal and lacks local Cebu logistics/emergency quick-access). Climbers need one unified, native, offline-first pocket field companion.
-- **Data Strategy:**
-  - `CRCC_Cebu_Miniguidebook_2026.pdf` (Sep 2026) is the **primary source of truth** for **Cantabaco, Poog, and Mansorela** (148 route lines / 176 pitches, quickdraw counts, French grades, sector ordering, logistics, emergency/medical contacts, top-anchor safety, crag ethics, and CRCC attribution/donations).
-  - Official **Danao Routes Google Sheet** (`1bORZEXYr2gu10n5PO2fWr0J0ofkeTBya-VGCzgLmE4I`) + `danaoclimbing.org` is the **primary source** for **Danao Crag** (102 routes / 103 pitches across 11 sectors with star ratings, lengths, 70m/80m rope warnings, descriptions, equippers, and first ascents).
-  - **Local Indoor Gyms (`src/data/gyms.json`)** (Rock On Boulder Gym, Ape Bouldering Gym *coming soon*, Habagat Sports Climbing Gym at Metrosports) and **Nationwide Philippines Overview (`src/data/philippines.json`)** (23 crags, 26 gyms, 5 guidebooks outside Cebu, overview-only with public sources & confidence tags).
+- **Outcome:** **SugboCrags** — a free, non-commercial, offline-first **Android & iOS mobile app** (React Native + Expo) serving as a digital climbing guidebook and personal logbook for **all Philippine climbing crags** (Luzon, Visayas, and Mindanao), launching with **Cebu** as the complete flagship region (**Cantabaco, Poog, Mansorela, and Danao Crag — 250 routes / 279 pitches**) alongside a source-backed **nationwide Philippines crags, gyms, and guidebooks directory** (`philippines.json`, `ph-map.json`) that expands incrementally into full crag dossiers, route lists, and SVG topos region by region.
+- **Users:** Local Filipino climbers and visiting climbers across the Philippines planning trips or checking beta directly at the crag where cellular signal is spotty or absent.
+- **Why Now:** Philippine climbing beta is fragmented across static PDFs (like the 27.8 MB CRCC 2026 mini-guidebook for Cebu), community Google Sheets (like Danao), local club pages, out-of-print print guides, and online databases that require signal and lack local Philippine transit, access advisories, and emergency quick-access. Climbers need one unified, native, offline-first pocket field companion for the entire country.
+- **Data Strategy (Nationwide, Source-Backed, Incremental):**
+  - **Cebu Flagship (Full v1 Route + Topo Coverage):**
+    - `CRCC_Cebu_Miniguidebook_2026.pdf` (Sep 2026) is the **primary source of truth** for **Cantabaco, Poog, and Mansorela** (148 route lines / 176 pitches, quickdraw counts, French grades, sector ordering, logistics, emergency/medical contacts, top-anchor safety, crag ethics, and CRCC attribution/donations).
+    - Official **Danao Routes Google Sheet** (`1bORZEXYr2gu10n5PO2fWr0J0ofkeTBya-VGCzgLmE4I`) + `danaoclimbing.org` is the **primary source** for **Danao Crag** (102 routes / 103 pitches across 11 sectors with star ratings, lengths, 70m/80m rope warnings, descriptions, equippers, and first ascents).
+  - **All Other Philippine Crags (`src/data/philippines.json` → `src/data/crags/<crag-id>.json`):**
+    - Every known Philippine climbing area (23+ crags across Rizal/Montalban, Benguet/Atok, Palawan/El Nido, Bohol, Negros, Iloilo, Davao/Mindanao, etc.), 26+ gyms, and 5+ guidebooks is tracked with public sources and confidence tags (`high` / `medium` / `low`).
+    - As verified public datasets, community spreadsheets, or author-approved guidebooks are sourced for a region, each crag graduates cleanly from overview metadata (`philippines.json`) into a full offline `Crag` JSON under `src/data/crags/` with sectors, routes, logistics, and SVG topos — zero schema rewrite required.
+  - **Local Indoor Gyms (`src/data/gyms.json` + nationwide gyms in `philippines.json`):** Source-backed gym directories with status badges (`open` / `coming-soon` / `unverified`). No stale hours or prices — link out to official pages.
   - Retains an **optional official theCrag API build-time sync script** for non-destructive future metadata enrichment — all compiled into static typed JSON bundled directly into the app binary for 100% offline use from first launch.
+- **Development Workflow (Docs-First):**
+  - All scope, architecture, design, data-schema, and screen changes follow a strict **Docs-First** workflow (enforced in `CLAUDE.md` and `GEMINI.md`): update the relevant spec/design/task docs before implementing code, and keep docs synchronized with every shipped change.
 - **Core v1 Capabilities (8 Mobile Screens per `docs/design-plan.md`):**
   - Hierarchical **Crags → Crag → Sector → Route Sheet → Log Sheet** flow with segmented Map/List home, Region Switcher (`philippines.json`), instant cross-crag search & multi-filters, and clickable **grade distribution charts**.
   - Custom **interactive SVG sector topos** on a technical dot grid with native pinch-to-zoom, pan, and route-line tapping + **offline SVG Cebu island and crag approach maps** with native Google Maps (`geo:`) links.

@@ -1,8 +1,8 @@
-# Implementation Plan: SugboCrags (Android / Expo)
+# Implementation Plan: SugboCrags (Android + iOS / Expo · All Philippine Crags)
 
 ## Overview
 
-Build **SugboCrags**, a free, 100% offline-first **Android mobile app** (React Native + Expo + TypeScript, iOS-ready architecture) serving as a digital climbing guidebook and personal logbook covering Cebu's 4 major limestone sport crags (**Cantabaco**, **Poog**, **Mansorela**, and **Danao Crag** — **250 routes / 279 pitches across 23 sectors**), Cebu's local indoor gyms (`gyms.json`), and a nationwide Philippines overview directory (`philippines.json`). Designed around the **Ape Bouldering black-poster + safety-orange** aesthetic combined with **basement.studio** (dot grid, instrument labels, hairlines) and **Anduril** (spec strips) per [docs/design-system.md](../docs/design-system.md) and [docs/design-plan.md](../docs/design-plan.md), with 5 dark jungle/limestone WebP poster backgrounds, native 60fps pinch-to-zoom SVG topos, `expo-sqlite` local ticklist + Undo toast + JSON backup, offline emergency `tel:` quick-dial, and Google Play Store `.aab` release readiness via EAS Build.
+Build **SugboCrags**, a free, 100% offline-first **Android & iOS mobile app** (React Native + Expo + TypeScript) serving as a digital climbing guidebook and personal logbook for **all Philippine climbing crags** (Luzon, Visayas, and Mindanao). Launches with **Cebu** as the complete flagship dataset (**Cantabaco**, **Poog**, **Mansorela**, and **Danao Crag** — **250 routes / 279 pitches across 23 sectors**), Cebu & nationwide indoor gyms (`gyms.json`, `philippines.json`), and an offline Philippines map (`ph-map.json`) engineered so every Philippine crag can graduate incrementally from a source-backed overview entry to a full crag dossier, sector/route manifest, and interactive SVG topo. Designed around the **Ape Bouldering black-poster + safety-orange** aesthetic combined with **basement.studio** (dot grid, instrument labels, hairlines), **Anduril** (spec strips), and Liquid Glass floating chrome per [docs/design-system.md](../docs/design-system.md) and [docs/design-plan.md](../docs/design-plan.md). **Docs-First** workflow is enforced via [CLAUDE.md](../CLAUDE.md) and [GEMINI.md](../GEMINI.md).
 
 ## Architecture Decisions
 
@@ -66,9 +66,13 @@ Detailed acceptance criteria, file lists, and verification steps live in [tasks/
 - [ ] **Task 13:** Build Offline Field Screen (Emergency `tel:` dial first, Top Anchor SVG diagrams, AAJ Grade Converter, Logistics, Local Gyms `gyms.json`, CRCC copyable donations)
 - [ ] **Task 14:** Generate Android adaptive/monochrome icons & splash, write Play Store privacy policy & listing docs, verify local Android APK build (`JAVA_HOME=/opt/android-studio/jbr`) & EAS production AAB config
 
-### Checkpoint 4: Play Store Release Ready
+### Checkpoint 4: Store Release Ready (Cebu Flagship + Nationwide Directory)
 - [ ] `npm run validate:data && npm run typecheck && npm run lint && npm run test && npx expo-doctor` green
-- [ ] Local Android debug APK builds cleanly against installed Android SDK 36.1 and runs 100% offline in Airplane Mode
+- [ ] Local Android debug APK & TestFlight/iOS build run 100% offline in Airplane Mode
+
+### Phase 5: Nationwide Philippine Crags Expansion (Post-Cebu Graduation)
+- [ ] **Task 15:** Generalize `Crag` schema & `src/data/index.ts` region grouping (`Luzon · Visayas · Mindanao`) and interactive offline `PhilippinesMap` (`ph-map.json`) with regional crag pins
+- [ ] **Task 16:** Onboard next priority Philippine crag datasets (e.g., Wawa / Montalban, Atok / Benguet, El Nido, Bohol, Negros, Mindanao) from verified public/author-approved sources into `src/data/crags/<crag-id>.json`, updating `validate-data.ts` and regional poster imagery per Docs-First rules
 
 ## Parallelization & Team Split (2 Contributors)
 

@@ -14,8 +14,8 @@ Package: `com.sugbocrags.app` · Build: `eas build -p android --profile producti
 
 | Field | Value | Limit |
 |---|---|---|
-| App name | SugboCrags: Cebu Climbing | 30 |
-| Short description | Offline climbing guide and logbook for Cebu: 250 routes, topos, ticks. | 80 |
+| App name | SugboCrags: PH Climbing | 30 |
+| Short description | Offline Philippine climbing guide & logbook: Cebu routes, topos, PH crags. | 80 |
 | Category | Sports | |
 | Tags | Climbing, Outdoors, Travel | |
 | Contact email | TODO | |
@@ -24,12 +24,12 @@ Package: `com.sugbocrags.app` · Build: `eas build -p android --profile producti
 ### Full description
 
 ```
-Every bolted route in Cebu, in your pocket. No signal needed.
+Philippine climbing routes and crags, in your pocket. No signal needed.
 
-SugboCrags is an offline guidebook and logbook for Cantabaco, Poog, Mansorela and Danao.
+SugboCrags is a free, offline-first climbing guidebook and logbook for the Philippines — launching with full route guides for Cebu (Cantabaco, Poog, Mansorela, and Danao) plus a growing nationwide directory of crags, gyms, and guidebooks across Luzon, Visayas, and Mindanao.
 
-GUIDEBOOK
-• 250 routes and 279 pitches across 23 sectors
+GUIDEBOOK (CEBU FLAGSHIP + EXPANDING NATIONWIDE)
+• 250 routes and 279 pitches across 23 sectors in Cebu, with more Philippine crags onboarding region by region
 • Grades, quickdraw counts, pitch lengths and rope warnings
 • Switch between French, YDS, UIAA and Australian grades
 • Season and shade notes for each crag
@@ -42,14 +42,14 @@ LOGBOOK
 FIELD
 • Emergency and barangay contacts for each crag
 • Anchor setup guidance and bad-bolt reporting
-• Cebu climbing gyms
+• Local and nationwide Philippine climbing gyms
 
-ACROSS THE PHILIPPINES
-• Overview of crags, gyms and guidebooks nationwide
+ALL ACROSS THE PHILIPPINES
+• Source-backed directory of 23+ crags, 26+ gyms and 5+ guidebooks across Luzon, Visayas and Mindanao, expanding with full route datasets over time
 
 Everything works offline. No account. No ads. No data collected.
 
-Route data from the CRCC Cebu Mini Guidebook 2026 (Cebu Rock Climbing Community) and the Danao Climbing route sheet. SugboCrags is non-commercial. Support route development by donating to CRCC from the Field tab.
+Cebu route data from the CRCC Cebu Mini Guidebook 2026 (Cebu Rock Climbing Community) and the Danao Climbing route sheet. SugboCrags is non-commercial. Support local route development from the Field tab.
 ```
 
 ## Graphics

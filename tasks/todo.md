@@ -320,7 +320,29 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 
 ---
 
-## Checkpoint 4: Google Play Release Ready
+## Checkpoint 4: Google Play & App Store Release Ready (Cebu Flagship + PH Directory)
 - [ ] All unit, component, and data validation suites pass
-- [ ] Local Android build compiles cleanly and runs 100% offline in Airplane Mode
-- [ ] Ready to run `eas build --platform android --profile production` for Play Console upload
+- [ ] Local Android build & iOS TestFlight build run 100% offline in Airplane Mode
+- [ ] Ready to run `eas build --platform all --profile production` for store upload
+
+---
+
+## Phase 5: Nationwide Philippine Crags Expansion (All Philippine Crags)
+
+### Task 15: Nationwide Region Architecture & Offline Philippines Map `[Owner: Shared]`
+**Description:** Extend `src/data/schema.ts` and `src/data/index.ts` so `Crag.region` supports all Philippine regions (Luzon, Visayas, Mindanao) alongside Cebu sub-regions, and wire the interactive offline Philippines SVG map (`src/data/ph-map.json`) + region filter into the Crags Home screen so every catalogued Philippine crag (full dataset or overview-stage) is browsable from one unified home flow.
+
+**Acceptance criteria:**
+- [ ] Docs updated first (`SPEC.md`, `docs/design-plan.md`) before schema or UI changes
+- [ ] All 23+ crags in `philippines.json` and 4 Cebu crags are browsable by island group / region offline
+- [ ] `npm run validate:data && npm run typecheck && npm run lint && npm run test` pass
+
+---
+
+### Task 16: Incremental Onboarding of Regional Philippine Crag Datasets `[Owner: Shared]`
+**Description:** Graduate priority Philippine crags (e.g., Wawa/Montalban, Atok/Benguet, El Nido, Bohol, Negros, Mindanao) from overview entries in `philippines.json` into full `src/data/crags/<crag-id>.json` datasets with verified public/community-approved routes, access/emergency info, seasonality, poster imagery, and optional SVG topos.
+
+**Acceptance criteria:**
+- [ ] Every onboarded crag has explicit source attribution and written community/author permission where required
+- [ ] `scripts/validate-data.ts` validates every new crag JSON, grade index, and source link with 0 errors
+- [ ] Zero network dependency; all bundled assets stay lean for mobile store limits

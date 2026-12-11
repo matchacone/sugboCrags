@@ -33,14 +33,14 @@ Crags → Crag → Sector → Route sheet → Log sheet → back to Sector with 
 
 ## Screens to build
 
-1. **Crags (home)**: poster title "CEBU"; segmented Map / List; list rows = crag name, spec line (aspect · approach · routes), grade range pill. A region switcher in the title row opens the rest of the country (`philippines.json`, overview only).
-2. **Crag**: name poster, spec strip, season row (best months as 12 ticks), access block (fee, parking, transit), sectors list. Primary: **Directions**. Secondary: **Save offline**.
+1. **Crags (home)**: poster title for active region (default "CEBU", switchable across all Philippine regions: Luzon · Visayas · Mindanao via `philippines.json` + `ph-map.json`); segmented Map / List; poster crag cards / rows = crag name, spec line (aspect · approach · routes), seasonality badge, grade range pill. Crags with full route datasets open full Crag Dossiers; overview-stage Philippine crags show source-backed summaries, access notes, and external links until graduated.
+2. **Crag**: name poster, spec strip, season row (best months as 12 ticks), access block (fee, parking, transit, local coordination advisory), sectors list (or overview summary + sources for overview-stage Philippine crags). Primary: **Directions**. Secondary: **Saved offline**.
 3. **Sector** *(built)*: crumb + offline pill, poster title, spec strip, topo on dot grid, numbered route rows. Tapping a line or row selects both.
 4. **Route sheet** (bottom sheet, ~70%): number + name, grade pill, mono spec (length, QD, pitches), pitch table for multipitch, beta notes, sources. Primary: **Log ascent**. Secondary: **Project**.
 5. **Log sheet**: style segmented (Onsight / Flash / Redpoint / TR), date (today), stars, perceived grade, note. Pitch picker for multipitch. Primary: **Save**. Returns to Sector with ✓ and the Undo toast.
-6. **Routes**: search field, chips (grade bands, discipline, crag, beginner-friendly), results as Route rows with crag name in the meta line.
+6. **Routes**: search field, chips (grade bands, discipline, crag/region, beginner-friendly), results as Route rows with crag name in the meta line across all bundled Philippine crags.
 7. **Logbook**: totals in mono, grade pyramid (horizontal bars, band colours), tick list by date. Outline actions: **Export**, **Import**.
-8. **Field**: list of sections. Emergency first (phone rows, tap to call), then anchors, grade converter, getting there, local gyms (status labels: Open / Coming soon / Unverified), CRCC credits and donations.
+8. **Field**: list of sections. Emergency first (phone rows, tap to call), then anchors, grade converter, getting there, local & nationwide gyms (status labels: Open / Coming soon / Unverified), local climbing community credits and donations.
 
 States to draw for each: empty (no ticks, no results), offline (no change; the data is local), and the chalk theme for high sun.
 
