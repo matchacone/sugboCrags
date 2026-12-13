@@ -33,7 +33,7 @@ import {
 } from '../../lib/ph-regions';
 import { useTheme } from '../../theme/ThemeProvider';
 import { primitives, typography } from '../../theme/tokens';
-import { ClusterMarker, MapPinMarker } from './MapMarkers';
+import { ClusterMarker, MapPinMarker, SpiderfyLeader } from './MapMarkers';
 
 const SVG_OVERSCAN = 0.35;
 
@@ -431,10 +431,10 @@ export function PhilippinesMapCanvas({
                   ? tokens.accent.primary
                   : tokens.topo.regionStroke;
                 const strokeWidth = isSelected
-                  ? Math.max(0.35, 2 / strokeZoom)
+                  ? Math.max(0.015, 2 / strokeZoom)
                   : hasClimbing
-                    ? Math.max(0.3, 1.5 / strokeZoom)
-                    : Math.max(0.25, 1 / strokeZoom);
+                    ? Math.max(0.012, 1.5 / strokeZoom)
+                    : Math.max(0.01, 1 / strokeZoom);
                 const isSmallRegion =
                   region.bbox.maxX - region.bbox.minX < 60 ||
                   region.bbox.maxY - region.bbox.minY < 60;
@@ -494,7 +494,7 @@ export function PhilippinesMapCanvas({
                       d={PH_MAP.roads.secondary}
                       fill="none"
                       stroke={tokens.topo.roadSecondary}
-                      strokeWidth={Math.max(0.16, 0.9 / strokeZoom)}
+                      strokeWidth={Math.max(0.008, 0.9 / strokeZoom)}
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     />
@@ -505,7 +505,7 @@ export function PhilippinesMapCanvas({
                       d={PH_MAP.roads.major}
                       fill="none"
                       stroke={tokens.topo.roadMajor}
-                      strokeWidth={Math.max(0.24, 1.4 / strokeZoom)}
+                      strokeWidth={Math.max(0.012, 1.4 / strokeZoom)}
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     />
@@ -520,6 +520,24 @@ export function PhilippinesMapCanvas({
       {/* Screen-space interactive pins & zoom-aware clusters across all visible regions */}
       {showPins ? (
         <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
+          {viewportMarkers.map((marker) =>
+            marker.kind === 'pin' &&
+            (Math.abs(marker.screenOffsetX) > 0.5 || Math.abs(marker.screenOffsetY) > 0.5) ? (
+              <SpiderfyLeader
+                key={`leader-${marker.pin.id}`}
+                pin={marker.pin}
+                screenOffsetX={marker.screenOffsetX}
+                screenOffsetY={marker.screenOffsetY}
+                canvasW={canvasW}
+                canvasH={canvasH}
+                svgW={metrics.svgW}
+                svgH={metrics.svgH}
+                scale={scale}
+                tx={tx}
+                ty={ty}
+              />
+            ) : null,
+          )}
           {viewportMarkers.map((marker) =>
             marker.kind === 'cluster' ? (
               <ClusterMarker

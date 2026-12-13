@@ -208,19 +208,29 @@ export default function CragsScreen() {
             compact
             testID="grade-system-toggle"
           />
-          <InstrumentButton
-            label={themeName === 'canopy-dark' ? 'CHALK' : 'DARK'}
-            onPress={toggleTheme}
-            compact
-            icon={
-              themeName === 'canopy-dark' ? (
-                <Sun size={12} strokeWidth={1.5} color={tokens.text.secondary} />
-              ) : (
-                <Moon size={12} strokeWidth={1.5} color={tokens.text.secondary} />
-              )
-            }
+          <Pressable
             testID="theme-toggle"
-          />
+            accessibilityRole="button"
+            accessibilityLabel={
+              themeName === 'canopy-dark' ? 'Switch to chalk theme' : 'Switch to dark theme'
+            }
+            hitSlop={6}
+            onPress={toggleTheme}
+            style={({ pressed }) => [
+              styles.iconToggle,
+              shape.control,
+              {
+                borderColor: tokens.border.strong,
+                backgroundColor: pressed ? tokens.bg.surfaceRaised : 'transparent',
+              },
+            ]}
+          >
+            {themeName === 'canopy-dark' ? (
+              <Sun size={14} strokeWidth={1.6} color={tokens.text.secondary} />
+            ) : (
+              <Moon size={14} strokeWidth={1.6} color={tokens.text.secondary} />
+            )}
+          </Pressable>
         </View>
       </GlassSurface>
 
@@ -342,6 +352,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+  },
+  iconToggle: {
+    width: 36,
+    height: 36,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   overviewBottom: {
     position: 'absolute',

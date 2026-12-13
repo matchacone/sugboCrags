@@ -17,6 +17,96 @@ import { typography } from '../../theme/tokens';
 const PIN_HIT_SIZE = 48;
 const PIN_BADGE_SIZE = 30;
 const CLUSTER_BADGE_SIZE = 34;
+const ANCHOR_DOT_SIZE = 6;
+
+export interface SpiderfyLeaderProps {
+  pin: MapPin;
+  screenOffsetX: number;
+  screenOffsetY: number;
+  canvasW: number;
+  canvasH: number;
+  svgW: number;
+  svgH: number;
+  scale: SharedValue<number>;
+  tx: SharedValue<number>;
+  ty: SharedValue<number>;
+}
+
+/**
+ * Non-interactive anchor dot + hairline leader connecting a spiderfied badge back to its exact
+ * geographic coordinate on the map. Rendered behind badges so Android hit-testing stays unclipped.
+ */
+export const SpiderfyLeader = memo(function SpiderfyLeader({
+  pin,
+  screenOffsetX,
+  screenOffsetY,
+  canvasW,
+  canvasH,
+  svgW,
+  svgH,
+  scale,
+  tx,
+  ty,
+}: SpiderfyLeaderProps) {
+  const { tokens } = useTheme();
+  const offsetX = (canvasW - svgW) / 2;
+  const offsetY = (canvasH - svgH) / 2;
+  const unzoomedX = offsetX + (pin.svgX / VIEWBOX_W) * svgW;
+  const unzoomedY = offsetY + (pin.svgY / VIEWBOX_H) * svgH;
+
+  const len = Math.hypot(screenOffsetX, screenOffsetY);
+  const angleRad = Math.atan2(screenOffsetY, screenOffsetX);
+
+  const anchorStyle = useAnimatedStyle(() => {
+    const s = scale.get();
+    const screenX = canvasW / 2 + tx.get() + (unzoomedX - canvasW / 2) * s;
+    const screenY = canvasH / 2 + ty.get() + (unzoomedY - canvasH / 2) * s;
+    return {
+      transform: [
+        { translateX: screenX - ANCHOR_DOT_SIZE / 2 },
+        { translateY: screenY - ANCHOR_DOT_SIZE / 2 },
+      ],
+    };
+  }, [canvasW, canvasH, unzoomedX, unzoomedY]);
+
+  const lineStyle = useAnimatedStyle(() => {
+    const s = scale.get();
+    const screenX = canvasW / 2 + tx.get() + (unzoomedX - canvasW / 2) * s;
+    const screenY = canvasH / 2 + ty.get() + (unzoomedY - canvasH / 2) * s;
+    return {
+      transform: [
+        { translateX: screenX + screenOffsetX / 2 - len / 2 },
+        { translateY: screenY + screenOffsetY / 2 - 0.75 },
+        { rotate: `${angleRad}rad` },
+      ],
+    };
+  }, [canvasW, canvasH, unzoomedX, unzoomedY, screenOffsetX, screenOffsetY, len, angleRad]);
+
+  const accent = pin.kind === 'gym' ? tokens.accent.multipitch : tokens.accent.primary;
+
+  return (
+    <>
+      <Animated.View
+        pointerEvents="none"
+        testID={`map-leader-${pin.id}`}
+        style={[
+          styles.leaderLine,
+          { width: len, backgroundColor: accent },
+          lineStyle,
+        ]}
+      />
+      <Animated.View
+        pointerEvents="none"
+        testID={`map-anchor-${pin.id}`}
+        style={[
+          styles.anchorDot,
+          { backgroundColor: accent, borderColor: tokens.bg.canvas },
+          anchorStyle,
+        ]}
+      />
+    </>
+  );
+});
 
 export interface MapPinMarkerProps {
   pin: MapPin;
@@ -285,5 +375,23 @@ const styles = StyleSheet.create({
     fontSize: 10,
     lineHeight: 13,
     letterSpacing: 0.5,
+  },
+  leaderLine: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    height: 1.5,
+    opacity: 0.75,
+    zIndex: 0,
+  },
+  anchorDot: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    width: ANCHOR_DOT_SIZE,
+    height: ANCHOR_DOT_SIZE,
+    borderRadius: ANCHOR_DOT_SIZE / 2,
+    borderWidth: 1,
+    zIndex: 0,
   },
 });
