@@ -100,7 +100,6 @@ jobs:
     name: Expo Doctor (Advisory)
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    continue-on-error: true
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -115,4 +114,5 @@ jobs:
         run: npm ci
 
       - name: Run expo-doctor
+        continue-on-error: true
         run: npx expo-doctor
