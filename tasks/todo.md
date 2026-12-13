@@ -480,11 +480,11 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 **Description:** One search engine for every search box, plus search on the Crags tab (SPEC §5.10).
 
 **Acceptance criteria:**
-- [ ] Routes, crag picker, climb picker and My log all use `src/lib/search.ts`
-- [ ] Any word order, accents ignored, all four grade systems, crags found by province
-- [ ] Crags tab searches every catalogued crag, gym and route
-- [ ] Typos offer similar names, labelled as similar
+- [x] Routes, crag picker, climb picker and My log all use `src/lib/search.ts`
+- [x] Any word order, accents ignored, all four grade systems, crags found by province
+- [x] Crags tab searches every catalogued crag, gym and route
+- [x] Typos offer similar names, labelled as similar
 
 **Verification:**
-- [ ] `npm run validate:data && npm run typecheck && npm run lint && npm run test`
+- [x] `npm run validate:data && npm run typecheck && npm run lint && npm run test`
 - [ ] Checked on a device or emulator
