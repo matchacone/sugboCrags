@@ -45,7 +45,7 @@ Build **SugboCrags**, a free, non-commercial, 100% offline-first Android and iOS
 3. **Sector Workspace (Offline in Airplane Mode):** Crumb + `SAVED OFFLINE` pill, poster title, spec strip, pinch-to-zoom interactive SVG topo on a technical dot grid, synchronized numbered route rows (and rich Danao beta/star/70m–80m rope-advisory rows).
 4. **Route Sheet & Log Sheet:** Bottom sheet (~70%) with route number/name, grade pill, mono spec (length, QD, pitches), pitch table for multi-pitch, beta notes, sources. Primary: **Log ascent**; Secondary: **Project**. Opens streamlined Log Sheet (Onsight/Flash/Redpoint/TR, today's date, stars, perceived grade, note, pitch picker) → **Save** returns to Sector with `✓` and an **Undo toast**.
 5. **Routes Explorer & Logbook:** Cross-crag search + filter chips across all 250 routes; personal Logbook with mono totals, band-colored horizontal Grade Pyramid, chronological ticks, and outline **Export / Import** JSON backup actions.
-6. **Field Utilities (Offline):** Emergency phone rows first (`tel:` tap to call), Top Anchor SVG diagrams (maillon-and-ring & sling-and-ring), AAJ Grade Converter, Getting There & Notable Places, **Local Gyms** (`gyms.json` with `OPEN` / `COMING SOON` / `UNVERIFIED` status labels), and CRCC credits & one-tap copy donations.
+6. **Field Utilities (Offline):** Emergency phone rows first (`tel:` tap to call), Top Anchor SVG diagrams (maillon-and-ring & sling-and-ring), AAJ Grade Converter, Getting There & Notable Places, **Gyms** (Cebu's `gyms.json` and the nationwide `philippines.json` in one directory, grouped Luzon · Visayas · Mindanao, closed by default, with `OPEN` / `COMING SOON` / `UNVERIFIED` status labels), and CRCC credits & one-tap copy donations.
 
 ---
 

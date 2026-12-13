@@ -342,6 +342,27 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 
 ---
 
+### FLD-07: Nationwide Gyms on the Field Screen `[Branch: bazer]`
+**Description:** The Field screen's Gyms section is one directory of every gym in `GYMS` (`gyms.json`, Cebu) and `PHILIPPINES.gyms` (`philippines.json`), grouped `Luzon · Visayas · Mindanao`, with groups closed by default. Cebu gyms sit in Visayas (Central Visayas). Each gym shows its existing status (`Open` / `Coming soon` / `Unverified`), disciplines, location, city, region, links and sources, plus source confidence where recorded (Cebu entries have none). The section shows the older of the two last-checked dates. Both datasets are unchanged.
+
+**Acceptance criteria:**
+- [x] Groups and counts are derived from the data; every gym from both datasets appears exactly once
+- [x] Status and source confidence are shown as recorded (no separate "verified" flag)
+- [x] Cebu gyms keep their row, status and links, listed under Visayas (shared row component and data unchanged)
+
+**Verification:**
+- [x] `npm run validate:data && npm run typecheck && npm run lint && npm run test`
+- [ ] Checked on a device or emulator in both themes, including the Donate jump chip after opening a group
+
+**Dependencies:** Task 13, Task 15 (data layer)
+
+**Files likely touched:**
+- `src/components/field/NationwideGyms.tsx`, `app/(tabs)/field.tsx`, `tests/components/NationwideGyms.test.tsx`
+
+**Note:** Task 7 also lists these gyms in the region switcher. Confirm with Track B whether it reuses `NationwideGyms`.
+
+---
+
 ### Task 16: Incremental Onboarding of Regional Philippine Crag Datasets `[Owner: Shared]`
 **Description:** Graduate priority Philippine crags (e.g., Wawa/Montalban, Atok/Benguet, El Nido, Bohol, Negros, Mindanao) from overview entries in `philippines.json` into full `src/data/crags/<crag-id>.json` datasets with verified public/community-approved routes, access/emergency info, seasonality, poster imagery, and optional SVG topos.
 

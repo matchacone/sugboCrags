@@ -11,7 +11,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Clipboard from "expo-clipboard";
 import * as Haptics from "expo-haptics";
 import { Copy, Footprints, Leaf, Mountain, Users } from "lucide-react-native";
-import { COMMUNITY, GYMS } from "../../src/data";
+import { COMMUNITY } from "../../src/data";
 import type { DonationChannel, NotablePlace } from "../../src/data/schema";
 import { useTheme } from "../../src/theme/ThemeProvider";
 import { primitives, typography } from "../../src/theme/tokens";
@@ -22,7 +22,10 @@ import { GlassSurface } from "../../src/components/ui/Glass";
 import { Chip } from "../../src/components/routes/Chip";
 import { EmergencyContacts } from "../../src/components/field/EmergencyContacts";
 import { GradeConverter } from "../../src/components/field/GradeConverter";
-import { GymsList } from "../../src/components/field/GymsList";
+import {
+  GYMS_CHECKED,
+  NationwideGyms,
+} from "../../src/components/field/NationwideGyms";
 import { TopAnchorDiagrams } from "../../src/components/field/TopAnchorDiagrams";
 import {
   Body,
@@ -299,13 +302,11 @@ export default function FieldScreen() {
 
         <Section
           title="Gyms"
-          note={`Checked ${formatDate(GYMS.lastReviewed)}`}
+          note={`Checked ${formatDate(GYMS_CHECKED)}`}
           onLayout={(e) => mark("gyms", e)}
         >
           <Body muted>Hours and prices change. Check with the gym.</Body>
-          <View style={styles.list}>
-            <GymsList gyms={GYMS.gyms} />
-          </View>
+          <NationwideGyms />
         </Section>
 
         <Section title="CRCC">
