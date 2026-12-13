@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet } from 'react-native';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BookCheck, Compass, Mountain, Search } from 'lucide-react-native';
+import { BookCheck, Mountain, Search } from 'lucide-react-native';
 import { useTheme } from '../../src/theme/ThemeProvider';
 import { fonts } from '../../src/theme/tokens';
 import { TAB_BAR_HEIGHT, TAB_BAR_MARGIN, tabBarBottom } from '../../src/theme/layout';
@@ -71,15 +71,6 @@ export default function TabsLayout() {
           title: 'Logbook',
           tabBarIcon: ({ color }) => (
             <BookCheck size={20} strokeWidth={1.5} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="field"
-        options={{
-          title: 'Field',
-          tabBarIcon: ({ color }) => (
-            <Compass size={20} strokeWidth={1.5} color={color} />
           ),
         }}
       />

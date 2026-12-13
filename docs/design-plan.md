@@ -18,7 +18,7 @@ Mode: native mobile (iPhone frame 390×844). Direction: `docs/design-system.md` 
 
 ## Navigation
 
-Four tabs, always visible: **Crags · Routes · Logbook · Field**.
+Three tabs, always visible: **Crags · Routes · Logbook**.
 Crags → Crag → Sector → Route sheet → Log sheet → back to Sector with ✓ and an Undo toast.
 
 ## Rules every screen follows
@@ -40,7 +40,6 @@ Crags → Crag → Sector → Route sheet → Log sheet → back to Sector with 
 5. **Log sheet**: style segmented (Onsight / Flash / Redpoint / TR), date (today), stars, perceived grade, note. Pitch picker for multipitch. Primary: **Save**. Returns to Sector with ✓ and the Undo toast.
 6. **Routes**: search field, chips (grade bands, discipline, crag/region, beginner-friendly), results as Route rows with crag name in the meta line across all bundled Philippine crags.
 7. **Logbook**: totals in mono, grade pyramid (horizontal bars, band colours), tick list by date. Outline actions: **Export**, **Import**.
-8. **Field**: list of sections. Emergency first (phone rows, tap to call), then anchors, grade converter, getting there, local & nationwide gyms (status labels: Open / Coming soon / Unverified), local climbing community credits and donations.
 
 States to draw for each: empty (no ticks, no results), offline (no change; the data is local), and the chalk theme for high sun.
 
