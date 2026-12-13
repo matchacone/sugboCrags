@@ -9,8 +9,6 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { List, Moon, Sun } from 'lucide-react-native';
-import type { GradeSystem } from '../../src/data/schema';
 import {
   buildRegionSummaries,
   filterRegionPins,
@@ -22,25 +20,27 @@ import { useTheme } from '../../src/theme/ThemeProvider';
 import { tabBarSpace } from '../../src/theme/layout';
 import { shape } from '../../src/theme/shape';
 import { primitives, typography } from '../../src/theme/tokens';
+import { BrandMark } from '../../src/components/ui/BrandMark';
 import { GlassSurface } from '../../src/components/ui/Glass';
-import { InstrumentButton, OfflinePill } from '../../src/components/ui/Primitives';
 import {
   PhilippinesMapCanvas,
   type CameraFocusRequest,
 } from '../../src/components/map/PhilippinesMapCanvas';
 import { RegionPinPanel } from '../../src/components/map/RegionPinPanel';
 import { CragsListView } from '../../src/components/map/CragsListView';
+import {
+  HomeModeToggle,
+  type HomeViewMode,
+} from '../../src/components/map/HomeModeToggle';
 
-const GRADE_SYSTEMS: GradeSystem[] = ['FR', 'YDS', 'UIAA', 'AUS'];
 const QUICK_CHIP_HIT_SLOP = { top: 6, bottom: 6 };
 
 export default function CragsScreen() {
-  const { tokens, themeName, toggleTheme, gradeSystem, setGradeSystem, showToast } =
-    useTheme();
+  const { tokens, showToast } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
 
-  const [mode, setMode] = useState<'map' | 'list'>('map');
+  const [mode, setMode] = useState<HomeViewMode>('map');
   const [selectedRegionId, setSelectedRegionId] = useState<string | null>(null);
   const [selectedPinId, setSelectedPinId] = useState<string | null>(null);
   const [pinFilter, setPinFilter] = useState<PinFilter>('all');
@@ -74,12 +74,6 @@ export default function CragsScreen() {
     const visible = filterRegionPins(selectedSummary.pins, pinFilter);
     return visible.find((p) => p.id === selectedPinId) ?? visible[0] ?? null;
   }, [selectedSummary, pinFilter, selectedPinId]);
-
-  const cycleGradeSystem = useCallback(() => {
-    const idx = GRADE_SYSTEMS.indexOf(gradeSystem);
-    const next = GRADE_SYSTEMS[(idx + 1) % GRADE_SYSTEMS.length] ?? 'FR';
-    setGradeSystem(next);
-  }, [gradeSystem, setGradeSystem]);
 
   const openRegion = useCallback(
     (regionId: string) => {
@@ -148,11 +142,9 @@ export default function CragsScreen() {
     return (
       <CragsListView
         activeRegions={quickRegions}
-        onSwitchToMap={() => setMode('map')}
+        onChangeMode={setMode}
         onOpenCrag={handleBrowseRoutes}
         onJumpToRegionOnMap={handleJumpToRegionOnMap}
-        onCycleGradeSystem={cycleGradeSystem}
-        gradeSystem={gradeSystem}
       />
     );
   }
@@ -179,60 +171,20 @@ export default function CragsScreen() {
         onSelectPin={handleSelectPin}
       />
 
-      {/* Floating glass top bar */}
-      <GlassSurface
+      {/* Floating logo on top left + segmented Map / List toggle on top right */}
+      <View
+        pointerEvents="box-none"
         style={[
           styles.topBar,
-          shape.control,
           { top: insets.top + primitives.spacing.sm },
         ]}
       >
-        <View style={styles.topLeft}>
-          <Text style={[typography.microLabel, { color: tokens.text.primary }]}>
-            PHILIPPINES
-          </Text>
-          <OfflinePill />
-        </View>
+        <BrandMark size={30} />
 
-        <View style={styles.topRight}>
-          <InstrumentButton
-            label="LIST"
-            onPress={() => setMode('list')}
-            compact
-            icon={<List size={12} strokeWidth={1.5} color={tokens.text.secondary} />}
-            testID="home-mode-list"
-          />
-          <InstrumentButton
-            label={gradeSystem}
-            onPress={cycleGradeSystem}
-            compact
-            testID="grade-system-toggle"
-          />
-          <Pressable
-            testID="theme-toggle"
-            accessibilityRole="button"
-            accessibilityLabel={
-              themeName === 'canopy-dark' ? 'Switch to chalk theme' : 'Switch to dark theme'
-            }
-            hitSlop={6}
-            onPress={toggleTheme}
-            style={({ pressed }) => [
-              styles.iconToggle,
-              shape.control,
-              {
-                borderColor: tokens.border.strong,
-                backgroundColor: pressed ? tokens.bg.surfaceRaised : 'transparent',
-              },
-            ]}
-          >
-            {themeName === 'canopy-dark' ? (
-              <Sun size={14} strokeWidth={1.6} color={tokens.text.secondary} />
-            ) : (
-              <Moon size={14} strokeWidth={1.6} color={tokens.text.secondary} />
-            )}
-          </Pressable>
-        </View>
-      </GlassSurface>
+        <GlassSurface style={shape.control}>
+          <HomeModeToggle mode={mode} onChange={setMode} borderless />
+        </GlassSurface>
+      </View>
 
       {/* Overview bottom bar or zoomed region preview panel */}
       {selectedSummary ? (
@@ -335,30 +287,10 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: primitives.spacing.lg,
     right: primitives.spacing.lg,
-    paddingHorizontal: primitives.spacing.sm,
-    paddingVertical: primitives.spacing.sm,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: primitives.spacing.sm,
-  },
-  topLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: primitives.spacing.sm,
-    paddingLeft: 4,
-  },
-  topRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  iconToggle: {
-    width: 36,
-    height: 36,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   overviewBottom: {
     position: 'absolute',

@@ -172,7 +172,7 @@ Floating chrome only. Content stays flat.
 | Undo toast | Poster header and screen titles |
 | Routes search + grade-chip bar | Sheet footers with the primary button |
 | Field jump-chip row | Zoomed region preview panel (`bg.surface`, `1px` `border.strong`, `shape.card`) |
-| Home map top bar (Map / List, grade, theme) | |
+| Home map `Map / List` toggle | |
 
 - Never glass on glass. A glass sheet gets a plain header.
 - Content scrolls under glass. Pad the scroll content: `tabBarSpace(insets.bottom)` at the bottom of tab screens, `SHEET_HEADER_HEIGHT` at the top of sheets.
