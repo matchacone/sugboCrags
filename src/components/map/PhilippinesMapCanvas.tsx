@@ -676,8 +676,10 @@ export function PhilippinesMapCanvas({
                       <Circle
                         cx={region.labelPoint.x}
                         cy={region.labelPoint.y}
-                        r={6}
-                        fill={tokens.accent.primary}
+                        r={6.5}
+                        fill={tokens.text.primary}
+                        stroke={tokens.bg.canvas}
+                        strokeWidth={2.5}
                         onPress={handlePress}
                       />
                     ) : null}
