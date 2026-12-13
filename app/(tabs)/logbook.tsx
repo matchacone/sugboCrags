@@ -90,7 +90,8 @@ export default function LogbookScreen() {
         showToast({ message: added ? `${plural(added, 'tick')} added` : 'Nothing new in that backup.' });
       }
     } catch {
-      showToast({ message: 'Import failed.' });
+      // Re-importing is safe whether or not anything was saved: ticks already here are skipped.
+      showToast({ message: 'Import failed. You can safely try again.' });
     } finally {
       setBusy(false);
     }

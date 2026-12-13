@@ -219,6 +219,11 @@ sugboCrags/
 - **Backup / Restore (store safe, zero storage permissions):**
   - Export writes `sugbocrags-ticks-YYYY-MM-DD.json` into `FileSystem.cacheDirectory` and opens the native Share Sheet (`Sharing.shareAsync`): Drive/Messenger on Android, Files/AirDrop on iOS.
   - Import opens the native file picker (`DocumentPicker.getDocumentAsync({ type: 'application/json' })`), validates `schemaVersion === 1`, and merges without duplicating existing tick IDs. Backups move between Android and iPhone unchanged.
+  - **Import rules (`parseBackup` in `src/lib/ticks.ts`):** import is all or nothing. One bad record rejects the whole file with a short reason, and the merge runs in one transaction.
+    - Every tick needs a non-empty `id` and `routeId`, a supported `style`, a real calendar `dateIso` (`YYYY-MM-DD`), and ISO 8601 `createdAt` / `updatedAt` with a time zone. Optional `stars` is a whole number 1–5; `pitchLabel`, `perceivedGradeFr` and `betaNotes` are strings; `null` counts as absent.
+    - Unknown route IDs, future dates and long notes are accepted.
+    - Repeated IDs inside one file collapse when the records are identical and reject the file when they differ. An ID already on the device keeps the device's record.
+    - A `schemaVersion` above 1 asks the user to update the app; a missing or non-integer version is rejected. Fields this version does not know (for example `entries`) reject the file, so nothing is silently dropped.
 
 ### 5.3 Android Play Store Compliance & Bundle Hygiene
 - **Package ID:** `com.sugbocrags.app`

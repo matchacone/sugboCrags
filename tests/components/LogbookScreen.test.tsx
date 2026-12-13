@@ -105,4 +105,21 @@ describe('Logbook screen', () => {
     await fireEvent.press(getByTestId('import'));
     expect(getByText('Not a SugboCrags backup (schema 1).')).toBeTruthy();
   });
+
+  it('says it is safe to retry when saving an import fails', async () => {
+    (pickBackup as jest.Mock).mockResolvedValueOnce({ kind: 'ok', ticks: [ticks[0]] });
+    const spies = makeSpies();
+    spies.importTicks.mockImplementation(() => {
+      throw new Error('disk full');
+    });
+    const { getByTestId, getByText, queryByTestId } = await render(
+      <Harness spies={spies}>
+        <LogbookScreen />
+      </Harness>,
+    );
+
+    await fireEvent.press(getByTestId('import'));
+    expect(getByText('Import failed. You can safely try again.')).toBeTruthy();
+    expect(queryByTestId('tick-a')).toBeNull();
+  });
 });

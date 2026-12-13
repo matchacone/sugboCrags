@@ -363,6 +363,26 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 
 ---
 
+### LOG-15 / BUG-05: Backup Import Reliability `[Branch: bazer]`
+**Description:** Backup import validates every tick, handles repeated IDs, and imports all or nothing (rules in SPEC §5.2). The export format stays at version 1.
+
+**Acceptance criteria:**
+- [x] Every tick field is validated, including real calendar dates and timestamps; unknown route IDs are accepted
+- [x] Identical repeated IDs collapse; conflicting ones reject the file; existing device records win
+- [x] Newer and invalid backup versions, and unknown fields, are rejected with a short reason
+- [x] A failed import leaves the ticklist unchanged
+
+**Verification:**
+- [x] `npm run validate:data && npm run typecheck && npm run lint && npm run test`
+- [ ] Export and import checked on a device with the real share sheet and file picker
+
+**Dependencies:** Task 4, Task 12
+
+**Files likely touched:**
+- `src/lib/ticks.ts`, `src/lib/backup.ts`, `app/(tabs)/logbook.tsx`, `tests/`
+
+---
+
 ### Task 16: Incremental Onboarding of Regional Philippine Crag Datasets `[Owner: Shared]`
 **Description:** Graduate priority Philippine crags (e.g., Wawa/Montalban, Atok/Benguet, El Nido, Bohol, Negros, Mindanao) from overview entries in `philippines.json` into full `src/data/crags/<crag-id>.json` datasets with verified public/community-approved routes, access/emergency info, seasonality, poster imagery, and optional SVG topos.
 
