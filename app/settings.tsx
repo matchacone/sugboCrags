@@ -20,6 +20,7 @@ export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const attr = COMMUNITY.guidebookAttribution;
+  const anchors = COMMUNITY.topAnchorSetup;
 
   const copyChannel = async (label: string, value: string) => {
     try {
@@ -58,6 +59,7 @@ export default function SettingsScreen() {
           title="Emergency"
           note="Tap to dial"
           collapsible
+          defaultOpen
           testID="settings-emergency"
         >
           <EmergencyContacts contacts={COMMUNITY.emergencyContacts} />
@@ -68,7 +70,16 @@ export default function SettingsScreen() {
           collapsible
           testID="settings-anchors"
         >
-          <TopAnchorDiagrams setupTypes={COMMUNITY.topAnchorSetup.setupTypes} />
+          <View style={styles.anchorsBlock}>
+            <Body>{anchors.summary}</Body>
+            <TopAnchorDiagrams setupTypes={anchors.setupTypes} />
+            {anchors.guidance.map((g) => (
+              <Body key={g}>{g}</Body>
+            ))}
+            <View style={styles.boltRow}>
+              <LinkChip label={anchors.badBoltReport.label} url={anchors.badBoltReport.url} />
+            </View>
+          </View>
         </Section>
 
         <Section
@@ -131,6 +142,8 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   sheet: { flex: 1 },
   content: { gap: primitives.spacing.xs },
+  anchorsBlock: { gap: primitives.spacing.md },
+  boltRow: { flexDirection: 'row', paddingHorizontal: primitives.spacing.lg },
   creditsBlock: { gap: primitives.spacing.sm, paddingHorizontal: primitives.spacing.lg },
   linksRow: { flexDirection: 'row', flexWrap: 'wrap', gap: primitives.spacing.xs, marginTop: primitives.spacing.xs },
   channels: { marginTop: primitives.spacing.sm, borderBottomWidth: 1 },

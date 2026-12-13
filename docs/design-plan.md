@@ -39,7 +39,7 @@ Crags → Crag → Sector → Route sheet → Log sheet → back to Sector with 
 4. **Route sheet** (bottom sheet, ~70%): number + name, grade pill, mono spec (length, bolts, pitches), pitch table for multipitch, beta notes, sources. Primary: **Log ascent**. Secondary: **Project**.
 5. **Log sheet**: style segmented (Onsight / Flash / Redpoint / TR), date (today), stars, perceived grade, note. Pitch picker for multipitch. Primary: **Save**. Returns to Sector with ✓ and the Undo toast.
 6. **Routes**: search field, chips (grade bands, discipline, crag/region, beginner-friendly), results as Route rows with crag name in the meta line across all bundled Philippine crags.
-7. **Logbook**: totals in mono, grade pyramid (horizontal bars, band colours), tick list by date. Outline actions: **Export**, **Import**, plus a compact **Settings** button in the header opening the **Settings & Safety** formSheet (Theme, Grade system + AAJ converter, Emergency dial, Top Anchors, CRCC credits/donations).
+7. **Logbook**: totals in mono, grade pyramid (horizontal bars, band colours), tick list by date. Outline actions: **Export**, **Import**, plus a compact **Settings** button in the header opening the **Settings & Safety** formSheet (Theme, Grade system + AAJ converter, Emergency dial (starts open), Top Anchors with anchor warnings and the bad-bolt report link, CRCC credits/donations).
 
 States to draw for each: empty (no ticks, no results), offline (no change; the data is local), and the chalk theme for high sun.
 

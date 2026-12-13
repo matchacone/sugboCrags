@@ -22,7 +22,8 @@ export const mapsUrl = (query: string) => `https://www.google.com/maps/search/?a
 export const instagramUrl = (handle: string) => `https://www.instagram.com/${handle.replace(/^@/, '')}/`;
 
 /**
- * Titled block on the Field screen. `collapsible` sections start closed behind a tappable header.
+ * Titled block on the Field screen. `collapsible` sections start closed behind a tappable header
+ * unless `defaultOpen` is set.
  * `onLayout` reports where the section sits so the screen can scroll to it.
  */
 export function Section({
@@ -30,6 +31,7 @@ export function Section({
   note,
   children,
   collapsible = false,
+  defaultOpen = false,
   onLayout,
   testID,
 }: {
@@ -37,11 +39,12 @@ export function Section({
   note?: string;
   children: React.ReactNode;
   collapsible?: boolean;
+  defaultOpen?: boolean;
   onLayout?: (e: LayoutChangeEvent) => void;
   testID?: string;
 }) {
   const { tokens } = useTheme();
-  const [open, setOpen] = useState(!collapsible);
+  const [open, setOpen] = useState(!collapsible || defaultOpen);
   const Chevron = open ? ChevronUp : ChevronDown;
 
   const heading = (

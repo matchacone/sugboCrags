@@ -4,6 +4,7 @@ import { fireEvent, render } from '@testing-library/react-native';
 import * as Clipboard from 'expo-clipboard';
 import SettingsScreen from '../../app/settings';
 import LogbookScreen from '../../app/(tabs)/logbook';
+import { COMMUNITY } from '../../src/data';
 import { Harness } from './harness';
 
 const showSettings = () =>
@@ -30,18 +31,22 @@ describe('Settings & Safety sheet', () => {
     expect(getByTestId('system-YDS').props.accessibilityState.selected).toBe(true);
   });
 
-  it('expands Emergency, Top Anchors, and Credits & Support sections', async () => {
+  it('starts with Emergency open and expands Top Anchors and Credits & Support', async () => {
     const { getByTestId, getByText, queryByTestId, getAllByText } = await showSettings();
 
     expect(getByText('Tap to dial')).toBeTruthy();
-    expect(queryByTestId('contact-national-911')).toBeNull();
-    await fireEvent.press(getByTestId('settings-emergency-toggle'));
     expect(getByTestId('contact-national-911')).toBeTruthy();
+    await fireEvent.press(getByTestId('settings-emergency-toggle'));
+    expect(queryByTestId('contact-national-911')).toBeNull();
 
     expect(queryByTestId('anchor-diagram-maillon')).toBeNull();
     await fireEvent.press(getByTestId('settings-anchors-toggle'));
     expect(getByTestId('anchor-diagram-maillon')).toBeTruthy();
     expect(getByTestId('anchor-diagram-sling')).toBeTruthy();
+    // Safety text from the guidebook: every warning must stay visible with the diagrams.
+    expect(COMMUNITY.topAnchorSetup.guidance.length).toBeGreaterThan(0);
+    for (const g of COMMUNITY.topAnchorSetup.guidance) expect(getByText(g)).toBeTruthy();
+    expect(getByText(COMMUNITY.topAnchorSetup.badBoltReport.label)).toBeTruthy();
 
     await fireEvent.press(getByTestId('settings-credits-toggle'));
     expect(getAllByText(/Cebu Rock Climbing Community/).length).toBeGreaterThan(0);
