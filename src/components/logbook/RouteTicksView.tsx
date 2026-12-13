@@ -248,7 +248,12 @@ export function RouteTicksView({ header, footer }: { header: React.ReactElement;
             </View>
           ) : null}
 
-          <Text style={[label, styles.pad]}>Crags</Text>
+          <View style={[styles.pad, styles.cragsHeaderRow]}>
+            <Text style={label}>Crags</Text>
+            <Text style={[typography.specMono, styles.cragsNote, { color: tokens.text.secondary }]}>
+              GRADED · EXCL. OPEN
+            </Text>
+          </View>
           {progress.map(({ crag, sent: done, total }) => (
             <Pressable
               key={crag.id}
@@ -287,6 +292,8 @@ const styles = StyleSheet.create({
   // Bottom padding is set inline: the list runs under the floating tab bar.
   content: { paddingTop: primitives.spacing.lg },
   pad: { paddingHorizontal: primitives.spacing.lg },
+  cragsHeaderRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: primitives.spacing.sm },
+  cragsNote: { fontSize: 10, lineHeight: 14 },
   totals: { marginTop: primitives.spacing.sm, marginBottom: primitives.spacing.sm, letterSpacing: 0.4 },
   dateHeader: {
     paddingHorizontal: primitives.spacing.lg,

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
@@ -27,10 +27,20 @@ const SOURCE_LABEL: Record<DataSourceTag, string> = {
   'thecrag-api': 'theCrag',
 };
 
-/** Guidebook draw notation with its unit: "13+anchor" -> "13+anchor QD"; "12 bolts" and "Project" stay as written. */
+/** Guidebook bolt notation with its unit: "13+anchor" -> "13 bolts + anchor"; "12" -> "12 bolts"; "12 bolts" and "Project" stay as written. */
 export function drawsLabel(display: string | undefined): string {
   if (!display || display === '-') return '';
-  return /^\d+(\+anchor)?$/i.test(display.trim()) ? `${display} QD` : display;
+  const trimmed = display.trim();
+  const anchorMatch = /^(\d+)\+anchor$/i.exec(trimmed);
+  if (anchorMatch) {
+    const count = Number(anchorMatch[1]);
+    return `${anchorMatch[1]} ${count === 1 ? 'bolt' : 'bolts'} + anchor`;
+  }
+  if (/^\d+$/.test(trimmed)) {
+    const count = Number(trimmed);
+    return `${trimmed} ${count === 1 ? 'bolt' : 'bolts'}`;
+  }
+  return display;
 }
 
 function sheetSpecs(r: Route): string[] {
@@ -54,10 +64,14 @@ export function RouteSheet({
   onOpenHistory: () => void;
   onOpenLine: (logId: string) => void;
 }) {
-  const { tokens, showToast } = useTheme();
+  const { tokens, showToast, dismissToast } = useTheme();
   const insets = useSafeAreaInsets();
   const { journal, sent, projects, edit } = useAppState();
   const route = getRoute(routeId);
+
+  useEffect(() => {
+    dismissToast();
+  }, [routeId, dismissToast]);
 
   if (!route) {
     return (

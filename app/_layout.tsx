@@ -51,6 +51,7 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="route/[routeId]" options={sheetOptions(0.7)} />
         <Stack.Screen name="log/[routeId]" options={sheetOptions(0.92)} />
+        <Stack.Screen name="settings" options={sheetOptions(0.92)} />
         <Stack.Screen name="entry/new" options={sheetOptions(0.92)} />
         <Stack.Screen name="entry/[entryId]" options={sheetOptions(0.92)} />
         <Stack.Screen name="history" options={sheetOptions(0.92)} />

@@ -182,7 +182,7 @@ export function RegionPinPanel({
                 styles.stripChip,
                 shape.control,
                 {
-                  borderColor: isSelected ? tokens.accent.primary : tokens.border.strong,
+                  borderColor: isSelected ? tokens.text.primary : tokens.border.strong,
                   backgroundColor: isSelected ? tokens.bg.surfaceRaised : 'transparent',
                 },
               ]}
@@ -190,7 +190,7 @@ export function RegionPinPanel({
               <Icon
                 size={12}
                 strokeWidth={1.6}
-                color={isSelected ? tokens.accent.primary : tokens.text.secondary}
+                color={isSelected ? tokens.text.primary : tokens.text.secondary}
               />
               <Text
                 style={[
@@ -230,7 +230,7 @@ function FullCragPreview({
   return (
     <View style={styles.previewInner}>
       <View style={styles.badgeRow}>
-        <Text style={[typography.microLabel, { color: tokens.accent.primary }]}>
+        <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>
           OUTDOOR CRAG · FULL GUIDE
         </Text>
         <Text
@@ -302,7 +302,7 @@ function OverviewCragPreview({
   return (
     <View style={styles.previewInner}>
       <View style={styles.badgeRow}>
-        <Text style={[typography.microLabel, { color: tokens.accent.primary }]}>
+        <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>
           OUTDOOR CRAG · OVERVIEW
         </Text>
         <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>

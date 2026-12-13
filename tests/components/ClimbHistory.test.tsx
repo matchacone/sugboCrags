@@ -7,7 +7,7 @@ import type { Journal } from '../../src/data/schema';
 import { addLine, addVisit, markProject, type Command, type NewLine } from '../../src/lib/journal-edit';
 import { emptyJournal, upsert, without } from '../../src/lib/journal-merge';
 import { ClimbHistory } from '../../src/components/logbook/ClimbHistory';
-import { RouteSheet } from '../../src/components/ticks/RouteSheet';
+import { drawsLabel, RouteSheet } from '../../src/components/ticks/RouteSheet';
 import { Harness, makeSpies, makeTick } from './harness';
 
 const single = ALL_ROUTES.find((r) => !r.isMultiPitch && r.gradeSortIndex != null)!;
@@ -146,7 +146,7 @@ describe('route sheet', () => {
     const view = await sheet(multi.id, { spies });
     for (const p of multi.pitches ?? []) expect(view.getAllByText(p.pitchLabel).length).toBeGreaterThan(0);
     const counted = multi.pitches!.find((p) => /^\d+(\+anchor)?$/.test(p.quickdrawsDisplay))!;
-    expect(view.getAllByText(`${counted.quickdrawsDisplay} QD`.toUpperCase()).length).toBeGreaterThan(0);
+    expect(view.getAllByText(drawsLabel(counted.quickdrawsDisplay).toUpperCase()).length).toBeGreaterThan(0);
 
     await fireEvent.press(view.getByTestId('project-toggle'));
     expect(spies.journal.mock.calls.at(-1)![0].projectMarks).toHaveLength(1);

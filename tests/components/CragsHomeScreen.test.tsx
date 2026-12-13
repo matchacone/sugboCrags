@@ -130,6 +130,7 @@ describe('Crags Home Screen (Map-First Philippines Explorer)', () => {
 
     expect(getByTestId('crags-list-view')).toBeTruthy();
     expect(queryByTestId('crags-list-empty')).toBeNull();
+    expect(getByTestId('list-change-region')).toBeTruthy();
     expect(getByTestId('crag-card-cantabaco')).toBeTruthy();
     expect(getByTestId('crag-card-poog')).toBeTruthy();
     expect(getByTestId('crag-card-danao')).toBeTruthy();
@@ -137,8 +138,11 @@ describe('Crags Home Screen (Map-First Philippines Explorer)', () => {
     expect(getByTestId('list-gym-rock-on-cebu')).toBeTruthy();
     expect(queryByTestId('list-gym-climb-central-manila')).toBeNull();
 
-    // Switch back to map, pick NCR, and switch to List
-    await fireEvent.press(getByTestId('home-mode-map'));
+    // Tapping Change region returns to Map mode
+    await fireEvent.press(getByTestId('list-change-region'));
+    expect(getByTestId('philippines-map-svg')).toBeTruthy();
+
+    // Pick NCR and switch to List
     await fireEvent.press(getByTestId('map-region-ncr'));
     await fireEvent.press(getByTestId('home-mode-list'));
 

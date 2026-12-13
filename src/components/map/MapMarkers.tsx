@@ -67,7 +67,7 @@ export const SpiderfyLeader = memo(function SpiderfyLeader({
         { translateY: screenY - ANCHOR_DOT_SIZE / 2 },
       ],
     };
-  }, [canvasW, canvasH, unzoomedX, unzoomedY]);
+  });
 
   const lineStyle = useAnimatedStyle(() => {
     const s = scale.get();
@@ -80,7 +80,7 @@ export const SpiderfyLeader = memo(function SpiderfyLeader({
         { rotate: `${angleRad}rad` },
       ],
     };
-  }, [canvasW, canvasH, unzoomedX, unzoomedY, screenOffsetX, screenOffsetY, len, angleRad]);
+  });
 
   const accent = pin.kind === 'gym' ? tokens.accent.multipitch : tokens.accent.primary;
 
@@ -153,7 +153,7 @@ export const MapPinMarker = memo(function MapPinMarker({
         { translateY: screenY - PIN_HIT_SIZE / 2 },
       ],
     };
-  }, [canvasW, canvasH, unzoomedX, unzoomedY, screenOffsetX, screenOffsetY]);
+  });
 
   const isGym = pin.kind === 'gym';
   const isFullCrag = pin.kind === 'crag-full';
@@ -272,7 +272,7 @@ export const ClusterMarker = memo(function ClusterMarker({
         { translateY: screenY - PIN_HIT_SIZE / 2 },
       ],
     };
-  }, [canvasW, canvasH, unzoomedX, unzoomedY]);
+  });
 
   const filled = cluster.containsSelected || cluster.hasFullCrag;
   const accent = cluster.hasCrag ? tokens.accent.primary : tokens.accent.multipitch;

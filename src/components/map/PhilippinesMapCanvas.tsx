@@ -32,6 +32,8 @@ import {
   type ViewportClusterItem,
 } from '../../lib/ph-regions';
 import { useTheme } from '../../theme/ThemeProvider';
+import { hexAlpha } from '../../theme/glass';
+import { shape } from '../../theme/shape';
 import { primitives, typography } from '../../theme/tokens';
 import { ClusterMarker, MapPinMarker, SpiderfyLeader } from './MapMarkers';
 
@@ -519,7 +521,10 @@ export function PhilippinesMapCanvas({
 
       {/* Screen-space interactive pins & zoom-aware clusters across all visible regions */}
       {showPins ? (
-        <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
+        <View
+          style={[styles.pinsClip, { bottom: Math.max(0, bottomReserved - primitives.spacing.xs) }]}
+          pointerEvents="box-none"
+        >
           {viewportMarkers.map((marker) =>
             marker.kind === 'pin' &&
             (Math.abs(marker.screenOffsetX) > 0.5 || Math.abs(marker.screenOffsetY) > 0.5) ? (
@@ -578,9 +583,17 @@ export function PhilippinesMapCanvas({
         <View
           pointerEvents="none"
           testID="map-osm-attribution"
-          style={[styles.attribution, { top: topInset - 4 }]}
+          style={[
+            styles.attribution,
+            shape.tag,
+            {
+              top: topInset - 4,
+              backgroundColor: hexAlpha(tokens.bg.surface, 0.88),
+              borderColor: tokens.border.hairline,
+            },
+          ]}
         >
-          <Text style={[typography.specMono, styles.attributionText, { color: tokens.text.muted }]}>
+          <Text style={[typography.specMono, styles.attributionText, { color: tokens.text.secondary }]}>
             Roads © OpenStreetMap contributors
           </Text>
         </View>
@@ -594,9 +607,19 @@ const styles = StyleSheet.create({
     flex: 1,
     overflow: 'hidden',
   },
+  pinsClip: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    overflow: 'hidden',
+  },
   attribution: {
     position: 'absolute',
     right: primitives.spacing.lg,
+    borderWidth: 1,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
   },
   attributionText: {
     fontSize: 9,

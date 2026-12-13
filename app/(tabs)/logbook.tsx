@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Settings } from 'lucide-react-native';
 import { exportBackup, pickBackup, type RecordCounts } from '../../src/lib/backup';
 import { BackupFormatError } from '../../src/lib/backup-format';
 import { countRecords } from '../../src/lib/journal-adapter';
@@ -21,6 +23,7 @@ const describeRecords = ({ ticks, entries }: RecordCounts) =>
 export default function LogbookScreen() {
   const { tokens, gradeSystem, showToast } = useTheme();
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const { readBackup, importBackup } = useAppState();
   const [view, setView] = useState<'ticks' | 'log'>('ticks');
   // Kept here so they survive looking at Route ticks.
@@ -76,7 +79,16 @@ export default function LogbookScreen() {
 
   const top = (
     <View style={styles.pad}>
-      <OfflinePill />
+      <View style={styles.headerTopRow}>
+        <OfflinePill />
+        <InstrumentButton
+          testID="open-settings"
+          label="Settings"
+          compact
+          icon={<Settings size={13} strokeWidth={1.6} color={tokens.text.secondary} />}
+          onPress={() => router.push('/settings')}
+        />
+      </View>
       <Text style={[typography.displayHero, styles.title, { color: tokens.text.primary }]}>Logbook</Text>
       <View style={styles.views}>
         <Chip testID="view-ticks" label="Route ticks" selected={view === 'ticks'} onPress={() => setView('ticks')} />
@@ -116,6 +128,7 @@ export default function LogbookScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   pad: { paddingHorizontal: primitives.spacing.lg },
+  headerTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: primitives.spacing.sm },
   title: { marginTop: primitives.spacing.lg, paddingTop: 4 },
   views: { flexDirection: 'row', gap: primitives.spacing.sm, marginTop: primitives.spacing.md },
   actions: { flexDirection: 'row', gap: primitives.spacing.md },

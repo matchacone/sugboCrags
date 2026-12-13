@@ -49,29 +49,31 @@ export function CragsListView({
     return { fullCragPins: full, overviewCragPins: overview, gymPins: gyms };
   }, [selectedSummary]);
 
-  if (!selectedSummary) {
-    return (
-      <View
-        testID="crags-list-view"
-        style={[styles.screen, { backgroundColor: tokens.bg.canvas }]}
-      >
-        <View
-          style={[
-            styles.floatingTopBar,
-            { paddingTop: insets.top + primitives.spacing.sm },
-          ]}
-        >
-          <BrandMark size={30} />
-          <GlassSurface style={shape.control}>
-            <HomeModeToggle mode="list" onChange={onChangeMode} borderless />
-          </GlassSurface>
-        </View>
+  const hasCebuFull = fullCragPins.length > 0;
+  const totalCrags = fullCragPins.length + overviewCragPins.length;
+  const regionCounts = [
+    selectedSummary && selectedSummary.cragCount > 0
+      ? `${selectedSummary.cragCount} ${selectedSummary.cragCount === 1 ? 'CRAG' : 'CRAGS'}`
+      : null,
+    selectedSummary && selectedSummary.gymCount > 0
+      ? `${selectedSummary.gymCount} ${selectedSummary.gymCount === 1 ? 'GYM' : 'GYMS'}`
+      : null,
+  ].filter((x): x is string => Boolean(x));
 
+  return (
+    <View
+      testID="crags-list-view"
+      style={[styles.screen, { backgroundColor: tokens.bg.canvas }]}
+    >
+      {!selectedSummary ? (
         <View
           testID="crags-list-empty"
           style={[
             styles.emptyContainer,
-            { paddingBottom: bottomSpace + primitives.spacing.xl },
+            {
+              paddingTop: insets.top + 68,
+              paddingBottom: bottomSpace + primitives.spacing.xl,
+            },
           ]}
         >
           <View
@@ -112,275 +114,277 @@ export function CragsListView({
             style={styles.emptyCta}
           />
         </View>
-      </View>
-    );
-  }
-
-  const totalCrags = fullCragPins.length + overviewCragPins.length;
-  const regionCounts = [
-    selectedSummary.cragCount > 0
-      ? `${selectedSummary.cragCount} ${selectedSummary.cragCount === 1 ? 'CRAG' : 'CRAGS'}`
-      : null,
-    selectedSummary.gymCount > 0
-      ? `${selectedSummary.gymCount} ${selectedSummary.gymCount === 1 ? 'GYM' : 'GYMS'}`
-      : null,
-  ].filter((x): x is string => Boolean(x));
-
-  const hasCebuFull = fullCragPins.length > 0;
-
-  return (
-    <ScrollView
-      testID="crags-list-view"
-      style={[styles.screen, { backgroundColor: tokens.bg.canvas }]}
-      contentContainerStyle={{
-        paddingBottom: bottomSpace + primitives.spacing.xl,
-      }}
-    >
-      {hasCebuFull ? (
-        <PosterHeader
-          imageKey="hero-cebu"
-          kicker={`${selectedSummary.region.islandGroup.toUpperCase()} · ${selectedSummary.region.name.toUpperCase()}`}
-          title="CEBU"
-          accentLine="LIMESTONE"
-          specs={['4 CRAGS', '23 SECTORS', '250 ROUTES', '279 PITCHES']}
-          topLeft={<BrandMark size={28} onDarkPoster />}
-          topRight={
-            <HomeModeToggle mode="list" onChange={onChangeMode} onDarkPoster />
-          }
-        />
       ) : (
-        <View
-          style={[
-            styles.regionHeader,
-            {
-              paddingTop: insets.top + primitives.spacing.sm,
-              borderBottomColor: tokens.border.hairline,
-            },
-          ]}
+        <ScrollView
+          style={styles.screen}
+          contentContainerStyle={{
+            paddingBottom: bottomSpace + primitives.spacing.xl,
+          }}
         >
-          <View style={styles.regionTopBar}>
-            <BrandMark size={30} />
-            <GlassSurface style={shape.control}>
-              <HomeModeToggle mode="list" onChange={onChangeMode} borderless />
-            </GlassSurface>
-          </View>
-
-          <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>
-            {selectedSummary.region.islandGroup.toUpperCase()}
-          </Text>
-          <Text
-            style={[
-              typography.displayHero,
-              styles.regionTitle,
-              { color: tokens.text.primary },
-            ]}
-          >
-            {selectedSummary.region.name}
-          </Text>
-          <View style={styles.regionMetaRow}>
-            <Text style={[typography.specMono, { color: tokens.text.secondary }]}>
-              {regionCounts.join(' · ')}
-            </Text>
-            <InstrumentButton
-              testID="list-change-region"
-              label="Change region"
-              compact
-              onPress={() => onChangeMode('map')}
-            />
-          </View>
-        </View>
-      )}
-
-      {totalCrags > 0 ? (
-        <View style={styles.listSection}>
-          <View style={styles.sectionHeaderRow}>
-            <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>
-              {hasCebuFull ? 'CEBU CRAGS' : 'OUTDOOR CRAGS'}
-            </Text>
-            <Text style={[typography.specMono, { color: tokens.text.secondary }]}>
-              {totalCrags} {totalCrags === 1 ? 'CRAG' : 'CRAGS'}
-            </Text>
-          </View>
-
-          {fullCragPins.length > 0 ? (
-            <View style={styles.cardList}>
-              {fullCragPins.map((pin) =>
-                pin.fullCrag ? (
-                  <CragCard
-                    key={pin.id}
-                    crag={pin.fullCrag}
-                    onPress={() => onOpenCrag(pin.fullCrag!.id)}
-                  />
-                ) : null,
-              )}
-            </View>
-          ) : null}
-
-          {overviewCragPins.length > 0 ? (
+          {hasCebuFull ? (
+            <PosterHeader
+              imageKey="hero-cebu"
+              kicker={`${selectedSummary.region.islandGroup.toUpperCase()} · ${selectedSummary.region.name.toUpperCase()}`}
+              title="CEBU"
+              accentLine="LIMESTONE"
+              specs={['4 CRAGS', '23 SECTORS', '250 ROUTES', '279 PITCHES']}
+              topLeft={<View style={styles.posterTopSpacer} />}
+              minHeight={260}
+            >
+              <View style={styles.posterActionRow}>
+                <InstrumentButton
+                  testID="list-change-region"
+                  label="Change region"
+                  compact
+                  onDarkPoster
+                  onPress={() => onChangeMode('map')}
+                />
+              </View>
+            </PosterHeader>
+          ) : (
             <View
               style={[
-                styles.table,
-                fullCragPins.length > 0 && styles.tableAfterCards,
-                { borderBottomColor: tokens.border.hairline },
+                styles.regionHeader,
+                {
+                  paddingTop: insets.top + 68,
+                  borderBottomColor: tokens.border.hairline,
+                },
               ]}
             >
-              {overviewCragPins.map((pin) => {
-                const crag = pin.regionalCrag!;
-                const httpSources = crag.sources.filter(isHttpUrl).slice(0, 2);
-                const meta = [
-                  pin.locationLabel,
-                  crag.disciplines.join(' / '),
-                  crag.approxRouteCount ?? null,
-                ]
-                  .filter(Boolean)
-                  .join(' · ')
-                  .toUpperCase();
-
-                return (
-                  <View
-                    key={pin.id}
-                    testID={`list-crag-${pin.id}`}
-                    style={[
-                      styles.itemRow,
-                      {
-                        borderTopColor: tokens.border.hairline,
-                        backgroundColor: tokens.bg.surface,
-                      },
-                    ]}
-                  >
-                    <View style={styles.itemBadgeRow}>
-                      <Text
-                        style={[typography.microLabel, { color: tokens.accent.primary }]}
-                      >
-                        OUTDOOR CRAG · OVERVIEW
-                      </Text>
-                      <Text
-                        style={[typography.microLabel, { color: tokens.text.secondary }]}
-                      >
-                        {crag.status.toUpperCase()} · {crag.confidence.toUpperCase()}
-                      </Text>
-                    </View>
-                    <Text
-                      style={[typography.routeTitle, { color: tokens.text.primary }]}
-                    >
-                      {crag.name}
-                    </Text>
-                    <Text
-                      style={[typography.specMono, { color: tokens.text.secondary }]}
-                      numberOfLines={1}
-                    >
-                      {meta}
-                    </Text>
-                    <Text
-                      style={[typography.bodyEditorial, { color: tokens.text.secondary }]}
-                      numberOfLines={2}
-                    >
-                      {crag.summary}
-                    </Text>
-                    <ScrollView
-                      horizontal
-                      showsHorizontalScrollIndicator={false}
-                      contentContainerStyle={styles.linksRow}
-                    >
-                      <LinkChip
-                        label="Maps"
-                        url={mapsUrl(`${crag.name} ${crag.province} Philippines`)}
-                      />
-                      {httpSources.map((src) => (
-                        <LinkChip key={src} label={urlHost(src)} url={src} />
-                      ))}
-                    </ScrollView>
-                  </View>
-                );
-              })}
+              <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>
+                {selectedSummary.region.islandGroup.toUpperCase()}
+              </Text>
+              <Text
+                style={[
+                  typography.displayHero,
+                  styles.regionTitle,
+                  { color: tokens.text.primary },
+                ]}
+              >
+                {selectedSummary.region.name}
+              </Text>
+              <View style={styles.regionMetaRow}>
+                {totalCrags > 0 && gymPins.length > 0 ? (
+                  <Text style={[typography.specMono, { color: tokens.text.secondary }]}>
+                    {regionCounts.join(' · ')}
+                  </Text>
+                ) : null}
+                <InstrumentButton
+                  testID="list-change-region"
+                  label="Change region"
+                  compact
+                  onPress={() => onChangeMode('map')}
+                  style={styles.changeRegionBtn}
+                />
+              </View>
             </View>
-          ) : null}
-        </View>
-      ) : null}
+          )}
 
-      {gymPins.length > 0 ? (
-        <View style={styles.listSection}>
-          <View style={styles.sectionHeaderRow}>
-            <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>
-              INDOOR GYMS
-            </Text>
-            <Text style={[typography.specMono, { color: tokens.text.secondary }]}>
-              {gymPins.length} {gymPins.length === 1 ? 'GYM' : 'GYMS'}
-            </Text>
-          </View>
+          {totalCrags > 0 ? (
+            <View style={styles.listSection}>
+              <View style={styles.sectionHeaderRow}>
+                <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>
+                  {hasCebuFull ? 'CEBU CRAGS' : 'OUTDOOR CRAGS'}
+                </Text>
+                <Text style={[typography.specMono, { color: tokens.text.secondary }]}>
+                  {totalCrags} {totalCrags === 1 ? 'CRAG' : 'CRAGS'}
+                </Text>
+              </View>
 
-          <View style={[styles.table, { borderBottomColor: tokens.border.hairline }]}>
-            {gymPins.map((pin) => {
-              const gym = pin.gym!;
-              const statusColor = gymStatusColor(gym.status, tokens);
-              const meta = [...gym.disciplines, gym.locationSummary || gym.city]
-                .join(' · ')
-                .toUpperCase();
+              {fullCragPins.length > 0 ? (
+                <View style={styles.cardList}>
+                  {fullCragPins.map((pin) =>
+                    pin.fullCrag ? (
+                      <CragCard
+                        key={pin.id}
+                        crag={pin.fullCrag}
+                        onPress={() => onOpenCrag(pin.fullCrag!.id)}
+                      />
+                    ) : null,
+                  )}
+                </View>
+              ) : null}
 
-              return (
+              {overviewCragPins.length > 0 ? (
                 <View
-                  key={pin.id}
-                  testID={`list-gym-${pin.id}`}
                   style={[
-                    styles.itemRow,
-                    {
-                      borderTopColor: tokens.border.hairline,
-                      backgroundColor: tokens.bg.surface,
-                    },
+                    styles.table,
+                    fullCragPins.length > 0 && styles.tableAfterCards,
+                    { borderBottomColor: tokens.border.hairline },
                   ]}
                 >
-                  <View style={styles.itemBadgeRow}>
-                    <Text
-                      style={[typography.microLabel, { color: tokens.accent.multipitch }]}
-                    >
-                      INDOOR GYM
-                    </Text>
-                    <Text style={[typography.microLabel, { color: statusColor }]}>
-                      {GYM_STATUS_LABEL[gym.status].toUpperCase()}
-                    </Text>
-                  </View>
-                  <Text
-                    style={[typography.routeTitle, { color: tokens.text.primary }]}
-                  >
-                    {gym.name}
-                  </Text>
-                  <Text
-                    style={[typography.specMono, { color: tokens.text.secondary }]}
-                    numberOfLines={1}
-                  >
-                    {meta}
-                  </Text>
-                  {gym.description ? (
-                    <Text
-                      style={[typography.bodyEditorial, { color: tokens.text.secondary }]}
-                      numberOfLines={2}
-                    >
-                      {gym.description}
-                    </Text>
-                  ) : null}
-                  <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={styles.linksRow}
-                  >
-                    <LinkChip label="Maps" url={mapsUrl(gym.googleMapsQuery)} />
-                    {gym.websiteUrl ? (
-                      <LinkChip label="Website" url={gym.websiteUrl} />
-                    ) : null}
-                    {gym.instagramHandle ? (
-                      <LinkChip
-                        label="Instagram"
-                        url={instagramUrl(gym.instagramHandle)}
-                      />
-                    ) : null}
-                  </ScrollView>
+                  {overviewCragPins.map((pin) => {
+                    const crag = pin.regionalCrag!;
+                    const httpSources = crag.sources.filter(isHttpUrl).slice(0, 2);
+                    const meta = [
+                      pin.locationLabel,
+                      crag.disciplines.join(' / '),
+                      crag.approxRouteCount ?? null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')
+                      .toUpperCase();
+
+                    return (
+                      <View
+                        key={pin.id}
+                        testID={`list-crag-${pin.id}`}
+                        style={[
+                          styles.itemRow,
+                          {
+                            borderTopColor: tokens.border.hairline,
+                            backgroundColor: tokens.bg.surface,
+                          },
+                        ]}
+                      >
+                        <View style={styles.itemBadgeRow}>
+                          <Text
+                            style={[typography.microLabel, { color: tokens.text.secondary }]}
+                          >
+                            OVERVIEW
+                          </Text>
+                          <Text
+                            style={[typography.microLabel, { color: tokens.text.secondary }]}
+                          >
+                            {crag.status.toUpperCase()} · {crag.confidence.toUpperCase()}
+                          </Text>
+                        </View>
+                        <Text
+                          style={[typography.routeTitle, { color: tokens.text.primary }]}
+                        >
+                          {crag.name}
+                        </Text>
+                        <Text
+                          style={[typography.specMono, { color: tokens.text.secondary }]}
+                          numberOfLines={1}
+                        >
+                          {meta}
+                        </Text>
+                        <Text
+                          style={[typography.bodyEditorial, { color: tokens.text.secondary }]}
+                        >
+                          {crag.summary}
+                        </Text>
+                        <ScrollView
+                          horizontal
+                          showsHorizontalScrollIndicator={false}
+                          contentContainerStyle={styles.linksRow}
+                        >
+                          <LinkChip
+                            label="Maps"
+                            url={mapsUrl(`${crag.name} ${crag.province} Philippines`)}
+                          />
+                          {httpSources.map((src) => (
+                            <LinkChip key={src} label={urlHost(src)} url={src} />
+                          ))}
+                        </ScrollView>
+                      </View>
+                    );
+                  })}
                 </View>
-              );
-            })}
-          </View>
-        </View>
-      ) : null}
-    </ScrollView>
+              ) : null}
+            </View>
+          ) : null}
+
+          {gymPins.length > 0 ? (
+            <View style={styles.listSection}>
+              <View style={styles.sectionHeaderRow}>
+                <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>
+                  INDOOR GYMS
+                </Text>
+                <Text style={[typography.specMono, { color: tokens.text.secondary }]}>
+                  {gymPins.length} {gymPins.length === 1 ? 'GYM' : 'GYMS'}
+                </Text>
+              </View>
+
+              <View style={[styles.table, { borderBottomColor: tokens.border.hairline }]}>
+                {gymPins.map((pin) => {
+                  const gym = pin.gym!;
+                  const statusColor = gymStatusColor(gym.status, tokens);
+                  const meta = [...gym.disciplines, gym.locationSummary || gym.city]
+                    .join(' · ')
+                    .toUpperCase();
+
+                  return (
+                    <View
+                      key={pin.id}
+                      testID={`list-gym-${pin.id}`}
+                      style={[
+                        styles.itemRow,
+                        {
+                          borderTopColor: tokens.border.hairline,
+                          backgroundColor: tokens.bg.surface,
+                        },
+                      ]}
+                    >
+                      <View style={styles.itemBadgeRow}>
+                        <Text
+                          style={[
+                            typography.routeTitle,
+                            styles.gymTitle,
+                            { color: tokens.text.primary },
+                          ]}
+                        >
+                          {gym.name}
+                        </Text>
+                        <Text style={[typography.microLabel, { color: statusColor }]}>
+                          {GYM_STATUS_LABEL[gym.status].toUpperCase()}
+                        </Text>
+                      </View>
+                      <Text
+                        style={[typography.specMono, { color: tokens.text.secondary }]}
+                        numberOfLines={1}
+                      >
+                        {meta}
+                      </Text>
+                      {gym.description ? (
+                        <Text
+                          style={[typography.bodyEditorial, { color: tokens.text.secondary }]}
+                        >
+                          {gym.description}
+                        </Text>
+                      ) : null}
+                      <ScrollView
+                        horizontal
+                        showsHorizontalScrollIndicator={false}
+                        contentContainerStyle={styles.linksRow}
+                      >
+                        <LinkChip label="Maps" url={mapsUrl(gym.googleMapsQuery)} />
+                        {gym.websiteUrl ? (
+                          <LinkChip label="Website" url={gym.websiteUrl} />
+                        ) : null}
+                        {gym.instagramHandle ? (
+                          <LinkChip
+                            label="Instagram"
+                            url={instagramUrl(gym.instagramHandle)}
+                          />
+                        ) : null}
+                      </ScrollView>
+                    </View>
+                  );
+                })}
+              </View>
+            </View>
+          ) : null}
+        </ScrollView>
+      )}
+
+      {/* Pinned floating top bar matching Map mode */}
+      <View
+        pointerEvents="box-none"
+        style={[
+          styles.floatingTopBar,
+          { top: insets.top + primitives.spacing.sm },
+        ]}
+      >
+        <GlassSurface style={[shape.control, styles.brandBadge]}>
+          <BrandMark size={26} />
+        </GlassSurface>
+        <GlassSurface style={shape.control}>
+          <HomeModeToggle mode="list" onChange={onChangeMode} borderless />
+        </GlassSurface>
+      </View>
+    </View>
   );
 }
 
@@ -389,10 +393,25 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   floatingTopBar: {
+    position: 'absolute',
+    left: primitives.spacing.lg,
+    right: primitives.spacing.lg,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: primitives.spacing.lg,
+    zIndex: 10,
+  },
+  brandBadge: {
+    padding: 5,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  posterTopSpacer: {
+    height: 36,
+  },
+  posterActionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   emptyContainer: {
     flex: 1,
@@ -427,12 +446,6 @@ const styles = StyleSheet.create({
     paddingBottom: primitives.spacing.lg,
     borderBottomWidth: 1,
   },
-  regionTopBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: primitives.spacing.lg,
-  },
   regionTitle: {
     marginTop: primitives.spacing.xs,
   },
@@ -442,6 +455,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginTop: primitives.spacing.sm,
     gap: primitives.spacing.sm,
+  },
+  changeRegionBtn: {
+    marginLeft: 'auto',
   },
   listSection: {
     paddingHorizontal: primitives.spacing.lg,
@@ -472,6 +488,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: primitives.spacing.sm,
+  },
+  gymTitle: {
+    flex: 1,
   },
   linksRow: {
     flexDirection: 'row',
