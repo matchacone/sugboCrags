@@ -31,8 +31,9 @@ describe('Settings & Safety sheet', () => {
   });
 
   it('expands Emergency, Top Anchors, and Credits & Support sections', async () => {
-    const { getByTestId, queryByTestId, getAllByText } = await showSettings();
+    const { getByTestId, getByText, queryByTestId, getAllByText } = await showSettings();
 
+    expect(getByText('Tap to dial')).toBeTruthy();
     expect(queryByTestId('contact-national-911')).toBeNull();
     await fireEvent.press(getByTestId('settings-emergency-toggle'));
     expect(getByTestId('contact-national-911')).toBeTruthy();
@@ -46,6 +47,17 @@ describe('Settings & Safety sheet', () => {
     expect(getAllByText(/Cebu Rock Climbing Community/).length).toBeGreaterThan(0);
     await fireEvent.press(getByTestId('copy-gcash-mobile'));
     expect(Clipboard.setStringAsync).toHaveBeenCalled();
+    expect(getByText('Copied GCash Mobile')).toBeTruthy();
+  });
+
+  it('shows an error toast when copying a donation channel fails', async () => {
+    (Clipboard.setStringAsync as jest.Mock).mockRejectedValueOnce(new Error('clipboard unavailable'));
+    const { getByTestId, getByText, queryByText } = await showSettings();
+
+    await fireEvent.press(getByTestId('settings-credits-toggle'));
+    await fireEvent.press(getByTestId('copy-gcash-mobile'));
+    expect(getByText('Could not copy GCash Mobile')).toBeTruthy();
+    expect(queryByText('Copied GCash Mobile')).toBeNull();
   });
 
   it('opens from the Logbook Settings button', async () => {

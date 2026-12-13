@@ -22,7 +22,16 @@ export default function SettingsScreen() {
   const attr = COMMUNITY.guidebookAttribution;
 
   const copyChannel = async (label: string, value: string) => {
-    await Clipboard.setStringAsync(value).catch(() => {});
+    try {
+      const copied = await Clipboard.setStringAsync(value);
+      if (!copied) {
+        showToast({ message: `Could not copy ${label}` });
+        return;
+      }
+    } catch {
+      showToast({ message: `Could not copy ${label}` });
+      return;
+    }
     void Haptics.selectionAsync().catch(() => {});
     showToast({ message: `Copied ${label}` });
   };

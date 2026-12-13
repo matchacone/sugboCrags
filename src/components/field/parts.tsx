@@ -60,7 +60,7 @@ export function Section({
           testID={testID ? `${testID}-toggle` : undefined}
           onPress={() => setOpen((v) => !v)}
           accessibilityRole="button"
-          accessibilityLabel={title}
+          accessibilityLabel={note ? `${title}, ${note}` : title}
           accessibilityState={{ expanded: open }}
           style={({ pressed }) => [
             styles.sectionHead,
@@ -70,6 +70,7 @@ export function Section({
           ]}
         >
           {heading}
+          {note ? <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>{note}</Text> : null}
           <Chevron size={20} strokeWidth={1.5} color={tokens.text.secondary} />
         </Pressable>
       ) : (

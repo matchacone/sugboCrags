@@ -171,7 +171,7 @@ Floating chrome only. Content stays flat.
 | Filter sheet (the whole sheet; its header stays plain) | Grade badges, chips, buttons, inputs |
 | Undo toast | Poster header and screen titles |
 | Routes search + grade-chip bar | Sheet footers with the primary button |
-| Home floating `Map / List` toggle (Map & List modes) | Zoomed region preview panel (`bg.surface`, `1px` `border.strong`, `shape.card`) |
+| Home floating top bar (`BrandMark` badge in List mode + `Map / List` toggle) | Zoomed region preview panel (`bg.surface`, `1px` `border.strong`, `shape.card`) |
 
 - Never glass on glass. A glass sheet gets a plain header.
 - Content scrolls under glass. Pad the scroll content: `tabBarSpace(insets.bottom)` at the bottom of tab screens, `SHEET_HEADER_HEIGHT` at the top of sheets.

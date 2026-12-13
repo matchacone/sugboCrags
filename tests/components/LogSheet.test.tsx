@@ -231,7 +231,9 @@ describe('RouteSheet', () => {
     for (const p of multi.pitches ?? []) expect(getAllByText(p.pitchLabel).length).toBeGreaterThan(0);
     // Pitch bolts carry the same unit as the single-pitch line.
     expect(drawsLabel('13+anchor')).toBe('13 bolts + anchor');
+    expect(drawsLabel('1+anchor')).toBe('1 bolt + anchor');
     expect(drawsLabel('6')).toBe('6 bolts');
+    expect(drawsLabel('1')).toBe('1 bolt');
     const counted = (multi.pitches ?? []).find((p) => /^\d+(\+anchor)?$/.test(p.quickdrawsDisplay));
     if (!counted) throw new Error('fixture pitch missing');
     expect(getAllByText(drawsLabel(counted.quickdrawsDisplay).toUpperCase()).length).toBeGreaterThan(0);
@@ -243,5 +245,24 @@ describe('RouteSheet', () => {
     await fireEvent.press(getByTestId('project-toggle'));
     expect(spies.removeTick).toHaveBeenCalledTimes(1);
     expect(getByTestId('project-toggle').props.accessibilityState.selected).toBe(false);
+  });
+
+  it('dismisses a stale toast when switching to another route', async () => {
+    const spies = makeSpies();
+    const { getByTestId, queryByText, rerender } = await render(
+      <Harness spies={spies}>
+        <RouteSheet routeId={multi.id} onLog={jest.fn()} onClose={jest.fn()} />
+      </Harness>,
+    );
+
+    await fireEvent.press(getByTestId('project-toggle'));
+    expect(queryByText('Project added')).toBeTruthy();
+
+    await rerender(
+      <Harness spies={spies}>
+        <RouteSheet routeId={single.id} onLog={jest.fn()} onClose={jest.fn()} />
+      </Harness>,
+    );
+    expect(queryByText('Project added')).toBeNull();
   });
 });

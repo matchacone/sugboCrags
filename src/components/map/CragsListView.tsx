@@ -377,7 +377,9 @@ export function CragsListView({
           { top: insets.top + primitives.spacing.sm },
         ]}
       >
-        <BrandMark size={30} onDarkPoster={hasCebuFull} />
+        <GlassSurface style={[shape.control, styles.brandBadge]}>
+          <BrandMark size={26} />
+        </GlassSurface>
         <GlassSurface style={shape.control}>
           <HomeModeToggle mode="list" onChange={onChangeMode} borderless />
         </GlassSurface>
@@ -398,6 +400,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     zIndex: 10,
+  },
+  brandBadge: {
+    padding: 5,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   posterTopSpacer: {
     height: 36,
