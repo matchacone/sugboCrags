@@ -1,58 +1,88 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 import type { TickEntry, TickStyle } from '../data/schema';
-import { queued, transaction } from './db-queue';
+import { queued } from './db-queue';
+import { toJournal } from './journal-convert';
+import { insertJournal, JOURNAL_SCHEMA } from './journal-db';
+import { selectLogEntries } from './log-db';
+
+/**
+ * Database setup and upgrades, preferences, and reads of the version 2 tick table. Ticks now live in
+ * the journal (journal-db.ts); the old tables are kept for one release.
+ */
 
 export const DB_NAME = 'sugbocrags.db';
-const DATABASE_VERSION = 2;
+export const DATABASE_VERSION = 3;
 
-/** Passed to <SQLiteProvider onInit>. Versioned with PRAGMA user_version so updates never drop user data. */
-export async function migrateDbIfNeeded(db: SQLiteDatabase): Promise<void> {
-  const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
-  let version = row?.user_version ?? 0;
-  if (version >= DATABASE_VERSION) return;
-  if (version === 0) {
-    await db.execAsync(`
-      PRAGMA journal_mode = 'wal';
-      CREATE TABLE IF NOT EXISTS ticks (
-        id TEXT PRIMARY KEY NOT NULL,
-        route_id TEXT NOT NULL,
-        pitch_label TEXT,
-        style TEXT NOT NULL,
-        date_iso TEXT NOT NULL,
-        stars INTEGER,
-        perceived_grade_fr TEXT,
-        beta_notes TEXT,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-      );
-      CREATE INDEX IF NOT EXISTS ticks_route ON ticks(route_id);
-      CREATE INDEX IF NOT EXISTS ticks_date ON ticks(date_iso);
-      CREATE TABLE IF NOT EXISTS preferences (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL);
-    `);
-    version = 1;
+const VERSION_1 = `
+  CREATE TABLE IF NOT EXISTS ticks (
+    id TEXT PRIMARY KEY NOT NULL,
+    route_id TEXT NOT NULL,
+    pitch_label TEXT,
+    style TEXT NOT NULL,
+    date_iso TEXT NOT NULL,
+    stars INTEGER,
+    perceived_grade_fr TEXT,
+    beta_notes TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS ticks_route ON ticks(route_id);
+  CREATE INDEX IF NOT EXISTS ticks_date ON ticks(date_iso);
+  CREATE TABLE IF NOT EXISTS preferences (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL);
+`;
+
+const VERSION_2 = `
+  CREATE TABLE IF NOT EXISTS log_entries (
+    id TEXT PRIMARY KEY NOT NULL,
+    kind TEXT NOT NULL CHECK (kind IN ('visit', 'climb')),
+    crag_id TEXT NOT NULL CHECK (trim(crag_id) <> ''),
+    crag_name TEXT NOT NULL CHECK (trim(crag_name) <> ''),
+    region TEXT NOT NULL CHECK (trim(region) <> ''),
+    date_iso TEXT NOT NULL CHECK (date_iso GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+    route_name TEXT,
+    grade_text TEXT,
+    discipline TEXT,
+    result TEXT,
+    notes TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    CHECK (kind = 'climb' OR (route_name IS NULL AND grade_text IS NULL AND discipline IS NULL AND result IS NULL))
+  );
+  CREATE INDEX IF NOT EXISTS log_entries_date ON log_entries(date_iso);
+`;
+
+/** Copies every tick and log entry into the new tables, then checks that none is missing. */
+async function copyToJournal(db: SQLiteDatabase): Promise<void> {
+  const records = { ticks: await selectTicks(db), entries: await selectLogEntries(db) };
+  await db.execAsync(JOURNAL_SCHEMA);
+  await insertJournal(db, toJournal(records));
+
+  const count = async (table: string) =>
+    (await db.getFirstAsync<{ n: number }>(`SELECT COUNT(*) AS n FROM ${table}`))!.n;
+  const visits = records.entries.filter((e) => e.kind === 'visit').length;
+  const lines = records.ticks.length + records.entries.length - visits;
+  if ((await count('sessions')) !== visits || (await count('climb_logs')) + (await count('project_marks')) !== lines) {
+    throw new Error('Not every record was copied.');
   }
-  // Table, index and version number commit together, so a failed upgrade leaves version 1 as it was.
+}
+
+/**
+ * Creates or upgrades the database. All pending steps and the version number commit together, so a
+ * failure leaves the database as it was, whatever version it started from. A newer database is left
+ * alone.
+ */
+export async function migrateDbIfNeeded(db: SQLiteDatabase): Promise<void> {
+  // Per connection, and not possible inside a transaction.
+  await db.execAsync('PRAGMA foreign_keys = ON');
+  const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
+  const version = row?.user_version ?? 0;
+  if (version >= DATABASE_VERSION) return;
+  if (version === 0) await db.execAsync("PRAGMA journal_mode = 'wal'");
   await db.withTransactionAsync(async () => {
-    await db.execAsync(`
-      CREATE TABLE IF NOT EXISTS log_entries (
-        id TEXT PRIMARY KEY NOT NULL,
-        kind TEXT NOT NULL CHECK (kind IN ('visit', 'climb')),
-        crag_id TEXT NOT NULL CHECK (trim(crag_id) <> ''),
-        crag_name TEXT NOT NULL CHECK (trim(crag_name) <> ''),
-        region TEXT NOT NULL CHECK (trim(region) <> ''),
-        date_iso TEXT NOT NULL CHECK (date_iso GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
-        route_name TEXT,
-        grade_text TEXT,
-        discipline TEXT,
-        result TEXT,
-        notes TEXT,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL,
-        CHECK (kind = 'climb' OR (route_name IS NULL AND grade_text IS NULL AND discipline IS NULL AND result IS NULL))
-      );
-      CREATE INDEX IF NOT EXISTS log_entries_date ON log_entries(date_iso);
-      PRAGMA user_version = ${DATABASE_VERSION};
-    `);
+    if (version < 1) await db.execAsync(VERSION_1);
+    if (version < 2) await db.execAsync(VERSION_2);
+    await copyToJournal(db);
+    await db.execAsync(`PRAGMA user_version = ${DATABASE_VERSION}`);
   });
 }
 
@@ -90,51 +120,6 @@ export async function selectTicks(db: SQLiteDatabase): Promise<TickEntry[]> {
 
 export const getAllTicks = (db: SQLiteDatabase): Promise<TickEntry[]> => queued(() => selectTicks(db));
 
-/** Unqueued: only for use inside a transaction. Everything else calls addTick. */
-export async function insertTick(db: SQLiteDatabase, t: TickEntry): Promise<void> {
-  await db.runAsync(
-    `INSERT INTO ticks (id, route_id, pitch_label, style, date_iso, stars, perceived_grade_fr, beta_notes, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    t.id,
-    t.routeId,
-    t.pitchLabel ?? null,
-    t.style,
-    t.dateIso,
-    t.stars ?? null,
-    t.perceivedGradeFr ?? null,
-    t.betaNotes ?? null,
-    t.createdAt,
-    t.updatedAt,
-  );
-}
-
-export const addTick = (db: SQLiteDatabase, t: TickEntry): Promise<void> => queued(() => insertTick(db, t));
-
-export const addTicks = (db: SQLiteDatabase, ticks: TickEntry[]): Promise<void> =>
-  transaction(db, async () => {
-    for (const t of ticks) await insertTick(db, t);
-  });
-
-export const updateTick = (db: SQLiteDatabase, t: TickEntry): Promise<void> =>
-  queued(async () => {
-    await db.runAsync(
-      `UPDATE ticks SET pitch_label = ?, style = ?, date_iso = ?, stars = ?, perceived_grade_fr = ?, beta_notes = ?, updated_at = ? WHERE id = ?`,
-      t.pitchLabel ?? null,
-      t.style,
-      t.dateIso,
-      t.stars ?? null,
-      t.perceivedGradeFr ?? null,
-      t.betaNotes ?? null,
-      new Date().toISOString(),
-      t.id,
-    );
-  });
-
-export const deleteTick = (db: SQLiteDatabase, id: string): Promise<void> =>
-  queued(async () => {
-    await db.runAsync('DELETE FROM ticks WHERE id = ?', id);
-  });
-
 export const getPreference = (db: SQLiteDatabase, key: string): Promise<string | null> =>
   queued(async () => {
     const row = await db.getFirstAsync<{ value: string }>('SELECT value FROM preferences WHERE key = ?', key);
@@ -148,13 +133,4 @@ export const setPreference = (db: SQLiteDatabase, key: string, value: string): P
       key,
       value,
     );
-  });
-
-export const getTicksByRoute = (db: SQLiteDatabase, routeId: string): Promise<TickEntry[]> =>
-  queued(async () => {
-    const rows = await db.getAllAsync<TickRow>(
-      'SELECT * FROM ticks WHERE route_id = ? ORDER BY date_iso DESC, created_at DESC',
-      routeId,
-    );
-    return rows.map(fromRow);
   });

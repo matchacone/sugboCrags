@@ -1,7 +1,11 @@
 import { ALL_ROUTES } from '../../src/data';
 import type { TickEntry } from '../../src/data/schema';
 import { computeGradePyramid, computeSectorProgress, computeProgress, projectRouteIds, sentRouteIds, ticksToImport } from '../../src/lib/ticks';
-import { buildExport, parseBackup, BackupFormatError } from '../../src/lib/backup-format';
+import { buildRecordsExport, parseBackup as readBackup, BackupFormatError } from '../../src/lib/backup-format';
+import { ticksFromJournal } from '../../src/lib/journal-adapter';
+
+/** An older backup is converted to journal records; read its ticks back. */
+const parseBackup = (text: string) => ({ ticks: ticksFromJournal(readBackup(text)) });
 
 const byId = new Map(ALL_ROUTES.map((r) => [r.id, r]));
 const t = (id: string, routeId: string, style: TickEntry['style'], pitchLabel?: string): TickEntry => ({
@@ -33,10 +37,10 @@ test('progress', () => {
 });
 
 test('backup round trip and merge', () => {
-  const json = JSON.stringify(buildExport({ ticks, entries: [] }, 'FR'));
+  const json = JSON.stringify(buildRecordsExport({ ticks, entries: [] }, 'FR'));
   const parsed = parseBackup(json);
   expect(parsed.ticks).toHaveLength(5);
-  expect(ticksToImport(ticks.slice(0, 2), parsed.ticks).map((x) => x.id)).toEqual(['3', '4', '5']);
+  expect(ticksToImport(ticks.slice(0, 2), parsed.ticks).map((x) => x.id).sort()).toEqual(['3', '4', '5']);
   expect(() => parseBackup('{"app":"Other"}')).toThrow(BackupFormatError);
   expect(() => parseBackup('nope')).toThrow(BackupFormatError);
 });
@@ -75,7 +79,7 @@ describe('backup validation', () => {
     expect(() => parseBackup(text)).toThrow('Not a SugboCrags backup.');
   });
 
-  test.each([3, 99])('asks for an app update on version %p', (schemaVersion) => {
+  test.each([4, 99])('asks for an app update on version %p', (schemaVersion) => {
     expect(() => parseBackup(file([good], { schemaVersion }))).toThrow(/newer app version\. Update/);
   });
 

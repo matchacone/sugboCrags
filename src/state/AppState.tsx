@@ -1,120 +1,89 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useSQLiteContext } from 'expo-sqlite';
-import type { BackupRecords, LogEntry, LogEntryInput, TickEntry } from '../data/schema';
-import * as db from '../lib/tick-db';
-import * as logDb from '../lib/log-db';
+import type { Journal } from '../data/schema';
 import { importRecords, readRecords, type ImportResult } from '../lib/backup-db';
-import { newestFirst } from '../lib/dates';
-import { createLogEntry, reviseLogEntry } from '../lib/log-entries';
-import { newTickId, projectRouteIds, sentRouteIds, ticksToImport } from '../lib/ticks';
+import { deriveRouteTicks, type RouteTicks } from '../lib/journal';
+import * as journalDb from '../lib/journal-db';
+import type { Change, Command } from '../lib/journal-edit';
+import { emptyJournal, upsert, without } from '../lib/journal-merge';
 
 /**
- * Ticks and log entries. Theme and grade system live in ThemeProvider (single source of truth).
+ * The logbook journal and the ways to change it.
+ * Theme and grade system live in ThemeProvider (single source of truth).
  */
 export interface AppState {
+  /** True once the journal has been read. */
   ready: boolean;
-  ticks: TickEntry[];
+  /** Set when that read failed; reloadAll retries. */
+  loadError: string | null;
+  reloadAll: () => Promise<void>;
+  journal: Journal;
+  /** Route ticks, derived from the journal. */
+  routeTicks: RouteTicks;
   sent: Set<string>;
   projects: Set<string>;
-  /** Saves a tick and returns it (for the Undo toast). */
-  logTick: (t: Omit<TickEntry, 'id' | 'createdAt' | 'updatedAt'>) => Promise<TickEntry>;
-  removeTick: (id: string) => Promise<void>;
-  /** Merges ticks by id (backup import, or undoing a delete); returns how many were new. */
-  importTicks: (incoming: TickEntry[]) => Promise<number>;
-  /** Visits and personal climbs, newest date first. */
-  logEntries: LogEntry[];
-  addLogEntry: (input: LogEntryInput) => Promise<LogEntry>;
-  /** Replaces the editable fields of an entry; rejects if it no longer exists. */
-  updateLogEntry: (id: string, input: LogEntryInput) => Promise<LogEntry>;
-  removeLogEntry: (id: string) => Promise<void>;
-  /** Ticks and log entries read from the database now, for Export. */
-  readBackup: () => Promise<BackupRecords>;
+  /** Applies one change in one transaction; rejects without writing anything. */
+  edit: (command: Command) => Promise<Change>;
+  /** The journal read from the database now, for Export. */
+  readBackup: () => Promise<Journal>;
   /** Adds a parsed backup in one transaction; records already here are kept. */
-  importBackup: (records: BackupRecords) => Promise<ImportResult>;
+  importBackup: (journal: Journal) => Promise<ImportResult>;
 }
 
 /** Exported so tests can provide a fake store without SQLite. */
 export const AppStateContext = createContext<AppState | null>(null);
 
-/** Puts saved records into a list already in memory, replacing any with the same ID. */
-function merge<T extends { id: string; dateIso: string; createdAt: string }>(prev: T[], saved: T[]): T[] {
-  const ids = new Set(saved.map((record) => record.id));
-  return [...saved, ...prev.filter((record) => !ids.has(record.id))].sort(newestFirst);
-}
-
 export function AppStateProvider({ children }: { children: ReactNode }) {
   const sqlite = useSQLiteContext();
   const [ready, setReady] = useState(false);
-  const [ticks, setTicks] = useState<TickEntry[]>([]);
-  const [logEntries, setLogEntries] = useState<LogEntry[]>([]);
-
-  const reload = useCallback(async () => setTicks(await db.getAllTicks(sqlite)), [sqlite]);
-  const reloadLog = useCallback(async () => setLogEntries(await logDb.getAllLogEntries(sqlite)), [sqlite]);
-
-  // After a successful write, take the entry itself: re-reading could fail and report a saved entry as lost.
-  const keepInState = useCallback((entry: LogEntry) => setLogEntries((prev) => merge(prev, [entry])), []);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const loading = useRef<Promise<void> | null>(null);
+  // After a write, its records go straight in: re-reading could fail and report a saved entry as lost.
+  const [journal, setJournal] = useState<Journal>(emptyJournal);
+  /** Reads the journal. Never rejects, and calls made while it runs share it. */
+  const reloadAll = useCallback((): Promise<void> => {
+    loading.current ??= (async () => {
+      setLoadError(null);
+      try {
+        setJournal(await journalDb.getJournal(sqlite));
+        setReady(true);
+      } catch {
+        setLoadError('Could not load your logbook.');
+      } finally {
+        loading.current = null;
+      }
+    })();
+    return loading.current;
+  }, [sqlite]);
 
   useEffect(() => {
-    void (async () => {
-      await reload();
-      await reloadLog();
-      setReady(true);
-    })();
-  }, [reload, reloadLog]);
+    void reloadAll();
+  }, [reloadAll]);
+
+  const routeTicks = useMemo(() => deriveRouteTicks(journal), [journal]);
 
   const value = useMemo<AppState>(
     () => ({
       ready,
-      ticks,
-      sent: sentRouteIds(ticks),
-      projects: projectRouteIds(ticks),
-      logTick: async (input) => {
-        const now = new Date().toISOString();
-        const tick: TickEntry = { ...input, id: newTickId(), createdAt: now, updatedAt: now };
-        await db.addTick(sqlite, tick);
-        await reload();
-        return tick;
-      },
-      removeTick: async (id) => {
-        await db.deleteTick(sqlite, id);
-        setTicks((prev) => prev.filter((t) => t.id !== id));
-      },
-      importTicks: async (incoming) => {
-        const current = await db.getAllTicks(sqlite);
-        const fresh = ticksToImport(current, incoming);
-        if (fresh.length) await db.addTicks(sqlite, fresh);
-        await reload();
-        return fresh.length;
-      },
-      logEntries,
-      addLogEntry: async (input) => {
-        const entry = createLogEntry(input);
-        await logDb.addLogEntry(sqlite, entry);
-        keepInState(entry);
-        return entry;
-      },
-      updateLogEntry: async (id, input) => {
-        const current = await logDb.getLogEntry(sqlite, id);
-        if (!current) throw new Error('That log entry no longer exists.');
-        const entry = reviseLogEntry(current, input);
-        await logDb.updateLogEntry(sqlite, entry);
-        keepInState(entry);
-        return entry;
-      },
-      removeLogEntry: async (id) => {
-        await logDb.deleteLogEntry(sqlite, id);
-        setLogEntries((prev) => prev.filter((e) => e.id !== id));
+      loadError,
+      reloadAll,
+      journal,
+      routeTicks,
+      sent: routeTicks.sent,
+      projects: routeTicks.projects,
+      edit: async (command) => {
+        const change = await journalDb.applyCommand(sqlite, command);
+        setJournal((prev) => upsert(without(prev, change.remove), change.put));
+        return change;
       },
       readBackup: () => readRecords(sqlite),
-      importBackup: async (records) => {
-        const result = await importRecords(sqlite, records);
-        // Committed: update from what was written, so a failed re-read cannot report it as lost.
-        setTicks((prev) => merge(prev, result.added.ticks));
-        setLogEntries((prev) => merge(prev, result.added.entries));
+      importBackup: async (incoming) => {
+        const { stored, ...result } = await importRecords(sqlite, incoming);
+        setJournal((prev) => upsert(prev, stored));
         return result;
       },
     }),
-    [ready, ticks, logEntries, sqlite, reload, keepInState],
+    [ready, loadError, reloadAll, journal, routeTicks, sqlite],
   );
 
   return <AppStateContext.Provider value={value}>{children}</AppStateContext.Provider>;

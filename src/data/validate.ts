@@ -11,6 +11,7 @@ import {
   projectToPhMap,
 } from './index';
 import { isIslandGroup, isPhRegion } from './regions';
+import publishedRouteIds from './route-ids.json';
 
 export interface ValidationResult {
   errors: string[];
@@ -24,6 +25,25 @@ const STATUSES = new Set(['established', 'open-project', 'unconfirmed-grade']);
 const GYM_STATUS = new Set(['open', 'coming-soon', 'unverified', 'closed']);
 const CONFIDENCE = new Set(['high', 'medium', 'low']);
 const inPH = (lat: number, lng: number) => lat > 4 && lat < 21.5 && lng > 116 && lng < 127;
+
+/**
+ * Ticks and the logbook point at routes by ID, so a published ID is permanent (SPEC §5.9):
+ * `route-ids.json` lists them all, and only ever grows.
+ */
+export function checkRouteIds(published: readonly string[], bundled: readonly string[]): string[] {
+  const inData = new Set(bundled);
+  const registered = new Set<string>();
+  const errors: string[] = [];
+  for (const id of published) {
+    if (registered.has(id)) errors.push(`Route id ${id} is registered twice in route-ids.json`);
+    else if (!inData.has(id)) errors.push(`Route id ${id} is published but not in the data: ids are permanent, restore it`);
+    registered.add(id);
+  }
+  for (const id of bundled) {
+    if (!registered.has(id)) errors.push(`Route id ${id} is not registered: append it to src/data/route-ids.json`);
+  }
+  return errors;
+}
 
 /** Pure validation of all bundled data (used by scripts/validate-data.ts and tests). */
 export function validateAll(): ValidationResult {
@@ -75,6 +95,8 @@ export function validateAll(): ValidationResult {
     if (!g.sources.length) err(`${g.id}: no sources`);
     if (!g.approxLocation || !inPH(g.approxLocation.lat, g.approxLocation.lng)) err(`${g.id}: missing/invalid approxLocation`);
   }
+
+  errors.push(...checkRouteIds(publishedRouteIds, ALL_ROUTES.map((r) => r.id)));
 
   if (PH_MAP.regions.length !== 18) err(`ph-map: expected 18 regions, got ${PH_MAP.regions.length}`);
   if (!PH_MAP.paths.length) err('ph-map: paths empty');

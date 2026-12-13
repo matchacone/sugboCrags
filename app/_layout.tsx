@@ -18,7 +18,8 @@ import {
 import { SQLiteProvider } from 'expo-sqlite';
 import { ThemeProvider, useTheme } from '../src/theme/ThemeProvider';
 import { AppStateProvider } from '../src/state/AppState';
-import { DB_NAME, migrateDbIfNeeded } from '../src/lib/tick-db';
+import { DB_NAME } from '../src/lib/tick-db';
+import { DatabaseGate } from '../src/components/recovery/DatabaseGate';
 import { FullWindowOverlay } from 'react-native-screens';
 import { UndoToast } from '../src/components/ui/Primitives';
 import { radius } from '../src/theme/shape';
@@ -50,6 +51,9 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="route/[routeId]" options={sheetOptions(0.7)} />
         <Stack.Screen name="log/[routeId]" options={sheetOptions(0.92)} />
+        <Stack.Screen name="entry/new" options={sheetOptions(0.92)} />
+        <Stack.Screen name="entry/[entryId]" options={sheetOptions(0.92)} />
+        <Stack.Screen name="history" options={sheetOptions(0.92)} />
       </Stack>
       {Platform.OS === 'ios' ? (
         // iOS form sheets are native modals; this keeps the toast above them.
@@ -87,10 +91,12 @@ export default function RootLayout() {
     <GestureHandlerRootView style={styles.container}>
       <SafeAreaProvider>
         <ThemeProvider>
-          <SQLiteProvider databaseName={DB_NAME} onInit={migrateDbIfNeeded}>
-            <AppStateProvider>
-              <RootNavigator />
-            </AppStateProvider>
+          <SQLiteProvider databaseName={DB_NAME}>
+            <DatabaseGate>
+              <AppStateProvider>
+                <RootNavigator />
+              </AppStateProvider>
+            </DatabaseGate>
           </SQLiteProvider>
         </ThemeProvider>
       </SafeAreaProvider>

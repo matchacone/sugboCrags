@@ -1,11 +1,13 @@
-import type { BackupPayload, BackupRecords, GradeSystem, LogEntry, TickEntry, TickStyle } from '../data/schema';
+import type { BackupPayload, BackupRecords, GradeSystem, Journal, JournalBackup, LogEntry, TickEntry, TickStyle } from '../data/schema';
 import { isRealDate, isTimestamp, newestFirst } from './dates';
+import { toJournal } from './journal-convert';
+import { BackupFormatError, parseJournal } from './journal-format';
 import { LogEntryError, parseLogEntry } from './log-entries';
 import { SENT_STYLES } from './ticks';
 
 /** The backup file: what Export writes and what Import accepts. No database or React Native code here. */
 
-export class BackupFormatError extends Error {}
+export { BackupFormatError };
 
 /** A single bad record; `what` lets Export word the same reason its own way. */
 class RecordError extends BackupFormatError {
@@ -19,6 +21,9 @@ class RecordError extends BackupFormatError {
 
 const V1_KEYS = new Set(['schemaVersion', 'app', 'exportedAt', 'preferredGradeSystem', 'ticks']);
 const V2_KEYS = new Set([...V1_KEYS, 'entries']);
+const V3_KEYS = new Set([
+  'schemaVersion', 'app', 'exportedAt', 'preferredGradeSystem', 'sessions', 'climbs', 'logs', 'projectMarks',
+]);
 const TICK_KEYS = new Set([
   'id', 'routeId', 'pitchLabel', 'style', 'dateIso', 'stars', 'perceivedGradeFr', 'betaNotes', 'createdAt', 'updatedAt',
 ]);
@@ -94,8 +99,29 @@ function checkStored<T extends { dateIso: string }>(records: T[], read: (value: 
   });
 }
 
-/** A version 2 backup of the given records. Throws BackupFormatError if any record is invalid. */
-export function buildExport({ ticks, entries }: BackupRecords, preferredGradeSystem: GradeSystem, now = new Date()): BackupPayload {
+/** A version 3 backup of the journal. Throws BackupFormatError if any record is invalid. */
+export function buildExport(journal: Journal, preferredGradeSystem: GradeSystem, now = new Date()): JournalBackup {
+  // Checked the way Import checks it, so Export never writes a file that cannot come back.
+  const checked = parseJournal(journal as unknown as Record<string, unknown>, 'Not exported');
+  const byId = <T extends { id: string }>(list: T[]) => [...list].sort((a, b) => (a.id < b.id ? -1 : 1));
+  return {
+    schemaVersion: 3,
+    app: 'SugboCrags',
+    exportedAt: now.toISOString(),
+    preferredGradeSystem,
+    sessions: byId(checked.sessions),
+    climbs: byId(checked.climbs),
+    logs: byId(checked.logs),
+    projectMarks: byId(checked.projectMarks),
+  };
+}
+
+/** A version 2 backup, for records still in the old tables. Throws BackupFormatError if any is invalid. */
+export function buildRecordsExport(
+  { ticks, entries }: BackupRecords,
+  preferredGradeSystem: GradeSystem,
+  now = new Date(),
+): BackupPayload {
   checkStored(ticks, readTick, 'tick');
   checkStored(entries, readEntry, 'log entry');
   return {
@@ -109,10 +135,10 @@ export function buildExport({ ticks, entries }: BackupRecords, preferredGradeSys
 }
 
 /**
- * Parse and validate a version 1 or 2 backup. Throws BackupFormatError with a short reason.
- * A version 1 file has no log entries, so it always yields an empty list.
+ * Parse and validate a version 1, 2 or 3 backup into journal records. Throws BackupFormatError with
+ * a short reason. Older versions go through the same converter as the database upgrade.
  */
-export function parseBackup(text: string): BackupRecords {
+export function parseBackup(text: string): Journal {
   let data: unknown;
   try {
     data = JSON.parse(text);
@@ -122,17 +148,24 @@ export function parseBackup(text: string): BackupRecords {
   if (!isObject(data) || data.app !== 'SugboCrags') throw new BackupFormatError('Not a SugboCrags backup.');
 
   const version = data.schemaVersion;
-  if (typeof version === 'number' && Number.isInteger(version) && version > 2) {
+  if (typeof version === 'number' && Number.isInteger(version) && version > 3) {
     throw new BackupFormatError('This backup is from a newer app version. Update SugboCrags.');
   }
-  if (version !== 1 && version !== 2) throw new BackupFormatError('Backup not imported: missing or invalid version.');
-  const known = version === 1 ? V1_KEYS : V2_KEYS;
+  if (version !== 1 && version !== 2 && version !== 3) {
+    throw new BackupFormatError('Backup not imported: missing or invalid version.');
+  }
+  const known = version === 1 ? V1_KEYS : version === 2 ? V2_KEYS : V3_KEYS;
   if (Object.keys(data).some((key) => !known.has(key))) {
     throw new BackupFormatError('Backup not imported: it has data this app cannot read.');
   }
+  if (version === 3) return parseJournal(data);
+
   if (!Array.isArray(data.ticks)) throw new BackupFormatError('Backup not imported: it has no tick list.');
   const entries: unknown = version === 1 ? [] : data.entries;
   if (!Array.isArray(entries)) throw new BackupFormatError('Backup not imported: it has no log entry list.');
 
-  return { ticks: readAll(data.ticks, readTick, 'ticks'), entries: readAll(entries, readEntry, 'log entries') };
+  return toJournal({
+    ticks: readAll(data.ticks, readTick, 'ticks'),
+    entries: readAll(entries, readEntry, 'log entries'),
+  });
 }
