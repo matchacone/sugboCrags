@@ -66,10 +66,13 @@ export function entriesFromJournal(journal: Journal): LogEntry[] {
 }
 
 /** How the user counts records: ticks (route sends and marks) and log entries (the rest). */
-export function countRecords(records: Journal, climbs: Climb[] = records.climbs): RecordCounts {
+export function countRecords(
+  records: Journal,
+  climbs: Climb[] = records.climbs,
+  sessionsWithLines: Set<string | undefined> = new Set(records.logs.map((log) => log.sessionId)),
+): RecordCounts {
   const route = new Set(climbs.filter((c) => c.routeId !== undefined).map((c) => c.id));
-  const withLines = new Set(records.logs.map((log) => log.sessionId));
   const lines = [...records.logs, ...records.projectMarks];
   const ticks = lines.filter((line) => route.has(line.climbId)).length;
-  return { ticks, entries: lines.length - ticks + records.sessions.filter((s) => !withLines.has(s.id)).length };
+  return { ticks, entries: lines.length - ticks + records.sessions.filter((s) => !sessionsWithLines.has(s.id)).length };
 }

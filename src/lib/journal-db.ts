@@ -7,7 +7,7 @@ import type { Journal } from '../data/schema';
 import { queued } from './db-queue';
 import type { Change, Command } from './journal-edit';
 import { JOURNAL_FIELDS } from './journal-format';
-import { emptyJournal, mergeJournals, type Merge } from './journal-merge';
+import { emptyJournal, mergeJournals, upsert, without, type Merge } from './journal-merge';
 
 const TABLES = {
   sessions: 'sessions',
@@ -152,14 +152,15 @@ async function inTransaction<T>(db: SQLiteDatabase, task: () => Promise<T>): Pro
   });
 }
 
-async function mergeUnqueued(db: SQLiteDatabase, incoming: Journal): Promise<Merge> {
-  const merge = mergeJournals(await selectJournal(db), incoming);
+async function mergeUnqueued(db: SQLiteDatabase, incoming: Journal): Promise<Merge & { full: Journal }> {
+  const current = await selectJournal(db);
+  const merge = mergeJournals(current, incoming);
   await insertJournal(db, merge.add);
-  return merge;
+  return { ...merge, full: upsert(current, merge.add) };
 }
 
 /** Adds what is not there, all or nothing. Used by import, logging and Undo. */
-export const mergeIntoJournal = (db: SQLiteDatabase, incoming: Journal): Promise<Merge> =>
+export const mergeIntoJournal = (db: SQLiteDatabase, incoming: Journal): Promise<Merge & { full: Journal }> =>
   inTransaction(db, () => mergeUnqueued(db, incoming));
 
 /** Parents are written first and deleted last, for the foreign keys. */
@@ -189,11 +190,15 @@ async function writeChange(db: SQLiteDatabase, journal: Journal, { put, remove }
   await drop('sessions');
 }
 
-/** Runs one command on the journal as it is now, all or nothing. */
-export const applyCommand = (db: SQLiteDatabase, command: Command): Promise<Change> =>
+/** Runs one command on the journal as it is now, all or nothing, returning the updated journal snapshot. */
+export const runCommand = (db: SQLiteDatabase, command: Command): Promise<{ change: Change; journal: Journal }> =>
   inTransaction(db, async () => {
     const journal = await selectJournal(db);
     const change = command(journal);
     await writeChange(db, journal, change);
-    return change;
+    return { change, journal: upsert(without(journal, change.remove), change.put) };
   });
+
+/** Runs one command on the journal as it is now, all or nothing. */
+export const applyCommand = async (db: SQLiteDatabase, command: Command): Promise<Change> =>
+  (await runCommand(db, command)).change;

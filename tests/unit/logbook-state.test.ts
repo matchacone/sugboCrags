@@ -213,6 +213,30 @@ describe('loading', () => {
     expect(state().journal.logs).toHaveLength(1);
   });
 
+  it('recovers full journal state if edit succeeds after a failed first read on a non-empty DB', async () => {
+    const d = await migrated();
+    await importRecords(d, toJournal(legacy));
+    const read = d.getAllAsync.bind(d);
+    let broken = true;
+    d.getAllAsync = (async (sql: string) => {
+      if (broken && sql.includes('FROM climb_logs')) throw new Error('read failed');
+      return read(sql);
+    }) as SQLiteDatabase['getAllAsync'];
+
+    const state = await mount(d);
+    await waitFor(() => expect(state().loadError).toBe('Could not load your logbook.'));
+    broken = false;
+
+    // Adding a line to an existing route climb must pull the full journal so datedLogs never crashes.
+    const existingRouteId = legacy.ticks[0]!.routeId;
+    await act(async () => {
+      await state().edit(addLine(line({ climb: { kind: 'route', routeId: existingRouteId } })));
+    });
+    expect(state().ready).toBe(true);
+    expect(state().loadError).toBeNull();
+    expect(state().journal.climbs.some((c) => c.routeId === existingRouteId)).toBe(true);
+  });
+
   it('keeps a change queued behind an import that fails', async () => {
     const d = await migrated();
     const { state } = await open(d);

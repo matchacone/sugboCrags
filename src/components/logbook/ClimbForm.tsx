@@ -69,7 +69,11 @@ export function ClimbForm(props: ClimbFormProps) {
 
   const session = journal.sessions.find((s) => s.id === props.sessionId);
   const missing =
-    !ready || (props.logId && !log) || (props.routeId && !getRoute(props.routeId)) || (props.sessionId && !session);
+    !ready ||
+    (props.logId && !log) ||
+    (props.routeId && !getRoute(props.routeId)) ||
+    (props.climbId && !journal.climbs.some((c) => c.id === props.climbId)) ||
+    (props.sessionId && !session);
   if (!missing) return <FormView {...props} log={log} session={session} />;
 
   return (
@@ -84,9 +88,11 @@ export function ClimbForm(props: ClimbFormProps) {
               ? 'Loading your log…'
               : props.logId
                 ? 'This entry no longer exists.'
-                : props.sessionId
-                  ? 'This session no longer exists.'
-                  : 'Route not found.'}
+                : props.climbId
+                  ? 'This climb no longer exists.'
+                  : props.sessionId
+                    ? 'This session no longer exists.'
+                    : 'Route not found.'}
           </Text>
         )}
       </View>
@@ -162,9 +168,11 @@ function FormView({
   const marked = !!climb && marksOf(journal, climbKey(climb)).length > 0;
   const outing = outingCandidates(journal, form);
   const answer = outingAnswer(journal, form);
+  // Editing a session line cannot move it to another day's session in one step (reviseLine checks dates agree).
+  const editableSessions = log && (!log.sessionId || form.dateIso === initial.dateIso) ? outing.sessions : [];
   // Editing: the session chosen for this line, if it still fits the crag and date on screen.
   const lineSession = log
-    ? outing.sessions.find((s) => s.id === (form.sessionId === undefined ? log.sessionId : form.sessionId))
+    ? editableSessions.find((s) => s.id === (form.sessionId === undefined ? log.sessionId : form.sessionId))
     : session;
   const inSession = !!lineSession;
   const errors = climbFormErrors(
@@ -435,7 +443,7 @@ function FormView({
           )}
         </Field>
 
-        {log && outing.sessions.length ? (
+        {log && editableSessions.length ? (
           <Field label="Session">
             <ChipWrap>
               <Chip
@@ -444,11 +452,11 @@ function FormView({
                 selected={!lineSession}
                 onPress={() => set({ sessionId: null })}
               />
-              {outing.sessions.map((s, i) => (
+              {editableSessions.map((s, i) => (
                 <Chip
                   key={s.id}
                   testID={`session-${s.id}`}
-                  label={outing.sessions.length > 1 ? `In session ${i + 1}` : 'In the session'}
+                  label={editableSessions.length > 1 ? `In session ${i + 1}` : 'In the session'}
                   accessibilityLabel={`In the session${s.notes ? `: ${s.notes}` : ''}`}
                   selected={lineSession?.id === s.id}
                   onPress={() => set({ sessionId: s.id })}

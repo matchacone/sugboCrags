@@ -95,3 +95,17 @@ it('does not change the records it is given', () => {
   toJournal(legacy);
   expect(JSON.stringify(legacy)).toBe(before);
 });
+
+it('keeps colliding generated route climb IDs distinct and deterministic', () => {
+  const visit = { ...legacy.entries[0]!, id: 'route:foo' };
+  const t1 = { ...legacy.ticks[0]!, id: 'tick-a', routeId: 'foo' };
+  const t2 = { ...legacy.ticks[0]!, id: 'tick-b', routeId: 'foo~2' };
+  const forward = toJournal({ ticks: [t1, t2], entries: [visit] });
+  const reverse = toJournal({ ticks: [t2, t1], entries: [visit] });
+
+  const byRoute = (j: Journal) =>
+    Object.fromEntries(j.climbs.map((c) => [c.routeId, c.id]));
+  expect(byRoute(forward)).toEqual({ foo: 'route:foo~2', 'foo~2': 'route:foo~2~2' });
+  expect(byRoute(reverse)).toEqual(byRoute(forward));
+  expect(new Set(forward.logs.map((l) => l.climbId)).size).toBe(2);
+});

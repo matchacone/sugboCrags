@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { FlatList, ScrollView, StyleSheet, Text, View, type ListRenderItem } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,7 +19,6 @@ import {
   filterOptions,
   isFiltering,
   NO_FILTER,
-  usableFilter,
   type ActivityItem,
   type ClimbSummary,
   type LogFilter,
@@ -75,60 +74,82 @@ export function MyLogView({
   const { ready, loadError, journal } = useAppState();
 
   const loaded = ready && !loadError;
-  const usable = usableFilter(journal, filter);
+  const options = useMemo(() => filterOptions(journal), [journal]);
+  const usable = useMemo<LogFilter>(
+    () => ({
+      ...filter,
+      cragId: options.crags.some((c) => c.id === filter.cragId) ? filter.cragId : undefined,
+      year: filter.year && options.years.includes(filter.year) ? filter.year : undefined,
+    }),
+    [filter, options],
+  );
   // Sessions are not climbs, so the choice means nothing in the climb list.
-  const active: LogFilter = view === 'climbs' && usable.show === 'visits' ? { ...usable, show: 'all' } : usable;
-  const options = filterOptions(journal);
-  const items: Item[] = !loaded
-    ? []
-    : view === 'activity'
-      ? activityItems(journal, active)
-      : climbList(journal, active).map((climb) => ({ type: 'climb', key: climb.key, climb }));
+  const active = useMemo<LogFilter>(
+    () => (view === 'climbs' && usable.show === 'visits' ? { ...usable, show: 'all' } : usable),
+    [view, usable],
+  );
+  const items = useMemo<Item[]>(
+    () =>
+      !loaded
+        ? []
+        : view === 'activity'
+          ? activityItems(journal, active)
+          : climbList(journal, active).map((climb) => ({ type: 'climb', key: climb.key, climb })),
+    [loaded, view, journal, active],
+  );
   const empty = !journal.sessions.length && !journal.logs.length && !journal.projectMarks.length;
-  const stats = logStats(journal);
+  const stats = useMemo(() => logStats(journal), [journal]);
   const set = (patch: Partial<LogFilter>) => onFilterChange({ ...active, ...patch });
 
   const openLine = useCallback(
     (id: string) => router.push({ pathname: '/entry/[entryId]', params: { entryId: id } }),
     [router],
   );
-  const openVisit = (id: string) =>
-    router.push({ pathname: '/entry/[entryId]', params: { entryId: id, type: 'visit' } });
-  const openHistory = (key: string) => router.push({ pathname: '/history', params: { climb: key } });
+  const openVisit = useCallback(
+    (id: string) => router.push({ pathname: '/entry/[entryId]', params: { entryId: id, type: 'visit' } }),
+    [router],
+  );
+  const openHistory = useCallback(
+    (key: string) => router.push({ pathname: '/history', params: { climb: key } }),
+    [router],
+  );
 
-  const renderItem: ListRenderItem<Item> = ({ item }) => {
-    switch (item.type) {
-      case 'date':
-        return (
-          <Text
-            testID={`log-${item.key}`}
-            accessibilityRole="header"
-            style={[typography.specMono, styles.date, { color: tokens.text.secondary }]}
-          >
-            {dateHeading(item.dateIso)}
-          </Text>
-        );
-      case 'session':
-        return (
-          <Row
-            testID={`session-${item.session.id}`}
-            icon={MapPin}
-            title={item.session.cragName}
-            meta={`SESSION · ${plural(item.climbs, 'CLIMB')}`}
-            note={item.session.notes}
-            onPress={() => openVisit(item.session.id)}
-          />
-        );
-      case 'visit':
-        return <VisitRow session={item.session} onPress={() => openVisit(item.session.id)} />;
-      case 'line':
-        return <LineRow line={item.line} climb={item.climb} indent={item.inSession} onPress={() => openLine(item.line.id)} />;
-      case 'mark':
-        return <MarkRow mark={item.mark} climb={item.climb} onPress={() => openHistory(item.climb.key)} />;
-      case 'climb':
-        return <ClimbRow climb={item.climb} onPress={() => openHistory(item.climb.key)} />;
-    }
-  };
+  const renderItem: ListRenderItem<Item> = useCallback(
+    ({ item }) => {
+      switch (item.type) {
+        case 'date':
+          return (
+            <Text
+              testID={`log-${item.key}`}
+              accessibilityRole="header"
+              style={[typography.specMono, styles.date, { color: tokens.text.secondary }]}
+            >
+              {dateHeading(item.dateIso)}
+            </Text>
+          );
+        case 'session':
+          return (
+            <Row
+              testID={`session-${item.session.id}`}
+              icon={MapPin}
+              title={item.session.cragName}
+              meta={`SESSION · ${plural(item.climbs, 'CLIMB')}`}
+              note={item.session.notes}
+              onPress={() => openVisit(item.session.id)}
+            />
+          );
+        case 'visit':
+          return <VisitRow session={item.session} onPress={() => openVisit(item.session.id)} />;
+        case 'line':
+          return <LineRow line={item.line} climb={item.climb} indent={item.inSession} onPress={() => openLine(item.line.id)} />;
+        case 'mark':
+          return <MarkRow mark={item.mark} climb={item.climb} onPress={() => openHistory(item.climb.key)} />;
+        case 'climb':
+          return <ClimbRow climb={item.climb} onPress={() => openHistory(item.climb.key)} />;
+      }
+    },
+    [tokens.text.secondary, openVisit, openLine, openHistory],
+  );
 
   const chipRow = (children: React.ReactNode) => (
     <ScrollView

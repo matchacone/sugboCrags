@@ -101,8 +101,12 @@ export function climbDraftKey(
   return session ? `session:${sessionContext(session)}` : `new:${climbId ?? ''}`;
 }
 
-/** Whether a session picked in a draft is still at the crag and on the day it was picked for. */
+/** Whether a session or climb picked in a draft still fits what is stored. */
 export function draftStillFits(journal: Journal, draft: ClimbForm): boolean {
+  const { target } = draft;
+  if (target?.kind === 'climb' && !journal.climbs.some((c) => c.id === target.climbId)) {
+    return false;
+  }
   if (typeof draft.sessionId !== 'string') return true;
   const session = journal.sessions.find((s) => s.id === draft.sessionId);
   return !!session && session.dateIso === draft.dateIso && session.cragId === targetCrag(journal, draft);
@@ -113,7 +117,10 @@ export function targetCrag(journal: Journal, f: ClimbForm): string | undefined {
   const { target } = f;
   if (!target) return undefined;
   if (target.kind === 'custom') return f.cragId || undefined;
-  if (target.kind === 'climb') return journal.climbs.find((c) => c.id === target.climbId)?.cragId;
+  if (target.kind === 'climb') {
+    const climb = journal.climbs.find((c) => c.id === target.climbId);
+    return climb && !climb.routeId ? (f.cragId || climb.cragId) : climb?.cragId;
+  }
   return (
     journal.climbs.find((c) => c.routeId === target.routeId)?.cragId ?? bundledRoute(target.routeId)?.cragId
   );
@@ -166,7 +173,11 @@ export function climbFormErrors(
   else if (f.dateIso > today && f.dateIso !== editing?.dateIso) errors.date = 'The date cannot be in the future.';
   // Only a converted climb without a result may keep having none.
   if (!f.outcome && !(editing && editing.outcome === undefined)) errors.outcome = 'Choose Sent or Attempted.';
-  if (f.tries.trim() && !/^[1-9]\d*$/.test(f.tries.trim())) errors.tries = 'Enter 1 or more, or leave blank.';
+  const oneTry = f.outcome === 'sent' && isOneTry(f.sendStyle);
+  const trimmedTries = f.tries.trim();
+  if (!oneTry && trimmedTries && (!/^[1-9]\d*$/.test(trimmedTries) || !Number.isSafeInteger(Number(trimmedTries)))) {
+    errors.tries = 'Enter 1 or more, or leave blank.';
+  }
   // A line added from a session's own screen is not asked.
   if (!editing && !intoSession && outingCandidates(journal, f).sessions.length && !outingAnswer(journal, f)) {
     errors.outing = 'Answer this before saving.';

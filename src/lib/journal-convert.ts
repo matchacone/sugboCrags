@@ -99,13 +99,14 @@ export function toJournal({ ticks, entries }: BackupRecords, lookup: typeof bund
   const recordIds = new Set(entries.map((e) => e.id));
   const lineIds = new Set(ticks.map((t) => t.id));
   const routeClimbs = new Map<string, string>();
+  // Assign route climb IDs in routeId order so generated ~2 suffixes are deterministic.
+  for (const routeId of [...new Set(ticks.map((t) => t.routeId))].sort((a, b) => (a < b ? -1 : 1))) {
+    const climbId = freeId(routeClimbId(routeId), recordIds);
+    recordIds.add(climbId);
+    routeClimbs.set(routeId, climbId);
+  }
   for (const tick of ticks) {
-    let climbId = routeClimbs.get(tick.routeId);
-    if (climbId === undefined) {
-      climbId = freeId(routeClimbId(tick.routeId), recordIds);
-      routeClimbs.set(tick.routeId, climbId);
-    }
-    addTickTo(journal, climbs, climbId, tick, lookup);
+    addTickTo(journal, climbs, routeClimbs.get(tick.routeId)!, tick, lookup);
   }
   // In ID order, so a clash between two generated IDs always resolves the same way.
   for (const entry of [...entries].sort((a, b) => (a.id < b.id ? -1 : 1))) addEntryTo(journal, climbs, entry, lineIds);

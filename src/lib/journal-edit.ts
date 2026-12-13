@@ -162,7 +162,7 @@ function lineFields(fields: LineFields, stored?: ClimbLog) {
   if (sendStyle !== undefined && !SENT_STYLES.includes(sendStyle)) throw new EditError('Choose a send style.');
   // An onsight or flash is one try by definition.
   const tries = sendStyle === 'onsight' || sendStyle === 'flash' ? 1 : fields.tries;
-  if (tries !== undefined && !(Number.isInteger(tries) && tries >= 1)) {
+  if (tries !== undefined && !(Number.isSafeInteger(tries) && tries >= 1)) {
     throw new EditError('Tries must be 1 or more, or left blank.');
   }
   return {
@@ -260,9 +260,10 @@ export const reviseLine =
       if (changed(revised, climb)) climbs.push({ ...revised, updatedAt: stamp });
     }
 
+    const markDate = sessionId === undefined ? input.dateIso : find(journal.sessions, sessionId, 'session').dateIso;
     const marks =
       input.project && !marksOf(journal, climbKey(climb)).length
-        ? [newMark(journal, climb.id, input.dateIso, stamp)]
+        ? [newMark(journal, climb.id, markDate, stamp)]
         : [];
     return change({ put: rows({ climbs, logs, projectMarks: marks }) });
   };
@@ -339,7 +340,11 @@ export const revertLine =
     if (!changed(current, before)) return change({});
     const after = put.logs.find((l) => l.id === before.id);
     if (!after || changed(current, after)) throw new EditError('That entry has changed since.');
-    if (before.sessionId !== undefined) find(journal.sessions, before.sessionId, 'session');
+    if (before.sessionId !== undefined) {
+      const session = find(journal.sessions, before.sessionId, 'session');
+      const climb = find(journal.climbs, before.climbId, 'climb');
+      if (session.cragId !== climb.cragId) throw new EditError('That entry has changed since.');
+    }
     return change({ put: rows({ logs: [before] }) });
   };
 
@@ -424,19 +429,46 @@ export const restore =
     const put = emptyJournal();
     const spaces = [['sessions', 'climbs'], ['logs', 'projectMarks']] as const;
     for (const space of spaces) {
-      const taken = new Map<string, object>(space.flatMap((t) => journal[t].map((r) => [r.id, r] as const)));
+      const taken = new Map<string, { table: keyof Journal; record: object }>(
+        space.flatMap((t) => journal[t].map((r) => [r.id, { table: t, record: r }] as const)),
+      );
       for (const table of space) {
         for (const record of remove[table]) {
           const there = taken.get(record.id);
           if (!there) (put[table] as object[]).push(record);
-          else if (!equal(there, record)) throw new EditError('A different record now has this ID.');
+          else if (there.table !== table || !equal(there.record, record)) {
+            throw new EditError('A different record now has this ID.');
+          }
         }
       }
     }
     // A climb or session deleted since comes back with the line that needs it.
+    const recordTaken = new Map<string, { table: 'sessions' | 'climbs'; record: object }>([
+      ...journal.sessions.map((r) => [r.id, { table: 'sessions' as const, record: r }] as const),
+      ...journal.climbs.map((r) => [r.id, { table: 'climbs' as const, record: r }] as const),
+      ...put.sessions.map((r) => [r.id, { table: 'sessions' as const, record: r }] as const),
+      ...put.climbs.map((r) => [r.id, { table: 'climbs' as const, record: r }] as const),
+    ]);
     for (const table of ['sessions', 'climbs'] as const) {
-      const have = new Set([...journal[table], ...put[table]].map((r) => r.id));
-      (put[table] as object[]).push(...parents[table].filter((r) => !have.has(r.id)));
+      for (const parent of parents[table]) {
+        const there = recordTaken.get(parent.id);
+        if (!there) {
+          (put[table] as object[]).push(parent);
+          recordTaken.set(parent.id, { table, record: parent });
+        } else if (there.table !== table) {
+          throw new EditError('A different record now has this ID.');
+        }
+      }
+    }
+    const sessionsById = new Map([...journal.sessions, ...put.sessions].map((s) => [s.id, s]));
+    const climbsById = new Map([...journal.climbs, ...put.climbs].map((c) => [c.id, c]));
+    for (const log of put.logs) {
+      if (log.sessionId === undefined) continue;
+      const session = sessionsById.get(log.sessionId);
+      const climb = climbsById.get(log.climbId);
+      if (!session || !climb || session.cragId !== climb.cragId) {
+        throw new EditError('A climb or session has changed since.');
+      }
     }
     return change({ put });
   };

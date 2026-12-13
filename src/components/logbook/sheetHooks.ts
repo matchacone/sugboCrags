@@ -139,18 +139,24 @@ export function useFormSheet({
     working.current = true;
     setBusy(true);
     setFailure('');
+    let closing = false;
     try {
       const stay = (await action()) === 'stay';
       clearDraft(draftKey);
       // Swiped away meanwhile: there is nothing left to close.
-      if (!stay && mounted.current) onClose();
+      if (!stay && mounted.current) {
+        closing = true;
+        onClose();
+      }
     } catch (e) {
       const message = messageFor(e, fallback);
       if (mounted.current) setFailure(message);
       else showToast({ message });
     } finally {
-      working.current = false;
-      if (mounted.current) setBusy(false);
+      if (!closing) {
+        working.current = false;
+        if (mounted.current) setBusy(false);
+      }
     }
   };
 

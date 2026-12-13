@@ -212,7 +212,7 @@ export function UndoToast() {
     const cb = toast.onUndo;
     dismissToast();
     if (cb) {
-      void cb();
+      void Promise.resolve(cb()).catch(() => {});
     }
   };
 
