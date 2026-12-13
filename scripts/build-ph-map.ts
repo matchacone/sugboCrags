@@ -2,8 +2,9 @@
  * Build-time generator for src/data/ph-map.json.
  * 1. Fetches MIT-licensed medium-resolution PSA/PSGC Philippine region boundaries
  *    from faeldon/philippines-json-maps (medres/country.0.01.json).
- * 2. Fetches public-domain Natural Earth 10m roads (ne_10m_roads.geojson) filtered
- *    to the Philippines for an offline major & secondary highway overlay.
+ * 2. Fetches OpenStreetMap highway network (motorway, trunk, primary, secondary)
+ *    for the Philippines via Overpass API and stitches connected ways by shared OSM node IDs
+ *    into continuous offline SVG paths.
  * 3. Projects everything into the 1000x1400 SVG viewBox used by projectToPhMap(),
  *    simplifies rings/polylines cleanly, and writes compact offline SVG paths.
  *
@@ -14,8 +15,10 @@ import { resolve } from 'node:path';
 
 const REGIONS_SOURCE_URL =
   'https://raw.githubusercontent.com/faeldon/philippines-json-maps/master/latest/geojson/country/medres/country.0.01.json';
-const ROADS_SOURCE_URL =
-  'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_roads.geojson';
+const OVERPASS_ENDPOINTS = [
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+  'https://overpass-api.de/api/interpreter',
+];
 
 const VIEWBOX_W = 1000;
 const VIEWBOX_H = 1400;
@@ -28,7 +31,8 @@ const BOUNDS = {
 
 const COAST_EPSILON = 0.35;
 const MIN_RING_AREA = 0.4;
-const ROAD_EPSILON = 0.25;
+const ROAD_MAJOR_EPSILON = 0.22;
+const ROAD_SECONDARY_EPSILON = 0.28;
 
 interface RegionMeta {
   id: string;
@@ -67,15 +71,12 @@ interface GeoFeature {
     | { type: 'MultiPolygon'; coordinates: Point[][][] };
 }
 
-interface RoadFeature {
-  properties: {
-    type?: string;
-    sov_a3?: string;
-    featurecla?: string;
-  };
-  geometry:
-    | { type: 'LineString'; coordinates: Point[] }
-    | { type: 'MultiLineString'; coordinates: Point[][] };
+interface OverpassWay {
+  type: 'way';
+  id: number;
+  nodes?: number[];
+  geometry?: { lat: number; lon: number }[];
+  tags?: { highway?: string };
 }
 
 function project(lng: number, lat: number): Point {
@@ -83,15 +84,6 @@ function project(lng: number, lat: number): Point {
     ((lng - BOUNDS.minLng) / (BOUNDS.maxLng - BOUNDS.minLng)) * VIEWBOX_W,
     ((BOUNDS.maxLat - lat) / (BOUNDS.maxLat - BOUNDS.minLat)) * VIEWBOX_H,
   ];
-}
-
-function inPhilippinesBounds(lng: number, lat: number): boolean {
-  return (
-    lng >= BOUNDS.minLng &&
-    lng <= BOUNDS.maxLng &&
-    lat >= BOUNDS.minLat &&
-    lat <= BOUNDS.maxLat
-  );
 }
 
 function ringArea(pts: Point[]): number {
@@ -138,65 +130,233 @@ function douglasPeucker(pts: Point[], eps: number): Point[] {
 }
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
+interface ParsedWay {
+  nodes: number[];
+  pts: Point[];
+}
+
+interface RoadChain {
+  nodes: number[];
+  pts: Point[];
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function queryOverpass(query: string): Promise<OverpassWay[]> {
+  let lastError: Error | null = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (attempt > 0) await sleep(2000);
+    for (const endpoint of OVERPASS_ENDPOINTS) {
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'User-Agent': 'SugboCragsMapBuilder/1.0',
+          },
+          body: `data=${encodeURIComponent(query)}`,
+        });
+        if (!res.ok) {
+          lastError = new Error(`Overpass ${endpoint} returned HTTP ${res.status}`);
+          continue;
+        }
+        const text = await res.text();
+        if (!text.trim().startsWith('{')) {
+          lastError = new Error(`Overpass ${endpoint} returned non-JSON response: ${text.slice(0, 120)}`);
+          continue;
+        }
+        const json = JSON.parse(text) as { elements?: OverpassWay[] };
+        if (!Array.isArray(json.elements)) {
+          lastError = new Error(`Overpass ${endpoint} returned missing elements`);
+          continue;
+        }
+        return json.elements;
+      } catch (err) {
+        lastError = err instanceof Error ? err : new Error(String(err));
+      }
+      console.warn(`Overpass fallback from ${endpoint}: ${lastError?.message}`);
+    }
+  }
+  throw lastError ?? new Error('All Overpass endpoints failed');
+}
+
+function isInsidePhilippines(lat: number, lon: number): boolean {
+  if (lat < BOUNDS.minLat || lat > BOUNDS.maxLat || lon < BOUNDS.minLng || lon > BOUNDS.maxLng) {
+    return false;
+  }
+  // Exclude Sabah/Borneo (SW), Taiwan (N), and Sulawesi/Indonesia (S)
+  if (lon < 118.6 && lat < 7.8) return false;
+  if (lat > 20.9) return false;
+  if (lat < 5.0 && lon > 125.0) return false;
+  return true;
+}
+
+function toParsedWays(elements: OverpassWay[]): ParsedWay[] {
+  const out: ParsedWay[] = [];
+  for (const el of elements) {
+    if (
+      el.type !== 'way' ||
+      !el.nodes ||
+      !el.geometry ||
+      el.nodes.length < 2 ||
+      el.geometry.length !== el.nodes.length
+    ) {
+      continue;
+    }
+    const first = el.geometry[0];
+    if (!first || !isInsidePhilippines(first.lat, first.lon)) continue;
+    out.push({
+      nodes: el.nodes,
+      pts: el.geometry.map((g) => project(g.lon, g.lat)),
+    });
+  }
+  return out;
+}
+
+function mergeWays(ways: ParsedWay[]): RoadChain[] {
+  const chains: (RoadChain | null)[] = [];
+  const byEnd = new Map<number, Set<number>>();
+
+  const addEnd = (nid: number, idx: number) => {
+    let set = byEnd.get(nid);
+    if (!set) {
+      set = new Set();
+      byEnd.set(nid, set);
+    }
+    set.add(idx);
+  };
+  const remEnd = (nid: number, idx: number) => {
+    byEnd.get(nid)?.delete(idx);
+  };
+
+  for (const w of ways) {
+    let nodes = w.nodes.slice();
+    let pts = w.pts.slice();
+
+    const tryAttach = (endNode: number, isStart: boolean): boolean => {
+      const set = byEnd.get(endNode);
+      if (!set || set.size === 0) return false;
+      const firstMatch = set.values().next();
+      if (firstMatch.done) return false;
+      const cIdx = firstMatch.value;
+      const c = chains[cIdx];
+      if (!c) return false;
+
+      const cStart = c.nodes[0]!;
+      const cEnd = c.nodes[c.nodes.length - 1]!;
+      remEnd(cStart, cIdx);
+      remEnd(cEnd, cIdx);
+      chains[cIdx] = null;
+
+      if (isStart) {
+        if (cEnd === endNode) {
+          nodes = [...c.nodes.slice(0, -1), ...nodes];
+          pts = [...c.pts.slice(0, -1), ...pts];
+        } else {
+          nodes = [...c.nodes.slice().reverse().slice(0, -1), ...nodes];
+          pts = [...c.pts.slice().reverse().slice(0, -1), ...pts];
+        }
+      } else {
+        if (cStart === endNode) {
+          nodes = [...nodes.slice(0, -1), ...c.nodes];
+          pts = [...pts.slice(0, -1), ...c.pts];
+        } else {
+          nodes = [...nodes.slice(0, -1), ...c.nodes.slice().reverse()];
+          pts = [...pts.slice(0, -1), ...c.pts.slice().reverse()];
+        }
+      }
+      return true;
+    };
+
+    while (nodes[0] !== undefined && tryAttach(nodes[0], true)) {}
+    while (nodes[nodes.length - 1] !== undefined && tryAttach(nodes[nodes.length - 1]!, false)) {}
+
+    const idx = chains.length;
+    chains.push({ nodes, pts });
+    if (nodes[0] !== undefined) addEnd(nodes[0], idx);
+    if (nodes[nodes.length - 1] !== undefined) addEnd(nodes[nodes.length - 1]!, idx);
+  }
+
+  return chains.filter((c): c is RoadChain => c !== null);
+}
+
+function chainLength(pts: Point[]): number {
+  let len = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1];
+    const b = pts[i];
+    if (a && b) len += Math.hypot(b[0] - a[0], b[1] - a[1]);
+  }
+  return len;
+}
+
+function chainsToSvgPaths(
+  chains: RoadChain[],
+  epsilon: number,
+  nodeDegree: Map<number, number>,
+): string[] {
+  const paths: string[] = [];
+  for (const chain of chains) {
+    const simplified = douglasPeucker(chain.pts, epsilon);
+    if (simplified.length < 2) continue;
+
+    const startDeg = nodeDegree.get(chain.nodes[0]!) ?? 0;
+    const endDeg = nodeDegree.get(chain.nodes[chain.nodes.length - 1]!) ?? 0;
+    // Never drop a connector or bridge between intersections; only drop tiny isolated stubs.
+    if (startDeg <= 1 && endDeg <= 1 && chainLength(simplified) < 0.4) {
+      continue;
+    }
+
+    paths.push(
+      'M' + simplified.map(([x, y]) => `${round2(x)},${round2(y)}`).join('L'),
+    );
+  }
+  return paths;
+}
 
 async function buildRoads(): Promise<{ source: string; major: string; secondary: string; count: number }> {
-  const res = await fetch(ROADS_SOURCE_URL);
-  if (!res.ok) {
-    throw new Error(`Failed to fetch ${ROADS_SOURCE_URL}: HTTP ${res.status}`);
+  const majorQuery =
+    '[out:json][timeout:90];way["highway"~"^(motorway|trunk|primary)$"](4.5,116.8,20.9,126.8);out body geom;';
+  // Split secondary into 4 regional boxes so Overpass stays fast & reliable
+  const secondaryBoxes = [
+    '(15.4,119.5,20.9,122.6)', // Northern Luzon
+    '(12.2,119.8,15.4,124.5)', // Central/South Luzon + Bicol + Mindoro
+    '(9.0,117.0,12.8,125.8)',  // Visayas + Palawan
+    '(5.0,119.5,10.5,126.8)',  // Mindanao + Sulu
+  ];
+
+  const majorWays = toParsedWays(await queryOverpass(majorQuery));
+  const secondaryById = new Map<number, OverpassWay>();
+  for (const box of secondaryBoxes) {
+    await sleep(1200);
+    const els = await queryOverpass(
+      `[out:json][timeout:90];way["highway"="secondary"]${box};out body geom;`,
+    );
+    for (const el of els) secondaryById.set(el.id, el);
   }
-  const geojson = (await res.json()) as { features: RoadFeature[] };
+  const secondaryWays = toParsedWays([...secondaryById.values()]);
 
-  const majorPaths: string[] = [];
-  const secondaryPaths: string[] = [];
-
-  for (const feature of geojson.features) {
-    const props = feature.properties ?? {};
-    const type = props.type ?? '';
-    if (type.toLowerCase().includes('ferry')) continue;
-    if (props.sov_a3 && props.sov_a3 !== 'PHL') continue;
-
-    const lines =
-      feature.geometry.type === 'LineString'
-        ? [feature.geometry.coordinates]
-        : feature.geometry.coordinates;
-
-    const isMajor =
-      type === 'Major Highway' ||
-      type === 'Expressway' ||
-      type === 'Beltway';
-
-    for (const line of lines) {
-      if (line.length < 2) continue;
-      // Keep only lines inside the Philippines bounding box
-      const insideCount = line.filter(([lng, lat]) => inPhilippinesBounds(lng, lat)).length;
-      if (insideCount < 2) continue;
-
-      // Exclude Borneo/Taiwan/Sulawesi edges if sov_a3 wasn't tagged
-      const first = line[0];
-      if (!props.sov_a3 && first) {
-        const [lng, lat] = first;
-        if (lng < 118.2 && lat < 8.0) continue; // Sabah/Borneo
-        if (lat > 20.9) continue; // Taiwan
-      }
-
-      const projected = line.map(([lng, lat]) => project(lng, lat));
-      const simplified = douglasPeucker(projected, ROAD_EPSILON);
-      if (simplified.length < 2) continue;
-
-      const d =
-        'M' +
-        simplified.map(([x, y]) => `${round1(x)},${round1(y)}`).join('L');
-
-      if (isMajor) {
-        majorPaths.push(d);
-      } else {
-        secondaryPaths.push(d);
-      }
+  // Count node degrees across all fetched ways so intersections are preserved.
+  const nodeDegree = new Map<number, number>();
+  for (const w of [...majorWays, ...secondaryWays]) {
+    for (let i = 0; i < w.nodes.length; i++) {
+      const nid = w.nodes[i]!;
+      const inc = i === 0 || i === w.nodes.length - 1 ? 1 : 2;
+      nodeDegree.set(nid, (nodeDegree.get(nid) ?? 0) + inc);
     }
   }
 
+  const majorPaths = chainsToSvgPaths(mergeWays(majorWays), ROAD_MAJOR_EPSILON, nodeDegree);
+  const secondaryPaths = chainsToSvgPaths(
+    mergeWays(secondaryWays),
+    ROAD_SECONDARY_EPSILON,
+    nodeDegree,
+  );
+
   return {
-    source: 'Natural Earth 10m Roads (public domain)',
+    source: 'OpenStreetMap highways (© OpenStreetMap contributors, ODbL)',
     major: majorPaths.join(' '),
     secondary: secondaryPaths.join(' '),
     count: majorPaths.length + secondaryPaths.length,
@@ -204,10 +364,8 @@ async function buildRoads(): Promise<{ source: string; major: string; secondary:
 }
 
 async function main() {
-  const [regionsRes, roadsData] = await Promise.all([
-    fetch(REGIONS_SOURCE_URL),
-    buildRoads(),
-  ]);
+  const roadsData = await buildRoads();
+  const regionsRes = await fetch(REGIONS_SOURCE_URL);
 
   if (!regionsRes.ok) {
     throw new Error(`Failed to fetch ${REGIONS_SOURCE_URL}: HTTP ${regionsRes.status}`);
@@ -296,7 +454,7 @@ async function main() {
 
   const output = {
     source:
-      'PSA/PSGC Philippine Regions medres via faeldon/philippines-json-maps (MIT) + Natural Earth 10m Roads (public domain)',
+      'PSA/PSGC Philippine Regions medres via faeldon/philippines-json-maps (MIT) + OpenStreetMap highways (© OpenStreetMap contributors, ODbL)',
     viewBox: `0 0 ${VIEWBOX_W} ${VIEWBOX_H}`,
     bounds: BOUNDS,
     paths: allPaths,

@@ -309,16 +309,7 @@ export function PhilippinesMapCanvas({
   const { tokens } = useTheme();
   const win = useWindowDimensions();
   const [layout, setLayout] = useState({ width: win.width, height: win.height });
-  const [manualCam, setManualCam] = useState<{ scale: number; tx: number; ty: number } | null>(
-    null,
-  );
-  const [seenFocusNonce, setSeenFocusNonce] = useState<number | null>(
-    cameraFocus?.nonce ?? null,
-  );
-  if ((cameraFocus?.nonce ?? null) !== seenFocusNonce) {
-    setSeenFocusNonce(cameraFocus?.nonce ?? null);
-    setManualCam(null);
-  }
+  const [camState, setCamState] = useState({ scale: 1, tx: 0, ty: 0 });
 
   const canvasW = layout.width;
   const canvasH = layout.height;
@@ -363,8 +354,6 @@ export function PhilippinesMapCanvas({
     return { scale: cam.scale, tx: cam.translateX, ty: cam.translateY };
   }, [cameraFocus, summaries, canvasW, canvasH, topInset, bottomReserved]);
 
-  const camState = manualCam ?? focusCam;
-
   const padX = canvasW * SVG_OVERSCAN;
   const padY = canvasH * SVG_OVERSCAN;
   const renderW = canvasW + padX * 2;
@@ -388,20 +377,27 @@ export function PhilippinesMapCanvas({
   }, [canvasW, canvasH, padX, padY, renderW, renderH, metrics.baseScale, camState.scale, camState.tx, camState.ty]);
 
   const syncCamera = useCallback((nextScale: number, nextTx: number, nextTy: number) => {
-    setManualCam({ scale: nextScale, tx: nextTx, ty: nextTy });
+    setCamState({ scale: nextScale, tx: nextTx, ty: nextTy });
   }, []);
 
   const animateCameraTo = useCallback(
     (nextScale: number, nextTx: number, nextTy: number, duration = 360) => {
       const timing = { duration, easing: Easing.out(Easing.cubic) };
-      scale.set(withTiming(nextScale, timing));
+      scale.set(
+        withTiming(nextScale, timing, (finished) => {
+          'worklet';
+          if (finished) {
+            runOnJS(syncCamera)(nextScale, nextTx, nextTy);
+          }
+        }),
+      );
       tx.set(withTiming(nextTx, timing));
       ty.set(withTiming(nextTy, timing));
       savedScale.set(nextScale);
       savedTx.set(nextTx);
       savedTy.set(nextTy);
     },
-    [scale, tx, ty, savedScale, savedTx, savedTy],
+    [scale, tx, ty, savedScale, savedTx, savedTy, syncCamera],
   );
 
   // Programmatic camera flights happen only when the user taps a region, quick chip, or ALL PH.
@@ -421,7 +417,6 @@ export function PhilippinesMapCanvas({
         camState.scale,
       );
       animateCameraTo(cam.scale, cam.translateX, cam.translateY, 340);
-      setManualCam({ scale: cam.scale, tx: cam.translateX, ty: cam.translateY });
     },
     [canvasW, canvasH, topInset, bottomReserved, camState.scale, animateCameraTo],
   );
@@ -504,13 +499,19 @@ export function PhilippinesMapCanvas({
         const rawTy = fy - (fy - ty.get()) * ratio;
         const clamped = clampTranslation(rawTx, rawTy, nextS, canvasW, canvasH, svgW, svgH);
         const timing = { duration: 280, easing: Easing.out(Easing.cubic) };
-        scale.set(withTiming(nextS, timing));
+        scale.set(
+          withTiming(nextS, timing, (finished) => {
+            'worklet';
+            if (finished) {
+              runOnJS(syncCamera)(nextS, clamped.x, clamped.y);
+            }
+          }),
+        );
         tx.set(withTiming(clamped.x, timing));
         ty.set(withTiming(clamped.y, timing));
         savedScale.set(nextS);
         savedTx.set(clamped.x);
         savedTy.set(clamped.y);
-        runOnJS(syncCamera)(nextS, clamped.x, clamped.y);
       });
 
     return Gesture.Simultaneous(pinch, pan, doubleTap);
@@ -642,6 +643,7 @@ export function PhilippinesMapCanvas({
 
                 const handlePress = () => {
                   if (hasClimbing) {
+                    if (region.id === selectedRegionId) return;
                     void Haptics.selectionAsync().catch(() => {});
                     onSelectRegion(region.id);
                   } else {
@@ -686,7 +688,7 @@ export function PhilippinesMapCanvas({
               {/* Zoom-progressive offline Philippine road network (non-interactive) */}
               {PH_MAP.roads && (showPins || camState.scale >= 1.35) ? (
                 <G pointerEvents="none">
-                  {camState.scale >= 2.2 && PH_MAP.roads.secondary ? (
+                  {camState.scale >= 1.8 && PH_MAP.roads.secondary ? (
                     <Path
                       testID="ph-roads-secondary"
                       d={PH_MAP.roads.secondary}

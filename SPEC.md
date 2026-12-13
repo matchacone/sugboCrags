@@ -135,7 +135,7 @@ sugboCrags/
 │   ├── plan.md                        # Implementation plan
 │   └── todo.md                        # 14 vertical tasks + checkpoints
 ├── scripts/
-│   ├── build-ph-map.ts                # Builds offline 18-region Philippines SVG paths in src/data/ph-map.json
+│   ├── build-ph-map.ts                # Builds offline 18-region Philippines SVG paths (PSA/PSGC + OpenStreetMap ODbL roads) in src/data/ph-map.json
 │   ├── validate-data.ts               # Schema, duplicate ID, grade-index, gyms/PH & topo validator
 │   └── sync-thecrag.ts                # Optional official theCrag API non-destructive merge script
 ├── assets/

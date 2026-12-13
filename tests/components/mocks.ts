@@ -58,17 +58,28 @@ jest.mock('react-native-reanimated', () => {
     __esModule: true,
     default: Animated,
     useSharedValue: (init: number) => {
-      const sv = {
-        value: init,
-        get: () => sv.value,
-        set: (v: number | ((prev: number) => number)) => {
-          sv.value = typeof v === 'function' ? v(sv.value) : v;
-        },
-      };
-      return sv;
+      const ref = mockReact.useRef<{
+        value: number;
+        get: () => number;
+        set: (v: number | ((prev: number) => number)) => void;
+      } | null>(null);
+      if (!ref.current) {
+        const sv = {
+          value: init,
+          get: () => sv.value,
+          set: (v: number | ((prev: number) => number)) => {
+            sv.value = typeof v === 'function' ? v(sv.value) : v;
+          },
+        };
+        ref.current = sv;
+      }
+      return ref.current;
     },
     useAnimatedStyle: (fn: () => Record<string, unknown>) => fn(),
-    withTiming: (val: number) => val,
+    withTiming: (val: number, _config?: unknown, cb?: (finished?: boolean) => void) => {
+      cb?.(true);
+      return val;
+    },
     withSpring: (val: number) => val,
     runOnJS: <T extends (...args: never[]) => unknown>(fn: T) => fn,
     Easing: { out: (fn: unknown) => fn, cubic: (t: number) => t },
