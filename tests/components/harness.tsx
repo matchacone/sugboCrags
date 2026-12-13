@@ -1,6 +1,9 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import type { LogEntry, TickEntry } from '../../src/data/schema';
-import { projectRouteIds, sentRouteIds } from '../../src/lib/ticks';
+import React, { useMemo, useRef, useState } from 'react';
+import type { Journal, LogEntry, TickEntry } from '../../src/data/schema';
+import { deriveRouteTicks } from '../../src/lib/journal';
+import { countRecords } from '../../src/lib/journal-adapter';
+import { toJournal } from '../../src/lib/journal-convert';
+import { mergeJournals, upsert, without } from '../../src/lib/journal-merge';
 import { AppStateContext, type AppState } from '../../src/state/AppState';
 import { ThemeProvider } from '../../src/theme/ThemeProvider';
 import { UndoToast } from '../../src/components/ui/Primitives';
@@ -16,87 +19,87 @@ export function makeTick(partial: Partial<TickEntry> & Pick<TickEntry, 'id' | 'r
 }
 
 export interface StoreSpies {
-  logTick: jest.Mock;
-  removeTick: jest.Mock;
-  importTicks: jest.Mock;
+  /** Called before a change is applied: make it throw to act as a failed write. */
+  edit: jest.Mock;
+  /** Called with the journal after every change. */
+  journal: jest.Mock;
   readBackup: jest.Mock;
   importBackup: jest.Mock;
+  reloadAll: jest.Mock;
 }
 
 export const makeSpies = (): StoreSpies => ({
-  logTick: jest.fn(),
-  removeTick: jest.fn(),
-  importTicks: jest.fn(),
+  edit: jest.fn(),
+  journal: jest.fn(),
   readBackup: jest.fn(),
   importBackup: jest.fn(),
+  reloadAll: jest.fn(),
 });
 
-const NO_ENTRIES: LogEntry[] = [];
-
-/** In-memory stand-in for AppStateProvider (no SQLite), plus theme and the Undo toast. */
+/**
+ * AppState without SQLite, plus theme and the Undo toast. Changes are made by the app's own pure
+ * commands; tests/unit/logbook-state.test.ts covers the real store and SQL.
+ */
 export function Harness({
   children,
   initialTicks = [],
-  initialEntries = NO_ENTRIES,
+  initialEntries = [],
+  initialJournal,
   spies,
+  ready = true,
+  loadError = null,
 }: {
   children: React.ReactNode;
   initialTicks?: TickEntry[];
   initialEntries?: LogEntry[];
+  initialJournal?: Journal;
   spies?: StoreSpies;
+  ready?: boolean;
+  loadError?: string | null;
 }) {
-  const [ticks, setTicks] = useState(initialTicks);
-  const latest = useRef(ticks);
-  useEffect(() => {
-    latest.current = ticks;
-  }, [ticks]);
-  const value = useMemo<AppState>(
-    () => ({
-      ready: true,
-      ticks,
-      sent: sentRouteIds(ticks),
-      projects: projectRouteIds(ticks),
-      logTick: async (input) => {
-        spies?.logTick(input);
-        const tick = makeTick({ ...input, id: `tick-${Math.random().toString(36).slice(2)}` });
-        setTicks((prev) => [tick, ...prev]);
-        return tick;
+  const [journal, setJournal] = useState<Journal>(
+    () => initialJournal ?? toJournal({ ticks: initialTicks, entries: initialEntries }),
+  );
+  // The fake "database": written at once, like SQLite, whatever has rendered.
+  const stored = useRef(journal);
+  const value = useMemo<AppState>(() => {
+    const write = (next: Journal) => {
+      stored.current = next;
+      spies?.journal(next);
+      setJournal(next);
+    };
+    const routeTicks = deriveRouteTicks(journal);
+    return {
+      ready,
+      loadError,
+      reloadAll: async () => {
+        spies?.reloadAll();
       },
-      removeTick: async (id) => {
-        spies?.removeTick(id);
-        setTicks((prev) => prev.filter((t) => t.id !== id));
+      journal,
+      routeTicks,
+      sent: routeTicks.sent,
+      projects: routeTicks.projects,
+      edit: async (command) => {
+        spies?.edit();
+        const change = command(stored.current);
+        write(upsert(without(stored.current, change.remove), change.put));
+        return change;
       },
-      importTicks: async (incoming) => {
-        spies?.importTicks(incoming);
-        // Read the latest ticks, like the real store reads the DB: an Undo callback may hold an older closure.
-        const have = new Set(latest.current.map((t) => t.id));
-        const fresh = incoming.filter((t) => !have.has(t.id));
-        setTicks((prev) => [...fresh, ...prev]);
-        return fresh.length;
-      },
-      // No screen uses the log yet. tests/unit/log-db.test.ts covers the real store.
-      logEntries: [],
-      addLogEntry: async () => Promise.reject(new Error('Log entries are not faked here.')),
-      updateLogEntry: async () => Promise.reject(new Error('Log entries are not faked here.')),
-      removeLogEntry: async () => {},
       readBackup: async () => {
         spies?.readBackup();
-        return { ticks: latest.current, entries: initialEntries };
+        return stored.current;
       },
       // tests/unit/backup-db.test.ts covers the real import.
-      importBackup: async (records) => {
-        spies?.importBackup(records);
-        const have = new Set(latest.current.map((t) => t.id));
-        const ticks = records.ticks.filter((t) => !have.has(t.id));
-        setTicks((prev) => [...ticks, ...prev]);
-        return {
-          added: { ticks, entries: records.entries },
-          skipped: { ticks: records.ticks.length - ticks.length, entries: 0 },
-        };
+      importBackup: async (incoming) => {
+        spies?.importBackup(incoming);
+        const merge = mergeJournals(stored.current, incoming);
+        write(upsert(stored.current, merge.add));
+        const { climbs } = stored.current;
+        const skipped = countRecords(merge.skipped, climbs);
+        return { added: countRecords(merge.add, climbs), skipped: skipped.ticks + skipped.entries, renamed: merge.renamed, kept: merge.kept };
       },
-    }),
-    [ticks, initialEntries, spies],
-  );
+    };
+  }, [journal, ready, loadError, spies]);
 
   return (
     <ThemeProvider>

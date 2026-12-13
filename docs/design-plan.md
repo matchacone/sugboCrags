@@ -38,8 +38,11 @@ Crags → Crag → Sector → Route sheet → Log sheet → back to Sector with 
 3. **Sector** *(built)*: crumb + offline pill, poster title, spec strip, topo on dot grid, numbered route rows. Tapping a line or row selects both.
 4. **Route sheet** (bottom sheet, ~70%): number + name, grade pill, mono spec (length, bolts, pitches), pitch table for multipitch, beta notes, sources. Primary: **Log ascent**. Secondary: **Project**.
 5. **Log sheet**: style segmented (Onsight / Flash / Redpoint / TR), date (today), stars, perceived grade, note. Pitch picker for multipitch. Primary: **Save**. Returns to Sector with ✓ and the Undo toast.
+   - *Planned (SPEC §5.8):* one climb form for every entry point, adding Sent/Attempted, an optional number of tries, a Project toggle and custom route names.
 6. **Routes**: search field, chips (grade bands, discipline, crag/region, beginner-friendly), results as Route rows with crag name in the meta line across all bundled Philippine crags.
 7. **Logbook**: totals in mono, grade pyramid (horizontal bars, band colours), tick list by date. Outline actions: **Export**, **Import**, plus a compact **Settings** button in the header opening the **Settings & Safety** formSheet (Theme, Grade system + AAJ converter, Emergency dial (starts open), Top Anchors with anchor warnings and the bad-bolt report link, CRCC credits/donations).
+   - *Upgrade recovery (SPEC §5.8):* shown only if the logbook upgrade fails. Says nothing was deleted; **Retry** and **Export backup**.
+   - *Implemented (SPEC §5.8):* `Route ticks | My log` switch. Route ticks: one row per sent route, then **Projects** and **Partial sends**; deleting confirms, and several sends open the climb history. My log: **Log a climb**, **New session**, search, filters, `Activity | Climbs`, climb history, and a session screen with its climbs and **Add a climb**. *Planned:* match/unmatch.
 
 States to draw for each: empty (no ticks, no results), offline (no change; the data is local), and the chalk theme for high sun.
 

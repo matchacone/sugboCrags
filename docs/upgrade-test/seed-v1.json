@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "app": "SugboCrags",
+  "exportedAt": "2026-12-13T08:00:00.000Z",
+  "preferredGradeSystem": "FR",
+  "ticks": [
+    {
+      "id": "seed-redpoint",
+      "routeId": "cantabaco-area-2-november-rain",
+      "style": "redpoint",
+      "dateIso": "2026-10-03",
+      "stars": 4,
+      "betaNotes": "Seed note: clean redpoint.",
+      "createdAt": "2026-10-03T08:00:00.000Z",
+      "updatedAt": "2026-10-03T08:00:00.000Z"
+    },
+    {
+      "id": "seed-project",
+      "routeId": "cantabaco-area-2-kalipay",
+      "style": "project",
+      "dateIso": "2026-10-10",
+      "betaNotes": "Seed note: crux at the third bolt.",
+      "createdAt": "2026-10-10T08:00:00.000Z",
+      "updatedAt": "2026-10-10T08:00:00.000Z"
+    },
+    {
+      "id": "seed-pitch",
+      "routeId": "cantabaco-area-2-chaltumay",
+      "style": "redpoint",
+      "dateIso": "2026-11-01",
+      "pitchLabel": "P1",
+      "createdAt": "2026-11-01T08:00:00.000Z",
+      "updatedAt": "2026-11-01T08:00:00.000Z"
+    },
+    {
+      "id": "seed-onsight",
+      "routeId": "cantabaco-area-2-mahogany-station",
+      "style": "onsight",
+      "dateIso": "2026-11-15",
+      "createdAt": "2026-11-15T08:00:00.000Z",
+      "updatedAt": "2026-11-15T08:00:00.000Z"
+    }
+  ]
+}

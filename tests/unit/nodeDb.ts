@@ -5,10 +5,11 @@ import type { SQLiteDatabase } from 'expo-sqlite';
  * expo-sqlite's async API over Node's built-in SQLite, so the real SQL runs. This is a stand-in:
  * it cannot show how expo-sqlite behaves on a phone.
  */
-export function nodeDb(): SQLiteDatabase {
-  const raw = new DatabaseSync(':memory:');
+export function nodeDb(path = ':memory:'): SQLiteDatabase {
+  const raw = new DatabaseSync(path);
   const execAsync = async (sql: string) => void raw.exec(sql);
   return {
+    closeAsync: async () => raw.close(),
     execAsync,
     runAsync: async (sql: string, ...p: (string | number | null)[]) => raw.prepare(sql).run(...p),
     getAllAsync: async (sql: string, ...p: (string | number | null)[]) => raw.prepare(sql).all(...p),
@@ -32,7 +33,7 @@ export function nodeDb(): SQLiteDatabase {
 }
 
 /** Makes inserting one particular ID fail, as a full disk would part way through an import. */
-export const failInsert = (db: SQLiteDatabase, table: 'ticks' | 'log_entries', id: string) =>
+export const failInsert = (db: SQLiteDatabase, table: 'sessions' | 'climbs' | 'climb_logs' | 'project_marks', id: string) =>
   db.execAsync(
     `CREATE TRIGGER fail_${table} BEFORE INSERT ON ${table} WHEN NEW.id = '${id}' BEGIN SELECT RAISE(ABORT, 'disk full'); END`,
   );

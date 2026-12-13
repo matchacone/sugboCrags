@@ -1,4 +1,5 @@
-import { BackupFormatError, buildExport, parseBackup } from '../../src/lib/backup-format';
+import { BackupFormatError, buildRecordsExport as buildExport, parseBackup } from '../../src/lib/backup-format';
+import { entriesFromJournal, ticksFromJournal } from '../../src/lib/journal-adapter';
 import { createLogEntry } from '../../src/lib/log-entries';
 import type { LogEntry, TickEntry } from '../../src/data/schema';
 
@@ -21,6 +22,11 @@ const emptyClimb = entry('empty');
 const file = (fields: Record<string, unknown>) =>
   JSON.stringify({ app: 'SugboCrags', exportedAt: at, preferredGradeSystem: 'FR', schemaVersion: 2, ticks: [], entries: [], ...fields });
 const plain = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
+/** An older backup is converted to journal records; read them back as ticks and entries. */
+const parse = (text: string) => {
+  const journal = parseBackup(text);
+  return { ticks: ticksFromJournal(journal), entries: entriesFromJournal(journal) };
+};
 
 describe('version 2', () => {
   it('round-trips ticks, a visit, a full climb and a climb with nothing optional', () => {
@@ -28,7 +34,7 @@ describe('version 2', () => {
     const text = JSON.stringify(buildExport(records, 'YDS', new Date(at)));
     expect(JSON.parse(text)).toMatchObject({ schemaVersion: 2, app: 'SugboCrags', exportedAt: at, preferredGradeSystem: 'YDS' });
     expect(text).not.toContain('null');
-    const read = parseBackup(text);
+    const read = parse(text);
     expect(read.ticks).toEqual(plain(records.ticks));
     expect(read.entries).toEqual(plain(records.entries));
     expect(read.entries.find((e) => e.id === 'empty')!.kind).toBe('climb');
@@ -42,12 +48,12 @@ describe('version 2', () => {
     const payload = buildExport({ ticks, entries }, 'FR');
     expect(payload).toHaveProperty('ticks');
     expect(payload).toHaveProperty('entries');
-    expect(parseBackup(JSON.stringify(payload))).toEqual({ ticks: plain(ticks), entries: plain(entries) });
+    expect(parse(JSON.stringify(payload))).toEqual({ ticks: plain(ticks), entries: plain(entries) });
   });
 
   it('keeps unknown crag IDs', () => {
     const odd = entry('x', { cragId: 'future-crag', cragName: 'Future Crag' });
-    expect(parseBackup(file({ entries: [odd] })).entries).toEqual([plain(odd)]);
+    expect(parse(file({ entries: [odd] })).entries).toEqual([plain(odd)]);
   });
 
   it.each(['ticks', 'entries'])('requires %s to be an array', (key) => {
@@ -87,7 +93,7 @@ describe('version 2', () => {
 
 describe('version 1', () => {
   it('still imports, with no log entries', () => {
-    expect(parseBackup(file({ schemaVersion: 1, entries: undefined, ticks: [tick('a')] }))).toEqual({ ticks: [tick('a')], entries: [] });
+    expect(parse(file({ schemaVersion: 1, entries: undefined, ticks: [tick('a')] }))).toEqual({ ticks: [tick('a')], entries: [] });
   });
 
   it.each([[[]], [[visit]], [null]])('rejects an entries field (%p)', (entries) => {
@@ -95,14 +101,14 @@ describe('version 1', () => {
   });
 });
 
-it.each([3, 99])('rejects version %p', (schemaVersion) => {
+it.each([4, 99])('rejects version %p', (schemaVersion) => {
   expect(() => parseBackup(file({ schemaVersion }))).toThrow('newer app version');
 });
 
 describe('repeated IDs', () => {
   it('collapses identical ticks and entries, ignoring key order and blank optional text', () => {
     const reordered = { routeName: null, gradeText: '  ', ...Object.fromEntries(Object.entries(emptyClimb).reverse()) };
-    const read = parseBackup(file({ ticks: [tick('a'), tick('a')], entries: [plain(emptyClimb), reordered] }));
+    const read = parse(file({ ticks: [tick('a'), tick('a')], entries: [plain(emptyClimb), reordered] }));
     expect(read.ticks).toHaveLength(1);
     expect(read.entries).toHaveLength(1);
   });
@@ -118,7 +124,7 @@ describe('repeated IDs', () => {
   });
 
   it('lets a tick and a log entry share an ID', () => {
-    const read = parseBackup(file({ ticks: [tick('same')], entries: [entry('same')] }));
+    const read = parse(file({ ticks: [tick('same')], entries: [entry('same')] }));
     expect([read.ticks.length, read.entries.length]).toEqual([1, 1]);
   });
 });

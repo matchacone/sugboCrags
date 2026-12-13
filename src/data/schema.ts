@@ -431,9 +431,87 @@ export interface BackupRecords {
   entries: LogEntry[];
 }
 
-/** Backup file version 2, the only version written. Version 1 is the same without `entries`. */
+/** Backup file version 2, written only by upgrade recovery. Version 1 is the same without `entries`. */
 export interface BackupPayload extends BackupRecords {
   schemaVersion: 2;
+  app: 'SugboCrags';
+  exportedAt: string;
+  preferredGradeSystem: GradeSystem;
+}
+
+/* Logbook v3 (SPEC §5.8): one journal of climbing, from which route ticks are derived. */
+
+export type SendStyle = Exclude<TickStyle, 'project'>;
+
+/** One outing. With no climb logs it is a visit. */
+export interface Session {
+  id: string;
+  cragId: string;
+  cragName: string;
+  region: PhRegion;
+  dateIso: string; // YYYY-MM-DD
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** One route or personal project. */
+export interface Climb {
+  id: string;
+  /** The crag fields are absent only on a converted tick whose route could not be resolved. */
+  cragId?: string;
+  cragName?: string;
+  region?: PhRegion;
+  routeId?: string; // official route; absent for a custom climb
+  name?: string; // as logged: a custom name, or a copy of the official one
+  gradeText?: string;
+  discipline?: ClimbingDiscipline;
+  matchedAt?: string; // set when a custom climb is matched to a route later
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** One climb's tries on one outing. Exactly one of `sessionId` and `dateIso` is set. */
+export interface ClimbLog {
+  id: string;
+  climbId: string;
+  sessionId?: string;
+  dateIso?: string;
+  /** Absent only on a converted personal climb that had no result. */
+  outcome?: LogResult;
+  tries?: number; // absent means unknown, never zero
+  sendStyle?: SendStyle; // sends only; absent means unknown
+  pitchLabel?: string; // absent or blank means the whole route
+  stars?: 1 | 2 | 3 | 4 | 5;
+  perceivedGradeFr?: string;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** The user tracking a climb as a project. Kept apart from outcomes; a send never removes it. */
+export interface ProjectMark {
+  id: string;
+  climbId: string;
+  dateIso: string;
+  pitchLabel?: string;
+  stars?: 1 | 2 | 3 | 4 | 5;
+  perceivedGradeFr?: string;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Journal {
+  sessions: Session[];
+  climbs: Climb[];
+  logs: ClimbLog[];
+  projectMarks: ProjectMark[];
+}
+
+/** Backup file version 3, the version Export writes. */
+export interface JournalBackup extends Journal {
+  schemaVersion: 3;
   app: 'SugboCrags';
   exportedAt: string;
   preferredGradeSystem: GradeSystem;

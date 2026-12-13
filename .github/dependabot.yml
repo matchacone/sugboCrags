@@ -17,8 +17,11 @@ updates:
       - dependency-name: react-native-*
       - dependency-name: '@react-native/*'
       - dependency-name: '@types/react'
-      # eslint-config-expo@~58 bundles eslint-plugin-react which is incompatible with ESLint 10
+      # eslint-config-expo@~58 bundles eslint-plugin-react & @typescript-eslint which are incompatible with ESLint 10 / TypeScript 7
       - dependency-name: eslint
+        update-types:
+          - version-update:semver-major
+      - dependency-name: typescript
         update-types:
           - version-update:semver-major
 

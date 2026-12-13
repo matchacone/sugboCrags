@@ -1,6 +1,12 @@
-import type { Route, TickEntry, TickStyle } from '../data/schema';
+import type { Route, SendStyle, TickEntry, TickStyle } from '../data/schema';
 
-export const SENT_STYLES: TickStyle[] = ['onsight', 'flash', 'redpoint', 'pinkpoint', 'toprope'];
+/** Ranked best first (SPEC §5.8). */
+export const SENT_STYLES: SendStyle[] = ['onsight', 'flash', 'redpoint', 'pinkpoint', 'toprope'];
+/** Lower is better; a send with no recorded style ranks below every known one. */
+export const styleRank = (style: TickStyle | undefined): number => {
+  const rank = SENT_STYLES.indexOf(style as SendStyle);
+  return rank < 0 ? SENT_STYLES.length : rank;
+};
 export const isSend = (style: TickStyle): boolean => style !== 'project';
 
 export const TICK_STYLE_LABEL: Record<TickStyle, string> = {
@@ -50,13 +56,17 @@ export interface PyramidRow {
 
 /** Hardest-first grade pyramid of distinct sent routes, by best style per route. */
 export function computeGradePyramid(ticks: TickEntry[], routesById: Map<string, Route>): PyramidRow[] {
-  const rank: Record<TickStyle, number> = { onsight: 0, flash: 1, redpoint: 2, pinkpoint: 3, toprope: 4, project: 9 };
   const best = new Map<string, TickStyle>();
   for (const t of ticks) {
     if (!isSend(t.style) || t.pitchLabel) continue; // pyramid counts whole-route sends
     const cur = best.get(t.routeId);
-    if (!cur || rank[t.style] < rank[cur]) best.set(t.routeId, t.style);
+    if (!cur || styleRank(t.style) < styleRank(cur)) best.set(t.routeId, t.style);
   }
+  return pyramidFromStyles(best, routesById);
+}
+
+/** The pyramid of one style per sent route; an unknown style counts in the total, under `other`. */
+export function pyramidFromStyles(best: Map<string, TickStyle | undefined>, routesById: Map<string, Route>): PyramidRow[] {
   const rows = new Map<string, PyramidRow>();
   for (const [routeId, style] of best) {
     const r = routesById.get(routeId);

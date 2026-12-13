@@ -12,6 +12,8 @@ export default function RouteSheetScreen() {
       routeId={routeId}
       onClose={() => router.dismiss()}
       onLog={() => router.push({ pathname: '/log/[routeId]', params: { routeId, over: 'route' } })}
+      onOpenHistory={() => router.push({ pathname: '/history', params: { climb: `route:${routeId}` } })}
+      onOpenLine={(logId) => router.push({ pathname: '/entry/[entryId]', params: { entryId: logId } })}
     />
   );
 }

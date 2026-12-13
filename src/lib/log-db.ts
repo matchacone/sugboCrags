@@ -64,6 +64,21 @@ export async function insertLogEntry(db: SQLiteDatabase, e: LogEntry): Promise<v
   );
 }
 
+/**
+ * Puts a deleted entry back exactly as it was. The check and the insert share one queue slot, so
+ * nothing can take the ID in between. An identical entry already there is left alone; a different
+ * one is never overwritten.
+ */
+export const restoreLogEntry = (db: SQLiteDatabase, e: LogEntry): Promise<void> =>
+  queued(async () => {
+    assertValidLogEntry(e);
+    const row = await db.getFirstAsync<LogEntryRow>('SELECT * FROM log_entries WHERE id = ?', e.id);
+    if (!row) return insertLogEntry(db, e);
+    const there = fromRow(row);
+    const same = (Object.keys(there) as (keyof LogEntry)[]).every((key) => there[key] === e[key]);
+    if (!same) throw new LogEntryError('A different entry now has this ID.');
+  });
+
 /** Writes every editable column. id, kind and created_at never change. Throws if no row matched. */
 export async function updateLogEntry(db: SQLiteDatabase, e: LogEntry): Promise<void> {
   assertValidLogEntry(e);
