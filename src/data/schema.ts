@@ -425,10 +425,16 @@ export interface LogEntry {
 /** What the user enters; the app supplies the ID, the crag snapshot and the timestamps. */
 export type LogEntryInput = Omit<LogEntry, 'id' | 'cragName' | 'region' | 'createdAt' | 'updatedAt'>;
 
-export interface TickExportPayload {
-  schemaVersion: 1;
+/** Everything a backup carries. */
+export interface BackupRecords {
+  ticks: TickEntry[];
+  entries: LogEntry[];
+}
+
+/** Backup file version 2, the only version written. Version 1 is the same without `entries`. */
+export interface BackupPayload extends BackupRecords {
+  schemaVersion: 2;
   app: 'SugboCrags';
   exportedAt: string;
   preferredGradeSystem: GradeSystem;
-  ticks: TickEntry[];
 }

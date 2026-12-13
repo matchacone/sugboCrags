@@ -42,7 +42,7 @@ jest.mock('expo-linking', () => ({ openURL: jest.fn(() => Promise.resolve(true))
 jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn(() => Promise.resolve(true)) }));
 
 jest.mock('../../src/lib/backup', () => ({
-  exportTicks: jest.fn(() => Promise.resolve()),
+  exportBackup: jest.fn(() => Promise.resolve({ ticks: 0, entries: 0 })),
   pickBackup: jest.fn(() => Promise.resolve({ kind: 'canceled' })),
 }));
 

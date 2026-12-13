@@ -1,5 +1,8 @@
 import * as DocumentPicker from 'expo-document-picker';
-import { exportTicks, pickBackup } from '../../src/lib/backup';
+import * as Sharing from 'expo-sharing';
+import { exportBackup, pickBackup } from '../../src/lib/backup';
+import { createLogEntry } from '../../src/lib/log-entries';
+import { todayIso } from '../../src/lib/ticks';
 import type { TickEntry } from '../../src/data/schema';
 
 const mockFiles = new Map<string, string>();
@@ -30,7 +33,7 @@ jest.mock('expo-file-system', () => ({
     }
   },
 }));
-jest.mock('expo-sharing', () => ({ isAvailableAsync: async () => true, shareAsync: jest.fn() }));
+jest.mock('expo-sharing', () => ({ isAvailableAsync: jest.fn(async () => true), shareAsync: jest.fn() }));
 jest.mock('expo-document-picker', () => ({ getDocumentAsync: jest.fn() }));
 
 const choose = (uri: string) =>
@@ -43,19 +46,44 @@ const ticks: TickEntry[] = [
   },
 ];
 
+const entries = [createLogEntry({ kind: 'climb', cragId: 'poog', dateIso: '2026-12-09', routeName: 'x' })];
+
 beforeEach(() => mockFiles.clear());
 
-test('a file written by Export is accepted by Import', async () => {
-  await exportTicks(ticks, 'FR');
+test('Export writes a version 2 file that Import accepts, and counts both types', async () => {
+  expect(await exportBackup({ ticks, entries }, 'FR')).toEqual({ ticks: 1, entries: 1 });
   const [uri] = [...mockFiles.keys()];
-  expect(JSON.parse(mockFiles.get(uri!)!)).toMatchObject({ schemaVersion: 1, app: 'SugboCrags' });
-  expect(JSON.parse(mockFiles.get(uri!)!)).not.toHaveProperty('entries');
+  expect(uri).toBe(`cache/sugbocrags-backup-${todayIso()}.json`);
+  expect(JSON.parse(mockFiles.get(uri!)!)).toMatchObject({ schemaVersion: 2, app: 'SugboCrags', preferredGradeSystem: 'FR' });
   choose(uri!);
-  expect(await pickBackup()).toEqual({ kind: 'ok', ticks });
+  expect(await pickBackup()).toEqual({ kind: 'ok', records: { ticks, entries: JSON.parse(JSON.stringify(entries)) } });
+});
+
+test('writes empty arrays when there are no records', async () => {
+  await exportBackup({ ticks: [], entries: [] }, 'FR');
+  expect(JSON.parse([...mockFiles.values()][0]!)).toMatchObject({ ticks: [], entries: [] });
+});
+
+test('writes and shares nothing when a record is invalid', async () => {
+  (Sharing.shareAsync as jest.Mock).mockClear();
+  await expect(exportBackup({ ticks: [{ ...ticks[0]!, dateIso: '2026-99-99' }], entries }, 'FR')).rejects.toThrow('Not exported');
+  expect(mockFiles.size).toBe(0);
+  expect(Sharing.shareAsync).not.toHaveBeenCalled();
+});
+
+test('does not report success when the share sheet fails to open', async () => {
+  (Sharing.shareAsync as jest.Mock).mockRejectedValueOnce(new Error('share failed'));
+  await expect(exportBackup({ ticks, entries }, 'FR')).rejects.toThrow('share failed');
+});
+
+test('does not report a backup when the phone cannot share files', async () => {
+  (Sharing.isAvailableAsync as jest.Mock).mockResolvedValueOnce(false);
+  await expect(exportBackup({ ticks, entries }, 'FR')).rejects.toThrow('not available');
+  expect(mockFiles.size).toBe(0);
 });
 
 test('shows our reason for a rejected file and a plain one for a read error', async () => {
-  mockFiles.set('newer.json', '{"app":"SugboCrags","schemaVersion":2,"ticks":[]}');
+  mockFiles.set('newer.json', '{"app":"SugboCrags","schemaVersion":3,"ticks":[],"entries":[]}');
   choose('newer.json');
   expect(await pickBackup()).toEqual({
     kind: 'error',

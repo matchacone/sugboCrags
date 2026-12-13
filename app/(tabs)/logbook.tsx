@@ -4,7 +4,8 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ALL_ROUTES, CRAGS, getRoute } from '../../src/data';
 import type { TickEntry } from '../../src/data/schema';
-import { exportTicks, pickBackup } from '../../src/lib/backup';
+import { exportBackup, pickBackup, type RecordCounts } from '../../src/lib/backup';
+import { BackupFormatError } from '../../src/lib/backup-format';
 import { formatGrade } from '../../src/lib/grades';
 import { computeGradePyramid, computeProgress, todayIso } from '../../src/lib/ticks';
 import { useAppState } from '../../src/state/AppState';
@@ -19,7 +20,10 @@ import { useDeleteTick } from '../../src/components/ticks/useDeleteTick';
 
 const ROUTES_BY_ID = new Map(ALL_ROUTES.map((r) => [r.id, r]));
 const CRAG_NAMES = new Map(CRAGS.map((c) => [c.id, c.name]));
-const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+/** "2 ticks and 1 log entry"; a kind with none is left out. */
+const describeRecords = ({ ticks, entries }: RecordCounts) =>
+  [ticks ? plural(ticks, 'tick') : '', entries ? plural(entries, 'log entry', 'log entries') : ''].filter(Boolean).join(' and ');
 
 /** Ticks newest first, with a header row before each new date. */
 type Item = { kind: 'date'; key: string; dateIso: string } | { kind: 'tick'; key: string; tick: TickEntry };
@@ -51,7 +55,7 @@ export default function LogbookScreen() {
   const { tokens, gradeSystem, showToast } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { ticks, sent, projects, importTicks } = useAppState();
+  const { ticks, sent, projects, readBackup, importBackup } = useAppState();
   const deleteTick = useDeleteTick();
   const [busy, setBusy] = useState(false);
 
@@ -65,15 +69,18 @@ export default function LogbookScreen() {
 
   const onExport = async () => {
     if (busy) return;
-    if (!ticks.length) {
-      showToast({ message: 'Nothing to export yet.' });
-      return;
-    }
     setBusy(true);
     try {
-      await exportTicks(ticks, gradeSystem);
-    } catch {
-      showToast({ message: 'Export failed.' });
+      // From the database, not the screen's lists, which may not have loaded.
+      const records = await readBackup();
+      if (!records.ticks.length && !records.entries.length) {
+        showToast({ message: 'Nothing to export yet.' });
+        return;
+      }
+      const counts = await exportBackup(records, gradeSystem);
+      showToast({ message: `Backup ready to share: ${describeRecords(counts)}.` });
+    } catch (e) {
+      showToast({ message: e instanceof BackupFormatError ? e.message : 'Export failed.' });
     } finally {
       setBusy(false);
     }
@@ -86,11 +93,15 @@ export default function LogbookScreen() {
       const res = await pickBackup();
       if (res.kind === 'error') showToast({ message: res.message });
       if (res.kind === 'ok') {
-        const added = await importTicks(res.ticks);
-        showToast({ message: added ? `${plural(added, 'tick')} added` : 'Nothing new in that backup.' });
+        const { added, skipped } = await importBackup(res.records);
+        const summary = describeRecords({ ticks: added.ticks.length, entries: added.entries.length });
+        const here = skipped.ticks + skipped.entries;
+        showToast({
+          message: summary ? `${summary} added${here ? `. ${here} already here` : ''}` : 'Nothing new in that backup.',
+        });
       }
     } catch {
-      // Re-importing is safe whether or not anything was saved: ticks already here are skipped.
+      // Re-importing is safe whether or not anything was saved: records already here are skipped.
       showToast({ message: 'Import failed. You can safely try again.' });
     } finally {
       setBusy(false);

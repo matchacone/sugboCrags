@@ -1,6 +1,6 @@
 # SugboCrags Privacy Policy
 
-_Last updated: 2026-12-09_
+_Last updated: 2026-12-13_
 
 SugboCrags is an offline climbing guidebook and logbook. It collects no data.
 
@@ -11,13 +11,14 @@ Nothing. SugboCrags has no accounts, no servers, no analytics, no ads, no crash 
 ## What stays on your phone
 
 - Your ticks, projects, ratings and notes
+- Your crag visits and personal climbs
 - Your settings (grade system, theme)
 
 These are stored only in the app's local database on your device. We cannot see them. Uninstalling the app deletes them.
 
 ## Backups
 
-If you tap **Export**, the app creates a JSON file and opens your phone's share sheet. You choose where it goes (Files, Drive, email, and so on). That file is handled by the app you pick, not by us. **Import** reads only the file you select.
+If you tap **Export**, the app creates a JSON file with your ticks, visits and personal climbs, including their notes, and opens your phone's share sheet. The app does not upload it anywhere. You choose where it goes (Files, Drive, email, and so on). That file is handled by the app you pick, not by us. **Import** reads only the file you select.
 
 ## Links that leave the app
 

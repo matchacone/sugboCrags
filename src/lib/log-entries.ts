@@ -17,7 +17,15 @@ const FIELDS: Record<keyof LogEntry, true> = {
   discipline: true, result: true, notes: true, createdAt: true, updatedAt: true,
 };
 
-export class LogEntryError extends Error {}
+export class LogEntryError extends Error {
+  /** `what` completes "… has ___", so a backup error can name the record and the reason. */
+  constructor(
+    message: string,
+    readonly what?: string,
+  ) {
+    super(message);
+  }
+}
 
 const isFilled = (value: unknown): boolean => typeof value === 'string' && value.trim() !== '';
 
@@ -27,7 +35,7 @@ const isFilled = (value: unknown): boolean => typeof value === 'string' && value
  */
 export function assertValidLogEntry(entry: LogEntry): void {
   const fail = (what: string): never => {
-    throw new LogEntryError(`Log entry has ${what}.`);
+    throw new LogEntryError(`Log entry has ${what}.`, what);
   };
   if (!isFilled(entry.id)) fail('no ID');
   if (entry.kind !== 'visit' && entry.kind !== 'climb') fail('an invalid kind');
@@ -48,11 +56,11 @@ export function assertValidLogEntry(entry: LogEntry): void {
  */
 export function parseLogEntry(raw: unknown): LogEntry {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
-    throw new LogEntryError('Log entry is not a readable record.');
+    throw new LogEntryError('Log entry is not a readable record.', 'no readable data');
   }
   const record = raw as Record<string, unknown>;
   if (Object.keys(record).some((key) => !Object.hasOwn(FIELDS, key))) {
-    throw new LogEntryError('Log entry has an unknown field.');
+    throw new LogEntryError('Log entry has an unknown field.', 'an unknown field');
   }
   const entry: Record<string, unknown> = {};
   for (const key of Object.keys(FIELDS)) {
@@ -64,12 +72,6 @@ export function parseLogEntry(raw: unknown): LogEntry {
   const parsed = entry as unknown as LogEntry;
   assertValidLogEntry(parsed);
   return parsed;
-}
-
-/** Newest first, matching the order getAllLogEntries reads. */
-export function newestFirst(a: LogEntry, b: LogEntry): number {
-  const [x, y] = a.dateIso === b.dateIso ? [a.createdAt, b.createdAt] : [a.dateIso, b.dateIso];
-  return x === y ? 0 : x < y ? 1 : -1;
 }
 
 const clean = (value: string | undefined): string | undefined =>

@@ -405,7 +405,13 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 - [x] `npm run validate:data && npm run typecheck && npm run lint && npm run test`
 - [ ] Upgrade from an installed version 1 app checked on a device
 
-**Still to do in this milestone:**
-- [ ] Backup version 2: export and import of log entries with ticks, in one transaction
+**Backup version 2:**
+- [x] Export reads both tables, always writes version 2, and refuses a record that could not be imported
+- [x] Version 1 and 2 import; newer versions are rejected before any write
+- [x] Ticks and log entries import in one transaction; device records win
+- [ ] Export from one installation and import into a clean one, on a device; both record types restored
+- [ ] Importing the same file again changes nothing, on a device
+- [ ] A failed import leaves no partial data, on a device (`expo-sqlite` rollback is only simulated in tests)
+- [ ] An older build rejects a version 2 file, on a device
 
 **Next:** the crag picker and entry forms.

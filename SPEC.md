@@ -183,7 +183,10 @@ sugboCrags/
 │   │   ├── filters.ts                 # Pure cross-crag route search & multi-filter engine
 │   │   ├── seasonality.ts             # 10°N tropical shade & prime-month calculator
 │   │   ├── ph-regions.ts              # Pure PH region grouping, pin de-overlapping & map camera math
-│   │   └── tick-db.ts                 # expo-sqlite schema, CRUD, grade pyramid & JSON export/import
+│   │   ├── tick-db.ts                 # expo-sqlite schema, migrations & tick CRUD
+│   │   ├── log-db.ts                  # log_entries SQL (visits & personal climbs)
+│   │   ├── backup-format.ts           # Backup file versions 1 and 2: build & validate
+│   │   └── backup-db.ts               # One-transaction backup import
 │   ├── hooks/
 │   │   ├── useTicks.ts
 │   │   └── usePreferences.ts
@@ -217,13 +220,15 @@ sugboCrags/
   - `log_entries` table, added in database version 2 (`id TEXT PRIMARY KEY`, `kind`, `crag_id`, `crag_name`, `region`, `date_iso`, `route_name`, `grade_text`, `discipline`, `result`, `notes`, `created_at`, `updated_at`), indexed by date. Visits and personal climbs; rules in §5.7.
 - Logging an ascent in the Log Sheet saves immediately to SQLite (supporting per-pitch logging on multi-pitch climbs like *Kalipay P2*, *No Place Like 'Haven' P1*, or *The King of Danao P2*), returns to the Sector screen with a `✓` marker, and surfaces an **Undo toast** that deletes the newly inserted row on tap.
 - **Backup / Restore (store safe, zero storage permissions):**
-  - Export writes `sugbocrags-ticks-YYYY-MM-DD.json` into `FileSystem.cacheDirectory` and opens the native Share Sheet (`Sharing.shareAsync`): Drive/Messenger on Android, Files/AirDrop on iOS.
-  - Import opens the native file picker (`DocumentPicker.getDocumentAsync({ type: 'application/json' })`), validates `schemaVersion === 1`, and merges without duplicating existing tick IDs. Backups move between Android and iPhone unchanged.
-  - **Import rules (`parseBackup` in `src/lib/ticks.ts`):** import is all or nothing. One bad record rejects the whole file with a short reason, and the merge runs in one transaction.
-    - Every tick needs a non-empty `id` and `routeId`, a supported `style`, a real calendar `dateIso` (`YYYY-MM-DD`), and ISO 8601 `createdAt` / `updatedAt` with a time zone. Optional `stars` is a whole number 1–5; `pitchLabel`, `perceivedGradeFr` and `betaNotes` are strings; `null` counts as absent.
+  - Export writes `sugbocrags-backup-YYYY-MM-DD.json` into `FileSystem.cacheDirectory` and opens the native Share Sheet (`Sharing.shareAsync`): Drive/Messenger on Android, Files/AirDrop on iOS. It always writes **version 2** (`schemaVersion`, `app`, `exportedAt`, `preferredGradeSystem`, `ticks`, `entries`); both arrays are present even when empty.
+  - Export reads both tables from SQLite at that moment. A failed read, or any stored record that would not pass import, writes no file and says why; nothing is left out silently. Records are ordered by date (newest first), then creation time (newest first), then ID.
+  - Import opens the native file picker (`DocumentPicker.getDocumentAsync({ type: 'application/json' })`), accepts `schemaVersion` 1 or 2, and merges without duplicating existing IDs. Version 1 holds ticks only. Backups move between Android and iPhone unchanged. Apps that only know version 1 reject a version 2 file before writing anything.
+  - **Import rules (`parseBackup` in `src/lib/backup-format.ts`):** the whole file is validated before any database write. One bad record rejects it with a short reason naming the record. `importRecords` (`src/lib/backup-db.ts`) then adds ticks and log entries in one transaction: if any insert fails, neither table changes.
+    - Every tick needs a non-empty `id` and `routeId`, a supported `style`, a real calendar `dateIso` (`YYYY-MM-DD`), and ISO 8601 `createdAt` / `updatedAt` with a time zone (both checks in `src/lib/dates.ts`, shared with log entries). Optional `stars` is a whole number 1–5; `pitchLabel`, `perceivedGradeFr` and `betaNotes` are strings; `null` counts as absent.
     - Unknown route IDs, future dates and long notes are accepted.
-    - Repeated IDs inside one file collapse when the records are identical and reject the file when they differ. An ID already on the device keeps the device's record.
-    - A `schemaVersion` above 1 asks the user to update the app; a missing or non-integer version is rejected. Fields this version does not know (for example `entries`) reject the file, so nothing is silently dropped.
+    - Log entries follow the rules in §5.7. Repeated IDs inside one array collapse when the records are identical and reject the file when they differ. A tick and a log entry may share an ID. An ID already on the device keeps the device's record.
+    - A `schemaVersion` above 2 asks the user to update the app; a missing or non-integer version is rejected. Version 2 needs both arrays. Fields the file's version does not know (including `entries` in version 1) reject the file, so nothing is silently dropped.
+    - **One database queue (`src/lib/db-queue.ts`):** the transaction is not exclusive, so every read and write in `tick-db`, `log-db` and `backup-db` waits its turn. A save made during an import runs after it, a failed import cannot roll it back or show its uncommitted rows, and transactions never nest. Database access outside these modules would bypass the queue. Inside a transaction, use only the unqueued `insert*` / `select*` functions; calling a queued one there would wait on itself.
 
 ### 5.3 Android Play Store Compliance & Bundle Hygiene
 - **Package ID:** `com.sugbocrags.app`
@@ -262,7 +267,8 @@ sugboCrags/
 - **Value rules, for every write and import:** kind, discipline and result are known values; `region` is an official `PhRegion`; `dateIso` is a real calendar date; `createdAt` / `updatedAt` are ISO 8601 with a time zone (`src/lib/dates.ts`, the same rules as tick import).
 - **Imported records (`parseLogEntry`):** input is untrusted. It must be a plain object with only the `LogEntry` fields; `null` or blank optional text counts as absent; text is otherwise kept as written. Unknown crag IDs are accepted, because the directory can change.
 - **Honest results:** updating a missing ID, or one of the other kind, is an error. Once a write succeeds, app state takes the written entry directly, so a later read failure cannot report a saved entry as failed.
-- **Not yet included:** screens and crag picker, statistics, matching climbs to official routes, and backup. **Backup version 1 does not contain log entries.** Backup version 2 is part of this same milestone and is not built yet.
+- **Backup:** log entries are exported and imported with ticks as backup version 2 (§5.2).
+- **Not yet included:** screens and crag picker, statistics, and matching climbs to official routes.
 
 ---
 
