@@ -32,6 +32,7 @@ import { RegionPinPanel } from '../../src/components/map/RegionPinPanel';
 import { CragsListView } from '../../src/components/map/CragsListView';
 
 const GRADE_SYSTEMS: GradeSystem[] = ['FR', 'YDS', 'UIAA', 'AUS'];
+const QUICK_CHIP_HIT_SLOP = { top: 6, bottom: 6 };
 
 export default function CragsScreen() {
   const { tokens, themeName, toggleTheme, gradeSystem, setGradeSystem, showToast } =
@@ -279,6 +280,7 @@ export default function CragsScreen() {
                 testID={`region-chip-${summary.region.id}`}
                 accessibilityRole="button"
                 accessibilityLabel={`Zoom to ${summary.region.name}`}
+                hitSlop={QUICK_CHIP_HIT_SLOP}
                 onPress={() => openRegion(summary.region.id)}
                 style={({ pressed }) => [
                   styles.quickChip,
@@ -378,6 +380,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    minHeight: 36,
     borderWidth: 1,
     paddingHorizontal: 10,
     paddingVertical: 8,

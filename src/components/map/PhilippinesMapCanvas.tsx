@@ -1,6 +1,5 @@
-import React, { memo, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
-  Pressable,
   StyleSheet,
   Text,
   View,
@@ -15,10 +14,8 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withTiming,
-  type SharedValue,
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
-import { Building2, Mountain } from 'lucide-react-native';
 import { PH_MAP } from '../../data';
 import {
   MAX_MAP_ZOOM,
@@ -35,12 +32,9 @@ import {
   type ViewportClusterItem,
 } from '../../lib/ph-regions';
 import { useTheme } from '../../theme/ThemeProvider';
-import { shape } from '../../theme/shape';
-import { typography } from '../../theme/tokens';
+import { primitives, typography } from '../../theme/tokens';
+import { ClusterMarker, MapPinMarker } from './MapMarkers';
 
-const PIN_HIT_SIZE = 44;
-const PIN_BADGE_SIZE = 30;
-const CLUSTER_BADGE_SIZE = 34;
 const SVG_OVERSCAN = 0.35;
 
 const clamp = (n: number, min: number, max: number) => {
@@ -65,214 +59,6 @@ const clampTranslation = (
     y: clamp(nextTy, -maxTy, maxTy),
   };
 };
-
-interface MapPinMarkerProps {
-  pin: MapPin;
-  screenOffsetX: number;
-  screenOffsetY: number;
-  isSelected: boolean;
-  canvasW: number;
-  canvasH: number;
-  svgW: number;
-  svgH: number;
-  scale: SharedValue<number>;
-  tx: SharedValue<number>;
-  ty: SharedValue<number>;
-  onSelect: (pin: MapPin) => void;
-}
-
-const MapPinMarker = memo(function MapPinMarker({
-  pin,
-  screenOffsetX,
-  screenOffsetY,
-  isSelected,
-  canvasW,
-  canvasH,
-  svgW,
-  svgH,
-  scale,
-  tx,
-  ty,
-  onSelect,
-}: MapPinMarkerProps) {
-  const { tokens } = useTheme();
-  const offsetX = (canvasW - svgW) / 2;
-  const offsetY = (canvasH - svgH) / 2;
-  const unzoomedX = offsetX + (pin.svgX / VIEWBOX_W) * svgW;
-  const unzoomedY = offsetY + (pin.svgY / VIEWBOX_H) * svgH;
-
-  const animatedStyle = useAnimatedStyle(() => {
-    const s = scale.get();
-    const screenX = canvasW / 2 + tx.get() + (unzoomedX - canvasW / 2) * s + screenOffsetX;
-    const screenY = canvasH / 2 + ty.get() + (unzoomedY - canvasH / 2) * s + screenOffsetY;
-    return {
-      transform: [
-        { translateX: screenX - PIN_HIT_SIZE / 2 },
-        { translateY: screenY - PIN_HIT_SIZE / 2 },
-      ],
-    };
-  }, [canvasW, canvasH, unzoomedX, unzoomedY, screenOffsetX, screenOffsetY]);
-
-  const isGym = pin.kind === 'gym';
-  const isFullCrag = pin.kind === 'crag-full';
-
-  const bg = isSelected || isFullCrag ? tokens.accent.primary : tokens.bg.surface;
-  const borderColor = isSelected
-    ? tokens.text.primary
-    : isGym
-      ? tokens.accent.multipitch
-      : tokens.accent.primary;
-  const iconColor =
-    isSelected || isFullCrag
-      ? tokens.accent.onPrimary
-      : isGym
-        ? tokens.accent.multipitch
-        : tokens.accent.primary;
-
-  const Icon = isGym ? Building2 : Mountain;
-
-  return (
-    <Animated.View
-      style={[styles.pinWrap, isSelected && styles.pinWrapSelected, animatedStyle]}
-    >
-      <Pressable
-        testID={`map-pin-${pin.id}`}
-        accessibilityRole="button"
-        accessibilityLabel={`${pin.name}, ${isGym ? 'indoor gym' : 'outdoor crag'}`}
-        accessibilityState={{ selected: isSelected }}
-        onPress={() => {
-          void Haptics.selectionAsync().catch(() => {});
-          onSelect(pin);
-        }}
-        style={styles.pinHit}
-      >
-        {isSelected ? (
-          <View
-            style={[
-              styles.pinHalo,
-              { borderColor: tokens.accent.primary },
-            ]}
-          />
-        ) : null}
-        <View
-          style={[
-            styles.pinBadge,
-            {
-              backgroundColor: bg,
-              borderColor,
-              borderWidth: isSelected ? 2 : 1.5,
-            },
-          ]}
-        >
-          <Icon size={14} strokeWidth={1.75} color={iconColor} />
-        </View>
-      </Pressable>
-      {isSelected ? (
-        <View
-          pointerEvents="none"
-          style={[
-            styles.pinLabel,
-            shape.tag,
-            {
-              backgroundColor: tokens.bg.surface,
-              borderColor: tokens.border.strong,
-            },
-          ]}
-        >
-          <Text
-            style={[typography.microLabel, styles.pinLabelText, { color: tokens.text.primary }]}
-            numberOfLines={1}
-          >
-            {pin.name}
-          </Text>
-        </View>
-      ) : null}
-    </Animated.View>
-  );
-});
-
-interface ClusterMarkerProps {
-  cluster: ViewportClusterItem;
-  canvasW: number;
-  canvasH: number;
-  svgW: number;
-  svgH: number;
-  scale: SharedValue<number>;
-  tx: SharedValue<number>;
-  ty: SharedValue<number>;
-  onPress: (cluster: ViewportClusterItem) => void;
-}
-
-const ClusterMarker = memo(function ClusterMarker({
-  cluster,
-  canvasW,
-  canvasH,
-  svgW,
-  svgH,
-  scale,
-  tx,
-  ty,
-  onPress,
-}: ClusterMarkerProps) {
-  const { tokens } = useTheme();
-  const offsetX = (canvasW - svgW) / 2;
-  const offsetY = (canvasH - svgH) / 2;
-  const unzoomedX = offsetX + (cluster.svgX / VIEWBOX_W) * svgW;
-  const unzoomedY = offsetY + (cluster.svgY / VIEWBOX_H) * svgH;
-
-  const animatedStyle = useAnimatedStyle(() => {
-    const s = scale.get();
-    const screenX = canvasW / 2 + tx.get() + (unzoomedX - canvasW / 2) * s;
-    const screenY = canvasH / 2 + ty.get() + (unzoomedY - canvasH / 2) * s;
-    return {
-      transform: [
-        { translateX: screenX - PIN_HIT_SIZE / 2 },
-        { translateY: screenY - PIN_HIT_SIZE / 2 },
-      ],
-    };
-  }, [canvasW, canvasH, unzoomedX, unzoomedY]);
-
-  const filled = cluster.containsSelected || cluster.hasFullCrag;
-  const accent = cluster.hasCrag ? tokens.accent.primary : tokens.accent.multipitch;
-  const bg = filled ? accent : tokens.bg.surface;
-  const fg = filled ? tokens.accent.onPrimary : accent;
-
-  return (
-    <Animated.View
-      style={[
-        styles.pinWrap,
-        cluster.containsSelected && styles.pinWrapSelected,
-        animatedStyle,
-      ]}
-    >
-      <Pressable
-        testID={`map-cluster-${cluster.pins[0]?.id ?? 'group'}`}
-        accessibilityRole="button"
-        accessibilityLabel={`${cluster.pins.length} climbing locations, tap to zoom in`}
-        onPress={() => {
-          void Haptics.selectionAsync().catch(() => {});
-          onPress(cluster);
-        }}
-        style={styles.pinHit}
-      >
-        <View
-          style={[
-            styles.clusterBadge,
-            {
-              backgroundColor: bg,
-              borderColor: cluster.containsSelected ? tokens.text.primary : accent,
-              borderWidth: cluster.containsSelected ? 2 : 1.75,
-            },
-          ]}
-        >
-          <Text style={[typography.gradeMono, styles.clusterCount, { color: fg }]}>
-            {cluster.pins.length}
-          </Text>
-        </View>
-      </Pressable>
-    </Animated.View>
-  );
-});
 
 export interface CameraFocusRequest {
   regionId: string | null;
@@ -338,21 +124,12 @@ export function PhilippinesMapCanvas({
     [canvasW, canvasH],
   );
 
-  const focusCam = useMemo(() => {
-    if (!cameraFocus || cameraFocus.regionId === null) {
-      return { scale: 1, tx: 0, ty: 0 };
-    }
-    const target = summaries.find((s) => s.region.id === cameraFocus.regionId);
-    if (!target) return { scale: 1, tx: 0, ty: 0 };
-    const cam = computeCameraTransform(
-      target.focusBox,
-      canvasW,
-      canvasH,
-      topInset,
-      bottomReserved,
-    );
-    return { scale: cam.scale, tx: cam.translateX, ty: cam.translateY };
-  }, [cameraFocus, summaries, canvasW, canvasH, topInset, bottomReserved]);
+  // Keep latest layout & summary values in a ref so programmatic camera flights fire strictly
+  // on new cameraFocus requests — never when bottomReserved changes as the user switches pins.
+  const cameraEnvRef = useRef({ summaries, canvasW, canvasH, topInset, bottomReserved });
+  useLayoutEffect(() => {
+    cameraEnvRef.current = { summaries, canvasW, canvasH, topInset, bottomReserved };
+  }, [summaries, canvasW, canvasH, topInset, bottomReserved]);
 
   const padX = canvasW * SVG_OVERSCAN;
   const padY = canvasH * SVG_OVERSCAN;
@@ -400,11 +177,29 @@ export function PhilippinesMapCanvas({
     [scale, tx, ty, savedScale, savedTx, savedTy, syncCamera],
   );
 
-  // Programmatic camera flights happen only when the user taps a region, quick chip, or ALL PH.
+  // Programmatic camera flights happen ONLY when the user explicitly triggers a new focus request
+  // (tapping a region, quick chip, or ALL PH).
   useEffect(() => {
     if (!cameraFocus) return;
-    animateCameraTo(focusCam.scale, focusCam.tx, focusCam.ty, cameraFocus.regionId ? 400 : 380);
-  }, [cameraFocus, focusCam, animateCameraTo]);
+    if (cameraFocus.regionId === null) {
+      animateCameraTo(1, 0, 0, 380);
+      return;
+    }
+    const env = cameraEnvRef.current;
+    const target = env.summaries.find((s) => s.region.id === cameraFocus.regionId);
+    if (!target) {
+      animateCameraTo(1, 0, 0, 380);
+      return;
+    }
+    const cam = computeCameraTransform(
+      target.focusBox,
+      env.canvasW,
+      env.canvasH,
+      env.topInset,
+      env.bottomReserved,
+    );
+    animateCameraTo(cam.scale, cam.translateX, cam.translateY, 400);
+  }, [cameraFocus, animateCameraTo]);
 
   const handleClusterPress = useCallback(
     (cluster: ViewportClusterItem) => {
@@ -456,8 +251,10 @@ export function PhilippinesMapCanvas({
         runOnJS(syncCamera)(s, x, y);
       });
 
+    // Restrict pan to single-finger drags so two-finger pinch never races on savedTx/savedTy.
     const pan = Gesture.Pan()
       .minDistance(10)
+      .maxPointers(1)
       .onStart(() => {
         savedTx.set(tx.get());
         savedTy.set(ty.get());
@@ -561,6 +358,7 @@ export function PhilippinesMapCanvas({
   }, [summaries, selectedRegionId]);
 
   const showPins = selectedRegionId !== null || camState.scale >= 1.45;
+  const showRoads = Boolean(PH_MAP.roads && (showPins || camState.scale >= 1.35));
 
   // All pins across ALL Philippine regions are visible & interactive once zoomed in (zero dead zones).
   const viewportMarkers = useMemo(() => {
@@ -688,7 +486,7 @@ export function PhilippinesMapCanvas({
               })}
 
               {/* Zoom-progressive offline Philippine road network (non-interactive) */}
-              {PH_MAP.roads && (showPins || camState.scale >= 1.35) ? (
+              {showRoads && PH_MAP.roads ? (
                 <G pointerEvents="none">
                   {camState.scale >= 1.8 && PH_MAP.roads.secondary ? (
                     <Path
@@ -756,6 +554,19 @@ export function PhilippinesMapCanvas({
           )}
         </View>
       ) : null}
+
+      {/* Visible ODbL attribution whenever OpenStreetMap highway vectors are displayed */}
+      {showRoads ? (
+        <View
+          pointerEvents="none"
+          testID="map-osm-attribution"
+          style={[styles.attribution, { top: topInset - 4 }]}
+        >
+          <Text style={[typography.specMono, styles.attributionText, { color: tokens.text.muted }]}>
+            Roads © OpenStreetMap contributors
+          </Text>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -765,63 +576,12 @@ const styles = StyleSheet.create({
     flex: 1,
     overflow: 'hidden',
   },
-  pinWrap: {
+  attribution: {
     position: 'absolute',
-    left: 0,
-    top: 0,
-    width: PIN_HIT_SIZE,
-    height: PIN_HIT_SIZE,
-    alignItems: 'center',
-    zIndex: 1,
+    right: primitives.spacing.lg,
   },
-  pinWrapSelected: {
-    zIndex: 20,
-  },
-  pinHit: {
-    width: PIN_HIT_SIZE,
-    height: PIN_HIT_SIZE,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pinHalo: {
-    position: 'absolute',
-    width: PIN_BADGE_SIZE + 10,
-    height: PIN_BADGE_SIZE + 10,
-    borderRadius: (PIN_BADGE_SIZE + 10) / 2,
-    borderWidth: 1.5,
-    opacity: 0.7,
-  },
-  pinBadge: {
-    width: PIN_BADGE_SIZE,
-    height: PIN_BADGE_SIZE,
-    borderRadius: PIN_BADGE_SIZE / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  clusterBadge: {
-    width: CLUSTER_BADGE_SIZE,
-    height: CLUSTER_BADGE_SIZE,
-    borderRadius: CLUSTER_BADGE_SIZE / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  clusterCount: {
-    fontSize: 12,
-    lineHeight: 14,
-  },
-  pinLabel: {
-    position: 'absolute',
-    top: PIN_HIT_SIZE - 4,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderWidth: 1,
-    minWidth: 100,
-    maxWidth: 180,
-    alignItems: 'center',
-  },
-  pinLabelText: {
-    fontSize: 10,
-    lineHeight: 13,
-    letterSpacing: 0.5,
+  attributionText: {
+    fontSize: 9,
+    lineHeight: 12,
   },
 });

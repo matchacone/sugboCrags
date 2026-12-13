@@ -165,7 +165,6 @@ export interface ThemeTokens {
     dotGrid: string;
     regionActiveFill: string;
     regionSelectedFill: string;
-    regionDimmedFill: string;
     regionStroke: string;
     roadMajor: string;
     roadSecondary: string;
@@ -217,7 +216,6 @@ export const canopyDarkTokens: ThemeTokens = {
     dotGrid: 'rgba(226, 225, 218, 0.12)',
     regionActiveFill: 'rgba(242, 106, 27, 0.24)',
     regionSelectedFill: 'rgba(242, 106, 27, 0.42)',
-    regionDimmedFill: 'rgba(30, 30, 30, 0.45)',
     regionStroke: 'rgba(226, 225, 218, 0.18)',
     roadMajor: 'rgba(242, 242, 240, 0.42)',
     roadSecondary: 'rgba(226, 225, 218, 0.24)',
@@ -269,7 +267,6 @@ export const overcastChalkTokens: ThemeTokens = {
     dotGrid: 'rgba(18, 22, 20, 0.12)',
     regionActiveFill: 'rgba(168, 68, 12, 0.20)',
     regionSelectedFill: 'rgba(168, 68, 12, 0.34)',
-    regionDimmedFill: 'rgba(222, 220, 211, 0.45)',
     regionStroke: 'rgba(18, 22, 20, 0.20)',
     roadMajor: 'rgba(18, 22, 20, 0.42)',
     roadSecondary: 'rgba(18, 22, 20, 0.24)',

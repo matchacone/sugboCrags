@@ -51,3 +51,14 @@ What you need to do:
 2. **New rounded things** use `shape.*` from `src/theme/shape.ts`, not `primitives.radius.instrument`.
 3. **No glass on content.** `GlassSurface` is for floating chrome only.
 
+## Task 15: data layer is ready for the PH map and region switcher
+
+Contract in SPEC §5.6. Everything is in `src/data`:
+
+- `CRAG_DIRECTORY`: all 27 crags in one shape (4 Cebu `kind: 'full'` → `/crag/[cragId]`, 23 `kind: 'overview'` → summary + source links). Each has `islandGroup`, `region`, `province`, `approxLocation`, `status`.
+- `cragsByIslandGroup()`: `[{ islandGroup: 'Luzon' | 'Visayas' | 'Mindanao', crags }]`, sorted by name. Use it for the switcher and the List view.
+- `PH_MAP.paths`: 89 island outlines (Natural Earth 1:10m, 28 KB), viewBox `0 0 1000 1400`. Render with `react-native-svg` `<Path d=…>`; fill from tokens.
+- `projectToPhMap(lat, lng)`: pin position in that viewBox. Bounds changed to lng 115.7–127.9 so the country isn't stretched sideways.
+- Pins are town-level. Draw them as soft dots or areas, not precise markers.
+- Regions: `src/data/regions.ts` (`REGION_ISLAND_GROUP`, `ISLAND_GROUPS`). `validate:data` now rejects unknown region names.
+- Rebuild the outline with `npm run build:ph-map` (downloads to `.cache/`, git-ignored).

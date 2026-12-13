@@ -10,6 +10,7 @@ import {
 import type {
   Crag,
   Gym,
+  PhRegion,
   PhilippinesDirectory,
   RegionalCrag,
 } from '../data/schema';
@@ -21,15 +22,13 @@ export interface MapPin {
   id: string;
   kind: PinKind;
   regionId: string;
-  regionName: string;
+  regionName: PhRegion;
   name: string;
   locationLabel: string;
   lat: number;
   lng: number;
   svgX: number;
   svgY: number;
-  displayX: number;
-  displayY: number;
   fullCrag?: Crag;
   regionalCrag?: RegionalCrag;
   gym?: Gym;
@@ -207,7 +206,7 @@ export function buildRegionSummaries(
   cebuGyms: Gym[] = GYMS.gyms,
   philippines: PhilippinesDirectory = PHILIPPINES,
 ): RegionSummary[] {
-  const byRegionName = new Map<string, PhMapRegion>();
+  const byRegionName = new Map<PhRegion, PhMapRegion>();
   const pinsByRegionId = new Map<string, MapPin[]>();
   for (const r of phMap.regions) {
     byRegionName.set(r.name, r);
@@ -215,8 +214,8 @@ export function buildRegionSummaries(
   }
 
   const pushPin = (
-    regionName: string,
-    pin: Omit<MapPin, 'regionId' | 'regionName' | 'svgX' | 'svgY' | 'displayX' | 'displayY'>,
+    regionName: PhRegion,
+    pin: Omit<MapPin, 'regionId' | 'regionName' | 'svgX' | 'svgY'>,
   ) => {
     const region = byRegionName.get(regionName);
     if (!region) return;
@@ -227,11 +226,10 @@ export function buildRegionSummaries(
       regionName: region.name,
       svgX: x,
       svgY: y,
-      displayX: x,
-      displayY: y,
     });
   };
 
+  const fullCragIds = new Set(crags.map((c) => c.id));
   for (const c of crags) {
     pushPin('Central Visayas', {
       id: c.id,
@@ -258,7 +256,7 @@ export function buildRegionSummaries(
   }
 
   for (const c of philippines.crags) {
-    if (!isEstablishedRegionalCrag(c)) continue;
+    if (fullCragIds.has(c.id) || !isEstablishedRegionalCrag(c)) continue;
     pushPin(c.region, {
       id: c.id,
       kind: 'crag-overview',

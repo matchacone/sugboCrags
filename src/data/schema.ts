@@ -252,6 +252,30 @@ export interface GymDirectory {
   gyms: Gym[];
 }
 
+/** Philippine island groups. */
+export type IslandGroup = 'Luzon' | 'Visayas' | 'Mindanao';
+
+/** The 18 official PSA regions, spelled as in philippines.json. Island group: src/data/regions.ts. */
+export type PhRegion =
+  | 'NCR'
+  | 'Cordillera Administrative Region'
+  | 'Ilocos Region'
+  | 'Cagayan Valley'
+  | 'Central Luzon'
+  | 'CALABARZON'
+  | 'MIMAROPA'
+  | 'Bicol Region'
+  | 'Western Visayas'
+  | 'Negros Island Region'
+  | 'Central Visayas'
+  | 'Eastern Visayas'
+  | 'Zamboanga Peninsula'
+  | 'Northern Mindanao'
+  | 'Davao Region'
+  | 'SOCCSKSARGEN'
+  | 'Caraga'
+  | 'BARMM';
+
 /** How solid and recent the public sources are for a nationwide entry. */
 export type SourceConfidence = 'high' | 'medium' | 'low';
 
@@ -260,7 +284,7 @@ export interface RegionalCrag {
   id: string;
   name: string;
   alternateNames: string[];
-  region: string;
+  region: PhRegion;
   province: string;
   municipality?: string;
   rockType?: RockType;
@@ -275,7 +299,7 @@ export interface RegionalCrag {
 }
 
 export interface RegionalGym extends Gym {
-  region: string;
+  region: PhRegion;
   confidence: SourceConfidence;
 }
 
@@ -283,7 +307,7 @@ export interface Guidebook {
   id: string;
   title: string;
   author: string;
-  regionsCovered: string[];
+  regionsCovered: (PhRegion | IslandGroup)[];
   format: 'print' | 'web';
   availability: 'free' | 'some-premium' | 'out-of-print' | 'unknown';
   whereToGet: string;

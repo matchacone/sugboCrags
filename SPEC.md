@@ -45,7 +45,7 @@ Build **SugboCrags**, a free, non-commercial, 100% offline-first Android and iOS
 3. **Sector Workspace (Offline in Airplane Mode):** Crumb + `SAVED OFFLINE` pill, poster title, spec strip, pinch-to-zoom interactive SVG topo on a technical dot grid, synchronized numbered route rows (and rich Danao beta/star/70m–80m rope-advisory rows).
 4. **Route Sheet & Log Sheet:** Bottom sheet (~70%) with route number/name, grade pill, mono spec (length, QD, pitches), pitch table for multi-pitch, beta notes, sources. Primary: **Log ascent**; Secondary: **Project**. Opens streamlined Log Sheet (Onsight/Flash/Redpoint/TR, today's date, stars, perceived grade, note, pitch picker) → **Save** returns to Sector with `✓` and an **Undo toast**.
 5. **Routes Explorer & Logbook:** Cross-crag search + filter chips across all 250 routes; personal Logbook with mono totals, band-colored horizontal Grade Pyramid, chronological ticks, and outline **Export / Import** JSON backup actions.
-6. **Field Utilities (Offline):** Emergency phone rows first (`tel:` tap to call), Top Anchor SVG diagrams (maillon-and-ring & sling-and-ring), AAJ Grade Converter, Getting There & Notable Places, **Local Gyms** (`gyms.json` with `OPEN` / `COMING SOON` / `UNVERIFIED` status labels), and CRCC credits & one-tap copy donations.
+6. **Field Utilities (Offline):** Emergency phone rows first (`tel:` tap to call), Top Anchor SVG diagrams (maillon-and-ring & sling-and-ring), AAJ Grade Converter, Getting There & Notable Places, **Gyms** (Cebu's `gyms.json` and the nationwide `philippines.json` in one directory, grouped Luzon · Visayas · Mindanao, closed by default, with `OPEN` / `COMING SOON` / `UNVERIFIED` status labels), and CRCC credits & one-tap copy donations.
 
 ---
 
@@ -163,6 +163,8 @@ sugboCrags/
 │   │   ├── community.json             # CRCC contacts, safety, ethics, notable places, donations
 │   │   ├── gyms.json                  # Cebu indoor climbing gyms (Rock On, Ape, Habagat)
 │   │   ├── philippines.json           # Nationwide overview (23 crags, 26 gyms, 5 guidebooks)
+│   │   ├── regions.ts                 # PhRegion → IslandGroup (Luzon · Visayas · Mindanao)
+│   │   ├── ph-map.json                # Offline Philippines outline (Natural Earth 1:10m, built by scripts/build-ph-map.ts)
 │   │   ├── grade-conversion.json      # AAJ International Grade Chart + Cebu/Danao slash grades
 │   │   ├── cebu-map.json              # Offline Cebu SVG map landmarks & crag pins
 │   │   ├── crags/
@@ -236,6 +238,11 @@ sugboCrags/
 - Unchanged contract: optional build-time developer script using official `THECRAG_API_KEY` env var to non-destructively enrich optional metadata without overwriting `crcc-2026` or `danao-routes-sheet` core route fields.
 
 ---
+
+### 5.6 Nationwide Directory & Offline Philippines Map (Task 15, data layer)
+- **Regions (`src/data/regions.ts`):** `IslandGroup = 'Luzon' | 'Visayas' | 'Mindanao'` and `PhRegion`, the 18 official PSA regions (incl. Negros Island Region, 2024). `REGION_ISLAND_GROUP` maps each region to its island group. Every `RegionalCrag.region` and `RegionalGym.region` must be a `PhRegion` (enforced by `validate:data`). Cebu crags belong to `Central Visayas` / `Visayas`.
+- **Unified directory (`src/data/index.ts`):** `CRAG_DIRECTORY: DirectoryCrag[]` lists every catalogued Philippine crag in one shape: the full-dataset Cebu crags (`kind: 'full'`, opens `/crag/[cragId]`) and the `philippines.json` overview entries (`kind: 'overview'`, source-backed summary + external links). Fields: `id, name, kind, region, islandGroup, province, municipality?, approxLocation, status`. `cragsByIslandGroup()` returns them grouped `Luzon → Visayas → Mindanao`, sorted by name. A crag that graduates to `src/data/crags/<id>.json` is listed once, as `full`.
+- **Map (`src/data/ph-map.json`):** built by `npm run build:ph-map` (`scripts/build-ph-map.ts`) from MIT-licensed PSA/PSGC medium-resolution region boundaries (`faeldon/philippines-json-maps`) + stitched OpenStreetMap highway vectors (`© OpenStreetMap contributors`, ODbL; visible attribution rendered on the map). ViewBox `0 0 1000 1400`; bounds lat `4.5–21.2`, lng `115.69–127.91` so one unit is the same ground distance on both axes (no east–west stretch). `regions` stores the 18 PSGC region outlines (and `src/data/index.ts` derives `PH_MAP.paths` per island polygon at runtime so paths are never duplicated in JSON). Pins use `projectToPhMap(lat, lng)` from each entry's `approxLocation`. Raw downloads are cached in `.cache/` at build time and never bundled.
 
 ## 6. Code Style
 

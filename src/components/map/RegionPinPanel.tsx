@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Building2, ChevronLeft, Mountain } from 'lucide-react-native';
+import type { Crag, GradeSystem, Gym, RegionalCrag } from '../../data/schema';
 import { formatGrade } from '../../lib/grades';
 import { bestMonthsLabel, getSeasonStatus } from '../../lib/seasonality';
 import {
@@ -22,12 +23,8 @@ import { tabBarSpace } from '../../theme/layout';
 import { shape } from '../../theme/shape';
 import { primitives, typography } from '../../theme/tokens';
 import { Chip } from '../routes/Chip';
-import { GYM_STATUS_LABEL } from '../field/GymsList';
-import { LinkChip, instagramUrl, mapsUrl } from '../field/parts';
-
-const isHttpUrl = (s: string) => /^https?:\/\//.test(s);
-const hostLabel = (url: string) =>
-  url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] ?? url;
+import { GYM_STATUS_LABEL, gymStatusColor } from '../field/GymsList';
+import { LinkChip, instagramUrl, isHttpUrl, mapsUrl, urlHost } from '../field/parts';
 
 export interface RegionPinPanelProps {
   summary: RegionSummary;
@@ -52,7 +49,10 @@ export function RegionPinPanel({
 }: RegionPinPanelProps) {
   const { tokens, gradeSystem } = useTheme();
   const insets = useSafeAreaInsets();
-  const filteredPins = filterRegionPins(summary.pins, pinFilter);
+  const filteredPins = useMemo(
+    () => filterRegionPins(summary.pins, pinFilter),
+    [summary.pins, pinFilter],
+  );
   const currentMonth = new Date().getMonth() + 1;
 
   const countsLabel = [
@@ -145,15 +145,18 @@ export function RegionPinPanel({
         <View style={styles.previewBody}>
           {selectedPin.kind === 'crag-full' && selectedPin.fullCrag ? (
             <FullCragPreview
-              pin={selectedPin}
+              crag={selectedPin.fullCrag}
               currentMonth={currentMonth}
               gradeSystem={gradeSystem}
               onBrowseRoutes={onBrowseRoutes}
             />
           ) : selectedPin.kind === 'crag-overview' && selectedPin.regionalCrag ? (
-            <OverviewCragPreview pin={selectedPin} />
+            <OverviewCragPreview
+              crag={selectedPin.regionalCrag}
+              locationLabel={selectedPin.locationLabel}
+            />
           ) : selectedPin.gym ? (
-            <GymPreview pin={selectedPin} />
+            <GymPreview gym={selectedPin.gym} />
           ) : null}
         </View>
       ) : null}
@@ -173,6 +176,7 @@ export function RegionPinPanel({
               testID={`region-pin-item-${pin.id}`}
               accessibilityRole="button"
               accessibilityState={{ selected: isSelected }}
+              hitSlop={STRIP_HIT_SLOP}
               onPress={() => onSelectPin(pin)}
               style={[
                 styles.stripChip,
@@ -206,18 +210,17 @@ export function RegionPinPanel({
 }
 
 function FullCragPreview({
-  pin,
+  crag,
   currentMonth,
   gradeSystem,
   onBrowseRoutes,
 }: {
-  pin: MapPin;
+  crag: Crag;
   currentMonth: number;
-  gradeSystem: 'FR' | 'YDS' | 'UIAA' | 'AUS';
+  gradeSystem: GradeSystem;
   onBrowseRoutes: (cragId: string) => void;
 }) {
   const { tokens } = useTheme();
-  const crag = pin.fullCrag!;
   const season = getSeasonStatus(crag, currentMonth);
   const seasonWindow = bestMonthsLabel(crag.bestMonths).toUpperCase();
   const routeCount = crag.sectors.reduce((sum, s) => sum + s.routes.length, 0);
@@ -286,9 +289,14 @@ function FullCragPreview({
   );
 }
 
-function OverviewCragPreview({ pin }: { pin: MapPin }) {
+function OverviewCragPreview({
+  crag,
+  locationLabel,
+}: {
+  crag: RegionalCrag;
+  locationLabel: string;
+}) {
   const { tokens } = useTheme();
-  const crag = pin.regionalCrag!;
   const httpSources = crag.sources.filter(isHttpUrl).slice(0, 2);
 
   return (
@@ -311,7 +319,7 @@ function OverviewCragPreview({ pin }: { pin: MapPin }) {
 
       <Text style={[typography.specMono, { color: tokens.text.secondary }]} numberOfLines={1}>
         {[
-          pin.locationLabel,
+          locationLabel,
           crag.disciplines.join(' / '),
           crag.approxRouteCount ?? null,
         ]
@@ -343,22 +351,16 @@ function OverviewCragPreview({ pin }: { pin: MapPin }) {
       >
         <LinkChip label="Maps" url={mapsUrl(`${crag.name} ${crag.province} Philippines`)} />
         {httpSources.map((src) => (
-          <LinkChip key={src} label={hostLabel(src)} url={src} />
+          <LinkChip key={src} label={urlHost(src)} url={src} />
         ))}
       </ScrollView>
     </View>
   );
 }
 
-function GymPreview({ pin }: { pin: MapPin }) {
+function GymPreview({ gym }: { gym: Gym }) {
   const { tokens } = useTheme();
-  const gym = pin.gym!;
-  const statusColor =
-    gym.status === 'open'
-      ? tokens.accent.sent
-      : gym.status === 'coming-soon'
-        ? tokens.accent.season
-        : tokens.accent.alert;
+  const statusColor = gymStatusColor(gym.status, tokens);
 
   return (
     <View style={styles.previewInner}>
@@ -406,6 +408,8 @@ function GymPreview({ pin }: { pin: MapPin }) {
   );
 }
 
+const STRIP_HIT_SLOP = { top: 6, bottom: 6 };
+
 const styles = StyleSheet.create({
   panel: {
     position: 'absolute',
@@ -428,6 +432,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 2,
+    minHeight: 36,
     borderWidth: 1,
     paddingHorizontal: 8,
     paddingVertical: 6,
@@ -472,7 +477,7 @@ const styles = StyleSheet.create({
   },
   browseBtn: {
     flex: 1,
-    minHeight: 42,
+    minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: primitives.spacing.md,
@@ -490,6 +495,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    minHeight: 36,
     borderWidth: 1,
     paddingHorizontal: 10,
     paddingVertical: 7,

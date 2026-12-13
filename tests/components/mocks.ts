@@ -76,10 +76,10 @@ jest.mock('react-native-reanimated', () => {
       return ref.current;
     },
     useAnimatedStyle: (fn: () => Record<string, unknown>) => fn(),
-    withTiming: (val: number, _config?: unknown, cb?: (finished?: boolean) => void) => {
+    withTiming: jest.fn((val: number, _config?: unknown, cb?: (finished?: boolean) => void) => {
       cb?.(true);
       return val;
-    },
+    }),
     withSpring: (val: number) => val,
     runOnJS: <T extends (...args: never[]) => unknown>(fn: T) => fn,
     Easing: { out: (fn: unknown) => fn, cubic: (t: number) => t },
@@ -91,6 +91,7 @@ jest.mock('react-native-gesture-handler', () => {
     const g: Record<string, unknown> = {};
     for (const m of [
       'minDistance',
+      'maxPointers',
       'enabled',
       'numberOfTaps',
       'maxDuration',

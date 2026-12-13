@@ -1,32 +1,45 @@
 /**
- * Build-time generator for src/data/ph-map.json.
+ * Build-time generator for src/data/ph-map.json (SPEC §5.6).
  * 1. Fetches MIT-licensed medium-resolution PSA/PSGC Philippine region boundaries
- *    from faeldon/philippines-json-maps (medres/country.0.01.json).
+ *    from faeldon/philippines-json-maps (medres/country.0.01.json), cached in .cache/.
  * 2. Fetches OpenStreetMap highway network (motorway, trunk, primary, secondary)
- *    for the Philippines via Overpass API and stitches connected ways by shared OSM node IDs
- *    into continuous offline SVG paths.
- * 3. Projects everything into the 1000x1400 SVG viewBox used by projectToPhMap(),
- *    simplifies rings/polylines cleanly, and writes compact offline SVG paths.
+ *    for the Philippines via Overpass API (cached in .cache/) and stitches connected
+ *    ways by shared OSM node IDs into continuous offline SVG paths.
+ * 3. Projects everything into the 1000x1400 true-aspect SVG viewBox used by projectToPhMap(),
+ *    simplifies rings/polylines cleanly, and writes compact offline SVG paths (without duplicating `paths`).
  *
  * Run: npm run build:ph-map
  */
-import { writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { islandGroupOf } from '../src/data/regions';
+import type { IslandGroup, PhRegion } from '../src/data/schema';
+
+const ROOT = resolve(__dirname, '..');
+const CACHE_DIR = join(ROOT, '.cache');
+const REGIONS_CACHE = join(CACHE_DIR, 'ph-regions-medres.geojson');
+const ROADS_CACHE = join(CACHE_DIR, 'ph-osm-roads.json');
 
 const REGIONS_SOURCE_URL =
   'https://raw.githubusercontent.com/faeldon/philippines-json-maps/master/latest/geojson/country/medres/country.0.01.json';
 const OVERPASS_ENDPOINTS = [
-  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
   'https://overpass-api.de/api/interpreter',
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
 ];
 
 const VIEWBOX_W = 1000;
 const VIEWBOX_H = 1400;
+const MIN_LAT = 4.5;
+const MAX_LAT = 21.2;
+// Longitude span chosen so one unit is the same ground distance on both axes at ~12.5°N (SPEC §5.6).
+const MID_LNG = 121.8;
+const round2 = (n: number) => Math.round(n * 100) / 100;
+const LNG_SPAN = ((MAX_LAT - MIN_LAT) * (VIEWBOX_W / VIEWBOX_H)) / Math.cos((12.5 * Math.PI) / 180);
 const BOUNDS = {
-  minLng: 116.8,
-  maxLng: 126.8,
-  minLat: 4.5,
-  maxLat: 21.2,
+  minLng: round2(MID_LNG - LNG_SPAN / 2),
+  maxLng: round2(MID_LNG + LNG_SPAN / 2),
+  minLat: MIN_LAT,
+  maxLat: MAX_LAT,
 };
 
 const COAST_EPSILON = 0.35;
@@ -36,30 +49,37 @@ const ROAD_SECONDARY_EPSILON = 0.28;
 
 interface RegionMeta {
   id: string;
-  name: string;
+  name: PhRegion;
   shortName: string;
-  islandGroup: 'Luzon' | 'Visayas' | 'Mindanao';
+  islandGroup: IslandGroup;
 }
 
+const makeRegion = (id: string, name: PhRegion, shortName: string): RegionMeta => ({
+  id,
+  name,
+  shortName,
+  islandGroup: islandGroupOf(name),
+});
+
 const REGION_BY_PSGC: Record<number, RegionMeta> = {
-  100000000: { id: 'ilocos', name: 'Ilocos Region', shortName: 'Ilocos', islandGroup: 'Luzon' },
-  200000000: { id: 'cagayan-valley', name: 'Cagayan Valley', shortName: 'Cagayan', islandGroup: 'Luzon' },
-  300000000: { id: 'central-luzon', name: 'Central Luzon', shortName: 'C. Luzon', islandGroup: 'Luzon' },
-  400000000: { id: 'calabarzon', name: 'CALABARZON', shortName: 'CALABARZON', islandGroup: 'Luzon' },
-  500000000: { id: 'bicol', name: 'Bicol Region', shortName: 'Bicol', islandGroup: 'Luzon' },
-  600000000: { id: 'western-visayas', name: 'Western Visayas', shortName: 'W. Visayas', islandGroup: 'Visayas' },
-  700000000: { id: 'central-visayas', name: 'Central Visayas', shortName: 'Cebu · C. Visayas', islandGroup: 'Visayas' },
-  800000000: { id: 'eastern-visayas', name: 'Eastern Visayas', shortName: 'E. Visayas', islandGroup: 'Visayas' },
-  900000000: { id: 'zamboanga', name: 'Zamboanga Peninsula', shortName: 'Zamboanga', islandGroup: 'Mindanao' },
-  1000000000: { id: 'northern-mindanao', name: 'Northern Mindanao', shortName: 'N. Mindanao', islandGroup: 'Mindanao' },
-  1100000000: { id: 'davao', name: 'Davao Region', shortName: 'Davao', islandGroup: 'Mindanao' },
-  1200000000: { id: 'soccsksargen', name: 'SOCCSKSARGEN', shortName: 'SOCCSKSARGEN', islandGroup: 'Mindanao' },
-  1300000000: { id: 'ncr', name: 'NCR', shortName: 'NCR', islandGroup: 'Luzon' },
-  1400000000: { id: 'car', name: 'Cordillera Administrative Region', shortName: 'CAR', islandGroup: 'Luzon' },
-  1600000000: { id: 'caraga', name: 'Caraga', shortName: 'Caraga', islandGroup: 'Mindanao' },
-  1700000000: { id: 'mimaropa', name: 'MIMAROPA', shortName: 'MIMAROPA', islandGroup: 'Luzon' },
-  1800000000: { id: 'nir', name: 'Negros Island Region', shortName: 'Negros', islandGroup: 'Visayas' },
-  1900000000: { id: 'barmm', name: 'BARMM', shortName: 'BARMM', islandGroup: 'Mindanao' },
+  100000000: makeRegion('ilocos', 'Ilocos Region', 'Ilocos'),
+  200000000: makeRegion('cagayan-valley', 'Cagayan Valley', 'Cagayan'),
+  300000000: makeRegion('central-luzon', 'Central Luzon', 'C. Luzon'),
+  400000000: makeRegion('calabarzon', 'CALABARZON', 'CALABARZON'),
+  500000000: makeRegion('bicol', 'Bicol Region', 'Bicol'),
+  600000000: makeRegion('western-visayas', 'Western Visayas', 'W. Visayas'),
+  700000000: makeRegion('central-visayas', 'Central Visayas', 'Cebu · C. Visayas'),
+  800000000: makeRegion('eastern-visayas', 'Eastern Visayas', 'E. Visayas'),
+  900000000: makeRegion('zamboanga', 'Zamboanga Peninsula', 'Zamboanga'),
+  1000000000: makeRegion('northern-mindanao', 'Northern Mindanao', 'N. Mindanao'),
+  1100000000: makeRegion('davao', 'Davao Region', 'Davao'),
+  1200000000: makeRegion('soccsksargen', 'SOCCSKSARGEN', 'SOCCSKSARGEN'),
+  1300000000: makeRegion('ncr', 'NCR', 'NCR'),
+  1400000000: makeRegion('car', 'Cordillera Administrative Region', 'CAR'),
+  1600000000: makeRegion('caraga', 'Caraga', 'Caraga'),
+  1700000000: makeRegion('mimaropa', 'MIMAROPA', 'MIMAROPA'),
+  1800000000: makeRegion('nir', 'Negros Island Region', 'Negros'),
+  1900000000: makeRegion('barmm', 'BARMM', 'BARMM'),
 };
 
 type Point = [number, number];
@@ -130,7 +150,6 @@ function douglasPeucker(pts: Point[], eps: number): Point[] {
 }
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
-const round2 = (n: number) => Math.round(n * 100) / 100;
 
 interface ParsedWay {
   nodes: number[];
@@ -309,25 +328,28 @@ function chainsToSvgPaths(
       continue;
     }
 
-    paths.push(
-      'M' + simplified.map(([x, y]) => `${round2(x)},${round2(y)}`).join('L'),
-    );
+    paths.push('M' + simplified.map(([x, y]) => `${round2(x)},${round2(y)}`).join('L'));
   }
   return paths;
 }
 
-async function buildRoads(): Promise<{ source: string; major: string; secondary: string; count: number }> {
+async function loadRawRoads(): Promise<{ major: OverpassWay[]; secondary: OverpassWay[] }> {
+  if (existsSync(ROADS_CACHE)) {
+    return JSON.parse(readFileSync(ROADS_CACHE, 'utf8')) as {
+      major: OverpassWay[];
+      secondary: OverpassWay[];
+    };
+  }
   const majorQuery =
     '[out:json][timeout:90];way["highway"~"^(motorway|trunk|primary)$"](4.5,116.8,20.9,126.8);out body geom;';
-  // Split secondary into 4 regional boxes so Overpass stays fast & reliable
   const secondaryBoxes = [
-    '(15.4,119.5,20.9,122.6)', // Northern Luzon
-    '(12.2,119.8,15.4,124.5)', // Central/South Luzon + Bicol + Mindoro
-    '(9.0,117.0,12.8,125.8)',  // Visayas + Palawan
-    '(5.0,119.5,10.5,126.8)',  // Mindanao + Sulu
+    '(15.4,119.5,20.9,122.6)',
+    '(12.2,119.8,15.4,124.5)',
+    '(9.0,117.0,12.8,125.8)',
+    '(5.0,119.5,10.5,126.8)',
   ];
 
-  const majorWays = toParsedWays(await queryOverpass(majorQuery));
+  const major = await queryOverpass(majorQuery);
   const secondaryById = new Map<number, OverpassWay>();
   for (const box of secondaryBoxes) {
     await sleep(1200);
@@ -336,7 +358,28 @@ async function buildRoads(): Promise<{ source: string; major: string; secondary:
     );
     for (const el of els) secondaryById.set(el.id, el);
   }
-  const secondaryWays = toParsedWays([...secondaryById.values()]);
+  const result = { major, secondary: [...secondaryById.values()] };
+  mkdirSync(CACHE_DIR, { recursive: true });
+  writeFileSync(ROADS_CACHE, JSON.stringify(result), 'utf8');
+  return result;
+}
+
+async function loadRegionsGeo(): Promise<{ features: GeoFeature[] }> {
+  if (!existsSync(REGIONS_CACHE)) {
+    const res = await fetch(REGIONS_SOURCE_URL);
+    if (!res.ok) {
+      throw new Error(`Failed to fetch ${REGIONS_SOURCE_URL}: HTTP ${res.status}`);
+    }
+    mkdirSync(CACHE_DIR, { recursive: true });
+    writeFileSync(REGIONS_CACHE, Buffer.from(await res.arrayBuffer()));
+  }
+  return JSON.parse(readFileSync(REGIONS_CACHE, 'utf8')) as { features: GeoFeature[] };
+}
+
+async function buildRoads(): Promise<{ source: string; major: string; secondary: string; count: number }> {
+  const raw = await loadRawRoads();
+  const majorWays = toParsedWays(raw.major);
+  const secondaryWays = toParsedWays(raw.secondary);
 
   // Count node degrees across all fetched ways so intersections are preserved.
   const nodeDegree = new Map<number, number>();
@@ -349,11 +392,7 @@ async function buildRoads(): Promise<{ source: string; major: string; secondary:
   }
 
   const majorPaths = chainsToSvgPaths(mergeWays(majorWays), ROAD_MAJOR_EPSILON, nodeDegree);
-  const secondaryPaths = chainsToSvgPaths(
-    mergeWays(secondaryWays),
-    ROAD_SECONDARY_EPSILON,
-    nodeDegree,
-  );
+  const secondaryPaths = chainsToSvgPaths(mergeWays(secondaryWays), ROAD_SECONDARY_EPSILON, nodeDegree);
 
   return {
     source: 'OpenStreetMap highways (© OpenStreetMap contributors, ODbL)',
@@ -365,14 +404,8 @@ async function buildRoads(): Promise<{ source: string; major: string; secondary:
 
 async function main() {
   const roadsData = await buildRoads();
-  const regionsRes = await fetch(REGIONS_SOURCE_URL);
+  const geojson = await loadRegionsGeo();
 
-  if (!regionsRes.ok) {
-    throw new Error(`Failed to fetch ${REGIONS_SOURCE_URL}: HTTP ${regionsRes.status}`);
-  }
-  const geojson = (await regionsRes.json()) as { features: GeoFeature[] };
-
-  const allPaths: string[] = [];
   const regions = [];
 
   for (const feature of geojson.features) {
@@ -424,10 +457,7 @@ async function main() {
         };
       }
 
-      const d =
-        'M' +
-        simplified.map(([x, y]) => `${round1(x)},${round1(y)}`).join('L') +
-        'Z';
+      const d = 'M' + simplified.map(([x, y]) => `${round1(x)},${round1(y)}`).join('L') + 'Z';
       subPaths.push(d);
     }
 
@@ -435,13 +465,10 @@ async function main() {
       throw new Error(`Region ${meta.id} produced zero SVG paths`);
     }
 
-    const joined = subPaths.join(' ');
-    allPaths.push(joined);
-
     regions.push({
       ...meta,
       psgc,
-      path: joined,
+      path: subPaths.join(' '),
       bbox: {
         minX: round1(minX),
         minY: round1(minY),
@@ -457,7 +484,6 @@ async function main() {
       'PSA/PSGC Philippine Regions medres via faeldon/philippines-json-maps (MIT) + OpenStreetMap highways (© OpenStreetMap contributors, ODbL)',
     viewBox: `0 0 ${VIEWBOX_W} ${VIEWBOX_H}`,
     bounds: BOUNDS,
-    paths: allPaths,
     regions,
     roads: {
       source: roadsData.source,
@@ -466,11 +492,11 @@ async function main() {
     },
   };
 
-  const outPath = resolve(process.cwd(), 'src/data/ph-map.json');
+  const outPath = resolve(ROOT, 'src/data/ph-map.json');
   const json = JSON.stringify(output);
   writeFileSync(outPath, json, 'utf8');
   console.log(
-    `Wrote ${regions.length} medres regions + ${roadsData.count} road segments (${Math.round(json.length / 1024)} KB) to src/data/ph-map.json`,
+    `Wrote ${regions.length} medres regions + ${roadsData.count} road segments (${Math.round(json.length / 1024)} KB, lng ${BOUNDS.minLng}–${BOUNDS.maxLng}) to src/data/ph-map.json`,
   );
 }
 

@@ -31,8 +31,10 @@ describe('ph-regions', () => {
     expect(cv?.cragCount).toBe(4);
     expect(cv?.gymCount).toBe(2);
     for (const p of cv!.pins) {
-      expect(p.displayX).toBe(p.svgX);
-      expect(p.displayY).toBe(p.svgY);
+      expect(p.svgX).toBeGreaterThanOrEqual(0);
+      expect(p.svgX).toBeLessThanOrEqual(1000);
+      expect(p.svgY).toBeGreaterThanOrEqual(0);
+      expect(p.svgY).toBeLessThanOrEqual(1400);
     }
     const ids = new Set(cv?.pins.map((p) => p.id));
     expect(ids.has('cantabaco')).toBe(true);

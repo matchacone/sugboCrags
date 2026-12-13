@@ -118,8 +118,9 @@ export const primitives = {
 | `topo.dotGrid` | `rgba(226, 225, 218, 0.12)` | `rgba(18, 22, 20, 0.12)` | Subtle technical dot-grid background |
 | `topo.regionActiveFill` | `rgba(242, 106, 27, 0.24)` | `rgba(168, 68, 12, 0.20)` | Uniform highlight for Philippine regions with crags or gyms |
 | `topo.regionSelectedFill` | `rgba(242, 106, 27, 0.42)` | `rgba(168, 68, 12, 0.34)` | Active zoomed region fill |
-| `topo.regionDimmedFill` | `rgba(30, 30, 30, 0.45)` | `rgba(222, 220, 211, 0.45)` | Non-selected regions while zoomed in |
 | `topo.regionStroke` | `rgba(226, 225, 218, 0.18)` | `rgba(18, 22, 20, 0.20)` | Subtle hairline outline for inactive regions |
+| `topo.roadMajor` | `rgba(242, 242, 240, 0.42)` | `rgba(18, 22, 20, 0.42)` | Zoom-progressive OSM major highway vectors |
+| `topo.roadSecondary` | `rgba(226, 225, 218, 0.24)` | `rgba(18, 22, 20, 0.24)` | Zoom-progressive OSM secondary road vectors |
 
 ---
 

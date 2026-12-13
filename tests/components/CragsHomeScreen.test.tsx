@@ -1,6 +1,7 @@
 import { mockRouter } from './mocks';
 import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
+import { withTiming } from 'react-native-reanimated';
 import { PH_MAP } from '../../src/data';
 import CragsScreen from '../../app/(tabs)/index';
 import { Harness } from './harness';
@@ -60,6 +61,25 @@ describe('Crags Home Screen (Map-First Philippines Explorer)', () => {
     await fireEvent.press(getByTestId('map-zoom-out'));
     expect(queryByTestId('region-pin-panel')).toBeNull();
     expect(queryByTestId('map-pin-danao')).toBeNull();
+  });
+
+  it('shows OSM road attribution when zoomed in and does not hijack camera on panel resize', async () => {
+    const { getByTestId, queryByTestId } = await screen();
+
+    expect(queryByTestId('map-osm-attribution')).toBeNull();
+    await fireEvent.press(getByTestId('map-region-central-visayas'));
+
+    expect(getByTestId('map-osm-attribution')).toHaveTextContent('Roads © OpenStreetMap contributors');
+
+    const callsAfterZoom = jest.mocked(withTiming).mock.calls.length;
+    expect(callsAfterZoom).toBeGreaterThan(0);
+
+    // Simulating a panel height change (e.g. switching between crag and gym previews)
+    // must not re-fire a programmatic camera flight.
+    await fireEvent(getByTestId('region-pin-panel'), 'layout', {
+      nativeEvent: { layout: { x: 0, y: 0, width: 358, height: 312 } },
+    });
+    expect(jest.mocked(withTiming).mock.calls.length).toBe(callsAfterZoom);
   });
 
   it('zooms into NCR and shows Metro Manila indoor gym pins in panel & map', async () => {
