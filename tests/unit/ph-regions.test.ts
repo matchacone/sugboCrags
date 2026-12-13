@@ -11,25 +11,25 @@ import {
 describe('ph-regions', () => {
   const summaries = buildRegionSummaries();
 
-  test('loads all 18 regions with 14 active and 4 inactive', () => {
+  test('loads all 18 regions with 8 established active and 10 inactive', () => {
     expect(summaries).toHaveLength(18);
-    expect(summaries.filter((s) => s.hasClimbing)).toHaveLength(14);
-    expect(summaries.filter((s) => !s.hasClimbing)).toHaveLength(4);
+    expect(summaries.filter((s) => s.hasClimbing)).toHaveLength(8);
+    expect(summaries.filter((s) => !s.hasClimbing)).toHaveLength(10);
   });
 
-  test('totals 27 outdoor crags and 29 indoor gyms across all regions', () => {
+  test('totals 12 established outdoor crags and 14 open indoor gyms across all regions', () => {
     const crags = summaries.reduce((n, s) => n + s.cragCount, 0);
     const gyms = summaries.reduce((n, s) => n + s.gymCount, 0);
-    expect(crags).toBe(27);
-    expect(gyms).toBe(29);
+    expect(crags).toBe(12);
+    expect(gyms).toBe(14);
   });
 
-  test('Central Visayas includes all 4 Cebu crags, Bohol, and all 3 Cebu gyms at true coords', () => {
+  test('Central Visayas includes all 4 Cebu crags and 2 open Cebu gyms (excluding coming-soon/unknown)', () => {
     const cv = summaries.find((s) => s.region.id === 'central-visayas');
     expect(cv).toBeDefined();
     expect(cv?.fullCragCount).toBe(4);
-    expect(cv?.cragCount).toBe(5);
-    expect(cv?.gymCount).toBe(3);
+    expect(cv?.cragCount).toBe(4);
+    expect(cv?.gymCount).toBe(2);
     for (const p of cv!.pins) {
       expect(p.displayX).toBe(p.svgX);
       expect(p.displayY).toBe(p.svgY);
@@ -39,10 +39,17 @@ describe('ph-regions', () => {
     expect(ids.has('poog')).toBe(true);
     expect(ids.has('danao')).toBe(true);
     expect(ids.has('mansorela')).toBe(true);
-    expect(ids.has('crag-dog-beach')).toBe(true);
     expect(ids.has('rock-on-cebu')).toBe(true);
-    expect(ids.has('ape-bouldering')).toBe(true);
     expect(ids.has('habagat-metrosports')).toBe(true);
+    expect(ids.has('ape-bouldering')).toBe(false);
+    expect(ids.has('crag-dog-beach')).toBe(false);
+  });
+
+  test('excludes unverified gyms and unknown-status regional crags across all regions', () => {
+    const allIds = new Set(summaries.flatMap((s) => s.pins.map((p) => p.id)));
+    expect(allIds.has('el-nido')).toBe(false);
+    expect(allIds.has('masungi')).toBe(false);
+    expect(allIds.has('boulder24-davao')).toBe(false);
   });
 
   test('clusters overlapping pins at region zoom and separates / spiderfies them at high zoom', () => {
@@ -126,14 +133,14 @@ describe('ph-regions', () => {
 
   test('filterRegionPins filters all, crags, and gyms', () => {
     const cv = summaries.find((s) => s.region.id === 'central-visayas')!;
-    expect(filterRegionPins(cv.pins, 'all')).toHaveLength(8);
-    expect(filterRegionPins(cv.pins, 'crags')).toHaveLength(5);
-    expect(filterRegionPins(cv.pins, 'gyms')).toHaveLength(3);
+    expect(filterRegionPins(cv.pins, 'all')).toHaveLength(6);
+    expect(filterRegionPins(cv.pins, 'crags')).toHaveLength(4);
+    expect(filterRegionPins(cv.pins, 'gyms')).toHaveLength(2);
   });
 
   test('sortActiveRegionsForQuickBar places Central Visayas first', () => {
     const quick = sortActiveRegionsForQuickBar(summaries);
-    expect(quick).toHaveLength(14);
+    expect(quick).toHaveLength(8);
     expect(quick[0]?.region.id).toBe('central-visayas');
   });
 
@@ -143,7 +150,7 @@ describe('ph-regions', () => {
     const topInset = 110;
     const bottomReserved = 330;
 
-    for (const id of ['ncr', 'mimaropa', 'central-visayas']) {
+    for (const id of ['ncr', 'western-visayas', 'central-visayas']) {
       const reg = summaries.find((s) => s.region.id === id)!;
       const cam = computeCameraTransform(reg.focusBox, canvasW, canvasH, topInset, bottomReserved);
       expect(cam.scale).toBeGreaterThanOrEqual(1.5);

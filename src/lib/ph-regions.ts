@@ -190,8 +190,13 @@ function computeFocusBox(region: PhMapRegion, pins: MapPin[]): RegionBBox {
   return ensureMinBoxSize(clampBox(union), 110);
 }
 
+export const isEstablishedRegionalCrag = (crag: RegionalCrag): boolean =>
+  crag.status === 'active';
+
+export const isEstablishedGym = (gym: Gym): boolean => gym.status === 'open';
+
 /**
- * Group all bundled outdoor crags (Cebu full + PH overview) and indoor gyms
+ * Group established outdoor crags (Cebu full + active PH overview) and open indoor gyms
  * (Cebu + PH) into the 18 official Philippine regions from PH_MAP.
  * Every pin retains its exact projected geographic coordinates (no SVG-space ocean displacement);
  * overlap is resolved dynamically in screen space by clusterPinsForViewport().
@@ -240,7 +245,7 @@ export function buildRegionSummaries(
   }
 
   for (const g of cebuGyms) {
-    if (!g.approxLocation) continue;
+    if (!g.approxLocation || !isEstablishedGym(g)) continue;
     pushPin('Central Visayas', {
       id: g.id,
       kind: 'gym',
@@ -253,6 +258,7 @@ export function buildRegionSummaries(
   }
 
   for (const c of philippines.crags) {
+    if (!isEstablishedRegionalCrag(c)) continue;
     pushPin(c.region, {
       id: c.id,
       kind: 'crag-overview',
@@ -265,7 +271,7 @@ export function buildRegionSummaries(
   }
 
   for (const g of philippines.gyms) {
-    if (!g.approxLocation) continue;
+    if (!g.approxLocation || !isEstablishedGym(g)) continue;
     pushPin(g.region, {
       id: g.id,
       kind: 'gym',

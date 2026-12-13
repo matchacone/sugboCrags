@@ -34,9 +34,10 @@ describe('Crags Home Screen (Map-First Philippines Explorer)', () => {
     await fireEvent.press(getByTestId('map-region-central-visayas'));
 
     expect(getByTestId('region-pin-panel')).toBeTruthy();
-    // Danao & Bohol render distinctly; overlapping Cebu City / Toledo pins cluster or render cleanly
+    // Danao renders distinctly while unconfirmed/coming-soon entries stay off the map.
     expect(getByTestId('map-pin-danao')).toBeTruthy();
-    expect(getByTestId('map-pin-crag-dog-beach')).toBeTruthy();
+    expect(queryByTestId('map-pin-crag-dog-beach')).toBeNull();
+    expect(queryByTestId('region-pin-item-ape-bouldering')).toBeNull();
 
     // Default first pin is Cantabaco; Browse routes navigates to /routes?cragId=cantabaco.
     await fireEvent.press(getByTestId('pin-browse-routes'));
@@ -76,8 +77,8 @@ describe('Crags Home Screen (Map-First Philippines Explorer)', () => {
     await fireEvent.press(getByTestId('map-region-central-visayas'));
     expect(getByText('Central Visayas')).toBeTruthy();
 
-    await fireEvent.press(getByTestId('map-region-nir'));
-    expect(getByText('Negros Island Region')).toBeTruthy();
+    await fireEvent.press(getByTestId('map-region-western-visayas'));
+    expect(getByText('Western Visayas')).toBeTruthy();
   });
 
   it('switches between Map and List mode cleanly', async () => {
