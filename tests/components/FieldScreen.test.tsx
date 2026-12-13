@@ -118,6 +118,8 @@ describe('Field screen', () => {
 
   it('lists every gym with its status', async () => {
     const { getByTestId } = await screen();
+    // Cebu gyms are listed in the Visayas group, which starts closed.
+    await fireEvent.press(getByTestId('gym-group-Visayas-toggle'));
     for (const g of GYMS.gyms) {
       expect(within(getByTestId(`gym-${g.id}`)).getByText(g.name)).toBeTruthy();
       expect(getByTestId(`gym-status-${g.id}`)).toHaveTextContent(GYM_STATUS_LABEL[g.status]);
