@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { memo, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import {
   Pressable,
   StyleSheet,
@@ -41,6 +41,7 @@ import { typography } from '../../theme/tokens';
 const PIN_HIT_SIZE = 44;
 const PIN_BADGE_SIZE = 30;
 const CLUSTER_BADGE_SIZE = 34;
+const SVG_OVERSCAN = 0.35;
 
 const clamp = (n: number, min: number, max: number) => {
   'worklet';
@@ -337,6 +338,9 @@ export function PhilippinesMapCanvas({
   const savedTy = useSharedValue(0);
   const focalX = useSharedValue(0);
   const focalY = useSharedValue(0);
+  const baseRenderScale = useSharedValue(1);
+  const baseRenderTx = useSharedValue(0);
+  const baseRenderTy = useSharedValue(0);
 
   const metrics = useMemo(
     () => computeOverviewMetrics(canvasW, canvasH, VIEWBOX_W, VIEWBOX_H),
@@ -360,6 +364,28 @@ export function PhilippinesMapCanvas({
   }, [cameraFocus, summaries, canvasW, canvasH, topInset, bottomReserved]);
 
   const camState = manualCam ?? focusCam;
+
+  const padX = canvasW * SVG_OVERSCAN;
+  const padY = canvasH * SVG_OVERSCAN;
+  const renderW = canvasW + padX * 2;
+  const renderH = canvasH + padY * 2;
+
+  // Keep Reanimated's settled-viewBox baseline in sync with camState synchronously on commit
+  // so at rest relScale === 1 and Android renders the SVG at exact 1:1 native pixel resolution.
+  useLayoutEffect(() => {
+    baseRenderScale.set(camState.scale);
+    baseRenderTx.set(camState.tx);
+    baseRenderTy.set(camState.ty);
+  }, [camState.scale, camState.tx, camState.ty, baseRenderScale, baseRenderTx, baseRenderTy]);
+
+  const dynamicViewBox = useMemo(() => {
+    const pxPerSvg = Math.max(0.0001, metrics.baseScale * camState.scale);
+    const vbW = renderW / pxPerSvg;
+    const vbH = renderH / pxPerSvg;
+    const vbX = VIEWBOX_W / 2 - (canvasW / 2 + padX + camState.tx) / pxPerSvg;
+    const vbY = VIEWBOX_H / 2 - (canvasH / 2 + padY + camState.ty) / pxPerSvg;
+    return `${vbX.toFixed(2)} ${vbY.toFixed(2)} ${vbW.toFixed(2)} ${vbH.toFixed(2)}`;
+  }, [canvasW, canvasH, padX, padY, renderW, renderH, metrics.baseScale, camState.scale, camState.tx, camState.ty]);
 
   const syncCamera = useCallback((nextScale: number, nextTx: number, nextTy: number) => {
     setManualCam({ scale: nextScale, tx: nextTx, ty: nextTy });
@@ -425,7 +451,7 @@ export function PhilippinesMapCanvas({
         tx.set(clamped.x);
         ty.set(clamped.y);
       })
-      .onEnd(() => {
+      .onFinalize(() => {
         const s = scale.get();
         const x = tx.get();
         const y = ty.get();
@@ -455,7 +481,7 @@ export function PhilippinesMapCanvas({
         tx.set(clamped.x);
         ty.set(clamped.y);
       })
-      .onEnd(() => {
+      .onFinalize(() => {
         const s = scale.get();
         const x = tx.get();
         const y = ty.get();
@@ -504,13 +530,19 @@ export function PhilippinesMapCanvas({
     syncCamera,
   ]);
 
-  const mapAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateX: tx.get() },
-      { translateY: ty.get() },
-      { scale: scale.get() },
-    ],
-  }));
+  const mapAnimatedStyle = useAnimatedStyle(() => {
+    const s0 = Math.max(0.001, baseRenderScale.get());
+    const relScale = scale.get() / s0;
+    const relTx = tx.get() - baseRenderTx.get() * relScale;
+    const relTy = ty.get() - baseRenderTy.get() * relScale;
+    return {
+      transform: [
+        { translateX: relTx },
+        { translateY: relTy },
+        { scale: relScale },
+      ],
+    };
+  });
 
   // Render order: inactive -> active (largest first so NCR renders on top) -> selected last.
   const orderedSummaries = useMemo(() => {
@@ -576,16 +608,16 @@ export function PhilippinesMapCanvas({
           <View
             style={{
               position: 'absolute',
-              left: metrics.offsetX,
-              top: metrics.offsetY,
-              width: metrics.svgW,
-              height: metrics.svgH,
+              left: -padX,
+              top: -padY,
+              width: renderW,
+              height: renderH,
             }}
           >
             <Svg
-              width={metrics.svgW}
-              height={metrics.svgH}
-              viewBox={PH_MAP.viewBox}
+              width={renderW}
+              height={renderH}
+              viewBox={dynamicViewBox}
               testID="philippines-map-svg"
             >
               {orderedSummaries.map((summary) => {
@@ -650,6 +682,34 @@ export function PhilippinesMapCanvas({
                   </G>
                 );
               })}
+
+              {/* Zoom-progressive offline Philippine road network (non-interactive) */}
+              {PH_MAP.roads && (showPins || camState.scale >= 1.35) ? (
+                <G pointerEvents="none">
+                  {camState.scale >= 2.2 && PH_MAP.roads.secondary ? (
+                    <Path
+                      testID="ph-roads-secondary"
+                      d={PH_MAP.roads.secondary}
+                      fill="none"
+                      stroke={tokens.topo.roadSecondary}
+                      strokeWidth={Math.max(0.16, 0.9 / strokeZoom)}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  ) : null}
+                  {PH_MAP.roads.major ? (
+                    <Path
+                      testID="ph-roads-major"
+                      d={PH_MAP.roads.major}
+                      fill="none"
+                      stroke={tokens.topo.roadMajor}
+                      strokeWidth={Math.max(0.24, 1.4 / strokeZoom)}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  ) : null}
+                </G>
+              ) : null}
             </Svg>
           </View>
         </Animated.View>
@@ -748,10 +808,12 @@ const styles = StyleSheet.create({
   pinLabel: {
     position: 'absolute',
     top: PIN_HIT_SIZE - 4,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
     borderWidth: 1,
-    maxWidth: 150,
+    minWidth: 100,
+    maxWidth: 180,
+    alignItems: 'center',
   },
   pinLabelText: {
     fontSize: 10,

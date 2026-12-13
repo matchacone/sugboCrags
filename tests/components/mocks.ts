@@ -86,6 +86,7 @@ jest.mock('react-native-gesture-handler', () => {
       'onStart',
       'onUpdate',
       'onEnd',
+      'onFinalize',
     ]) {
       g[m] = () => g;
     }

@@ -43,7 +43,7 @@ export interface PhMapRegion {
   labelPoint: { x: number; y: number };
 }
 
-/** Offline outline of the Philippines (PSA/PSGC regions), projected to a 0..1000 viewBox. */
+/** Offline outline of the Philippines (PSA/PSGC regions + major roads), projected to a 0..1000 viewBox. */
 export interface PhilippinesMap {
   source: string;
   viewBox: string;
@@ -51,6 +51,11 @@ export interface PhilippinesMap {
   /** One SVG path per region. */
   paths: string[];
   regions: PhMapRegion[];
+  roads?: {
+    source: string;
+    major: string;
+    secondary: string;
+  };
 }
 
 export const CRAGS = [cantabaco, poog, mansorela, danao] as unknown as Crag[];
