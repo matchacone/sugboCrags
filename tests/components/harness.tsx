@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import type { TickEntry } from '../../src/data/schema';
+import type { LogEntry, TickEntry } from '../../src/data/schema';
 import { projectRouteIds, sentRouteIds } from '../../src/lib/ticks';
 import { AppStateContext, type AppState } from '../../src/state/AppState';
 import { ThemeProvider } from '../../src/theme/ThemeProvider';
@@ -19,18 +19,30 @@ export interface StoreSpies {
   logTick: jest.Mock;
   removeTick: jest.Mock;
   importTicks: jest.Mock;
+  readBackup: jest.Mock;
+  importBackup: jest.Mock;
 }
 
-export const makeSpies = (): StoreSpies => ({ logTick: jest.fn(), removeTick: jest.fn(), importTicks: jest.fn() });
+export const makeSpies = (): StoreSpies => ({
+  logTick: jest.fn(),
+  removeTick: jest.fn(),
+  importTicks: jest.fn(),
+  readBackup: jest.fn(),
+  importBackup: jest.fn(),
+});
+
+const NO_ENTRIES: LogEntry[] = [];
 
 /** In-memory stand-in for AppStateProvider (no SQLite), plus theme and the Undo toast. */
 export function Harness({
   children,
   initialTicks = [],
+  initialEntries = NO_ENTRIES,
   spies,
 }: {
   children: React.ReactNode;
   initialTicks?: TickEntry[];
+  initialEntries?: LogEntry[];
   spies?: StoreSpies;
 }) {
   const [ticks, setTicks] = useState(initialTicks);
@@ -62,8 +74,28 @@ export function Harness({
         setTicks((prev) => [...fresh, ...prev]);
         return fresh.length;
       },
+      // No screen uses the log yet. tests/unit/log-db.test.ts covers the real store.
+      logEntries: [],
+      addLogEntry: async () => Promise.reject(new Error('Log entries are not faked here.')),
+      updateLogEntry: async () => Promise.reject(new Error('Log entries are not faked here.')),
+      removeLogEntry: async () => {},
+      readBackup: async () => {
+        spies?.readBackup();
+        return { ticks: latest.current, entries: initialEntries };
+      },
+      // tests/unit/backup-db.test.ts covers the real import.
+      importBackup: async (records) => {
+        spies?.importBackup(records);
+        const have = new Set(latest.current.map((t) => t.id));
+        const ticks = records.ticks.filter((t) => !have.has(t.id));
+        setTicks((prev) => [...ticks, ...prev]);
+        return {
+          added: { ticks, entries: records.entries },
+          skipped: { ticks: records.ticks.length - ticks.length, entries: 0 },
+        };
+      },
     }),
-    [ticks, spies],
+    [ticks, initialEntries, spies],
   );
 
   return (

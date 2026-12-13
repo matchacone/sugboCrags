@@ -7,7 +7,7 @@ import { createElement, type ReactNode } from 'react';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { SQLiteDatabase } from 'expo-sqlite';
 import * as db from '../../src/lib/tick-db';
-import { buildExport, parseBackup } from '../../src/lib/ticks';
+import { buildExport, parseBackup } from '../../src/lib/backup-format';
 import { AppStateProvider, useAppState } from '../../src/state/AppState';
 import type { TickEntry } from '../../src/data/schema';
 
@@ -79,7 +79,7 @@ describe('backup import', () => {
   const stamp = '2026-12-09T00:00:00.000Z';
   const made = (id: string, extra: Partial<TickEntry> = {}) =>
     tick(id, 'r1', 'flash', { createdAt: stamp, updatedAt: stamp, ...extra });
-  const read = (ticks: TickEntry[]) => parseBackup(JSON.stringify(buildExport(ticks, 'FR'))).ticks;
+  const read = (ticks: TickEntry[]) => parseBackup(JSON.stringify(buildExport({ ticks, entries: [] }, 'FR'))).ticks;
   const ids = async () => (await db.getAllTicks(mockSqlite)).map((t) => t.id).sort();
 
   async function store() {

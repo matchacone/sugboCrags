@@ -2,7 +2,9 @@ import { mockRouter } from './mocks';
 import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
 import { ALL_ROUTES } from '../../src/data';
-import { exportTicks, pickBackup } from '../../src/lib/backup';
+import { exportBackup, pickBackup } from '../../src/lib/backup';
+import { BackupFormatError } from '../../src/lib/backup-format';
+import { createLogEntry } from '../../src/lib/log-entries';
 import LogbookScreen from '../../app/(tabs)/logbook';
 import { Harness, makeSpies, makeTick } from './harness';
 
@@ -13,8 +15,14 @@ const ticks = [
   makeTick({ id: 'b', routeId: r2.id, style: 'project', dateIso: '2026-12-09' }),
 ];
 
+const visit = createLogEntry({ kind: 'visit', cragId: 'cantabaco', dateIso: '2026-12-09' });
+const only = (ids: typeof ticks, entries = [visit]) => ({ kind: 'ok', records: { ticks: ids, entries } });
+
 describe('Logbook screen', () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => {
+    jest.clearAllMocks();
+    (exportBackup as jest.Mock).mockImplementation(async (r) => ({ ticks: r.ticks.length, entries: r.entries.length }));
+  });
 
   it('shows an empty state with no ticks and does not export nothing', async () => {
     const { getByText, getByTestId, queryByTestId } = await render(
@@ -28,8 +36,52 @@ describe('Logbook screen', () => {
     expect(queryByTestId(/^pyramid-row-/)).toBeNull();
 
     await fireEvent.press(getByTestId('export'));
-    expect(exportTicks).not.toHaveBeenCalled();
+    expect(exportBackup).not.toHaveBeenCalled();
     expect(getByText('Nothing to export yet.')).toBeTruthy();
+  });
+
+  it('exports when there are log entries but no ticks', async () => {
+    const { getByText, getByTestId } = await render(
+      <Harness initialEntries={[visit]}>
+        <LogbookScreen />
+      </Harness>,
+    );
+
+    await fireEvent.press(getByTestId('export'));
+    expect(exportBackup).toHaveBeenCalledWith({ ticks: [], entries: [visit] }, 'FR');
+    expect(getByText('Backup ready to share: 1 log entry.')).toBeTruthy();
+  });
+
+  it.each([
+    [new BackupFormatError('Not exported: the tick dated 2026-12-09 has invalid stars.'), 'Not exported: the tick dated 2026-12-09 has invalid stars.'],
+    [new Error('native'), 'Export failed.'],
+  ])('explains why an export failed (%s)', async (error, message) => {
+    (exportBackup as jest.Mock).mockRejectedValueOnce(error);
+    const { getByText, getByTestId, queryByText } = await render(
+      <Harness initialTicks={ticks}>
+        <LogbookScreen />
+      </Harness>,
+    );
+
+    await fireEvent.press(getByTestId('export'));
+    expect(getByText(message)).toBeTruthy();
+    expect(queryByText(/ready to share/)).toBeNull();
+  });
+
+  it('writes no file when the database cannot be read', async () => {
+    const spies = makeSpies();
+    spies.readBackup.mockImplementation(() => {
+      throw new Error('read failed');
+    });
+    const { getByText, getByTestId } = await render(
+      <Harness initialTicks={ticks} spies={spies}>
+        <LogbookScreen />
+      </Harness>,
+    );
+
+    await fireEvent.press(getByTestId('export'));
+    expect(exportBackup).not.toHaveBeenCalled();
+    expect(getByText('Export failed.')).toBeTruthy();
   });
 
   it('shows totals, ticks under date headers, pyramid and crag progress; tapping a tick opens its route', async () => {
@@ -77,20 +129,21 @@ describe('Logbook screen', () => {
     expect(getByTestId('tick-a')).toBeTruthy();
   });
 
-  it('exports current ticks and reports how many an import added', async () => {
-    const incoming = [ticks[0], makeTick({ id: 'c', routeId: r2.id, style: 'flash' })];
-    (pickBackup as jest.Mock).mockResolvedValueOnce({ kind: 'ok', ticks: incoming });
+  it('counts both record types on export and import', async () => {
+    const incoming = [ticks[0]!, makeTick({ id: 'c', routeId: r2.id, style: 'flash' })];
+    (pickBackup as jest.Mock).mockResolvedValueOnce(only(incoming));
     const { getByTestId, getByText } = await render(
-      <Harness initialTicks={ticks}>
+      <Harness initialTicks={ticks} initialEntries={[visit]}>
         <LogbookScreen />
       </Harness>,
     );
 
     await fireEvent.press(getByTestId('export'));
-    expect(exportTicks).toHaveBeenCalledWith(ticks, 'FR');
+    expect(exportBackup).toHaveBeenCalledWith({ ticks, entries: [visit] }, 'FR');
+    expect(getByText('Backup ready to share: 2 ticks and 1 log entry.')).toBeTruthy();
 
     await fireEvent.press(getByTestId('import'));
-    expect(getByText('1 tick added')).toBeTruthy();
+    expect(getByText('1 tick and 1 log entry added. 1 already here')).toBeTruthy();
     expect(getByTestId('tick-c')).toBeTruthy();
   });
 
@@ -107,9 +160,9 @@ describe('Logbook screen', () => {
   });
 
   it('says it is safe to retry when saving an import fails', async () => {
-    (pickBackup as jest.Mock).mockResolvedValueOnce({ kind: 'ok', ticks: [ticks[0]] });
+    (pickBackup as jest.Mock).mockResolvedValueOnce(only([ticks[0]!], []));
     const spies = makeSpies();
-    spies.importTicks.mockImplementation(() => {
+    spies.importBackup.mockImplementation(() => {
       throw new Error('disk full');
     });
     const { getByTestId, getByText, queryByTestId } = await render(

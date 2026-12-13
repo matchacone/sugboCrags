@@ -183,7 +183,10 @@ sugboCrags/
 │   │   ├── filters.ts                 # Pure cross-crag route search & multi-filter engine
 │   │   ├── seasonality.ts             # 10°N tropical shade & prime-month calculator
 │   │   ├── ph-regions.ts              # Pure PH region grouping, pin de-overlapping & map camera math
-│   │   └── tick-db.ts                 # expo-sqlite schema, CRUD, grade pyramid & JSON export/import
+│   │   ├── tick-db.ts                 # expo-sqlite schema, migrations & tick CRUD
+│   │   ├── log-db.ts                  # log_entries SQL (visits & personal climbs)
+│   │   ├── backup-format.ts           # Backup file versions 1 and 2: build & validate
+│   │   └── backup-db.ts               # One-transaction backup import
 │   ├── hooks/
 │   │   ├── useTicks.ts
 │   │   └── usePreferences.ts
@@ -214,15 +217,18 @@ sugboCrags/
 - Uses `expo-sqlite` (`sugbocrags.db`) with schema migrations (`PRAGMA user_version`):
   - `ticks` table (`id TEXT PRIMARY KEY`, `route_id TEXT`, `pitch_label TEXT`, `style TEXT`, `date_iso TEXT`, `stars INTEGER`, `perceived_grade_fr TEXT`, `beta_notes TEXT`, `created_at TEXT`, `updated_at TEXT`).
   - `preferences` key-value table (`theme`, `grade_system`).
+  - `log_entries` table, added in database version 2 (`id TEXT PRIMARY KEY`, `kind`, `crag_id`, `crag_name`, `region`, `date_iso`, `route_name`, `grade_text`, `discipline`, `result`, `notes`, `created_at`, `updated_at`), indexed by date. Visits and personal climbs; rules in §5.7.
 - Logging an ascent in the Log Sheet saves immediately to SQLite (supporting per-pitch logging on multi-pitch climbs like *Kalipay P2*, *No Place Like 'Haven' P1*, or *The King of Danao P2*), returns to the Sector screen with a `✓` marker, and surfaces an **Undo toast** that deletes the newly inserted row on tap.
 - **Backup / Restore (store safe, zero storage permissions):**
-  - Export writes `sugbocrags-ticks-YYYY-MM-DD.json` into `FileSystem.cacheDirectory` and opens the native Share Sheet (`Sharing.shareAsync`): Drive/Messenger on Android, Files/AirDrop on iOS.
-  - Import opens the native file picker (`DocumentPicker.getDocumentAsync({ type: 'application/json' })`), validates `schemaVersion === 1`, and merges without duplicating existing tick IDs. Backups move between Android and iPhone unchanged.
-  - **Import rules (`parseBackup` in `src/lib/ticks.ts`):** import is all or nothing. One bad record rejects the whole file with a short reason, and the merge runs in one transaction.
-    - Every tick needs a non-empty `id` and `routeId`, a supported `style`, a real calendar `dateIso` (`YYYY-MM-DD`), and ISO 8601 `createdAt` / `updatedAt` with a time zone. Optional `stars` is a whole number 1–5; `pitchLabel`, `perceivedGradeFr` and `betaNotes` are strings; `null` counts as absent.
+  - Export writes `sugbocrags-backup-YYYY-MM-DD.json` into `FileSystem.cacheDirectory` and opens the native Share Sheet (`Sharing.shareAsync`): Drive/Messenger on Android, Files/AirDrop on iOS. It always writes **version 2** (`schemaVersion`, `app`, `exportedAt`, `preferredGradeSystem`, `ticks`, `entries`); both arrays are present even when empty.
+  - Export reads both tables from SQLite at that moment. A failed read, or any stored record that would not pass import, writes no file and says why; nothing is left out silently. Records are ordered by date (newest first), then creation time (newest first), then ID.
+  - Import opens the native file picker (`DocumentPicker.getDocumentAsync({ type: 'application/json' })`), accepts `schemaVersion` 1 or 2, and merges without duplicating existing IDs. Version 1 holds ticks only. Backups move between Android and iPhone unchanged. Apps that only know version 1 reject a version 2 file before writing anything.
+  - **Import rules (`parseBackup` in `src/lib/backup-format.ts`):** the whole file is validated before any database write. One bad record rejects it with a short reason naming the record. `importRecords` (`src/lib/backup-db.ts`) then adds ticks and log entries in one transaction: if any insert fails, neither table changes.
+    - Every tick needs a non-empty `id` and `routeId`, a supported `style`, a real calendar `dateIso` (`YYYY-MM-DD`), and ISO 8601 `createdAt` / `updatedAt` with a time zone (both checks in `src/lib/dates.ts`, shared with log entries). Optional `stars` is a whole number 1–5; `pitchLabel`, `perceivedGradeFr` and `betaNotes` are strings; `null` counts as absent.
     - Unknown route IDs, future dates and long notes are accepted.
-    - Repeated IDs inside one file collapse when the records are identical and reject the file when they differ. An ID already on the device keeps the device's record.
-    - A `schemaVersion` above 1 asks the user to update the app; a missing or non-integer version is rejected. Fields this version does not know (for example `entries`) reject the file, so nothing is silently dropped.
+    - Log entries follow the rules in §5.7. Repeated IDs inside one array collapse when the records are identical and reject the file when they differ. A tick and a log entry may share an ID. An ID already on the device keeps the device's record.
+    - A `schemaVersion` above 2 asks the user to update the app; a missing or non-integer version is rejected. Version 2 needs both arrays. Fields the file's version does not know (including `entries` in version 1) reject the file, so nothing is silently dropped.
+    - **One database queue (`src/lib/db-queue.ts`):** the transaction is not exclusive, so every read and write in `tick-db`, `log-db` and `backup-db` waits its turn. A save made during an import runs after it, a failed import cannot roll it back or show its uncommitted rows, and transactions never nest. Database access outside these modules would bypass the queue. Inside a transaction, use only the unqueued `insert*` / `select*` functions; calling a queued one there would wait on itself.
 
 ### 5.3 Android Play Store Compliance & Bundle Hygiene
 - **Package ID:** `com.sugbocrags.app`
@@ -248,6 +254,23 @@ sugboCrags/
 - **Regions (`src/data/regions.ts`):** `IslandGroup = 'Luzon' | 'Visayas' | 'Mindanao'` and `PhRegion`, the 18 official PSA regions (incl. Negros Island Region, 2024). `REGION_ISLAND_GROUP` maps each region to its island group. Every `RegionalCrag.region` and `RegionalGym.region` must be a `PhRegion` (enforced by `validate:data`). Cebu crags belong to `Central Visayas` / `Visayas`.
 - **Unified directory (`src/data/index.ts`):** `CRAG_DIRECTORY: DirectoryCrag[]` lists every catalogued Philippine crag in one shape: the full-dataset Cebu crags (`kind: 'full'`, opens `/crag/[cragId]`) and the `philippines.json` overview entries (`kind: 'overview'`, source-backed summary + external links). Fields: `id, name, kind, region, islandGroup, province, municipality?, approxLocation, status`. `cragsByIslandGroup()` returns them grouped `Luzon → Visayas → Mindanao`, sorted by name. A crag that graduates to `src/data/crags/<id>.json` is listed once, as `full`.
 - **Map (`src/data/ph-map.json`):** built by `npm run build:ph-map` (`scripts/build-ph-map.ts`) from MIT-licensed PSA/PSGC medium-resolution region boundaries (`faeldon/philippines-json-maps`) + stitched OpenStreetMap highway vectors (`© OpenStreetMap contributors`, ODbL; visible attribution rendered on the map). ViewBox `0 0 1000 1400`; bounds lat `4.5–21.2`, lng `115.69–127.91` so one unit is the same ground distance on both axes (no east–west stretch). `regions` stores the 18 PSGC region outlines (and `src/data/index.ts` derives `PH_MAP.paths` per island polygon at runtime so paths are never duplicated in JSON). Pins use `projectToPhMap(lat, lng)` from verified venue-level coordinates for indoor gyms and barangay/town coordinates for overview crags; zoom reaches `120×` (neighborhood scale) so tight neighbors remain clustered until zoomed in, and any residual fan-out renders an exact-coordinate anchor dot + hairline leader. Raw downloads are cached in `.cache/` at build time and never bundled.
+
+### 5.7 Nationwide Logbook Storage (`log_entries`)
+- **Purpose:** records crag activity anywhere in the Philippines, including crags with no route list and climbs that are not in the official route database. Storage and app state only; no screens yet.
+- **Ticks stay separate:** `ticks` / `TickEntry` remain ascents of listed routes, unchanged and not migrated. A log entry never becomes a tick and never counts toward sends, sector or crag progress, or the grade pyramid.
+- **Two kinds** (`LogEntry` in `src/data/schema.ts`):
+  - `visit`: went to a crag. Crag, date, optional notes. It holds no climb fields.
+  - `climb`: a personal attempt or ascent. Crag and date, plus optional `routeName`, `gradeText`, `discipline` (`ClimbingDiscipline`), `result` (`sent` | `attempted`) and notes. It stays a climb when all of these are empty, creates no visit, and its kind cannot be changed.
+- **Crag reference:** `cragId` must be in `CRAG_DIRECTORY` when an entry is created or moved to another crag. `cragName` and `region` (a `PhRegion`; island group derives from it) are copied from the directory at that moment and kept, so old entries stay readable if the directory changes. Editing other fields keeps the stored copy.
+- **Database version 2:** adds the `log_entries` table and a date index, with `PRAGMA user_version = 2` set in the same transaction. Ticks and preferences are untouched.
+- **Responsibilities:** `src/lib/log-entries.ts` builds and validates entries (form text is trimmed, blank means absent); `src/lib/log-db.ts` holds the SQL and validates before every write; `AppState` loads entries and exposes add, update and remove.
+- **Value rules, for every write and import:** kind, discipline and result are known values; `region` is an official `PhRegion`; `dateIso` is a real calendar date; `createdAt` / `updatedAt` are ISO 8601 with a time zone (`src/lib/dates.ts`, the same rules as tick import).
+- **Imported records (`parseLogEntry`):** input is untrusted. It must be a plain object with only the `LogEntry` fields; `null` or blank optional text counts as absent; text is otherwise kept as written. Unknown crag IDs are accepted, because the directory can change.
+- **Honest results:** updating a missing ID, or one of the other kind, is an error. Once a write succeeds, app state takes the written entry directly, so a later read failure cannot report a saved entry as failed.
+- **Backup:** log entries are exported and imported with ticks as backup version 2 (§5.2).
+- **Not yet included:** screens and crag picker, statistics, and matching climbs to official routes.
+
+---
 
 ## 6. Code Style
 
