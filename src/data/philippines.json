@@ -652,12 +652,13 @@
       "accessNotes": "No current access information found. A quarry operated nearby in 2003.",
       "summary": "Historic Manila-area crag: two limestone walls of about 60 m plus smaller crags, west-facing, with mostly harder routes. Only a 2003 source was found, so treat it as history until someone confirms it.",
       "sources": [
-        "https://www.oocities.org/yosemite/Meadows/8520/phil_roc.html"
+        "https://www.oocities.org/yosemite/Meadows/8520/phil_roc.html",
+        "https://en.wikipedia.org/wiki/Antipolo"
       ],
       "confidence": "low",
       "approxLocation": {
-        "lat": 14.62,
-        "lng": 121.17,
+        "lat": 14.5842,
+        "lng": 121.1763,
         "precision": "city"
       }
     },
@@ -671,18 +672,18 @@
       "province": "Batangas",
       "municipality": "Cuenca",
       "disciplines": [
-        "trad",
         "multipitch"
       ],
       "approxRouteCount": "1 route recorded (1993)",
       "status": "unknown",
       "summary": "Big wall of roughly 270 m above Taal Lake. One 10-pitch line graded 5.8 was climbed in 1993, and the wall had only two known ascents by 2003. No recent reports found.",
       "sources": [
-        "https://www.oocities.org/yosemite/Meadows/8520/phil_roc.html"
+        "https://www.oocities.org/yosemite/Meadows/8520/phil_roc.html",
+        "https://en.wikipedia.org/wiki/Mount_Maculot"
       ],
       "confidence": "low",
       "approxLocation": {
-        "lat": 13.9,
+        "lat": 13.9167,
         "lng": 121.05,
         "precision": "town"
       }
@@ -703,12 +704,13 @@
       "accessNotes": "No bolts, and the rock is thin and broken in places; the 2003 source advises top-roping.",
       "summary": "Roadside bouldering, slabs and dry waterfall climbs on Kennon Road below Baguio. Only a 2003 source was found.",
       "sources": [
-        "https://www.oocities.org/yosemite/Meadows/8520/phil_roc.html"
+        "https://www.oocities.org/yosemite/Meadows/8520/phil_roc.html",
+        "https://en.wikipedia.org/wiki/Tuba,_Benguet"
       ],
       "confidence": "low",
       "approxLocation": {
-        "lat": 16.31,
-        "lng": 120.6,
+        "lat": 16.3928,
+        "lng": 120.5603,
         "precision": "town"
       }
     },
@@ -729,8 +731,8 @@
       ],
       "confidence": "low",
       "approxLocation": {
-        "lat": 16.39,
-        "lng": 120.57,
+        "lat": 16.41,
+        "lng": 120.6,
         "precision": "city"
       }
     },
@@ -749,16 +751,17 @@
         "dws"
       ],
       "status": "unknown",
-      "accessNotes": "No bolts and hard access (2003). No current access rules found; check locally before any trip.",
-      "summary": "Sea cliffs in the Calamian islands. Black Island had two known climbing expeditions by 2003, and deep-water soloing at Coron was reported in 2014. No route list found.",
+      "accessNotes": "Black Island: no bolts and hard access (2003). No current access rules found; check locally before any trip.",
+      "summary": "Sea cliffs in the Calamian islands. Black Island had two known climbing expeditions by 2003, and deep-water soloing at Coron was pictured in a January 2015 post. No route list found.",
       "sources": [
         "https://www.oocities.org/yosemite/Meadows/8520/phil_roc.html",
-        "https://www.climbphilippines.com/blog/climbing-outside"
+        "https://www.climbphilippines.com/blog/climbing-outside",
+        "https://en.wikipedia.org/wiki/Coron,_Palawan"
       ],
       "confidence": "low",
       "approxLocation": {
-        "lat": 12,
-        "lng": 120.2,
+        "lat": 11.9989,
+        "lng": 120.2053,
         "precision": "town"
       }
     },
@@ -774,14 +777,15 @@
         "bouldering"
       ],
       "status": "unknown",
-      "summary": "Coastal cliffs where local climbers tried bouldering and deep-water soloing in 2014 and found them promising. No route list or later report found.",
+      "summary": "Coastal cliffs where local climbers tried bouldering and deep-water soloing and found them promising (January 2015 report). No route list or later report found.",
       "sources": [
-        "https://www.climbphilippines.com/blog/climbing-outside"
+        "https://www.climbphilippines.com/blog/climbing-outside",
+        "https://en.wikipedia.org/wiki/Marabut,_Samar"
       ],
       "confidence": "low",
       "approxLocation": {
-        "lat": 11.11,
-        "lng": 125.21,
+        "lat": 11.107,
+        "lng": 125.212,
         "precision": "town"
       }
     }
@@ -1524,13 +1528,14 @@
       "locationSummary": "Brgy. Cogon",
       "description": "City-built climbing wall inaugurated on 20 October 2026. The report does not give the wall type or say whether the public can walk in.",
       "sources": [
-        "https://tribune.net.ph/2026/10/21/richard-gomez-lucy-torres-gomez-inaugurate-new-ormoc-sports-facilities"
+        "https://tribune.net.ph/2026/10/21/richard-gomez-lucy-torres-gomez-inaugurate-new-ormoc-sports-facilities",
+        "https://en.wikipedia.org/wiki/Ormoc"
       ],
       "confidence": "medium",
       "googleMapsQuery": "Dominador Tan Ruins Cogon Ormoc City",
       "approxLocation": {
-        "lat": 11.01,
-        "lng": 124.61,
+        "lat": 11.0106,
+        "lng": 124.6075,
         "precision": "city"
       }
     },
@@ -1554,7 +1559,7 @@
       "approxLocation": {
         "lat": 9.8,
         "lng": 126.16,
-        "precision": "town"
+        "precision": "province"
       }
     }
   ],

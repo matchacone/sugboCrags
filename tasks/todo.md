@@ -391,7 +391,7 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 - [ ] `scripts/validate-data.ts` validates every new crag JSON, grade index, and source link with 0 errors
 - [ ] Zero network dependency; all bundled assets stay lean for mobile store limits
 
-**Directory review 2026-12-14 (`feat/ph-verified-data`):** `philippines.json` now holds 29 overview crags and 31 gyms. No crag or gym status changed: no public source that could be opened supported a promotion or a closure. No new full crag dataset was added, because no route list was found under an open licence.
+**Directory review 2026-12-14 (`feat/ph-verified-data`):** `philippines.json` now holds 29 overview crags and 31 gyms. No crag or gym status changed: no public source that could be opened supported a promotion or a closure. No new full crag dataset was added, because no route list was found under an open licence. The 8 active crags and 12 open gyms were not re-checked.
 
 **Route lists that need permission before onboarding (do not copy without it):**
 - Wawa/Montalban (100+ routes), Atimonan (~20), Dingle, Nagtipunan (22+), El Nido (30+ DWS lines), Baguio boulders: Climb Philippines guides. Owner: ClimbPH Project, Inc. (terms forbid copying without written permission); ask through `climbphilippines.com/contact.html`.
