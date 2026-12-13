@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
@@ -66,7 +66,8 @@ export function RouteSheet({
 }) {
   const { tokens, showToast, dismissToast } = useTheme();
   const insets = useSafeAreaInsets();
-  const { journal, sent, projects, edit } = useAppState();
+  const { ready, journal, sent, projects, edit } = useAppState();
+  const toggling = useRef(false);
   const route = getRoute(routeId);
 
   useEffect(() => {
@@ -91,22 +92,31 @@ export function RouteSheet({
   const isSent = sent.has(route.id);
 
   const toggleProject = async () => {
+    if (!ready || toggling.current) return;
+    toggling.current = true;
     void Haptics.selectionAsync().catch(() => {});
     try {
+      const wasProject = isProject;
       const change = await edit(
-        isProject ? unmarkProject(`route:${route.id}`) : markProject({ kind: 'route', routeId: route.id }, todayIso()),
+        wasProject ? unmarkProject(`route:${route.id}`) : markProject({ kind: 'route', routeId: route.id }, todayIso()),
       );
       showToast(
         {
-          message: isProject ? 'Project removed' : 'Project added',
+          message: wasProject ? 'Project removed' : 'Project added',
           onUndo: async () => {
-            await edit(isProject ? restore(change) : undoAdd(change));
+            try {
+              await edit(wasProject ? restore(change) : undoAdd(change));
+            } catch (e) {
+              showToast({ message: messageFor(e, 'Could not undo.') });
+            }
           },
         },
         UNDO_MS,
       );
     } catch (e) {
       showToast({ message: messageFor(e, 'Could not save. Try again.') });
+    } finally {
+      toggling.current = false;
     }
   };
 

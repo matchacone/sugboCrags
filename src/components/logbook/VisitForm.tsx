@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Keyboard, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -130,10 +130,14 @@ function FormView({
   });
   const { asking, setAsking, keyboardHeight } = sheet;
 
-  const climbs = session ? summarizeClimbs(journal) : undefined;
-  const climbById = new Map(journal.climbs.map((c) => [c.id, c]));
+  const detaching = useRef(new Set<string>());
+  const climbs = useMemo(() => (session ? summarizeClimbs(journal) : undefined), [session, journal]);
+  const climbById = useMemo(() => new Map(journal.climbs.map((c) => [c.id, c])), [journal.climbs]);
   // In the order they were logged.
-  const lines = session ? datedLogs(journal).filter((l) => l.sessionId === session.id) : [];
+  const lines = useMemo(
+    () => (session ? datedLogs(journal).filter((l) => l.sessionId === session.id) : []),
+    [session, journal],
+  );
   const cragError = !form.cragId ? 'Choose a crag.' : undefined;
   const dateError = !isRealDate(form.dateIso)
     ? 'Enter a real date as YYYY-MM-DD.'
@@ -170,7 +174,10 @@ function FormView({
   };
 
   const detach = async (lineId: string) => {
-    const before = journal.logs.find((l) => l.id === lineId)!;
+    if (detaching.current.has(lineId)) return;
+    const before = journal.logs.find((l) => l.id === lineId);
+    if (!before) return;
+    detaching.current.add(lineId);
     try {
       const change = await edit(detachLine(lineId));
       void Haptics.selectionAsync().catch(() => {});
@@ -189,6 +196,8 @@ function FormView({
       );
     } catch (e) {
       showToast({ message: messageFor(e, 'Could not remove it. Try again.') });
+    } finally {
+      detaching.current.delete(lineId);
     }
   };
 

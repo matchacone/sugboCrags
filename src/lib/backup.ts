@@ -53,12 +53,17 @@ export type PickResult =
   | { kind: 'ok'; journal: Journal }
   | { kind: 'error'; message: string };
 
+const MAX_BACKUP_BYTES = 25 * 1024 * 1024;
+
 /** Let the user pick a backup file and return its validated records. */
 export async function pickBackup(): Promise<PickResult> {
   const res = await DocumentPicker.getDocumentAsync({ type: ['application/json', 'text/plain', '*/*'], copyToCacheDirectory: true });
   if (res.canceled) return { kind: 'canceled' };
   const asset = res.assets[0];
   if (!asset) return { kind: 'canceled' };
+  if (asset.size != null && asset.size > MAX_BACKUP_BYTES) {
+    return { kind: 'error', message: 'That file is too large to be a SugboCrags backup.' };
+  }
   try {
     const text = await new File(asset.uri).text();
     return { kind: 'ok', journal: parseBackup(text) };

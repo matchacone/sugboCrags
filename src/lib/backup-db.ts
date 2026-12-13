@@ -2,7 +2,6 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import type { Journal } from '../data/schema';
 import { countRecords, type RecordCounts } from './journal-adapter';
 import { getJournal, mergeIntoJournal } from './journal-db';
-import { upsert, emptyJournal } from './journal-merge';
 
 /** The database side of backups: the whole journal. */
 
@@ -32,14 +31,14 @@ export async function importRecords(
   db: SQLiteDatabase,
   incoming: Journal,
 ): Promise<ImportResult & { stored: Journal }> {
-  const { add, now, skipped, renamed, kept } = await mergeIntoJournal(db, incoming);
-  const climbs = upsert(emptyJournal(), now).climbs;
-  const already = countRecords(skipped, climbs);
+  const { add, full, skipped, renamed, kept } = await mergeIntoJournal(db, incoming);
+  const withLines = new Set(full.logs.map((log) => log.sessionId));
+  const already = countRecords(skipped, full.climbs, withLines);
   return {
-    added: countRecords(add, climbs),
+    added: countRecords(add, full.climbs, withLines),
     skipped: already.ticks + already.entries,
     renamed,
     kept,
-    stored: now,
+    stored: full,
   };
 }

@@ -188,6 +188,18 @@ describe('project marks and device records', () => {
     }
   });
 
+  it('does not count an unchanged non-empty session as skipped when its line is imported as a copy', async () => {
+    const d = nodeDb();
+    await migrateDbIfNeeded(d);
+    await run(d, (now) => addLine({ ...line, climb: slab, newSession: true }, now));
+    const onlyLine = (await getJournal(d)).logs[0]!;
+    const file = await backup(d);
+    await run(d, (now) => reviseLine(onlyLine.id, { ...line, notes: 'edited on phone' }, now));
+
+    const res = await importRecords(d, file);
+    expect(res).toMatchObject({ added: { entries: 1 }, renamed: 1, skipped: 0 });
+  });
+
   it('writes nothing when the import fails part way', async () => {
     const { d, sessionId, second } = await device();
     const file = await backup(d);

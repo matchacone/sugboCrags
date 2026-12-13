@@ -315,6 +315,41 @@ describe('closing and failures', () => {
     await save(view);
     expect(view.onClose).toHaveBeenCalledTimes(1);
   });
+
+  it('ignores hidden invalid tries when saving an Onsight or Flash', async () => {
+    const view = await open({ routeId: single.id });
+    await type(view, 'tries', '0');
+    await press(view, 'style-onsight');
+    expect(view.getByTestId('one-try')).toBeTruthy();
+    await save(view);
+    expect(view.onClose).toHaveBeenCalledTimes(1);
+    expect(view.stored().logs[0]).toMatchObject({ sendStyle: 'onsight', tries: 1 });
+  });
+
+  it('shows a missing message when opened for a deleted climbId', async () => {
+    const view = await open({ climbId: 'no-such-climb' });
+    expect(view.getByText('This climb no longer exists.')).toBeTruthy();
+  });
+
+  it('updates offered sessions when a standalone custom climb moves to another crag', async () => {
+    const withVisit = upsert(emptyJournal(), addVisit({ cragId: 'poog', dateIso: today })(emptyJournal()).put);
+    const poogSession = withVisit.sessions[0]!;
+    const journal = logged(
+      { climb: { kind: 'custom', cragId: 'danao', name: 'Corner Crack' }, dateIso: today },
+      withVisit,
+    );
+    const view = await open({ logId: journal.logs[0]!.id }, journal);
+    expect(view.queryByTestId(`session-${poogSession.id}`)).toBeNull();
+
+    await press(view, 'crag-field');
+    await press(view, 'pick-poog');
+    expect(view.getByTestId(`session-${poogSession.id}`)).toBeTruthy();
+    await press(view, `session-${poogSession.id}`);
+    await save(view);
+    expect(view.onClose).toHaveBeenCalledTimes(1);
+    expect(view.stored().logs[0]?.sessionId).toBe(poogSession.id);
+    expect(view.stored().climbs[0]?.cragId).toBe('poog');
+  });
 });
 
 describe('visit form', () => {

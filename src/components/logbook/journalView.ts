@@ -52,17 +52,36 @@ export function climbName(climb: Climb): string {
 export function summarizeClimbs(journal: Journal): Map<string, ClimbSummary> {
   const lines = datedLogs(journal);
   const groups = new Map<string, Climb[]>();
+  const keyByClimbId = new Map<string, string>();
   for (const climb of journal.climbs) {
     const key = climbKey(climb);
-    groups.set(key, [...(groups.get(key) ?? []), climb]);
+    keyByClimbId.set(climb.id, key);
+    const list = groups.get(key);
+    if (list) list.push(climb);
+    else groups.set(key, [climb]);
+  }
+  const linesByKey = new Map<string, DatedLog[]>();
+  for (const line of lines) {
+    const key = keyByClimbId.get(line.climbId);
+    if (!key) continue;
+    const list = linesByKey.get(key);
+    if (list) list.push(line);
+    else linesByKey.set(key, [line]);
+  }
+  const marksByKey = new Map<string, ProjectMark[]>();
+  for (const mark of journal.projectMarks) {
+    const key = keyByClimbId.get(mark.climbId);
+    if (!key) continue;
+    const list = marksByKey.get(key);
+    if (list) list.push(mark);
+    else marksByKey.set(key, [mark]);
   }
   return new Map(
     [...groups].map(([key, climbs]) => {
       // A route's own row holds the guidebook copy; a custom climb has one row.
       const main = climbs.find((c) => c.id === key) ?? climbs[0]!;
-      const ids = new Set(climbs.map((c) => c.id));
-      const own = lines.filter((line) => ids.has(line.climbId));
-      const marks = journal.projectMarks.filter((m) => ids.has(m.climbId));
+      const own = linesByKey.get(key) ?? [];
+      const marks = marksByKey.get(key) ?? [];
       const sendCount = own.filter(isWholeSend).length;
       const dates = [...own, ...marks].map((record) => record.dateIso).sort();
       return [
@@ -128,6 +147,14 @@ export function activityItems(journal: Journal, filter: LogFilter): ActivityItem
   const climbs = summarizeClimbs(journal);
   const byClimbId = new Map(journal.climbs.map((c) => [c.id, climbs.get(climbKey(c))!]));
   const sessions = new Map(journal.sessions.map((s) => [s.id, s]));
+  const sessionClimbKeys = new Map<string, Set<string>>();
+  for (const log of journal.logs) {
+    if (log.sessionId === undefined) continue;
+    let keys = sessionClimbKeys.get(log.sessionId);
+    if (!keys) sessionClimbKeys.set(log.sessionId, (keys = new Set()));
+    const summary = byClimbId.get(log.climbId);
+    if (summary) keys.add(summary.key);
+  }
   const used = new Set(journal.logs.map((log) => log.sessionId));
   const days = new Map<string, { sessions: Map<string, ActivityItem[]>; rest: (ActivityItem & { at: string })[] }>();
   const day = (dateIso: string) => {
@@ -161,7 +188,8 @@ export function activityItems(journal: Journal, filter: LogFilter): ActivityItem
 
   if (show === 'all' || show === 'projects') {
     for (const mark of journal.projectMarks) {
-      const climb = byClimbId.get(mark.climbId)!;
+      const climb = byClimbId.get(mark.climbId);
+      if (!climb) continue;
       if (!inYear(year, mark.dateIso) || !climbMatches(climb, mark.notes)) continue;
       day(mark.dateIso).rest.push({ type: 'mark', key: `mark-${mark.id}`, mark, climb, at: mark.createdAt });
     }
@@ -189,7 +217,7 @@ export function activityItems(journal: Journal, filter: LogFilter): ActivityItem
             type: 'session',
             key: `session-${session.id}`,
             session,
-            climbs: new Set(journal.logs.flatMap((l) => (l.sessionId === session.id ? byClimbId.get(l.climbId)!.key : []))).size,
+            climbs: sessionClimbKeys.get(session.id)?.size ?? 0,
           } as ActivityItem,
           ...items,
         ]),

@@ -268,4 +268,28 @@ describe('deleting and Undo', () => {
     const after = run(more, undoAdd(added.change)).journal;
     expect([after.climbs.length, after.logs.length]).toEqual([1, 1]);
   });
+
+  it('uses the session date when revising a session line to mark as project and rejects unsafe tries', () => {
+    const start = run(emptyJournal(), addVisit({ cragId: 'cantabaco', dateIso: '2026-12-09' }, now));
+    const sessionId = start.change.put.sessions[0]!.id;
+    const { journal } = add(start.journal, { sessionId, dateIso: '2026-12-09' });
+    const logId = journal.logs[0]!.id;
+
+    const revised = run(journal, reviseLine(logId, { dateIso: '', outcome: 'sent', project: true }, now));
+    expect(revised.journal.projectMarks[0]?.dateIso).toBe('2026-12-09');
+
+    expect(() =>
+      add(emptyJournal(), { outcome: 'attempted', tries: Number.MAX_SAFE_INTEGER + 1 }),
+    ).toThrow('Tries must be 1 or more');
+  });
+
+  it('rejects cross-table ID collisions when restoring deleted records', () => {
+    const { journal } = add(emptyJournal(), { project: true });
+    const mark = journal.projectMarks[0]!;
+    const deleted = run(journal, deleteMark(mark.id));
+    // A converted log without outcome has the exact same shape as a project mark.
+    const sameShapeLog = { ...mark };
+    const collision = { ...deleted.journal, logs: [...deleted.journal.logs, sameShapeLog] };
+    expect(() => restore(deleted.change)(collision)).toThrow('A different record now has this ID.');
+  });
 });

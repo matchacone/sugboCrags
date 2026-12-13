@@ -5,7 +5,7 @@ import { importRecords, readRecords, type ImportResult } from '../lib/backup-db'
 import { deriveRouteTicks, type RouteTicks } from '../lib/journal';
 import * as journalDb from '../lib/journal-db';
 import type { Change, Command } from '../lib/journal-edit';
-import { emptyJournal, upsert, without } from '../lib/journal-merge';
+import { emptyJournal } from '../lib/journal-merge';
 
 /**
  * The logbook journal and the ways to change it.
@@ -72,14 +72,18 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       sent: routeTicks.sent,
       projects: routeTicks.projects,
       edit: async (command) => {
-        const change = await journalDb.applyCommand(sqlite, command);
-        setJournal((prev) => upsert(without(prev, change.remove), change.put));
+        const { change, journal: next } = await journalDb.runCommand(sqlite, command);
+        setJournal(next);
+        setReady(true);
+        setLoadError(null);
         return change;
       },
       readBackup: () => readRecords(sqlite),
       importBackup: async (incoming) => {
         const { stored, ...result } = await importRecords(sqlite, incoming);
-        setJournal((prev) => upsert(prev, stored));
+        setJournal(stored);
+        setReady(true);
+        setLoadError(null);
         return result;
       },
     }),
