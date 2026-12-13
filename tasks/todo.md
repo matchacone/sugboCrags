@@ -36,7 +36,7 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 **Description:** Create `src/data/index.ts` exporting typed Cebu crags, flattened route/sector lookup maps, `GYMS` (`gyms.json`), `PHILIPPINES` (`philippines.json`), `COMMUNITY`, `GRADE_CHART`, and `CEBU_MAP`. Write `scripts/validate-data.ts` (`npm run validate:data`) verifying all 4 crags (250 routes / 279 pitches), local gyms, nationwide directory entries (required public `sources` on every entry), and grade indices. Write `scripts/sync-thecrag.ts` (official API non-destructive enrichment contract using `THECRAG_API_KEY`).
 
 **Acceptance criteria:**
-- [x] `npm run validate:data` validates all 4 Cebu crags, 23 sectors, 250 routes, 279 pitches, `gyms.json` (3 gyms), `philippines.json` (23 crags / 26 gyms / 5 guidebooks), grade indices, and map/community references with 0 errors
+- [x] `npm run validate:data` validates all 4 Cebu crags, 23 sectors, 250 routes, 279 pitches, `gyms.json` (3 gyms), `philippines.json` (29 crags / 31 gyms / 5 guidebooks), grade indices, and map/community references with 0 errors
 - [x] `src/data/index.ts` exports `CRAGS`, `ALL_ROUTES`, `GYMS`, `PHILIPPINES`, `COMMUNITY`, `GRADE_CHART`, `CEBU_MAP`, and lookup helpers
 - [x] `scripts/sync-thecrag.ts` exits cleanly with setup guidance if `THECRAG_API_KEY` is unset and protects `crcc-2026` & `danao-routes-sheet` core fields
 
@@ -336,7 +336,7 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 
 **Acceptance criteria:**
 - [x] Docs updated first (`SPEC.md` §5.6, `docs/design-plan.md`) before schema or UI changes
-- [x] Data layer: every `philippines.json` region is a known `PhRegion`; `CRAG_DIRECTORY` lists all 23 overview + 4 Cebu crags by island group; `ph-map.json` has real outlines *(Track A)*
+- [x] Data layer: every `philippines.json` region is a known `PhRegion`; `CRAG_DIRECTORY` lists all 29 overview + 4 Cebu crags by island group; `ph-map.json` has real outlines *(Track A)*
 - [ ] All 23+ crags in `philippines.json` and 4 Cebu crags are browsable by island group / region offline *(Track B UI)*
 - [ ] `npm run validate:data && npm run typecheck && npm run lint && npm run test` pass
 
@@ -390,6 +390,15 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 - [ ] Every onboarded crag has explicit source attribution and written community/author permission where required
 - [ ] `scripts/validate-data.ts` validates every new crag JSON, grade index, and source link with 0 errors
 - [ ] Zero network dependency; all bundled assets stay lean for mobile store limits
+
+**Directory review 2026-12-14 (`feat/ph-verified-data`):** `philippines.json` now holds 29 overview crags and 31 gyms. No crag or gym status changed: no public source that could be opened supported a promotion or a closure. No new full crag dataset was added, because no route list was found under an open licence.
+
+**Route lists that need permission before onboarding (do not copy without it):**
+- Wawa/Montalban (100+ routes), Atimonan (~20), Dingle, Nagtipunan (22+), El Nido (30+ DWS lines), Baguio boulders: Climb Philippines guides. Owner: ClimbPH Project, Inc. (terms forbid copying without written permission); ask through `climbphilippines.com/contact.html`.
+- Kiokong (100+), Igbaras (~45), Rumagayray, Mataas: the developers. Ask the Philippine Bolting Team / PH Bolting Fund, the Iloilo Climbing Community and the Albay Climbing Community.
+- Ambongdolan (~43 problems): TheTopo premium topo; ask TheTopo and the Baguio-Benguet climbing community.
+- Wawa (67 climbs) and El Nido (13 climbs) on Mountain Project: ask Mountain Project (onX).
+- theCrag Philippines pages: use the official API route in SPEC §5.5 only; the site refuses automated page access.
 
 ---
 

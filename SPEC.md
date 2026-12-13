@@ -162,7 +162,7 @@ sugboCrags/
 │   │   ├── route-ids.json             # Every published route ID, append-only (§5.9)
 │   │   ├── community.json             # CRCC contacts, safety, ethics, notable places, donations
 │   │   ├── gyms.json                  # Cebu indoor climbing gyms (Rock On, Ape, Habagat)
-│   │   ├── philippines.json           # Nationwide overview (23 crags, 26 gyms, 5 guidebooks)
+│   │   ├── philippines.json           # Nationwide overview (29 crags, 31 gyms, 5 guidebooks)
 │   │   ├── regions.ts                 # PhRegion → IslandGroup (Luzon · Visayas · Mindanao)
 │   │   ├── ph-map.json                # Offline Philippines outline (Natural Earth 1:10m, built by scripts/build-ph-map.ts)
 │   │   ├── grade-conversion.json      # AAJ International Grade Chart + Cebu/Danao slash grades
@@ -262,6 +262,8 @@ sugboCrags/
 - **Regions (`src/data/regions.ts`):** `IslandGroup = 'Luzon' | 'Visayas' | 'Mindanao'` and `PhRegion`, the 18 official PSA regions (incl. Negros Island Region, 2024). `REGION_ISLAND_GROUP` maps each region to its island group. Every `RegionalCrag.region` and `RegionalGym.region` must be a `PhRegion` (enforced by `validate:data`). Cebu crags belong to `Central Visayas` / `Visayas`.
 - **Unified directory (`src/data/index.ts`):** `CRAG_DIRECTORY: DirectoryCrag[]` lists every catalogued Philippine crag in one shape: the full-dataset Cebu crags (`kind: 'full'`, opens `/crag/[cragId]`) and the `philippines.json` overview entries (`kind: 'overview'`, source-backed summary + external links). Fields: `id, name, kind, region, islandGroup, province, municipality?, approxLocation, status`. `cragsByIslandGroup()` returns them grouped `Luzon → Visayas → Mindanao`, sorted by name. A crag that graduates to `src/data/crags/<id>.json` is listed once, as `full`.
 - **Map (`src/data/ph-map.json`):** built by `npm run build:ph-map` (`scripts/build-ph-map.ts`) from MIT-licensed PSA/PSGC medium-resolution region boundaries (`faeldon/philippines-json-maps`) + stitched OpenStreetMap highway vectors (`© OpenStreetMap contributors`, ODbL; visible attribution rendered on the map). ViewBox `0 0 1000 1400`; bounds lat `4.5–21.2`, lng `115.69–127.91` so one unit is the same ground distance on both axes (no east–west stretch). `regions` stores the 18 PSGC region outlines (and `src/data/index.ts` derives `PH_MAP.paths` per island polygon at runtime so paths are never duplicated in JSON). Pins use `projectToPhMap(lat, lng)` from verified venue-level coordinates for indoor gyms and barangay/town coordinates for overview crags; zoom reaches `120×` (neighborhood scale) so tight neighbors remain clustered until zoomed in, and any residual fan-out renders an exact-coordinate anchor dot + hairline leader. Raw downloads are cached in `.cache/` at build time and never bundled.
+
+- **Directory content rules:** an overview crag is `active` and a gym is `open` only with a public source from about the last 18 months; anything older stays `unknown` / `unverified`, and only `active` crags and `open` gyms become map pins. A gym whose wall type no source states has an empty `disciplines` list. Disputed or private access is written into `accessNotes`. Last full review: 2026-12-14 (29 overview crags, 31 gyms).
 
 ### 5.7 Nationwide Logbook Storage (`log_entries`)
 - **Purpose:** records crag activity anywhere in the Philippines, including crags with no route list and climbs that are not in the official route database. Storage and app state only; no screens yet.
