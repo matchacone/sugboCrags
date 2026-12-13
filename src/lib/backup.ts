@@ -2,7 +2,7 @@ import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import * as DocumentPicker from 'expo-document-picker';
 import type { GradeSystem, TickEntry } from '../data/schema';
-import { buildExport, parseBackup, todayIso, type BackupFormatError } from './ticks';
+import { BackupFormatError, buildExport, parseBackup, todayIso } from './ticks';
 
 /** Write a backup JSON to cache and open the native share sheet. */
 export async function exportTicks(ticks: TickEntry[], gradeSystem: GradeSystem): Promise<void> {
@@ -30,6 +30,7 @@ export async function pickBackup(): Promise<PickResult> {
     const text = await new File(asset.uri).text();
     return { kind: 'ok', ticks: parseBackup(text).ticks };
   } catch (e) {
-    return { kind: 'error', message: (e as BackupFormatError).message ?? 'Could not read that file.' };
+    // Only our own reasons are shown; a native read error would mean nothing to the user.
+    return { kind: 'error', message: e instanceof BackupFormatError ? e.message : 'Could not read that file.' };
   }
 }
