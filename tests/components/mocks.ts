@@ -1,3 +1,6 @@
+import mockReact from 'react';
+import { View as mockView } from 'react-native';
+
 /**
  * Shared native-module mocks for component tests. Import this file first.
  */
@@ -42,6 +45,62 @@ jest.mock('../../src/lib/backup', () => ({
   exportTicks: jest.fn(() => Promise.resolve()),
   pickBackup: jest.fn(() => Promise.resolve({ kind: 'canceled' })),
 }));
+
+jest.mock('expo-image', () => ({
+  Image: (props: Record<string, unknown>) => mockReact.createElement(mockView, props),
+}));
+
+jest.mock('react-native-reanimated', () => {
+  const Animated = {
+    View: (props: Record<string, unknown>) => mockReact.createElement(mockView, props),
+  };
+  return {
+    __esModule: true,
+    default: Animated,
+    useSharedValue: (init: number) => {
+      const sv = {
+        value: init,
+        get: () => sv.value,
+        set: (v: number | ((prev: number) => number)) => {
+          sv.value = typeof v === 'function' ? v(sv.value) : v;
+        },
+      };
+      return sv;
+    },
+    useAnimatedStyle: (fn: () => Record<string, unknown>) => fn(),
+    withTiming: (val: number) => val,
+    withSpring: (val: number) => val,
+    runOnJS: <T extends (...args: never[]) => unknown>(fn: T) => fn,
+    Easing: { out: (fn: unknown) => fn, cubic: (t: number) => t },
+  };
+});
+
+jest.mock('react-native-gesture-handler', () => {
+  const makeGesture = () => {
+    const g: Record<string, unknown> = {};
+    for (const m of [
+      'minDistance',
+      'enabled',
+      'numberOfTaps',
+      'maxDuration',
+      'onStart',
+      'onUpdate',
+      'onEnd',
+    ]) {
+      g[m] = () => g;
+    }
+    return g;
+  };
+  return {
+    GestureDetector: ({ children }: { children: unknown }) => children,
+    Gesture: {
+      Pinch: makeGesture,
+      Pan: makeGesture,
+      Tap: makeGesture,
+      Simultaneous: (...gestures: unknown[]) => gestures,
+    },
+  };
+});
 
 // The first render in a cold Jest cache transforms all of react-native; give it room.
 jest.setTimeout(30000);

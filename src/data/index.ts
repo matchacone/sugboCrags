@@ -32,13 +32,25 @@ export interface CebuMap {
   cragPins: { cragId: string; label: string; x: number; y: number }[];
 }
 
-/** Offline outline of the Philippines (Natural Earth, public domain), projected to a 0..1000 viewBox. */
+export interface PhMapRegion {
+  id: string;
+  name: string;
+  shortName: string;
+  islandGroup: 'Luzon' | 'Visayas' | 'Mindanao';
+  psgc: number;
+  path: string;
+  bbox: { minX: number; minY: number; maxX: number; maxY: number };
+  labelPoint: { x: number; y: number };
+}
+
+/** Offline outline of the Philippines (PSA/PSGC regions), projected to a 0..1000 viewBox. */
 export interface PhilippinesMap {
   source: string;
   viewBox: string;
   bounds: { minLng: number; maxLng: number; minLat: number; maxLat: number };
-  /** One SVG path per island polygon. */
+  /** One SVG path per region. */
   paths: string[];
+  regions: PhMapRegion[];
 }
 
 export const CRAGS = [cantabaco, poog, mansorela, danao] as unknown as Crag[];

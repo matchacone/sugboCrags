@@ -163,6 +163,10 @@ export interface ThemeTokens {
     lineDimmed: string;
     lineActive: string;
     dotGrid: string;
+    regionActiveFill: string;
+    regionSelectedFill: string;
+    regionDimmedFill: string;
+    regionStroke: string;
   };
 }
 
@@ -209,6 +213,10 @@ export const canopyDarkTokens: ThemeTokens = {
     lineDimmed: 'rgba(226, 225, 218, 0.16)',
     lineActive: primitives.signal[500],
     dotGrid: 'rgba(226, 225, 218, 0.12)',
+    regionActiveFill: 'rgba(242, 106, 27, 0.24)',
+    regionSelectedFill: 'rgba(242, 106, 27, 0.42)',
+    regionDimmedFill: 'rgba(30, 30, 30, 0.45)',
+    regionStroke: 'rgba(226, 225, 218, 0.18)',
   },
 };
 
@@ -255,6 +263,10 @@ export const overcastChalkTokens: ThemeTokens = {
     lineDimmed: 'rgba(18, 22, 20, 0.16)',
     lineActive: primitives.signal[700],
     dotGrid: 'rgba(18, 22, 20, 0.12)',
+    regionActiveFill: 'rgba(168, 68, 12, 0.20)',
+    regionSelectedFill: 'rgba(168, 68, 12, 0.34)',
+    regionDimmedFill: 'rgba(222, 220, 211, 0.45)',
+    regionStroke: 'rgba(18, 22, 20, 0.20)',
   },
 };
 
