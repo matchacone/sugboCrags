@@ -40,12 +40,11 @@ Build **SugboCrags**, a free, non-commercial, 100% offline-first Android and iOS
 - **Editorial Visual Atmosphere:** Dark, desaturated jungle-foliage and limestone-texture WebP images bundled directly inside the app (`assets/images/hero-cebu.webp`, `cantabaco.webp`, `poog.webp`, `mansorela.webp`, `danao.webp`, `< 700 KB` combined for v1, extensible per region) used as poster backgrounds matching the **Ape Bouldering Instagram** direction (`docs/design-system.md`).
 
 ### Primary User Journeys (8 Screens per `docs/design-plan.md`)
-1. **Crags Home (Map-First Philippines Explorer):** Opens in **Map** mode on an offline 18-region Philippines SVG map (`ph-map.json`). Only regions with established climbing (`full`/`active` outdoor crags or `open` indoor gyms — excluding `coming-soon`, `unverified`, and `unknown`-status entries from map pins) are highlighted; tapping any active region (or quick-jump chip) smoothly zooms in, reveals outdoor crag & indoor gym pins, and opens a bottom preview panel (`All · Crags · Gyms` filter, **Browse routes** for full Cebu crags, Maps/source links for overview crags & gyms). Includes a compact `Map / List` toggle for Cebu poster cards and a nationwide regions list.
+1. **Crags Home (Map-First Philippines Explorer):** Opens in **Map** mode on an offline 18-region Philippines SVG map (`ph-map.json`). Only regions with established climbing (`full`/`active` outdoor crags or `open` indoor gyms — excluding `coming-soon`, `unverified`, and `unknown`-status entries from map pins) are highlighted; tapping any active region (or quick-jump chip) smoothly zooms in, reveals outdoor crag & indoor gym pins, and opens a bottom preview panel (`All · Crags · Gyms` filter, **Browse routes** for full Cebu crags, Maps/source links for overview crags & gyms). Includes a compact `Map / List` toggle: if no region is picked on the map yet, **List** mode shows `"No region picked yet"` with a prompt to pick a region on the map; once a region is picked, **List** mode shows that region's crags and gyms.
 2. **Crag Dossier:** Poster header, spec strip, 12-month seasonality shade strip (`Mar–Sep` Cantabaco/Mansorela, `Oct–Feb` Poog, `Nov–Mar` Danao), clickable grade distribution chart, access block (fee, parking, transit, Danao advance-coordination advisory), and sectors list. Primary CTA: **Directions**; Secondary: **Saved offline** badge/sheet.
 3. **Sector Workspace (Offline in Airplane Mode):** Crumb + `SAVED OFFLINE` pill, poster title, spec strip, pinch-to-zoom interactive SVG topo on a technical dot grid, synchronized numbered route rows (and rich Danao beta/star/70m–80m rope-advisory rows).
 4. **Route Sheet & Log Sheet:** Bottom sheet (~70%) with route number/name, grade pill, mono spec (length, QD, pitches), pitch table for multi-pitch, beta notes, sources. Primary: **Log ascent**; Secondary: **Project**. Opens streamlined Log Sheet (Onsight/Flash/Redpoint/TR, today's date, stars, perceived grade, note, pitch picker) → **Save** returns to Sector with `✓` and an **Undo toast**.
 5. **Routes Explorer & Logbook:** Cross-crag search + filter chips across all 250 routes; personal Logbook with mono totals, band-colored horizontal Grade Pyramid, chronological ticks, and outline **Export / Import** JSON backup actions.
-6. **Field Utilities (Offline):** Emergency phone rows first (`tel:` tap to call), Top Anchor SVG diagrams (maillon-and-ring & sling-and-ring), AAJ Grade Converter, Getting There & Notable Places, **Gyms** (Cebu's `gyms.json` and the nationwide `philippines.json` in one directory, grouped Luzon · Visayas · Mindanao, closed by default, with `OPEN` / `COMING SOON` / `UNVERIFIED` status labels), and CRCC credits & one-tap copy donations.
 
 ---
 
@@ -55,7 +54,7 @@ Build **SugboCrags**, a free, non-commercial, 100% offline-first Android and iOS
 |---|---|---|---|
 | Mobile Framework | **React Native + Expo** | Expo SDK `58` / RN `0.88` (latest stable) | Reuses `src/data/*.json` & `schema.ts` directly, native performance on Android and iOS from one codebase |
 | Language | **TypeScript** | `^5.8` | Strict typing (`strict: true`, `noUncheckedIndexedAccess: true`) |
-| Navigation | **Expo Router** | `^5.x` | Native 4-tab bottom bar (`Crags · Routes · Logbook · Field`) + stack screens & deep links |
+| Navigation | **Expo Router** | `^5.x` | Native 3-tab bottom bar (`Crags · Routes · Logbook`) + stack screens & deep links |
 | Vector Topos & Maps | **`react-native-svg`** + **`react-native-gesture-handler`** + **`react-native-reanimated`** | Expo SDK-matched | Smooth 60fps native pinch-to-zoom, drag-pan, dot-grid canvas & `20px` touch hit-targets |
 | Styling & Theme | **Typed 3-layer Theme Tokens (`src/theme/tokens.ts`)** + RN `StyleSheet` | Built-in | Zero Metro/Tailwind fragility; direct token injection into SVG strokes, StatusBar, and Views |
 | Local Database | **`expo-sqlite`** | Expo SDK-matched | Durable native SQLite for ticks, projects, beta notes & preferences |
@@ -144,11 +143,10 @@ sugboCrags/
 ├── app/                               # Expo Router file-based screens (8 screens from design-plan.md)
 │   ├── _layout.tsx                    # Root providers (Theme, Preferences, SQLite, GestureHandler, Toast)
 │   ├── (tabs)/
-│   │   ├── _layout.tsx                # 4-tab matte bottom bar (Crags · Routes · Logbook · Field)
+│   │   ├── _layout.tsx                # 3-tab matte bottom bar (Crags · Routes · Logbook)
 │   │   ├── index.tsx                  # 01 Crags (Home): Map-first PH regional explorer + Map/List toggle
 │   │   ├── routes.tsx                 # 06 Routes: cross-crag search & filter chips across 250 routes
-│   │   ├── logbook.tsx                # 07 Logbook: mono totals, grade pyramid, ticks, Export/Import
-│   │   └── field.tsx                  # 08 Field: Emergency, Anchors, Grades, Logistics, Local Gyms, CRCC
+│   │   └── logbook.tsx                # 07 Logbook: mono totals, grade pyramid, ticks, Export/Import
 │   └── crag/
 │       ├── [cragId].tsx               # 02 Crag: poster, spec strip, season ticks, grade chart, sectors
 │       └── [cragId]/

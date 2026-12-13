@@ -139,7 +139,7 @@ export const primitives = {
 
 ## 4. Screen Grammar & Component State Matrix (Aligned to `docs/design-plan.md`)
 
-- **Always-Visible 4 Tabs:** `Crags · Routes · Logbook · Field` in a floating `60dp` glass pill, `16dp` from the sides, above the bottom safe-area inset. Screens scroll under it and pad their content with `tabBarSpace()`.
+- **Always-Visible 3 Tabs:** `Crags · Routes · Logbook` in a floating `60dp` glass pill, `16dp` from the sides, above the bottom safe-area inset. Screens scroll under it and pad their content with `tabBarSpace()`.
 - **Single Orange Rule:** One safety-orange focal point per screen (primary 52pt bottom CTA OR active topo line; active tab icon is the sole exception).
 - **Saved Offline Pill:** Compact hairline pill (`SAVED OFFLINE`) on screens whose dataset is bundled on-device.
 - **Zero Card Soup:** Hairline `56dp` rows, no shadows, no cards inside cards; secondary actions rendered as `1px` outlined instrument labels (`12` control radius, micro caps).
@@ -171,8 +171,7 @@ Floating chrome only. Content stays flat.
 | Filter sheet (the whole sheet; its header stays plain) | Grade badges, chips, buttons, inputs |
 | Undo toast | Poster header and screen titles |
 | Routes search + grade-chip bar | Sheet footers with the primary button |
-| Field jump-chip row | Zoomed region preview panel (`bg.surface`, `1px` `border.strong`, `shape.card`) |
-| Home map `Map / List` toggle | |
+| Home map `Map / List` toggle | Zoomed region preview panel (`bg.surface`, `1px` `border.strong`, `shape.card`) |
 
 - Never glass on glass. A glass sheet gets a plain header.
 - Content scrolls under glass. Pad the scroll content: `tabBarSpace(insets.bottom)` at the bottom of tab screens, `SHEET_HEADER_HEIGHT` at the top of sheets.

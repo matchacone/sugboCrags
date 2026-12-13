@@ -1,0 +1,118 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  quality:
+    name: Quality & Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate dataset
+        run: npm run validate:data
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit & component tests
+        run: npm test -- --ci
+
+      - name: Security audit (high/critical)
+        run: npm audit --audit-level=high
+
+      - name: Verify SugboCrags guardrails
+        run: |
+          node -e "
+            const fs = require('fs');
+            const app = JSON.parse(fs.readFileSync('app.json', 'utf8'));
+            const perms = app.expo?.android?.permissions;
+            if (!Array.isArray(perms) || perms.length !== 0) {
+              throw new Error('app.json expo.android.permissions must remain empty []');
+            }
+            const easignore = fs.readFileSync('.easignore', 'utf8');
+            if (!easignore.includes('CRCC_Cebu_Miniguidebook_2026.pdf')) {
+              throw new Error('.easignore must exclude CRCC_Cebu_Miniguidebook_2026.pdf');
+            }
+            const metro = fs.readFileSync('metro.config.js', 'utf8');
+            if (!metro.includes('CRCC_Cebu_Miniguidebook_2026')) {
+              throw new Error('metro.config.js must block CRCC_Cebu_Miniguidebook_2026.pdf');
+            }
+            console.log('✓ Guardrails verified (zero Android permissions, PDF excluded)');
+          "
+
+  bundle:
+    name: Android Metro Bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Export Android production bundle
+        run: npx expo export --platform android --output-dir .expo-ci-export
+
+      - name: Verify exported bundle and PDF exclusion
+        run: |
+          test -f .expo-ci-export/metadata.json
+          if [ -n "$(find .expo-ci-export -iname '*.pdf')" ]; then
+            echo "Error: PDF asset was unexpectedly bundled into .expo-ci-export"
+            exit 1
+          fi
+          echo "✓ Android bundle exported with zero PDF assets"
+
+  doctor:
+    name: Expo Doctor (Advisory)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run expo-doctor
+        run: npx expo-doctor

@@ -5,10 +5,8 @@ import * as Linking from 'expo-linking';
 import { GYMS, PHILIPPINES } from '../../src/data';
 import { ISLAND_GROUPS, islandGroupOf } from '../../src/data/regions';
 import { GYM_STATUS_LABEL } from '../../src/components/field/GymsList';
-import { ALL_GYMS, GYMS_CHECKED, NationwideGyms, groupGymsByIsland } from '../../src/components/field/NationwideGyms';
+import { ALL_GYMS, NationwideGyms, groupGymsByIsland } from '../../src/components/field/NationwideGyms';
 import { instagramUrl, mapsUrl } from '../../src/components/field/parts';
-import { formatDate } from '../../src/components/ticks/dates';
-import FieldScreen from '../../app/(tabs)/field';
 import { Harness } from './harness';
 
 const groups = groupGymsByIsland(ALL_GYMS);
@@ -113,18 +111,5 @@ describe('NationwideGyms', () => {
         expect(within(screen.getByTestId(`gym-${g.id}`)).getByText(note)).toBeTruthy();
       }
     }
-  });
-});
-
-describe('Field screen gyms', () => {
-  it('shows one closed directory with the last-checked date, and Cebu gyms under Visayas', async () => {
-    const { getByTestId, queryByTestId, getByText } = await show(<FieldScreen />);
-
-    expect(getByText(`Checked ${formatDate(GYMS_CHECKED)}`)).toBeTruthy();
-    for (const g of ALL_GYMS) expect(queryByTestId(`gym-${g.id}`)).toBeNull();
-
-    await fireEvent.press(getByTestId('gym-group-Visayas-toggle'));
-    for (const g of GYMS.gyms) expect(getByTestId(`gym-${g.id}`)).toBeTruthy();
-    expect(getByTestId('jump-donate')).toBeTruthy();
   });
 });
