@@ -18,9 +18,13 @@ describe('Crags Home Screen (Map-First Philippines Explorer)', () => {
     jest.clearAllMocks();
   });
 
-  it('opens in Map mode with all 18 regions and no pins before zooming in', async () => {
+  it('opens in Map mode with logo, Map/List toggle, all 18 regions, and no pins before zooming in', async () => {
     const { getByTestId, queryByTestId } = await screen();
 
+    expect(getByTestId('brand-mark')).toBeTruthy();
+    expect(getByTestId('home-mode-map')).toBeTruthy();
+    expect(getByTestId('home-mode-list')).toBeTruthy();
+    expect(queryByTestId('grade-system-toggle')).toBeNull();
     expect(getByTestId('philippines-map-svg')).toBeTruthy();
     for (const r of PH_MAP.regions) {
       expect(getByTestId(`map-region-${r.id}`)).toBeTruthy();

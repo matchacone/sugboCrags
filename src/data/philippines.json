@@ -85,8 +85,8 @@
       ],
       "confidence": "low",
       "approxLocation": {
-        "lat": 14.0,
-        "lng": 121.92,
+        "lat": 13.9991,
+        "lng": 121.8787,
         "precision": "town"
       }
     },
@@ -193,8 +193,8 @@
       ],
       "confidence": "medium",
       "approxLocation": {
-        "lat": 16.5,
-        "lng": 120.65,
+        "lat": 16.5337,
+        "lng": 120.6029,
         "precision": "town"
       }
     },
@@ -360,8 +360,8 @@
       ],
       "confidence": "medium",
       "approxLocation": {
-        "lat": 13.285,
-        "lng": 123.855,
+        "lat": 13.2313,
+        "lng": 123.879,
         "precision": "town"
       }
     },
@@ -387,7 +387,7 @@
       ],
       "confidence": "low",
       "approxLocation": {
-        "lat": 11.0,
+        "lat": 11,
         "lng": 122.67,
         "precision": "town"
       }
@@ -417,8 +417,8 @@
       ],
       "confidence": "high",
       "approxLocation": {
-        "lat": 10.72,
-        "lng": 122.26,
+        "lat": 10.7935,
+        "lng": 122.23,
         "precision": "town"
       }
     },
@@ -439,9 +439,9 @@
       ],
       "confidence": "medium",
       "approxLocation": {
-        "lat": 10.95,
-        "lng": 122.55,
-        "precision": "province"
+        "lat": 11.0466,
+        "lng": 122.6537,
+        "precision": "town"
       }
     },
     {
@@ -652,9 +652,9 @@
       "confidence": "high",
       "googleMapsQuery": "Boulderworld Philippines Pasay",
       "approxLocation": {
-        "lat": 14.54,
-        "lng": 121.0,
-        "precision": "city"
+        "lat": 14.535,
+        "lng": 120.982,
+        "precision": "venue"
       }
     },
     {
@@ -680,9 +680,9 @@
       "confidence": "high",
       "googleMapsQuery": "Climb Central Manila Mandaluyong",
       "approxLocation": {
-        "lat": 14.58,
-        "lng": 121.04,
-        "precision": "city"
+        "lat": 14.5775,
+        "lng": 121.0544,
+        "precision": "venue"
       }
     },
     {
@@ -706,9 +706,9 @@
       "confidence": "high",
       "googleMapsQuery": "Power Up – Tandang Sora Quezon City",
       "approxLocation": {
-        "lat": 14.65,
-        "lng": 121.05,
-        "precision": "city"
+        "lat": 14.6732,
+        "lng": 121.0718,
+        "precision": "venue"
       }
     },
     {
@@ -732,9 +732,9 @@
       "confidence": "high",
       "googleMapsQuery": "Power Up – Centro Atletico Quezon City",
       "approxLocation": {
-        "lat": 14.65,
-        "lng": 121.05,
-        "precision": "city"
+        "lat": 14.6185,
+        "lng": 121.0565,
+        "precision": "venue"
       }
     },
     {
@@ -758,9 +758,9 @@
       "confidence": "high",
       "googleMapsQuery": "Power Up – R.O.X. Taguig",
       "approxLocation": {
-        "lat": 14.55,
-        "lng": 121.05,
-        "precision": "city"
+        "lat": 14.5505,
+        "lng": 121.0507,
+        "precision": "venue"
       }
     },
     {
@@ -785,9 +785,9 @@
       "confidence": "high",
       "googleMapsQuery": "Power Up – Alabang Muntinlupa",
       "approxLocation": {
-        "lat": 14.42,
-        "lng": 121.04,
-        "precision": "city"
+        "lat": 14.4157,
+        "lng": 121.0389,
+        "precision": "venue"
       }
     },
     {
@@ -811,9 +811,9 @@
       "confidence": "high",
       "googleMapsQuery": "The Bouldering Hive – Circuit Makati Makati",
       "approxLocation": {
-        "lat": 14.556,
-        "lng": 121.02,
-        "precision": "city"
+        "lat": 14.5747,
+        "lng": 121.0186,
+        "precision": "venue"
       }
     },
     {
@@ -837,9 +837,9 @@
       "confidence": "high",
       "googleMapsQuery": "The Bouldering Hive – Greenhills San Juan",
       "approxLocation": {
-        "lat": 14.6,
-        "lng": 121.03,
-        "precision": "city"
+        "lat": 14.6017,
+        "lng": 121.0498,
+        "precision": "venue"
       }
     },
     {
@@ -862,9 +862,9 @@
       "confidence": "high",
       "googleMapsQuery": "Boulder Space Quezon City",
       "approxLocation": {
-        "lat": 14.65,
-        "lng": 121.05,
-        "precision": "city"
+        "lat": 14.6097,
+        "lng": 121.0801,
+        "precision": "venue"
       }
     },
     {
@@ -1010,9 +1010,9 @@
       "confidence": "high",
       "googleMapsQuery": "Flow State Bouldering Angeles City, Pampanga",
       "approxLocation": {
-        "lat": 15.15,
-        "lng": 120.59,
-        "precision": "city"
+        "lat": 15.1484,
+        "lng": 120.5596,
+        "precision": "venue"
       }
     },
     {
@@ -1133,9 +1133,9 @@
       "confidence": "high",
       "googleMapsQuery": "The Pump Factory Iloilo City",
       "approxLocation": {
-        "lat": 10.72,
-        "lng": 122.56,
-        "precision": "city"
+        "lat": 10.6835,
+        "lng": 122.5373,
+        "precision": "venue"
       }
     },
     {
@@ -1158,9 +1158,9 @@
       "confidence": "high",
       "googleMapsQuery": "Vertex Bouldering Iloilo City",
       "approxLocation": {
-        "lat": 10.72,
-        "lng": 122.56,
-        "precision": "city"
+        "lat": 10.7025,
+        "lng": 122.5513,
+        "precision": "venue"
       }
     },
     {
@@ -1182,7 +1182,7 @@
       "googleMapsQuery": "Bukid Outdoor Shop & Climbing Gym Tacloban",
       "approxLocation": {
         "lat": 11.24,
-        "lng": 125.0,
+        "lng": 125,
         "precision": "city"
       }
     },

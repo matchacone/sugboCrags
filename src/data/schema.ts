@@ -239,11 +239,11 @@ export interface Gym {
   approxLocation?: ApproxLocation;
 }
 
-/** Approximate position used only to place a pin on the offline Philippines map. */
+/** Map placement coordinates for the offline Philippines map. */
 export interface ApproxLocation {
   lat: number;
   lng: number;
-  precision: 'city' | 'town' | 'province';
+  precision: 'venue' | 'city' | 'town' | 'province';
 }
 
 export interface GymDirectory {

@@ -92,45 +92,61 @@ describe('ph-regions', () => {
     );
     expect(zoomedCam.scale).toBeGreaterThan(cam.scale);
 
-    // Co-located Iloilo gyms fan out in screen space at high zoom without moving SVG coordinates.
-    const wv = summaries.find((s) => s.region.id === 'western-visayas')!;
-    const iloiloGyms = wv.pins.filter((p) => p.kind === 'gym');
+    // Nearby Lahug gyms (~550m apart) stay cleanly clustered at regional/metro zoom (no 12km drift),
+    // then fan out strictly along their true NE/SW bearing at neighborhood scale (>= 60x).
+    const cebuGyms = cv.pins.filter((p) => p.kind === 'gym');
     const metrics = computeOverviewMetrics(canvasW, canvasH);
-    const highCam = computeClusterZoomTransform(
-      {
-        svgX: iloiloGyms[0]!.svgX,
-        svgY: iloiloGyms[0]!.svgY,
-        bbox: {
-          minX: iloiloGyms[0]!.svgX,
-          minY: iloiloGyms[0]!.svgY,
-          maxX: iloiloGyms[0]!.svgX,
-          maxY: iloiloGyms[0]!.svgY,
-        },
+    const lahugCenter = {
+      svgX: (cebuGyms[0]!.svgX + cebuGyms[1]!.svgX) / 2,
+      svgY: (cebuGyms[0]!.svgY + cebuGyms[1]!.svgY) / 2,
+      bbox: {
+        minX: Math.min(cebuGyms[0]!.svgX, cebuGyms[1]!.svgX),
+        minY: Math.min(cebuGyms[0]!.svgY, cebuGyms[1]!.svgY),
+        maxX: Math.max(cebuGyms[0]!.svgX, cebuGyms[1]!.svgX),
+        maxY: Math.max(cebuGyms[0]!.svgY, cebuGyms[1]!.svgY),
       },
-      canvasW,
-      canvasH,
-      topInset,
-      bottomReserved,
-      6,
-    );
-    const highMarkers = clusterPinsForViewport(iloiloGyms, {
+    };
+    const midZoom = computeClusterZoomTransform(lahugCenter, canvasW, canvasH, topInset, bottomReserved, 6);
+    expect(midZoom.scale).toBeGreaterThanOrEqual(60);
+
+    // At 12x metro zoom, the two Lahug gyms stay grouped as a single accurate cluster.
+    const metroMarkers = clusterPinsForViewport(cebuGyms, {
       canvasW,
       canvasH,
       svgW: metrics.svgW,
       svgH: metrics.svgH,
-      scale: highCam.scale,
-      tx: highCam.translateX,
-      ty: highCam.translateY,
+      scale: 12,
+      tx: -(metrics.offsetX + (lahugCenter.svgX / 1000) * metrics.svgW - canvasW / 2) * 12,
+      ty: -(metrics.offsetY + (lahugCenter.svgY / 1400) * metrics.svgH - canvasH / 2) * 12,
+    });
+    expect(metroMarkers).toHaveLength(1);
+    expect(metroMarkers[0]?.kind).toBe('cluster');
+
+    // At neighborhood zoom, they separate along their real NE (Rock On) / SW (Habagat) bearing.
+    const highMarkers = clusterPinsForViewport(cebuGyms, {
+      canvasW,
+      canvasH,
+      svgW: metrics.svgW,
+      svgH: metrics.svgH,
+      scale: midZoom.scale,
+      tx: midZoom.translateX,
+      ty: midZoom.translateY,
     });
     expect(highMarkers.every((m) => m.kind === 'pin')).toBe(true);
-    const offsets = new Set(
-      highMarkers.map((m) =>
-        m.kind === 'pin'
-          ? `${m.screenOffsetX.toFixed(1)},${m.screenOffsetY.toFixed(1)}`
-          : '',
-      ),
-    );
-    expect(offsets.size).toBe(iloiloGyms.length);
+    const rockOn = highMarkers.find((m) => m.kind === 'pin' && m.pin.id === 'rock-on-cebu');
+    const habagat = highMarkers.find((m) => m.kind === 'pin' && m.pin.id === 'habagat-metrosports');
+    expect(rockOn?.kind === 'pin' && habagat?.kind === 'pin').toBe(true);
+    if (rockOn?.kind === 'pin' && habagat?.kind === 'pin') {
+      expect(rockOn.screenOffsetX).toBeGreaterThan(habagat.screenOffsetX);
+      expect(rockOn.screenOffsetY).toBeLessThan(habagat.screenOffsetY);
+    }
+
+    // Iloilo's two gyms now have distinct real-world coordinates (Calumpang vs Mandurriao).
+    const wv = summaries.find((s) => s.region.id === 'western-visayas')!;
+    const iloiloGyms = wv.pins.filter((p) => p.kind === 'gym');
+    expect(iloiloGyms).toHaveLength(2);
+    expect(iloiloGyms[0]!.svgX).not.toBe(iloiloGyms[1]!.svgX);
+    expect(iloiloGyms[0]!.svgY).not.toBe(iloiloGyms[1]!.svgY);
   });
 
   test('filterRegionPins filters all, crags, and gyms', () => {

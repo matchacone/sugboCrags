@@ -1,37 +1,33 @@
 import React, { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ChevronRight, Map as MapIcon, Moon, Sun } from 'lucide-react-native';
+import { ChevronRight } from 'lucide-react-native';
 import { CRAGS } from '../../data';
-import type { GradeSystem } from '../../data/schema';
 import type { RegionSummary } from '../../lib/ph-regions';
 import { useTheme } from '../../theme/ThemeProvider';
 import { tabBarSpace } from '../../theme/layout';
 import { primitives, typography } from '../../theme/tokens';
 import { CragCard } from '../crags/CragCard';
+import { BrandMark } from '../ui/BrandMark';
 import { PosterHeader } from '../ui/PosterHeader';
-import { InstrumentButton, OfflinePill } from '../ui/Primitives';
+import { HomeModeToggle, type HomeViewMode } from './HomeModeToggle';
 
 const CRAG_ORDER = ['cantabaco', 'poog', 'danao', 'mansorela'];
 
 export interface CragsListViewProps {
   activeRegions: RegionSummary[];
-  onSwitchToMap: () => void;
+  onChangeMode: (next: HomeViewMode) => void;
   onOpenCrag: (cragId: string) => void;
   onJumpToRegionOnMap: (regionId: string) => void;
-  onCycleGradeSystem: () => void;
-  gradeSystem: GradeSystem;
 }
 
 export function CragsListView({
   activeRegions,
-  onSwitchToMap,
+  onChangeMode,
   onOpenCrag,
   onJumpToRegionOnMap,
-  onCycleGradeSystem,
-  gradeSystem,
 }: CragsListViewProps) {
-  const { tokens, themeName, toggleTheme } = useTheme();
+  const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
 
   const orderedCrags = useMemo(() => {
@@ -55,39 +51,9 @@ export function CragsListView({
         title="CEBU"
         accentLine="LIMESTONE"
         specs={['4 CRAGS', '23 SECTORS', '250 ROUTES', '279 PITCHES']}
-        topLeft={<OfflinePill onDarkPoster />}
+        topLeft={<BrandMark size={28} onDarkPoster />}
         topRight={
-          <>
-            <InstrumentButton
-              label="MAP"
-              onPress={onSwitchToMap}
-              compact
-              onDarkPoster
-              icon={<MapIcon size={12} strokeWidth={1.5} color={primitives.chalk[200]} />}
-              testID="home-mode-map"
-            />
-            <InstrumentButton
-              label={gradeSystem}
-              onPress={onCycleGradeSystem}
-              compact
-              onDarkPoster
-              testID="grade-system-toggle"
-            />
-            <InstrumentButton
-              label={themeName === 'canopy-dark' ? 'CHALK' : 'DARK'}
-              onPress={toggleTheme}
-              compact
-              onDarkPoster
-              icon={
-                themeName === 'canopy-dark' ? (
-                  <Sun size={12} strokeWidth={1.5} color={primitives.chalk[200]} />
-                ) : (
-                  <Moon size={12} strokeWidth={1.5} color={primitives.chalk[200]} />
-                )
-              }
-              testID="theme-toggle"
-            />
-          </>
+          <HomeModeToggle mode="list" onChange={onChangeMode} onDarkPoster />
         }
       />
 

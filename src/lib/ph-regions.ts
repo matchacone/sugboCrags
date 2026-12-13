@@ -89,7 +89,7 @@ export type ViewportMarker = ViewportPinItem | ViewportClusterItem;
 
 export const VIEWBOX_W = 1000;
 export const VIEWBOX_H = 1400;
-export const MAX_MAP_ZOOM = 24;
+export const MAX_MAP_ZOOM = 120;
 
 const CEBU_CRAG_ORDER = new Map([
   ['cantabaco', 0],
@@ -413,14 +413,14 @@ export function computeClusterZoomTransform(
 
   const spanW = cluster.bbox.maxX - cluster.bbox.minX;
   const spanH = cluster.bbox.maxY - cluster.bbox.minY;
-  const paddedW = Math.max(spanW * 2.2, 18);
-  const paddedH = Math.max(spanH * 2.2, 18);
+  const paddedW = Math.max(spanW * 2.4, 2.2);
+  const paddedH = Math.max(spanH * 2.4, 2.2);
 
   const fitScale = Math.min(
     Math.max(40, canvasW - 48) / (paddedW * baseScale),
     Math.max(40, visH - 40) / (paddedH * baseScale),
   );
-  const minStepScale = Math.min(MAX_MAP_ZOOM, Math.max(currentScale * 2.2, 5.5));
+  const minStepScale = Math.min(MAX_MAP_ZOOM, Math.max(currentScale * 2.4, 6.0));
   const scale = clamp(Math.max(fitScale, minStepScale), 2.5, MAX_MAP_ZOOM);
 
   const unzoomedX = metrics.offsetX + (cluster.svgX / VIEWBOX_W) * svgW;
@@ -493,7 +493,7 @@ export function clusterPinsForViewport(
     ty,
     selectedPinId = null,
     clusterRadiusPx = 34,
-    spiderfyScale = 5.5,
+    spiderfyScale = 60,
   } = params;
 
   const margin = 80;
@@ -569,10 +569,40 @@ export function clusterPinsForViewport(
     }
 
     const svgSpan = Math.hypot(maxX - minX, maxY - minY);
-    const shouldSpiderfy = scale >= 12 || (svgSpan < 0.8 && scale >= spiderfyScale);
+    // Keep nearby venues cleanly clustered at regional/metro zoom so pins never drift kilometers
+    // away from their true neighborhood; only fan out at neighborhood scale (or truly identical coords).
+    const shouldSpiderfy = scale >= spiderfyScale || (svgSpan < 0.05 && scale >= 24);
 
     if (shouldSpiderfy) {
-      const radiusPx = group.length <= 3 ? 22 : 28;
+      if (group.length === 2 && svgSpan >= 0.02) {
+        // Fan out a 2-pin pair strictly along their true geographic bearing so relative position stays honest.
+        const a = group[0]!;
+        const b = group[1]!;
+        const dx = b.sx - a.sx;
+        const dy = b.sy - a.sy;
+        const screenDist = Math.hypot(dx, dy);
+        const targetDist = 36;
+        const nudge = Math.max(0, (targetDist - screenDist) / 2);
+        const ux = screenDist > 0.001 ? dx / screenDist : 1;
+        const uy = screenDist > 0.001 ? dy / screenDist : 0;
+        markers.push(
+          {
+            kind: 'pin',
+            pin: a.pin,
+            screenOffsetX: -ux * nudge,
+            screenOffsetY: -uy * nudge,
+          },
+          {
+            kind: 'pin',
+            pin: b.pin,
+            screenOffsetX: ux * nudge,
+            screenOffsetY: uy * nudge,
+          },
+        );
+        continue;
+      }
+
+      const radiusPx = group.length <= 3 ? 20 : 26;
       const step = (Math.PI * 2) / group.length;
       group.forEach((item, idx) => {
         const angle = -Math.PI / 2 + idx * step;
