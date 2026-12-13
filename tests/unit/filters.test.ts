@@ -1,14 +1,12 @@
-import { ALL_ROUTES, CRAGS } from '../../src/data';
+import { ALL_ROUTES } from '../../src/data';
 import { filterRoutes, sortByGrade } from '../../src/lib/filters';
-
-const cragNameById = new Map(CRAGS.map((c) => [c.id, c.name]));
 
 test('search by name is accent/case-insensitive', () => {
   expect(filterRoutes(ALL_ROUTES, { query: 'kalipay' }).map((r) => r.id)).toContain('cantabaco-area-2-kalipay');
 });
 
 test('search by crag name', () => {
-  const res = filterRoutes(ALL_ROUTES, { query: 'danao' }, { cragNameById });
+  const res = filterRoutes(ALL_ROUTES, { query: 'danao' });
   expect(res.length).toBeGreaterThanOrEqual(102);
 });
 

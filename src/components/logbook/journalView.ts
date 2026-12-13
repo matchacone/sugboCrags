@@ -3,6 +3,7 @@ import { getRoute } from '../../data';
 import type { Climb, ClimbingDiscipline, Journal, LogResult, ProjectMark, Session } from '../../data/schema';
 import { climbKey, datedLogs, isWholeSend, type DatedLog } from '../../lib/journal';
 import { sumTries, type Tries } from '../../lib/journal-stats';
+import { gradeText, matchesText } from '../../lib/search';
 import { TICK_STYLE_LABEL } from '../../lib/ticks';
 
 export const DISCIPLINE_LABEL: Record<ClimbingDiscipline, string> = {
@@ -123,11 +124,17 @@ export const NO_FILTER: LogFilter = { show: 'all', source: 'all', query: '' };
 export const isFiltering = (f: LogFilter): boolean =>
   f.show !== 'all' || f.source !== 'all' || !!f.cragId || !!f.year || !!f.query.trim();
 
-/** Every word of the query appears somewhere in the text. */
-export function matches(query: string, ...text: (string | undefined)[]): boolean {
-  const haystack = text.filter(Boolean).join(' ').toLowerCase();
-  return query.toLowerCase().split(/\s+/).every((word) => haystack.includes(word));
-}
+/** A climb's own words: its name, crag, and grade in every system when it is a listed route. */
+export const matchesClimb = (query: string, climb: ClimbSummary, ...extra: (string | undefined)[]): boolean =>
+  !query.trim() ||
+  matchesText(
+    query,
+    climb.name,
+    climb.cragName,
+    climb.gradeText,
+    gradeText(climb.routeId ? getRoute(climb.routeId)?.gradeFr : undefined),
+    ...extra,
+  );
 
 const inYear = (year: string | undefined, dateIso: string) => !year || dateIso.startsWith(`${year}-`);
 const fromSource = (source: Source, custom: boolean) => source === 'all' || (source === 'custom') === custom;
@@ -166,7 +173,7 @@ export function activityItems(journal: Journal, filter: LogFilter): ActivityItem
   const climbMatches = (climb: ClimbSummary, ...extra: (string | undefined)[]) =>
     fromSource(source, climb.custom) &&
     (!cragId || climb.cragId === cragId) &&
-    matches(query, climb.name, climb.cragName, climb.gradeText, ...extra);
+    matchesClimb(query, climb, ...extra);
 
   for (const line of datedLogs(journal)) {
     const climb = byClimbId.get(line.climbId)!;
@@ -200,7 +207,7 @@ export function activityItems(journal: Journal, filter: LogFilter): ActivityItem
     for (const session of journal.sessions) {
       if (used.has(session.id)) continue;
       if (!inYear(year, session.dateIso) || (cragId && session.cragId !== cragId)) continue;
-      if (!matches(query, session.cragName, session.notes)) continue;
+      if (!matchesText(query, session.cragName, session.notes)) continue;
       day(session.dateIso).rest.push({ type: 'visit', key: `visit-${session.id}`, session, at: session.createdAt });
     }
   }
@@ -240,7 +247,7 @@ export function climbList(journal: Journal, filter: LogFilter): ClimbSummary[] {
         fromSource(source, climb.custom) &&
         (!cragId || climb.cragId === cragId) &&
         (!year || [...climb.lines, ...climb.marks].some((r) => inYear(year, r.dateIso))) &&
-        matches(query, climb.name, climb.cragName, climb.gradeText, ...climb.lines.map((l) => l.notes))
+        matchesClimb(query, climb, ...climb.lines.map((l) => l.notes))
       );
     })
     .sort((a, b) => (b.lastDateIso ?? '').localeCompare(a.lastDateIso ?? '') || a.name.localeCompare(b.name));

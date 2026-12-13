@@ -12,7 +12,7 @@ import { primitives, typography } from '../../theme/tokens';
 import { Chip } from '../routes/Chip';
 import { formatDate } from '../ticks/dates';
 import { InstrumentButton, PrimaryButton } from '../ui/Primitives';
-import { Input } from './formParts';
+import { SearchField } from '../ui/SearchField';
 import {
   activityItems,
   climbList,
@@ -194,13 +194,12 @@ export function MyLogView({
               />
               {empty && !journal.climbs.length ? null : (
                 <>
-                  <Input
+                  <SearchField
                     testID="log-search"
                     label="Search your log"
-                    placeholder="Search name, crag, grade or note"
+                    placeholder="Name, crag, grade or note"
                     value={active.query}
                     onChangeText={(query) => set({ query })}
-                    autoCorrect={false}
                   />
                   {chipRow(
                     SHOW.filter((s) => view === 'activity' || s.value !== 'visits').map((s) => (

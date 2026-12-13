@@ -180,6 +180,8 @@ sugboCrags/
 │   │       └── index.ts
 │   ├── lib/
 │   │   ├── grades.ts                  # FR ↔ YDS / UIAA / AUS conversion & sort helpers
+│   │   ├── search.ts                  # One text search for every search box (§5.10)
+│   │   ├── places.ts                  # Every catalogued crag and gym, searchable (§5.10)
 │   │   ├── filters.ts                 # Pure cross-crag route search & multi-filter engine
 │   │   ├── seasonality.ts             # 10°N tropical shade & prime-month calculator
 │   │   ├── ph-regions.ts              # Pure PH region grouping, pin de-overlapping & map camera math
@@ -442,6 +444,15 @@ One exception: a route's climb (`route:<route_id>`) holds nothing the user enter
 - `validate:data` and Jest fail if a listed ID is missing from the data, if a route is not listed, or if an ID is listed twice. A test also pins the original 250 entries.
 - Renaming or regrading a route keeps its ID. **Until the app can resolve aliases and retired routes (a later PR), a published ID cannot be changed or removed at all.**
 - The check cannot tell whether an ID now describes a different climb; review route data changes for that.
+
+### 5.10 Search (`src/lib/search.ts`)
+- **One engine** behind the Routes tab, the Crags tab search, the climb and crag pickers, and My log. Pure TypeScript, offline, no native module.
+- **Matching:** every word must match, in any order. Case, accents and punctuation are ignored (`pina` finds `Piña`).
+- **Grades:** a route is found by its grade in any system, whatever the display setting. French and YDS grades match from the start (`6a` finds `6a+`; `5.10` finds `5.10b`); UIAA and Australian grades match whole.
+- **Order:** name matches first, then grade, place, and description or first ascent. Equal matches keep the list's order.
+- **Typos:** only when nothing matches as typed, the closest names and places are offered, labelled as similar. Words under 4 letters and grades must be exact.
+- **Crags tab:** a search button beside the Map / List switch opens one search across all catalogued crags, gyms, provinces and routes. A pinned crag or gym opens on the map. Entries kept off the map (unverified, unknown, coming soon, closed) are listed with that status and their links.
+- **Speed:** the index is built once per list. Typing stays responsive because results render at lower priority. Measured on a desktop with 20,000 synthetic routes: under 10 ms per search (about 25 ms with the JS optimizer off). Revisit a native (Rust) engine only if a real phone shows lag.
 
 ---
 
