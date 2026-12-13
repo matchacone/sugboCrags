@@ -14,7 +14,7 @@ export type RouteTickState = 'sent' | 'project' | 'none';
 /** One-line mono spec: draws, length, pitches. Only what the data has. */
 export function routeSpecs(r: Route): string[] {
   return [
-    r.quickdraws != null ? `${r.quickdraws} QD` : '',
+    r.quickdraws != null ? `${r.quickdraws} ${r.quickdraws === 1 ? 'bolt' : 'bolts'}` : '',
     r.lengthMeters ? `${r.lengthMeters}M` : '',
     r.isMultiPitch ? `${r.pitchCount}P` : '',
   ].filter(Boolean);
@@ -51,19 +51,20 @@ export const RouteListRow = memo(function RouteListRow({
     >
       <GradeBadge gradeFr={route.gradeFr} />
       <View style={styles.body}>
-        <Text style={[typography.routeTitle, { color: tokens.text.primary }]} numberOfLines={1}>
-          {route.name}
-        </Text>
+        <View style={styles.titleRow}>
+          <Text style={[typography.routeTitle, styles.name, { color: tokens.text.primary }]} numberOfLines={1}>
+            {route.name}
+          </Text>
+          {route.ropeWarning ? (
+            <View testID={`rope-tag-${route.id}`} style={[styles.rope, { borderColor: tokens.accent.alert }]}>
+              <Text style={[typography.microLabel, styles.ropeText, { color: tokens.accent.alert }]}>Rope</Text>
+            </View>
+          ) : null}
+        </View>
         <Text style={[typography.specMono, styles.meta, { color: tokens.text.secondary }]} numberOfLines={1}>
           {meta}
         </Text>
       </View>
-      {/* Own mark, outside the ellipsized meta line, so it can never be cut off. */}
-      {route.ropeWarning ? (
-        <View testID={`rope-tag-${route.id}`} style={[styles.rope, { borderColor: tokens.accent.alert }]}>
-          <Text style={[typography.microLabel, styles.ropeText, { color: tokens.accent.alert }]}>Rope</Text>
-        </View>
-      ) : null}
       {tickState === 'sent' ? <Check size={18} strokeWidth={2} color={tokens.accent.sent} /> : null}
       {tickState === 'project' ? <Circle size={16} strokeWidth={2} color={tokens.accent.season} /> : null}
     </Pressable>
@@ -80,6 +81,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   body: { flex: 1, gap: 2 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: primitives.spacing.xs },
+  name: { flexShrink: 1 },
   meta: { fontSize: 11, lineHeight: 14 },
   rope: {
     borderWidth: 1,

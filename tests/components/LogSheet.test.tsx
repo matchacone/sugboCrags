@@ -6,7 +6,7 @@ import { ALL_ROUTES } from '../../src/data';
 import { todayIso } from '../../src/lib/ticks';
 import { TickRow } from '../../src/components/ticks/TickRow';
 import { LogSheet } from '../../src/components/ticks/LogSheet';
-import { RouteSheet } from '../../src/components/ticks/RouteSheet';
+import { drawsLabel, RouteSheet } from '../../src/components/ticks/RouteSheet';
 import { shiftIso } from '../../src/components/ticks/dates';
 import { Harness, makeSpies, makeTick } from './harness';
 
@@ -229,10 +229,12 @@ describe('RouteSheet', () => {
     );
 
     for (const p of multi.pitches ?? []) expect(getAllByText(p.pitchLabel).length).toBeGreaterThan(0);
-    // Pitch draws carry the same unit as the single-pitch line.
+    // Pitch bolts carry the same unit as the single-pitch line.
+    expect(drawsLabel('13+anchor')).toBe('13 bolts + anchor');
+    expect(drawsLabel('6')).toBe('6 bolts');
     const counted = (multi.pitches ?? []).find((p) => /^\d+(\+anchor)?$/.test(p.quickdrawsDisplay));
     if (!counted) throw new Error('fixture pitch missing');
-    expect(getAllByText(`${counted.quickdrawsDisplay} QD`.toUpperCase()).length).toBeGreaterThan(0);
+    expect(getAllByText(drawsLabel(counted.quickdrawsDisplay).toUpperCase()).length).toBeGreaterThan(0);
 
     await fireEvent.press(getByTestId('project-toggle'));
     expect(spies.logTick).toHaveBeenCalledWith(expect.objectContaining({ routeId: multi.id, style: 'project' }));

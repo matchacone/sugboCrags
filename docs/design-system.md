@@ -167,11 +167,11 @@ Floating chrome only. Content stays flat.
 | Glass | Not glass |
 |---|---|
 | Tab bar pill | List rows, route rows, tick rows |
-| Sheet headers (route, log) | Cards, emergency rows, gym blocks |
+| Sheet headers (route, log, settings) | Cards, emergency rows, gym blocks |
 | Filter sheet (the whole sheet; its header stays plain) | Grade badges, chips, buttons, inputs |
 | Undo toast | Poster header and screen titles |
 | Routes search + grade-chip bar | Sheet footers with the primary button |
-| Home map `Map / List` toggle | Zoomed region preview panel (`bg.surface`, `1px` `border.strong`, `shape.card`) |
+| Home floating `Map / List` toggle (Map & List modes) | Zoomed region preview panel (`bg.surface`, `1px` `border.strong`, `shape.card`) |
 
 - Never glass on glass. A glass sheet gets a plain header.
 - Content scrolls under glass. Pad the scroll content: `tabBarSpace(insets.bottom)` at the bottom of tab screens, `SHEET_HEADER_HEIGHT` at the top of sheets.

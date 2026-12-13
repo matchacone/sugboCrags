@@ -2,6 +2,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View, type ListRenderItem } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Settings } from 'lucide-react-native';
 import { ALL_ROUTES, CRAGS, getRoute } from '../../src/data';
 import type { TickEntry } from '../../src/data/schema';
 import { exportBackup, pickBackup, type RecordCounts } from '../../src/lib/backup';
@@ -161,7 +162,16 @@ export default function LogbookScreen() {
         scrollIndicatorInsets={{ bottom: tabBarSpace(insets.bottom) }}
         ListHeaderComponent={
           <View style={styles.pad}>
-            <OfflinePill />
+            <View style={styles.headerTopRow}>
+              <OfflinePill />
+              <InstrumentButton
+                testID="open-settings"
+                label="Settings"
+                compact
+                icon={<Settings size={13} strokeWidth={1.6} color={tokens.text.secondary} />}
+                onPress={() => router.push('/settings')}
+              />
+            </View>
             <Text style={[typography.displayHero, styles.title, { color: tokens.text.primary }]}>Logbook</Text>
             <Text
               testID="logbook-totals"
@@ -187,7 +197,12 @@ export default function LogbookScreen() {
               </View>
             ) : null}
 
-            <Text style={[label, styles.pad]}>Crags</Text>
+            <View style={[styles.pad, styles.cragsHeaderRow]}>
+              <Text style={label}>Crags</Text>
+              <Text style={[typography.specMono, styles.cragsNote, { color: tokens.text.secondary }]}>
+                GRADED · EXCL. OPEN
+              </Text>
+            </View>
             {progress.map(({ crag, sent: done, total }) => (
               <Pressable
                 key={crag.id}
@@ -238,6 +253,9 @@ const styles = StyleSheet.create({
   // Bottom padding is set inline: the list runs under the floating tab bar.
   content: { paddingTop: primitives.spacing.lg },
   pad: { paddingHorizontal: primitives.spacing.lg },
+  headerTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: primitives.spacing.sm },
+  cragsHeaderRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: primitives.spacing.sm },
+  cragsNote: { fontSize: 10, lineHeight: 14 },
   title: { marginTop: primitives.spacing.lg, paddingTop: 4 },
   totals: { marginTop: primitives.spacing.sm, marginBottom: primitives.spacing.sm, letterSpacing: 0.4 },
   dateHeader: {
