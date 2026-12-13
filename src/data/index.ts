@@ -36,12 +36,33 @@ export interface CebuMap {
   cragPins: { cragId: string; label: string; x: number; y: number }[];
 }
 
-/** Offline outline of the Philippines (Natural Earth, public domain), projected to a 0..1000 viewBox. */
-export interface PhilippinesMap {
+export interface PhMapRegion {
+  id: string;
+  name: PhRegion;
+  shortName: string;
+  islandGroup: IslandGroup;
+  psgc: number;
+  path: string;
+  bbox: { minX: number; minY: number; maxX: number; maxY: number };
+  labelPoint: { x: number; y: number };
+}
+
+/** Raw JSON layout stored in src/data/ph-map.json (paths are derived at runtime to avoid duplicating ~183 KB). */
+interface RawPhilippinesMap {
   source: string;
   viewBox: string;
   bounds: { minLng: number; maxLng: number; minLat: number; maxLat: number };
-  /** One SVG path per island polygon. */
+  regions: PhMapRegion[];
+  roads?: {
+    source: string;
+    major: string;
+    secondary: string;
+  };
+}
+
+/** Offline outline of the Philippines (PSA/PSGC regions + major roads), projected to a 0..1000 viewBox. */
+export interface PhilippinesMap extends RawPhilippinesMap {
+  /** One SVG path per island polygon, derived from regions. */
   paths: string[];
 }
 
@@ -51,7 +72,11 @@ export const PHILIPPINES = philippinesJson as unknown as PhilippinesDirectory;
 export const COMMUNITY = communityJson as unknown as CommunityGuideData;
 export const GRADE_CHART = gradeJson as unknown as GradeChart;
 export const CEBU_MAP = cebuMapJson as unknown as CebuMap;
-export const PH_MAP = phMapJson as unknown as PhilippinesMap;
+const rawPhMap = phMapJson as unknown as RawPhilippinesMap;
+export const PH_MAP: PhilippinesMap = {
+  ...rawPhMap,
+  paths: rawPhMap.regions.flatMap((r) => r.path.split(' ').filter(Boolean)),
+};
 
 export const ALL_SECTORS: Sector[] = CRAGS.flatMap((c) => c.sectors);
 export const ALL_ROUTES: Route[] = ALL_SECTORS.flatMap((s) => s.routes);

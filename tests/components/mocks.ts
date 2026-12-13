@@ -1,3 +1,6 @@
+import mockReact from 'react';
+import { View as mockView } from 'react-native';
+
 /**
  * Shared native-module mocks for component tests. Import this file first.
  */
@@ -42,6 +45,75 @@ jest.mock('../../src/lib/backup', () => ({
   exportTicks: jest.fn(() => Promise.resolve()),
   pickBackup: jest.fn(() => Promise.resolve({ kind: 'canceled' })),
 }));
+
+jest.mock('expo-image', () => ({
+  Image: (props: Record<string, unknown>) => mockReact.createElement(mockView, props),
+}));
+
+jest.mock('react-native-reanimated', () => {
+  const Animated = {
+    View: (props: Record<string, unknown>) => mockReact.createElement(mockView, props),
+  };
+  return {
+    __esModule: true,
+    default: Animated,
+    useSharedValue: (init: number) => {
+      const ref = mockReact.useRef<{
+        value: number;
+        get: () => number;
+        set: (v: number | ((prev: number) => number)) => void;
+      } | null>(null);
+      if (!ref.current) {
+        const sv = {
+          value: init,
+          get: () => sv.value,
+          set: (v: number | ((prev: number) => number)) => {
+            sv.value = typeof v === 'function' ? v(sv.value) : v;
+          },
+        };
+        ref.current = sv;
+      }
+      return ref.current;
+    },
+    useAnimatedStyle: (fn: () => Record<string, unknown>) => fn(),
+    withTiming: jest.fn((val: number, _config?: unknown, cb?: (finished?: boolean) => void) => {
+      cb?.(true);
+      return val;
+    }),
+    withSpring: (val: number) => val,
+    runOnJS: <T extends (...args: never[]) => unknown>(fn: T) => fn,
+    Easing: { out: (fn: unknown) => fn, cubic: (t: number) => t },
+  };
+});
+
+jest.mock('react-native-gesture-handler', () => {
+  const makeGesture = () => {
+    const g: Record<string, unknown> = {};
+    for (const m of [
+      'minDistance',
+      'maxPointers',
+      'enabled',
+      'numberOfTaps',
+      'maxDuration',
+      'onStart',
+      'onUpdate',
+      'onEnd',
+      'onFinalize',
+    ]) {
+      g[m] = () => g;
+    }
+    return g;
+  };
+  return {
+    GestureDetector: ({ children }: { children: unknown }) => children,
+    Gesture: {
+      Pinch: makeGesture,
+      Pan: makeGesture,
+      Tap: makeGesture,
+      Simultaneous: (...gestures: unknown[]) => gestures,
+    },
+  };
+});
 
 // The first render in a cold Jest cache transforms all of react-native; give it room.
 jest.setTimeout(30000);

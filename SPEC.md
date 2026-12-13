@@ -40,7 +40,7 @@ Build **SugboCrags**, a free, non-commercial, 100% offline-first Android and iOS
 - **Editorial Visual Atmosphere:** Dark, desaturated jungle-foliage and limestone-texture WebP images bundled directly inside the app (`assets/images/hero-cebu.webp`, `cantabaco.webp`, `poog.webp`, `mansorela.webp`, `danao.webp`, `< 700 KB` combined for v1, extensible per region) used as poster backgrounds matching the **Ape Bouldering Instagram** direction (`docs/design-system.md`).
 
 ### Primary User Journeys (8 Screens per `docs/design-plan.md`)
-1. **Crags Home & Region Switcher:** Poster title `CEBU`, segmented Map / List toggle, offline SVG Cebu map, crag spec lines (`S/SE FACE · 10 MIN WALK · 89 ROUTES`) + grade range pills, plus Region Switcher to explore the rest of the Philippines (`philippines.json`).
+1. **Crags Home (Map-First Philippines Explorer):** Opens in **Map** mode on an offline 18-region Philippines SVG map (`ph-map.json`). Only regions with established climbing (`full`/`active` outdoor crags or `open` indoor gyms — excluding `coming-soon`, `unverified`, and `unknown`-status entries from map pins) are highlighted; tapping any active region (or quick-jump chip) smoothly zooms in, reveals outdoor crag & indoor gym pins, and opens a bottom preview panel (`All · Crags · Gyms` filter, **Browse routes** for full Cebu crags, Maps/source links for overview crags & gyms). Includes a compact `Map / List` toggle for Cebu poster cards and a nationwide regions list.
 2. **Crag Dossier:** Poster header, spec strip, 12-month seasonality shade strip (`Mar–Sep` Cantabaco/Mansorela, `Oct–Feb` Poog, `Nov–Mar` Danao), clickable grade distribution chart, access block (fee, parking, transit, Danao advance-coordination advisory), and sectors list. Primary CTA: **Directions**; Secondary: **Saved offline** badge/sheet.
 3. **Sector Workspace (Offline in Airplane Mode):** Crumb + `SAVED OFFLINE` pill, poster title, spec strip, pinch-to-zoom interactive SVG topo on a technical dot grid, synchronized numbered route rows (and rich Danao beta/star/70m–80m rope-advisory rows).
 4. **Route Sheet & Log Sheet:** Bottom sheet (~70%) with route number/name, grade pill, mono spec (length, QD, pitches), pitch table for multi-pitch, beta notes, sources. Primary: **Log ascent**; Secondary: **Project**. Opens streamlined Log Sheet (Onsight/Flash/Redpoint/TR, today's date, stars, perceived grade, note, pitch picker) → **Save** returns to Sector with `✓` and an **Undo toast**.
@@ -74,6 +74,9 @@ Build **SugboCrags**, a free, non-commercial, 100% offline-first Android and iOS
 Full executable commands wired into `package.json`:
 
 ```bash
+# Build offline 18-region Philippines SVG map (`src/data/ph-map.json`)
+npm run build:ph-map     # tsx scripts/build-ph-map.ts
+
 # Validate all bundled JSON datasets (crags, gyms, philippines, grades, map) & SVG topo coverage
 npm run validate:data      # tsx scripts/validate-data.ts
 
@@ -132,6 +135,7 @@ sugboCrags/
 │   ├── plan.md                        # Implementation plan
 │   └── todo.md                        # 14 vertical tasks + checkpoints
 ├── scripts/
+│   ├── build-ph-map.ts                # Builds offline 18-region Philippines SVG paths (PSA/PSGC + OpenStreetMap ODbL roads) in src/data/ph-map.json
 │   ├── validate-data.ts               # Schema, duplicate ID, grade-index, gyms/PH & topo validator
 │   └── sync-thecrag.ts                # Optional official theCrag API non-destructive merge script
 ├── assets/
@@ -141,7 +145,7 @@ sugboCrags/
 │   ├── _layout.tsx                    # Root providers (Theme, Preferences, SQLite, GestureHandler, Toast)
 │   ├── (tabs)/
 │   │   ├── _layout.tsx                # 4-tab matte bottom bar (Crags · Routes · Logbook · Field)
-│   │   ├── index.tsx                  # 01 Crags (Home): CEBU poster, Region Switcher (PH), Map/List
+│   │   ├── index.tsx                  # 01 Crags (Home): Map-first PH regional explorer + Map/List toggle
 │   │   ├── routes.tsx                 # 06 Routes: cross-crag search & filter chips across 250 routes
 │   │   ├── logbook.tsx                # 07 Logbook: mono totals, grade pyramid, ticks, Export/Import
 │   │   └── field.tsx                  # 08 Field: Emergency, Anchors, Grades, Logistics, Local Gyms, CRCC
@@ -178,13 +182,14 @@ sugboCrags/
 │   │   ├── grades.ts                  # FR ↔ YDS / UIAA / AUS conversion & sort helpers
 │   │   ├── filters.ts                 # Pure cross-crag route search & multi-filter engine
 │   │   ├── seasonality.ts             # 10°N tropical shade & prime-month calculator
+│   │   ├── ph-regions.ts              # Pure PH region grouping, pin de-overlapping & map camera math
 │   │   └── tick-db.ts                 # expo-sqlite schema, CRUD, grade pyramid & JSON export/import
 │   ├── hooks/
 │   │   ├── useTicks.ts
 │   │   └── usePreferences.ts
 │   └── components/
 │       ├── ui/                        # PosterHeader, SpecStrip, GradePill, InstrumentButton, OfflinePill, UndoToast
-│       ├── map/                       # CebuIslandMap, ApproachSketch (react-native-svg)
+│       ├── map/                       # PhilippinesMapCanvas, RegionPinPanel, CragsListView, CebuIslandMap, ApproachSketch
 │       ├── topo/                      # SectorTopoCanvas (dot-grid + pinch/pan zoom + safety-orange active line)
 │       ├── routes/                    # RouteRow, RouteFilterBar, GradeDistributionChart
 │       ├── ticks/                     # RouteSheet (~70%), LogSheet, GradePyramid, BackupModal
@@ -237,7 +242,7 @@ sugboCrags/
 ### 5.6 Nationwide Directory & Offline Philippines Map (Task 15, data layer)
 - **Regions (`src/data/regions.ts`):** `IslandGroup = 'Luzon' | 'Visayas' | 'Mindanao'` and `PhRegion`, the 18 official PSA regions (incl. Negros Island Region, 2024). `REGION_ISLAND_GROUP` maps each region to its island group. Every `RegionalCrag.region` and `RegionalGym.region` must be a `PhRegion` (enforced by `validate:data`). Cebu crags belong to `Central Visayas` / `Visayas`.
 - **Unified directory (`src/data/index.ts`):** `CRAG_DIRECTORY: DirectoryCrag[]` lists every catalogued Philippine crag in one shape: the full-dataset Cebu crags (`kind: 'full'`, opens `/crag/[cragId]`) and the `philippines.json` overview entries (`kind: 'overview'`, source-backed summary + external links). Fields: `id, name, kind, region, islandGroup, province, municipality?, approxLocation, status`. `cragsByIslandGroup()` returns them grouped `Luzon → Visayas → Mindanao`, sorted by name. A crag that graduates to `src/data/crags/<id>.json` is listed once, as `full`.
-- **Map (`src/data/ph-map.json`):** built by `npm run build:ph-map` (`scripts/build-ph-map.ts`) from Natural Earth 1:10m admin-0 (public domain), simplified to ≤ 60 KB of SVG path data. ViewBox `0 0 1000 1400`; bounds lat `4.5–21.2`, lng `115.7–127.9` so one unit is the same ground distance on both axes (no east–west stretch). Pins use `projectToPhMap(lat, lng)` from each entry's town-level `approxLocation`; never GPS-precise. The source GeoJSON is fetched at build time into a cache folder and never bundled.
+- **Map (`src/data/ph-map.json`):** built by `npm run build:ph-map` (`scripts/build-ph-map.ts`) from MIT-licensed PSA/PSGC medium-resolution region boundaries (`faeldon/philippines-json-maps`) + stitched OpenStreetMap highway vectors (`© OpenStreetMap contributors`, ODbL; visible attribution rendered on the map). ViewBox `0 0 1000 1400`; bounds lat `4.5–21.2`, lng `115.69–127.91` so one unit is the same ground distance on both axes (no east–west stretch). `regions` stores the 18 PSGC region outlines (and `src/data/index.ts` derives `PH_MAP.paths` per island polygon at runtime so paths are never duplicated in JSON). Pins use `projectToPhMap(lat, lng)` from each entry's `approxLocation`. Raw downloads are cached in `.cache/` at build time and never bundled.
 
 ## 6. Code Style
 

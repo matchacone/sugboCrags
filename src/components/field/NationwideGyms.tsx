@@ -30,6 +30,8 @@ export function groupGymsByIsland(gyms: readonly DirectoryGym[]): { islandGroup:
   })).filter((group) => group.gyms.length > 0);
 }
 
+const GYM_GROUPS = groupGymsByIsland(ALL_GYMS);
+
 /** Every catalogued gym, grouped by island group. Groups start closed. */
 export function NationwideGyms() {
   const { tokens } = useTheme();
@@ -39,7 +41,7 @@ export function NationwideGyms() {
       <Text style={[typography.bodyEditorial, styles.intro, { color: tokens.text.secondary }]}>
         Unverified gyms come from undated listings. Check before you travel.
       </Text>
-      {groupGymsByIsland(ALL_GYMS).map((group) => (
+      {GYM_GROUPS.map((group) => (
         <Group key={group.islandGroup} {...group} />
       ))}
     </View>

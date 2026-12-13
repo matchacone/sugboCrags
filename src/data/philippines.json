@@ -164,8 +164,8 @@
       ],
       "confidence": "low",
       "approxLocation": {
-        "lat": 14.43,
-        "lng": 120.5,
+        "lat": 14.437,
+        "lng": 120.52,
         "precision": "town"
       }
     },
@@ -360,8 +360,8 @@
       ],
       "confidence": "medium",
       "approxLocation": {
-        "lat": 13.3,
-        "lng": 123.85,
+        "lat": 13.285,
+        "lng": 123.855,
         "precision": "town"
       }
     },
@@ -625,8 +625,8 @@
       ],
       "confidence": "low",
       "approxLocation": {
-        "lat": 8.65,
-        "lng": 124.75,
+        "lat": 8.655,
+        "lng": 124.785,
         "precision": "town"
       }
     }

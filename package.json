@@ -13,9 +13,9 @@
     "validate:data": "tsx scripts/validate-data.ts",
     "sync:thecrag": "tsx scripts/sync-thecrag.ts",
     "build:icons": "tsx scripts/build-icons.ts",
+    "build:ph-map": "tsx scripts/build-ph-map.ts",
     "ios": "expo run:ios",
-    "doctor": "npx expo-doctor",
-    "build:ph-map": "tsx scripts/build-ph-map.ts"
+    "doctor": "npx expo-doctor"
   },
   "dependencies": {
     "@expo-google-fonts/ibm-plex-mono": "^0.4.2",

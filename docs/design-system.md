@@ -116,6 +116,11 @@ export const primitives = {
 | `topo.lineDimmed` | `rgba(226, 225, 218, 0.16)` | `rgba(18, 22, 20, 0.16)` | Non-selected lines while inspecting one line |
 | `topo.lineActive` | `#F26A1B` | `#A8440C` | Active tapped route line (safety orange!) |
 | `topo.dotGrid` | `rgba(226, 225, 218, 0.12)` | `rgba(18, 22, 20, 0.12)` | Subtle technical dot-grid background |
+| `topo.regionActiveFill` | `rgba(242, 106, 27, 0.24)` | `rgba(168, 68, 12, 0.20)` | Uniform highlight for Philippine regions with crags or gyms |
+| `topo.regionSelectedFill` | `rgba(242, 106, 27, 0.42)` | `rgba(168, 68, 12, 0.34)` | Active zoomed region fill |
+| `topo.regionStroke` | `rgba(226, 225, 218, 0.18)` | `rgba(18, 22, 20, 0.20)` | Subtle hairline outline for inactive regions |
+| `topo.roadMajor` | `rgba(242, 242, 240, 0.42)` | `rgba(18, 22, 20, 0.42)` | Zoom-progressive OSM major highway vectors |
+| `topo.roadSecondary` | `rgba(226, 225, 218, 0.24)` | `rgba(18, 22, 20, 0.24)` | Zoom-progressive OSM secondary road vectors |
 
 ---
 
@@ -166,7 +171,8 @@ Floating chrome only. Content stays flat.
 | Filter sheet (the whole sheet; its header stays plain) | Grade badges, chips, buttons, inputs |
 | Undo toast | Poster header and screen titles |
 | Routes search + grade-chip bar | Sheet footers with the primary button |
-| Field jump-chip row | |
+| Field jump-chip row | Zoomed region preview panel (`bg.surface`, `1px` `border.strong`, `shape.card`) |
+| Home map top bar (Map / List, grade, theme) | |
 
 - Never glass on glass. A glass sheet gets a plain header.
 - Content scrolls under glass. Pad the scroll content: `tabBarSpace(insets.bottom)` at the bottom of tab screens, `SHEET_HEADER_HEIGHT` at the top of sheets.

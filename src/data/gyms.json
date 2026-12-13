@@ -21,8 +21,8 @@
         "https://www.rockon.ph/event-details-registration/boulder-fiesta-2026"
       ],
       "approxLocation": {
-        "lat": 10.32,
-        "lng": 123.9,
+        "lat": 10.3304,
+        "lng": 123.9065,
         "precision": "city"
       }
     },
@@ -43,8 +43,8 @@
         "https://www.instagram.com/ape_bouldering/"
       ],
       "approxLocation": {
-        "lat": 10.32,
-        "lng": 123.9,
+        "lat": 10.3175,
+        "lng": 123.8965,
         "precision": "city"
       }
     },
@@ -66,8 +66,8 @@
         "Local confirmation (project team, 2026-12-09)"
       ],
       "approxLocation": {
-        "lat": 10.32,
-        "lng": 123.9,
+        "lat": 10.3266,
+        "lng": 123.9016,
         "precision": "city"
       }
     }

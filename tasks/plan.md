@@ -47,7 +47,7 @@ Detailed acceptance criteria, file lists, and verification steps live in [tasks/
 ### Phase 2: Design System, Poster Visuals & Home/Crag Screens
 - [x] **Task 5:** Build typed 3-layer Ape black-poster tokens (`canopy-dark` / `overcast-chalk`), bundled Inter (incl. `800`) + IBM Plex Mono fonts, edge-to-edge StatusBar, Undo Toast & 4-tab Expo Router shell
 - [x] **Task 6:** Generate & optimize 5 dark jungle-foliage & limestone-texture WebP poster photos (`assets/images/*.webp`) & `PosterHeader` component
-- [ ] **Task 7:** Build offline `react-native-svg` Cebu Island Map, Philippines Region Switcher (`philippines.json`) & Crags Home Screen (Map/List)
+- [x] **Task 7:** Build offline `react-native-svg` 18-region Philippines Map (`ph-map.json`), region zoom + crag/gym pins (`PhilippinesMapCanvas`, `RegionPinPanel`), & Map/List Crags Home Screen (`CragsListView`)
 - [ ] **Task 8:** Build Crag Dossier Screen (poster header, spec strip, 12-tick season row, clickable grade chart, access/Danao advisory, sectors list, Directions CTA)
 
 ### Checkpoint 2: Visual Identity & Navigation Verified

@@ -16,6 +16,8 @@ export async function openLink(url: string): Promise<boolean> {
   }
 }
 
+export const isHttpUrl = (s: string) => /^https?:\/\//.test(s);
+export const urlHost = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] ?? url;
 export const mapsUrl = (query: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 export const instagramUrl = (handle: string) => `https://www.instagram.com/${handle.replace(/^@/, '')}/`;
 
