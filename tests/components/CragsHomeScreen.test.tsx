@@ -105,19 +105,44 @@ describe('Crags Home Screen (Map-First Philippines Explorer)', () => {
     expect(getByText('Western Visayas')).toBeTruthy();
   });
 
-  it('switches between Map and List mode cleanly', async () => {
-    const { getByTestId, queryByTestId } = await screen();
+  it('shows "No region picked yet" in List mode until a region is picked on the map', async () => {
+    const { getByTestId, getByText, queryByTestId } = await screen();
 
     await fireEvent.press(getByTestId('home-mode-list'));
     expect(getByTestId('crags-list-view')).toBeTruthy();
+    expect(getByTestId('crags-list-empty')).toBeTruthy();
+    expect(getByText('No region picked yet')).toBeTruthy();
+    expect(queryByTestId('crag-card-cantabaco')).toBeNull();
+    expect(queryByTestId('philippines-map-svg')).toBeNull();
+
+    // Tapping CTA returns to Map mode
+    await fireEvent.press(getByTestId('list-open-map'));
+    expect(getByTestId('philippines-map-svg')).toBeTruthy();
+    expect(queryByTestId('crags-list-view')).toBeNull();
+  });
+
+  it('shows crags and gyms for the picked region when switching to List mode', async () => {
+    const { getByTestId, queryByTestId } = await screen();
+
+    // Pick Central Visayas on map, then switch to List
+    await fireEvent.press(getByTestId('map-region-central-visayas'));
+    await fireEvent.press(getByTestId('home-mode-list'));
+
+    expect(getByTestId('crags-list-view')).toBeTruthy();
+    expect(queryByTestId('crags-list-empty')).toBeNull();
     expect(getByTestId('crag-card-cantabaco')).toBeTruthy();
     expect(getByTestId('crag-card-poog')).toBeTruthy();
     expect(getByTestId('crag-card-danao')).toBeTruthy();
     expect(getByTestId('crag-card-mansorela')).toBeTruthy();
-    expect(queryByTestId('philippines-map-svg')).toBeNull();
+    expect(getByTestId('list-gym-rock-on-cebu')).toBeTruthy();
+    expect(queryByTestId('list-gym-climb-central-manila')).toBeNull();
 
+    // Switch back to map, pick NCR, and switch to List
     await fireEvent.press(getByTestId('home-mode-map'));
-    expect(getByTestId('philippines-map-svg')).toBeTruthy();
-    expect(queryByTestId('crags-list-view')).toBeNull();
+    await fireEvent.press(getByTestId('map-region-ncr'));
+    await fireEvent.press(getByTestId('home-mode-list'));
+
+    expect(queryByTestId('crag-card-cantabaco')).toBeNull();
+    expect(getByTestId('list-gym-climb-central-manila')).toBeTruthy();
   });
 });

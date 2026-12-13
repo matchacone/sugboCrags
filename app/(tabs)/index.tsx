@@ -125,14 +125,6 @@ export default function CragsScreen() {
     [router],
   );
 
-  const handleJumpToRegionOnMap = useCallback(
-    (regionId: string) => {
-      setMode('map');
-      openRegion(regionId);
-    },
-    [openRegion],
-  );
-
   const onPanelLayout = useCallback((e: LayoutChangeEvent) => {
     const h = Math.round(e.nativeEvent.layout.height);
     if (h > 0) setPanelHeight(h);
@@ -141,10 +133,9 @@ export default function CragsScreen() {
   if (mode === 'list') {
     return (
       <CragsListView
-        activeRegions={quickRegions}
+        selectedSummary={selectedSummary}
         onChangeMode={setMode}
         onOpenCrag={handleBrowseRoutes}
-        onJumpToRegionOnMap={handleJumpToRegionOnMap}
       />
     );
   }
