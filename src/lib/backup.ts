@@ -1,33 +1,56 @@
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import * as DocumentPicker from 'expo-document-picker';
-import type { BackupRecords, GradeSystem } from '../data/schema';
-import { BackupFormatError, buildExport, parseBackup } from './backup-format';
+import type { BackupRecords, GradeSystem, Journal } from '../data/schema';
+import { BackupFormatError, buildExport, buildRecordsExport, parseBackup } from './backup-format';
+import { countRecords, type RecordCounts } from './journal-adapter';
 import { todayIso } from './ticks';
 
-export interface RecordCounts {
-  ticks: number;
-  entries: number;
-}
+export type { RecordCounts };
 
-/**
- * Write a backup JSON to cache and open the native share sheet. Throws before any file is written
- * if a record could not be imported again.
- */
-export async function exportBackup(records: BackupRecords, gradeSystem: GradeSystem): Promise<RecordCounts> {
-  const payload = buildExport(records, gradeSystem);
+/** Writes a backup JSON to cache and opens the native share sheet. */
+async function share(payload: object): Promise<void> {
   if (!(await Sharing.isAvailableAsync())) throw new Error('Sharing is not available on this device.');
   const file = new File(Paths.cache, `sugbocrags-backup-${todayIso()}.json`);
   if (file.exists) file.delete();
   file.create();
   file.write(JSON.stringify(payload, null, 2));
   await Sharing.shareAsync(file.uri, { mimeType: 'application/json', dialogTitle: 'Save SugboCrags backup', UTI: 'public.json' });
-  return { ticks: payload.ticks.length, entries: payload.entries.length };
+}
+
+/** Throws before any file is written if a record could not be imported again. */
+export async function exportBackup(journal: Journal, gradeSystem: GradeSystem): Promise<RecordCounts> {
+  const payload = buildExport(journal, gradeSystem);
+  await share(payload);
+  return countRecords(payload);
+}
+
+/**
+ * A version 2 backup of the old tables, after a failed upgrade. A record that would not import
+ * again is still written, and `problem` says why, so nothing is left behind.
+ */
+export async function exportRecoveryBackup(
+  records: BackupRecords,
+  gradeSystem: GradeSystem,
+): Promise<{ counts: RecordCounts; problem?: string }> {
+  let problem: string | undefined;
+  let payload: object;
+  try {
+    payload = buildRecordsExport(records, gradeSystem);
+  } catch (e) {
+    if (!(e instanceof BackupFormatError)) throw e;
+    problem = e.message.replace(/^Not exported: /, '');
+    payload = {
+      schemaVersion: 2, app: 'SugboCrags', exportedAt: new Date().toISOString(), preferredGradeSystem: gradeSystem, ...records,
+    };
+  }
+  await share(payload);
+  return { counts: { ticks: records.ticks.length, entries: records.entries.length }, problem };
 }
 
 export type PickResult =
   | { kind: 'canceled' }
-  | { kind: 'ok'; records: BackupRecords }
+  | { kind: 'ok'; journal: Journal }
   | { kind: 'error'; message: string };
 
 /** Let the user pick a backup file and return its validated records. */
@@ -38,7 +61,7 @@ export async function pickBackup(): Promise<PickResult> {
   if (!asset) return { kind: 'canceled' };
   try {
     const text = await new File(asset.uri).text();
-    return { kind: 'ok', records: parseBackup(text) };
+    return { kind: 'ok', journal: parseBackup(text) };
   } catch (e) {
     // Only our own reasons are shown; a native read error would mean nothing to the user.
     return { kind: 'error', message: e instanceof BackupFormatError ? e.message : 'Could not read that file.' };

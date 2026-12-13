@@ -1,0 +1,163 @@
+/** Climb history and the route sheet. */
+import { mockRouter } from './mocks';
+import React from 'react';
+import { fireEvent, render } from '@testing-library/react-native';
+import { ALL_ROUTES } from '../../src/data';
+import type { Journal } from '../../src/data/schema';
+import { addLine, addVisit, markProject, type Command, type NewLine } from '../../src/lib/journal-edit';
+import { emptyJournal, upsert, without } from '../../src/lib/journal-merge';
+import { ClimbHistory } from '../../src/components/logbook/ClimbHistory';
+import { RouteSheet } from '../../src/components/ticks/RouteSheet';
+import { Harness, makeSpies, makeTick } from './harness';
+
+const single = ALL_ROUTES.find((r) => !r.isMultiPitch && r.gradeSortIndex != null)!;
+const multi = ALL_ROUTES.find((r) => r.isMultiPitch && (r.pitches?.length ?? 0) >= 2)!;
+const roped = ALL_ROUTES.find((r) => r.ropeWarning && r.description)!;
+const key = `route:${single.id}`;
+
+const apply = (journal: Journal, command: Command) => {
+  const change = command(journal);
+  return upsert(without(journal, change.remove), change.put);
+};
+const log = (journal: Journal, patch: Partial<NewLine>) =>
+  apply(journal, addLine({ climb: { kind: 'route', routeId: single.id }, dateIso: '2026-12-01', outcome: 'sent', ...patch }));
+
+/** An attempt, two sends and a project mark. */
+function project() {
+  let journal = log(emptyJournal(), { outcome: 'attempted', tries: 4, dateIso: '2026-10-01', project: true });
+  journal = log(journal, { sendStyle: 'redpoint', tries: 2, dateIso: '2026-11-01' });
+  return log(journal, { sendStyle: 'toprope', dateIso: '2026-12-01', notes: 'second lap' });
+}
+
+async function history(journal: Journal, climbKey = key) {
+  const spies = makeSpies();
+  const onClose = jest.fn();
+  const view = await render(
+    <Harness spies={spies} initialJournal={journal}>
+      <ClimbHistory climbKey={climbKey} onClose={onClose} />
+    </Harness>,
+  );
+  return { ...view, spies, onClose, stored: (): Journal => spies.journal.mock.calls.at(-1)?.[0] };
+}
+
+beforeEach(() => jest.clearAllMocks());
+
+describe('climb history', () => {
+  it('shows every attempt and send, oldest first, with totals', async () => {
+    const journal = project();
+    const view = await history(journal);
+
+    expect(view.getAllByTestId(/^line-[^-]+(-[^-]+){0,4}$/).map((n) => n.props.testID).filter((id) => !/-(meta|delete)$/.test(id)))
+      .toEqual(journal.logs.map((l) => `line-${l.id}`));
+    // Four tries, then a send on the second go: five before it.
+    expect(view.getByTestId('history-totals')).toHaveTextContent('2 SENDS · TRIES 6+ · BEFORE FIRST SEND 5');
+    expect(view.getByTestId(`line-${journal.logs[2]!.id}-meta`)).toHaveTextContent('TOP ROPE');
+
+    await fireEvent.press(view.getByTestId(`line-${journal.logs[1]!.id}`));
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/entry/[entryId]', params: { entryId: journal.logs[1]!.id } });
+  });
+
+  it('says which lines were logged in a session', async () => {
+    const visit = apply(emptyJournal(), addVisit({ cragId: single.cragId, dateIso: '2026-12-01' }));
+    let journal = log(visit, { sessionId: visit.sessions[0]!.id });
+    journal = log(journal, { dateIso: '2026-11-01' });
+    const view = await history(journal);
+    expect(view.getByTestId(`line-${journal.logs[0]!.id}-meta`)).toHaveTextContent('IN A SESSION', { exact: false });
+    expect(view.getByTestId(`line-${journal.logs[1]!.id}-meta`)).not.toHaveTextContent('IN A SESSION', { exact: false });
+  });
+
+  it('deletes the chosen send only, after asking, and Undo restores exactly it', async () => {
+    const journal = project();
+    const view = await history(journal);
+    const chosen = journal.logs[1]!;
+
+    await fireEvent.press(view.getByTestId(`line-${chosen.id}-delete`));
+    expect(view.getByText('Delete this send?')).toBeTruthy();
+    expect(view.spies.edit).not.toHaveBeenCalled();
+    await fireEvent.press(view.getByTestId('confirm-yes'));
+
+    expect(view.stored()).toEqual({ ...journal, logs: [journal.logs[0], journal.logs[2]] });
+    await fireEvent.press(view.getByText('UNDO'));
+    expect([...view.stored().logs].sort((a, b) => a.id.localeCompare(b.id))).toEqual(
+      [...journal.logs].sort((a, b) => a.id.localeCompare(b.id)),
+    );
+  });
+
+  it('removes a project mark on its own, keeping the lines', async () => {
+    const journal = project();
+    const view = await history(journal);
+    await fireEvent.press(view.getByTestId(`mark-${journal.projectMarks[0]!.id}-delete`));
+    await fireEvent.press(view.getByTestId('confirm-yes'));
+    expect(view.stored()).toEqual({ ...journal, projectMarks: [] });
+    expect(view.getByTestId('history-mark')).toBeTruthy();
+  });
+
+  it('offers to remove a climb only once nothing is left on it', async () => {
+    const custom = log(emptyJournal(), { climb: { kind: 'custom', cragId: 'poog', name: 'Blue Arete' } });
+    const climbKey = `custom:${custom.climbs[0]!.id}`;
+    expect((await history(custom, climbKey)).queryByTestId('history-remove-climb')).toBeNull();
+
+    const view = await history({ ...custom, logs: [] }, climbKey);
+    await fireEvent.press(view.getByTestId('history-remove-climb'));
+    expect(view.stored().climbs).toEqual([]);
+    expect(view.onClose).toHaveBeenCalled();
+  });
+
+  it('logs another line on the same climb', async () => {
+    const view = await history(project());
+    await fireEvent.press(view.getByTestId('history-log'));
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/entry/new', params: { climbId: `route:${single.id}` } });
+  });
+});
+
+describe('route sheet', () => {
+  const sheet = (routeId: string, props: Omit<React.ComponentProps<typeof Harness>, 'children'> = {}) => {
+    const handlers = { onLog: jest.fn(), onClose: jest.fn(), onOpenHistory: jest.fn(), onOpenLine: jest.fn() };
+    return render(
+      <Harness {...props}>
+        <RouteSheet routeId={routeId} {...handlers} />
+      </Harness>,
+    ).then((view) => ({ ...view, ...handlers }));
+  };
+
+  it('shows the rope warning and your history, and opens it', async () => {
+    const view = await sheet(roped.id, { initialTicks: [makeTick({ id: 't1', routeId: roped.id, style: 'flash' })] });
+    expect(view.getByText(roped.name)).toBeTruthy();
+    expect(view.getByTestId('rope-warning')).toHaveTextContent(roped.ropeWarning ?? '', { exact: false });
+    expect(view.getByTestId('line-t1-meta')).toHaveTextContent('FLASH · 1 TRY', { exact: false });
+
+    await fireEvent.press(view.getByTestId('line-t1'));
+    expect(view.onOpenLine).toHaveBeenCalledWith('t1');
+    await fireEvent.press(view.getByTestId('open-history'));
+    expect(view.onOpenHistory).toHaveBeenCalled();
+    await fireEvent.press(view.getByTestId('log-ascent'));
+    expect(view.onLog).toHaveBeenCalled();
+  });
+
+  it('keeps grade case while uppercasing the rest of a line', async () => {
+    const view = await sheet(single.id, {
+      initialTicks: [makeTick({ id: 't1', routeId: single.id, perceivedGradeFr: '6a+' })],
+    });
+    expect(view.getByTestId('line-t1-meta')).toHaveTextContent('REDPOINT · FELT 6a+', { exact: false });
+  });
+
+  it('lists every pitch and toggles Project', async () => {
+    const spies = makeSpies();
+    const view = await sheet(multi.id, { spies });
+    for (const p of multi.pitches ?? []) expect(view.getAllByText(p.pitchLabel).length).toBeGreaterThan(0);
+    const counted = multi.pitches!.find((p) => /^\d+(\+anchor)?$/.test(p.quickdrawsDisplay))!;
+    expect(view.getAllByText(`${counted.quickdrawsDisplay} QD`.toUpperCase()).length).toBeGreaterThan(0);
+
+    await fireEvent.press(view.getByTestId('project-toggle'));
+    expect(spies.journal.mock.calls.at(-1)![0].projectMarks).toHaveLength(1);
+    expect(view.getByTestId('project-toggle').props.accessibilityState.selected).toBe(true);
+    await fireEvent.press(view.getByTestId('project-toggle'));
+    expect(spies.journal.mock.calls.at(-1)![0].projectMarks).toEqual([]);
+    expect(view.getByTestId('project-toggle').props.accessibilityState.selected).toBe(false);
+  });
+
+  it('hides Project once the route is sent', async () => {
+    const journal = apply(log(emptyJournal(), {}), markProject({ kind: 'route', routeId: single.id }, '2026-12-01'));
+    expect((await sheet(single.id, { initialJournal: journal })).queryByTestId('project-toggle')).toBeNull();
+  });
+});

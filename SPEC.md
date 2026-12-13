@@ -160,6 +160,7 @@ sugboCrags/
 │   ├── data/
 │   │   ├── schema.ts                  # Canonical TypeScript data interfaces (Crag, Gym, Philippines, Tick)
 │   │   ├── index.ts                   # Typed dataset loader & derived selectors
+│   │   ├── route-ids.json             # Every published route ID, append-only (§5.9)
 │   │   ├── community.json             # CRCC contacts, safety, ethics, notable places, donations
 │   │   ├── gyms.json                  # Cebu indoor climbing gyms (Rock On, Ape, Habagat)
 │   │   ├── philippines.json           # Nationwide overview (23 crags, 26 gyms, 5 guidebooks)
@@ -185,6 +186,14 @@ sugboCrags/
 │   │   ├── ph-regions.ts              # Pure PH region grouping, pin de-overlapping & map camera math
 │   │   ├── tick-db.ts                 # expo-sqlite schema, migrations & tick CRUD
 │   │   ├── log-db.ts                  # log_entries SQL (visits & personal climbs)
+│   │   ├── journal.ts                 # Derived route ticks, partial sends and pyramid (§5.8)
+│   │   ├── journal-convert.ts         # Ticks and log entries to journal records
+│   │   ├── journal-db.ts              # Version 3 tables and journal writes
+│   │   ├── journal-merge.ts           # Adds records without overwriting any (§5.8)
+│   │   ├── journal-adapter.ts         # Ticks and log entries as read from the journal
+│   │   ├── journal-format.ts          # Validation of journal records in backups
+│   │   ├── recovery.ts                # Reads version 2 tables after a failed upgrade
+│   │   ├── journal-stats.ts           # My log statistics
 │   │   ├── backup-format.ts           # Backup file versions 1 and 2: build & validate
 │   │   └── backup-db.ts               # One-transaction backup import
 │   ├── hooks/
@@ -269,6 +278,171 @@ sugboCrags/
 - **Honest results:** updating a missing ID, or one of the other kind, is an error. Once a write succeeds, app state takes the written entry directly, so a later read failure cannot report a saved entry as failed.
 - **Backup:** log entries are exported and imported with ticks as backup version 2 (§5.2).
 - **Not yet included:** screens and crag picker, statistics, and matching climbs to official routes.
+- **Replaced:** since database version 3, ticks and log entries live in one journal (§5.8). This table is kept for one release and only read by the upgrade and its recovery screen.
+
+### 5.8 Logbook v3: One Journal, Derived Ticks (storage, My log and sessions implemented; matching planned)
+**Status:** approved design. Implemented: database version 3, the migration, Backup V3, the Route ticks and My log screens, the climb and visit forms, climb history, deletion with Undo, the Partial sends group and sessions. Planned: project statistics and matching. This section replaces the separation between ticks and log entries described in §5.2 and §5.7.
+
+**Principle:** My log is the only record of climbing activity. Route ticks is computed from it. A climb is never recorded twice.
+
+**Tables** (database version 3):
+
+| Table | One row is | Fields besides `id`, `created_at`, `updated_at` |
+|---|---|---|
+| `sessions` | One outing. With no climbs it is a visit | `crag_id`, `crag_name`, `region`, `date_iso`, `notes` |
+| `climbs` | One route or personal project | `crag_id`, `crag_name`, `region`, `route_id`, `name`, `grade_text`, `discipline`, `matched_at` |
+| `climb_logs` | One climb's tries on one outing | `climb_id`, `session_id` or `date_iso`, `outcome`, `tries`, `send_style`, `pitch_label`, `stars`, `perceived_grade_fr`, `notes` |
+| `project_marks` | The user tracking a climb as a project | `climb_id`, `date_iso`, `pitch_label`, `stars`, `perceived_grade_fr`, `notes` |
+
+- A log line has **exactly one** of `session_id` and `date_iso`. Its climb and session are at the same crag. Foreign keys are switched on at every start; nothing cascades.
+- A session with lines, and a climb with a line in a session, cannot change crag.
+- **IDs:** sessions and climbs share one set of IDs, and log lines and project marks share another, so one ID never means two things.
+- The tables check structure only (references, session or date, style only on sends, tries at least 1, onsight and flash one try). Value formats such as dates and styles are checked in code, so one odd old row cannot block the upgrade.
+- `outcome` is `sent` or `attempted`. It is empty only for migrated climbs that had no result. `send_style` exists only on sends.
+- Crag fields are required for new records; they are empty only on a migrated tick whose route cannot be resolved.
+
+**Attempts**
+- `tries` is optional. Unknown stays empty: it is never estimated and never counted as zero.
+- A send counts as a try (3 tries and `sent` = two failures, then success). Onsight and flash are always 1.
+
+**Repeated sends**
+- Every send is its own log line with its own date or session. None replaces another.
+- Route ticks has **one entry per official route**, with the date and style of its first whole-route send (ordered by date, then creation time, then ID).
+- Route tick statistics count distinct official routes, never send occasions. Later sends and all attempts show in My log and on the route sheet.
+
+**Style ranking** (best first)
+
+| Rank | Style |
+|---|---|
+| 1 | Onsight |
+| 2 | Flash |
+| 3 | Redpoint |
+| 4 | Pinkpoint |
+| 5 | Top rope |
+| — | Unknown (no style recorded) |
+
+- The **historical entry** shows the first send's own date and style, even if a later send was better. If that send has no style, it shows `Sent` with no style.
+- The **grade pyramid's style split** counts each route once, under the best style among all its whole-route sends. Any recorded style outranks unknown.
+- A route whose sends all lack a style still counts in the pyramid total, under `other` (with pinkpoint and top rope). A style is never guessed or defaulted on a stored record.
+- Example: first sent on top rope, later flashed: the entry keeps the first date and `Top rope`; the pyramid counts it once, as Flash.
+- Styles are stored as the user recorded them; the ranking does not check them against earlier history.
+
+**Whole-route and partial sends**
+- A log line with an empty or blank `pitch_label` is about the **whole route**. A line with a `pitch_label` is about **that one pitch**. Pitches are offered only for official multi-pitch routes.
+- A **whole-route send** is a `sent` line with no `pitch_label`. A **partial send** is a `sent` line with one.
+- Only whole-route sends make a route sent: Route ticks entries, send totals, hardest grade, grade pyramid, crag and sector progress, the Routes sent mark and filter, and project completion.
+- Partial sends complete nothing. They never add up to a whole-route send, even when every pitch is logged: the user logs the whole route for that.
+- Partial sends and pitch attempts are kept in full and shown in My log and on the route sheet, with their pitch labels.
+- **Partial sends group:** Route ticks lists, apart from completed routes and labelled as partial, every route with a partial send and no whole-route send, with the pitches sent and the route's recorded history. It counts toward nothing. A whole-route send removes the route from the group; its partial records stay.
+- Several pitches in one outing are several lines. Pitch labels are stored references: treat them as permanent, like route IDs.
+- **Change from today:** a pitch tick currently counts its route as sent (except in the pyramid). After the upgrade it does not, so send totals and progress can drop for routes with only pitch ticks. No record is removed.
+
+**Deleting sends**
+- From Route ticks, a route with **one** whole-route send can be deleted on the row, after a confirmation, with Undo.
+- A route with **several** opens its climb history first, where one send is chosen and deleted, with the same confirmation and Undo.
+- The confirmation says the send is also removed from My log, because it is the same record.
+- Deleting a send removes only that line. The climb, its project mark, its other lines and its session stay. A climb or project is removed only by its own explicit action in the history.
+
+**Projects** are separate from outcomes.
+- Only the user's explicit toggle makes a project; a failed attempt never does.
+- A whole-route send completes a project (on a custom climb, any send). Completing, or removing the mark, never deletes or changes log lines.
+- A route is shown as a project while it is marked and not sent.
+
+**Sessions** (one outing at one crag on one date; with no climbs it is called a visit)
+- Quick log needs no session, and no session is ever inferred or created without a choice. Two sessions may share a crag and date.
+- **New session:** crag, date and optional notes. **Save and add climbs** opens the saved session; **Save without climbs** records a visit. A note says when that crag and day already have one.
+- **Session screen:** crag, date, notes and every line of the session. **Add a climb** logs a new line into it: the date is the session's, and only that crag's routes and the user's climbs there are offered. A line opens to be edited or deleted.
+- **Same outing?** appears when a new line's crag and date already have a session, with nothing preselected and no save without an answer: **Add to that session**, **Start a new session**, or **Keep separate** (no session).
+- **Remove from session** keeps the line: it stays in the log on the session's date, with no session, and Undo puts it back. Deleting a line is a different action, in the line editor. Editing a line can also move it into, or out of, a session of the same crag and date.
+- A line in a session takes its date from the session, so changing a session's date moves its lines and nothing else; it asks first. Crag cannot change while it has lines.
+- **Delete session** asks first, then removes only the session record. Every line stays, standalone, on the session’s date, with all its other values; climbs and project marks are untouched. The session’s notes go with the record, and the confirmation says so. It is one transaction. Undo puts back the exact session and lines, or nothing if one of them has changed since.
+
+**Route selection** offers the user's earlier climbs at the crag, then official routes, then a custom name. Logging must work at crags with no route list.
+
+**Matching a custom climb to a guidebook route**
+- Explicit only, to a route at the same crag. Names are never matched automatically.
+- Sets `route_id` and `matched_at` on the climb; no line, session or note moves. Unmatch clears them.
+- If the route already has a climb, both rows remain and are shown together.
+- A send with no recorded style may be given one; it can stay unknown.
+- A custom climb has no pitches, so its sends count as whole-route sends once matched. The confirmation says so.
+
+**Guidebook changes never rewrite history**
+- A climb keeps its own copy of the name and grade as logged. Renames show the current name; regrades move the pyramid, as today.
+- Route IDs are permanent (§5.9).
+
+**Statistics in My log**
+
+| Statistic | Definition |
+|---|---|
+| Climbing days | Distinct dates with a log line |
+| Sessions | Recorded sessions with at least one climb (none are inferred) |
+| Crag days | Distinct crag and date pairs with a log line (a visit with no climbs is not one) |
+| Climbs | Distinct routes, or custom climbs, with a log line |
+| Attempts | Sum of known tries on all lines, pitch lines included: `12`, `12+` when some are unknown, `not recorded` when all are |
+| Sends | Distinct climbs with a whole-route send; partial sends are not counted |
+| Projects completed | Marked climbs that have a whole-route send |
+| Tries before send | Whole-route tries logged before the first whole-route send, plus that line's, minus 1; `not recorded` if any is unknown |
+| Most visited crags | Ranked by recorded sessions, visits included; log lines without a session never count |
+
+A migrated record whose route cannot be resolved has no crag: it counts in every statistic except crag days.
+
+Route ticks keeps sends, projects, hardest grade, pyramid and crag progress, for official routes only.
+
+**UI**
+- The Logbook tab keeps `Route ticks | My log`, Route ticks by default, with backup under both.
+- **Route ticks:** totals, one row per sent route under the date of its first whole-route send, then **Projects** (marked, not sent) and **Partial sends**, the pyramid and crag progress. A row with one send has Delete; a row with several, and every project and partial row, opens the climb history.
+- **My log:** **Log a climb** and **New session**; search; filters (all, sent, attempts, projects, sessions; guidebook or custom; crag; year). **Activity** lists log lines, project marks and visits by date, with a session’s lines under it; **Climbs** lists one row per climb. Custom climbs carry a `CUSTOM` label.
+- **Climb history:** every line and project mark of one climb, oldest first, each editable or deletable. A climb with no lines or marks left can be removed there.
+- **Climb form:** pick an official route from any bundled crag, an earlier custom climb, or a new custom climb (crag and name required; grade and discipline optional). Outcome is required on a new line; tries and style may be left unknown. Marking as a project is a separate switch that only adds; marks are removed in the history. A route sheet's **Log ascent** opens this form with Sent and Redpoint preselected.
+- A custom climb's crag can change only while it has one line outside any session.
+
+**Migration to version 3** (one transaction, including the version number; a failure leaves version 2 intact)
+
+| Version 2 record | Becomes |
+|---|---|
+| Send ticks | One climb per `route_id`; one `sent` line per tick (tries 1 for onsight/flash, otherwise empty) |
+| Project ticks | Project marks |
+| Visits | Sessions |
+| Personal climbs | One climb and one line each, no session; a missing result stays empty |
+
+Record IDs are kept, with these rules for converted records:
+- A personal climb keeps its ID; its log line is `entry:<id>`. A route's climb is `route:<route_id>`.
+- If a generated ID is already taken by a stored record, the generated one gets `~2`, `~3` and so on. Stored IDs are never changed by the conversion.
+
+Nothing is merged by name and no session is invented. Version 1 databases pass through version 2 in the **same transaction**, so any failure leaves the database exactly as it was. The old tables are kept, unread by the app, for one release: records deleted afterwards remain in them until they are dropped. Going back to an older build is not supported.
+
+**Project information:** the only stored project state is a tick with style `project`, and every one becomes a project mark. No mark is created from anything else. Marks the earlier app deleted (it removed them when a send was logged, and on request) were not kept anywhere and cannot be recovered, so completed projects from before version 3 are not counted.
+
+**Failed upgrade:** a recovery screen reads the old tables directly, offers **Retry** and **Export backup** (version 2), and writes nothing by itself. A record that would not import again is still exported, with a warning.
+
+**Backups:** export writes version 3 (`sessions`, `climbs`, `logs`, `projectMarks`). Versions 1 and 2 import through the migration's converter, so repeating an import adds nothing. The whole file is validated before anything is written; a broken reference or a crag mismatch rejects it.
+
+**Import and ID collisions:** nothing on the device is ever overwritten: the device wins its ID. An exact duplicate (every field equal, timestamps as instants) is skipped.
+
+- **Log lines and project marks** are compared first as the backup has them, with their original climb and session IDs. One already on the device is skipped, whatever happened to its climb or session since. A different one under a used ID is added as `<id>~2` (and so on) and the user is told. So a line edited after a backup was made comes back as a copy when that backup is imported.
+- **Sessions and climbs** with the same ID and creation time are two versions of one record. The device's version is kept, and lines new to the device join it: renaming a climb or editing session notes never splits or repeats history. The backup's version is added as `<id>~2` only when a new line needs it: its climb has another crag, or its session another crag or date. A version that is not added is counted and reported as kept as on this device; it stays in the backup file.
+- **A different record** under a used ID (another creation time or kind) is added as `<id>~2`, and its references follow.
+
+Importing the same file again adds nothing.
+
+One exception: a route's climb (`route:<route_id>`) holds nothing the user entered, so it is the same climb when the route is the same. Its crag, name and grade copies and its timestamps stay as the device has them.
+
+**Writes:** every screen change is a pure command over the journal (`src/lib/journal-edit.ts`), applied in one transaction to the journal read inside it. A delete returns what it removed; Undo puts exactly that back, or refuses if a different record now has the ID.
+
+**Database rules:** multi-table writes run in one `transaction()` using only unqueued functions (§5.2); Undo restores the deleted line with its original ID and timestamps.
+
+**Release assumption and upgrade testing:** the app is treated as not publicly released until an external distribution is confirmed, but existing local data is never discarded. Version 3 is not done without:
+- fresh-install and upgrade-from-version-2 tests;
+- version 1 and 2 backup import;
+- interruption and rollback at each migration step, reopening a file-backed database;
+- preservation of every existing tick, visit and personal climb;
+- fixtures covering the current state: every tick style, pitch ticks, project ticks, repeated sends, an unresolvable route ID, visits, and climbs with and without a result.
+
+### 5.9 Permanent Route IDs
+- `src/data/route-ids.json` lists every published route ID. It is append-only.
+- `validate:data` and Jest fail if a listed ID is missing from the data, if a route is not listed, or if an ID is listed twice. A test also pins the original 250 entries.
+- Renaming or regrading a route keeps its ID. **Until the app can resolve aliases and retired routes (a later PR), a published ID cannot be changed or removed at all.**
+- The check cannot tell whether an ID now describes a different climb; review route data changes for that.
 
 ---
 

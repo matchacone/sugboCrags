@@ -5,6 +5,7 @@ import * as Haptics from 'expo-haptics';
 import { Check } from 'lucide-react-native';
 import { getCrag, getRoute, getSector } from '../../data';
 import type { DataSourceTag, Route } from '../../data/schema';
+import { markProject, undoAdd, unmarkProject, restore } from '../../lib/journal-edit';
 import { todayIso } from '../../lib/ticks';
 import { useAppState } from '../../state/AppState';
 import { useTheme } from '../../theme/ThemeProvider';
@@ -13,8 +14,10 @@ import { InstrumentButton, PrimaryButton } from '../ui/Primitives';
 import { SHEET_HEADER_HEIGHT, SheetHeader } from '../ui/SheetHeader';
 import { GradeBadge } from '../routes/GradeBadge';
 import { StarRow } from './Stars';
-import { TickRow } from './TickRow';
-import { UNDO_MS, useDeleteTick } from './useDeleteTick';
+import { LineRow, MarkRow } from '../logbook/LogRows';
+import { summarizeClimbs } from '../logbook/journalView';
+import { messageFor } from '../logbook/sheetHooks';
+import { UNDO_MS } from './undo';
 
 const SOURCE_LABEL: Record<DataSourceTag, string> = {
   'crcc-2026': 'CRCC Mini Guidebook 2026',
@@ -42,15 +45,18 @@ export function RouteSheet({
   routeId,
   onLog,
   onClose,
+  onOpenHistory,
+  onOpenLine,
 }: {
   routeId: string;
   onLog: () => void;
   onClose: () => void;
+  onOpenHistory: () => void;
+  onOpenLine: (logId: string) => void;
 }) {
   const { tokens, showToast } = useTheme();
   const insets = useSafeAreaInsets();
-  const { ticks, sent, projects, logTick, removeTick } = useAppState();
-  const deleteTick = useDeleteTick();
+  const { journal, sent, projects, edit } = useAppState();
   const route = getRoute(routeId);
 
   if (!route) {
@@ -66,18 +72,28 @@ export function RouteSheet({
 
   const crag = getCrag(route.cragId);
   const sector = getSector(route.sectorId);
-  const myTicks = ticks.filter((t) => t.routeId === route.id);
+  const history = summarizeClimbs(journal).get(`route:${route.id}`);
   const isProject = projects.has(route.id);
   const isSent = sent.has(route.id);
 
   const toggleProject = async () => {
     void Haptics.selectionAsync().catch(() => {});
-    if (isProject) {
-      await Promise.all(myTicks.filter((t) => t.style === 'project').map((t) => removeTick(t.id)));
-      return;
+    try {
+      const change = await edit(
+        isProject ? unmarkProject(`route:${route.id}`) : markProject({ kind: 'route', routeId: route.id }, todayIso()),
+      );
+      showToast(
+        {
+          message: isProject ? 'Project removed' : 'Project added',
+          onUndo: async () => {
+            await edit(isProject ? restore(change) : undoAdd(change));
+          },
+        },
+        UNDO_MS,
+      );
+    } catch (e) {
+      showToast({ message: messageFor(e, 'Could not save. Try again.') });
     }
-    const tick = await logTick({ routeId: route.id, style: 'project', dateIso: todayIso() });
-    showToast({ message: 'Project added', onUndo: () => removeTick(tick.id) }, UNDO_MS);
   };
 
   const facts: [string, string | undefined][] = [
@@ -169,12 +185,20 @@ export function RouteSheet({
           )}
         </View>
 
-        {myTicks.length ? (
+        {history && (history.lines.length || history.marks.length) ? (
           <View style={styles.section}>
-            <Text style={[typography.microLabel, styles.pad, { color: tokens.text.secondary }]}>Your ticks</Text>
-            {myTicks.map((t) => (
-              <TickRow key={t.id} tick={t} onDelete={deleteTick} />
-            ))}
+            <Text style={[typography.microLabel, styles.pad, { color: tokens.text.secondary }]}>Your history</Text>
+            <View>
+              {history.lines.map((line) => (
+                <LineRow key={line.id} line={line} onPress={() => onOpenLine(line.id)} />
+              ))}
+              {history.marks.map((mark) => (
+                <MarkRow key={mark.id} mark={mark} onPress={onOpenHistory} />
+              ))}
+            </View>
+            <View style={styles.pad}>
+              <InstrumentButton testID="open-history" label="Open climb history" onPress={onOpenHistory} />
+            </View>
           </View>
         ) : null}
       </ScrollView>

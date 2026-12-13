@@ -414,4 +414,62 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 - [ ] A failed import leaves no partial data, on a device (`expo-sqlite` rollback is only simulated in tests)
 - [ ] An older build rejects a version 2 file, on a device
 
-**Next:** the crag picker and entry forms.
+**Next:** Logbook v3, below.
+
+---
+
+### Logbook v3: One Journal, Derived Ticks `[Branch: feat/logbook-ui]`
+**Description:** SPEC §5.8. Each step is its own pull request and needs approval before it starts. PR 7 needs only PR 4; the others run in order.
+
+**Note:** an earlier visit/climb UI for database version 2 is on this branch, uncommitted. It is not released on its own; PRs 4 and 5 rework it.
+
+**PR 1: Documentation and route ID guard**
+- [x] SPEC, design plan, intent, capability map and tasks describe the approved design as planned
+- [x] `route-ids.json` with the 250 published IDs; removing or changing one fails `validate:data` and Jest
+
+**PR 2: Types, converter, derivation, statistics (no database change)**
+- [ ] Every tick and log entry converts to exactly one log line, project mark or session
+- [ ] Repeated sends: one tick per route with the first send's date and style; route counts, progress and pyramid totals are not inflated; every send stays in the history
+- [ ] Pyramid style split uses the best ranked style (onsight, flash, redpoint, pinkpoint, top rope, unknown); top rope then flash reads as top rope in the entry and flash in the pyramid; a missing style is never filled in
+- [ ] Only whole-route sends count; partial sends stay in the history, and logging every pitch does not make a whole-route send
+- [ ] Routes with only partial sends are derived as a separate group that counts toward nothing
+- [ ] Unknown tries stay unknown in every statistic and are never zero
+- [ ] A failed attempt creates no project; a send completes one without removing history
+
+**PR 3: Version 3 migration, Backup V3, app state**
+- [x] Before and after upgrading: pyramid totals and projects match; send totals and progress differ only for routes with only pitch ticks
+- [x] Fresh install and upgrades from versions 1 and 2 pass, with fixtures covering every tick style, pitch and project ticks, repeated sends, an unresolvable route ID, visits, and climbs with and without a result
+- [x] Interruption at each migration step rolls back, checked by reopening a file-backed database
+- [x] Versions 1 and 2 import without duplicates; a failed migration or import changes nothing
+- [x] ID collisions are renamed and reported, never overwritten or dropped
+- [x] Recovery screen with Retry and version 2 export after a failed upgrade
+- [ ] Upgrade of an installed build on a device or emulator (procedure: `docs/upgrade-test/README.md`)
+
+**Later, separate PR:** route aliases and retired routes (§5.9); retire the unused version 2 write code and tables.
+
+**PR 4: Climb form, route picker, My log, delete and Undo**
+- [x] Official and custom climbs are logged once, with or without a number of tries
+- [x] Route ticks shows the Partial sends group with pitch labels and history, distinct from completed routes
+- [x] Route ticks shows one row per route. One send deletes on the row with confirmation and Undo; several open the climb history. Deleting a send never removes the climb or project
+- [x] Visits; a matching session is offered ("Same outing?"), never attached automatically
+- [x] Climb history, search and filters
+- [ ] Checked on a device or emulator
+
+**PR 5: Sessions**
+- [x] New session takes several climbs; saved with none, it is a visit
+- [x] Same-day sessions stay separate
+- [x] "Same outing?" offers that session, a new one, or none
+- [x] A line can be removed from a session and kept
+- [x] Deleting a session keeps its lines on its date, with confirmation and Undo
+- [x] Crag days count climbing only; most visited ranks recorded sessions
+- [ ] Checked on an iPhone
+
+**PR 6: Project history, statistics, filters**
+- [ ] Project statistics and match/unmatch views added to the climb history
+- [ ] A project across three sessions with 12 tries reads as one climb, one send
+
+**PR 7: Matching**
+- [ ] Match then unmatch leaves the history unchanged
+
+**Device checks (none performed):**
+- [ ] Upgrade from an installed earlier build keeps every tick

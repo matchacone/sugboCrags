@@ -72,6 +72,7 @@ Detailed acceptance criteria, file lists, and verification steps live in [tasks/
 
 ### Phase 5: Nationwide Philippine Crags Expansion (Post-Cebu Graduation)
 - [ ] **Task 15:** Generalize `Crag` schema & `src/data/index.ts` region grouping (`Luzon · Visayas · Mindanao`) and interactive offline `PhilippinesMap` (`ph-map.json`) with regional crag pins
+- [ ] **Logbook v3:** one journal with derived route ticks (SPEC §5.8), in seven pull requests listed in `tasks/todo.md`; branch `feat/logbook-ui`
 - [ ] **Task 16:** Onboard next priority Philippine crag datasets (e.g., Wawa / Montalban, Atok / Benguet, El Nido, Bohol, Negros, Mindanao) from verified public/author-approved sources into `src/data/crags/<crag-id>.json`, updating `validate-data.ts` and regional poster imagery per Docs-First rules
 
 ## Parallelization & Team Split (2 Contributors)
