@@ -214,6 +214,7 @@ sugboCrags/
 - Uses `expo-sqlite` (`sugbocrags.db`) with schema migrations (`PRAGMA user_version`):
   - `ticks` table (`id TEXT PRIMARY KEY`, `route_id TEXT`, `pitch_label TEXT`, `style TEXT`, `date_iso TEXT`, `stars INTEGER`, `perceived_grade_fr TEXT`, `beta_notes TEXT`, `created_at TEXT`, `updated_at TEXT`).
   - `preferences` key-value table (`theme`, `grade_system`).
+  - `log_entries` table, added in database version 2 (`id TEXT PRIMARY KEY`, `kind`, `crag_id`, `crag_name`, `region`, `date_iso`, `route_name`, `grade_text`, `discipline`, `result`, `notes`, `created_at`, `updated_at`), indexed by date. Visits and personal climbs; rules in §5.7.
 - Logging an ascent in the Log Sheet saves immediately to SQLite (supporting per-pitch logging on multi-pitch climbs like *Kalipay P2*, *No Place Like 'Haven' P1*, or *The King of Danao P2*), returns to the Sector screen with a `✓` marker, and surfaces an **Undo toast** that deletes the newly inserted row on tap.
 - **Backup / Restore (store safe, zero storage permissions):**
   - Export writes `sugbocrags-ticks-YYYY-MM-DD.json` into `FileSystem.cacheDirectory` and opens the native Share Sheet (`Sharing.shareAsync`): Drive/Messenger on Android, Files/AirDrop on iOS.
@@ -243,6 +244,22 @@ sugboCrags/
 - **Regions (`src/data/regions.ts`):** `IslandGroup = 'Luzon' | 'Visayas' | 'Mindanao'` and `PhRegion`, the 18 official PSA regions (incl. Negros Island Region, 2024). `REGION_ISLAND_GROUP` maps each region to its island group. Every `RegionalCrag.region` and `RegionalGym.region` must be a `PhRegion` (enforced by `validate:data`). Cebu crags belong to `Central Visayas` / `Visayas`.
 - **Unified directory (`src/data/index.ts`):** `CRAG_DIRECTORY: DirectoryCrag[]` lists every catalogued Philippine crag in one shape: the full-dataset Cebu crags (`kind: 'full'`, opens `/crag/[cragId]`) and the `philippines.json` overview entries (`kind: 'overview'`, source-backed summary + external links). Fields: `id, name, kind, region, islandGroup, province, municipality?, approxLocation, status`. `cragsByIslandGroup()` returns them grouped `Luzon → Visayas → Mindanao`, sorted by name. A crag that graduates to `src/data/crags/<id>.json` is listed once, as `full`.
 - **Map (`src/data/ph-map.json`):** built by `npm run build:ph-map` (`scripts/build-ph-map.ts`) from MIT-licensed PSA/PSGC medium-resolution region boundaries (`faeldon/philippines-json-maps`) + stitched OpenStreetMap highway vectors (`© OpenStreetMap contributors`, ODbL; visible attribution rendered on the map). ViewBox `0 0 1000 1400`; bounds lat `4.5–21.2`, lng `115.69–127.91` so one unit is the same ground distance on both axes (no east–west stretch). `regions` stores the 18 PSGC region outlines (and `src/data/index.ts` derives `PH_MAP.paths` per island polygon at runtime so paths are never duplicated in JSON). Pins use `projectToPhMap(lat, lng)` from verified venue-level coordinates for indoor gyms and barangay/town coordinates for overview crags; zoom reaches `120×` (neighborhood scale) so tight neighbors remain clustered until zoomed in, and any residual fan-out renders an exact-coordinate anchor dot + hairline leader. Raw downloads are cached in `.cache/` at build time and never bundled.
+
+### 5.7 Nationwide Logbook Storage (`log_entries`)
+- **Purpose:** records crag activity anywhere in the Philippines, including crags with no route list and climbs that are not in the official route database. Storage and app state only; no screens yet.
+- **Ticks stay separate:** `ticks` / `TickEntry` remain ascents of listed routes, unchanged and not migrated. A log entry never becomes a tick and never counts toward sends, sector or crag progress, or the grade pyramid.
+- **Two kinds** (`LogEntry` in `src/data/schema.ts`):
+  - `visit`: went to a crag. Crag, date, optional notes. It holds no climb fields.
+  - `climb`: a personal attempt or ascent. Crag and date, plus optional `routeName`, `gradeText`, `discipline` (`ClimbingDiscipline`), `result` (`sent` | `attempted`) and notes. It stays a climb when all of these are empty, creates no visit, and its kind cannot be changed.
+- **Crag reference:** `cragId` must be in `CRAG_DIRECTORY` when an entry is created or moved to another crag. `cragName` and `region` (a `PhRegion`; island group derives from it) are copied from the directory at that moment and kept, so old entries stay readable if the directory changes. Editing other fields keeps the stored copy.
+- **Database version 2:** adds the `log_entries` table and a date index, with `PRAGMA user_version = 2` set in the same transaction. Ticks and preferences are untouched.
+- **Responsibilities:** `src/lib/log-entries.ts` builds and validates entries (form text is trimmed, blank means absent); `src/lib/log-db.ts` holds the SQL and validates before every write; `AppState` loads entries and exposes add, update and remove.
+- **Value rules, for every write and import:** kind, discipline and result are known values; `region` is an official `PhRegion`; `dateIso` is a real calendar date; `createdAt` / `updatedAt` are ISO 8601 with a time zone (`src/lib/dates.ts`, the same rules as tick import).
+- **Imported records (`parseLogEntry`):** input is untrusted. It must be a plain object with only the `LogEntry` fields; `null` or blank optional text counts as absent; text is otherwise kept as written. Unknown crag IDs are accepted, because the directory can change.
+- **Honest results:** updating a missing ID, or one of the other kind, is an error. Once a write succeeds, app state takes the written entry directly, so a later read failure cannot report a saved entry as failed.
+- **Not yet included:** screens and crag picker, statistics, matching climbs to official routes, and backup. **Backup version 1 does not contain log entries.** Backup version 2 is part of this same milestone and is not built yet.
+
+---
 
 ## 6. Code Style
 

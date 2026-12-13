@@ -62,6 +62,11 @@ export function Harness({
         setTicks((prev) => [...fresh, ...prev]);
         return fresh.length;
       },
+      // No screen uses the log yet. tests/unit/log-db.test.ts covers the real store.
+      logEntries: [],
+      addLogEntry: async () => Promise.reject(new Error('Log entries are not faked here.')),
+      updateLogEntry: async () => Promise.reject(new Error('Log entries are not faked here.')),
+      removeLogEntry: async () => {},
     }),
     [ticks, spies],
   );

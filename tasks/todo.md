@@ -370,3 +370,22 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 - [ ] Every onboarded crag has explicit source attribution and written community/author permission where required
 - [ ] `scripts/validate-data.ts` validates every new crag JSON, grade index, and source link with 0 errors
 - [ ] Zero network dependency; all bundled assets stay lean for mobile store limits
+
+---
+
+### Nationwide Logbook: Storage Foundation and Backup Version 2 `[Branch: feat/nationwide-logbook-storage]`
+**Description:** `log_entries` table, database version 2, storage operations and app state for visits and personal climbs (SPEC §5.7), then backup version 2 in the same PR. No screens.
+
+**Acceptance criteria:**
+- [x] Upgrading from version 1 keeps every tick and preference; reopening is safe
+- [x] Visits and personal climbs can be added, read, updated and deleted for any directory crag
+- [x] App state loads entries and stays consistent when a write fails
+
+**Verification:**
+- [x] `npm run validate:data && npm run typecheck && npm run lint && npm run test`
+- [ ] Upgrade from an installed version 1 app checked on a device
+
+**Still to do in this milestone:**
+- [ ] Backup version 2: export and import of log entries with ticks, in one transaction
+
+**Next:** the crag picker and entry forms.

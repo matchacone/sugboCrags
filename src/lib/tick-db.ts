@@ -2,9 +2,9 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import type { TickEntry, TickStyle } from '../data/schema';
 
 export const DB_NAME = 'sugbocrags.db';
-const DATABASE_VERSION = 1;
+const DATABASE_VERSION = 2;
 
-/** Passed to <SQLiteProvider onInit>. Versioned with PRAGMA user_version so updates never drop ticks. */
+/** Passed to <SQLiteProvider onInit>. Versioned with PRAGMA user_version so updates never drop user data. */
 export async function migrateDbIfNeeded(db: SQLiteDatabase): Promise<void> {
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
   let version = row?.user_version ?? 0;
@@ -30,7 +30,29 @@ export async function migrateDbIfNeeded(db: SQLiteDatabase): Promise<void> {
     `);
     version = 1;
   }
-  await db.execAsync(`PRAGMA user_version = ${DATABASE_VERSION}`);
+  // Table, index and version number commit together, so a failed upgrade leaves version 1 as it was.
+  await db.withTransactionAsync(async () => {
+    await db.execAsync(`
+      CREATE TABLE IF NOT EXISTS log_entries (
+        id TEXT PRIMARY KEY NOT NULL,
+        kind TEXT NOT NULL CHECK (kind IN ('visit', 'climb')),
+        crag_id TEXT NOT NULL CHECK (trim(crag_id) <> ''),
+        crag_name TEXT NOT NULL CHECK (trim(crag_name) <> ''),
+        region TEXT NOT NULL CHECK (trim(region) <> ''),
+        date_iso TEXT NOT NULL CHECK (date_iso GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+        route_name TEXT,
+        grade_text TEXT,
+        discipline TEXT,
+        result TEXT,
+        notes TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        CHECK (kind = 'climb' OR (route_name IS NULL AND grade_text IS NULL AND discipline IS NULL AND result IS NULL))
+      );
+      CREATE INDEX IF NOT EXISTS log_entries_date ON log_entries(date_iso);
+      PRAGMA user_version = ${DATABASE_VERSION};
+    `);
+  });
 }
 
 interface TickRow {

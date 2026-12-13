@@ -399,6 +399,32 @@ export interface TickEntry {
   updatedAt: string;
 }
 
+export type LogEntryKind = 'visit' | 'climb';
+export type LogResult = 'sent' | 'attempted';
+
+/**
+ * A visit to a crag or a personal climb (SPEC §5.7). Separate from TickEntry, which records
+ * ascents of listed routes. The climb-only fields are always absent on a visit.
+ */
+export interface LogEntry {
+  id: string;
+  kind: LogEntryKind;
+  cragId: string; // a CRAG_DIRECTORY id
+  cragName: string; // copied from the directory when the crag was chosen
+  region: PhRegion; // likewise
+  dateIso: string; // YYYY-MM-DD
+  routeName?: string;
+  gradeText?: string; // as the user wrote it; never converted
+  discipline?: ClimbingDiscipline;
+  result?: LogResult;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** What the user enters; the app supplies the ID, the crag snapshot and the timestamps. */
+export type LogEntryInput = Omit<LogEntry, 'id' | 'cragName' | 'region' | 'createdAt' | 'updatedAt'>;
+
 export interface TickExportPayload {
   schemaVersion: 1;
   app: 'SugboCrags';
