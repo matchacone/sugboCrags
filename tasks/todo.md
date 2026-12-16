@@ -479,6 +479,7 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 
 **PR 6: Project history, statistics, filters**
 - [x] Project progress, session counts and chronological marks in climb history
+- [x] Filter marked climbs by current project status in Activity and Climbs
 - [x] Annual and all-time statistics in My log and filters that match the same record
 - [x] A project across three sessions with 12 tries reads as one climb, one send
 

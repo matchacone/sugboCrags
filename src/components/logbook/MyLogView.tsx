@@ -37,6 +37,11 @@ const SHOW: { value: Show; label: string }[] = [
   { value: 'projects', label: 'Projects' },
   { value: 'visits', label: 'Sessions' },
 ];
+const PROJECT_STATUSES = [
+  { value: undefined, label: 'All projects' },
+  { value: 'active', label: 'Active' },
+  { value: 'completed', label: 'Completed' },
+] as const;
 const SOURCES = [
   { value: 'all', label: 'All climbs' },
   { value: 'guidebook', label: 'Guidebook' },
@@ -261,7 +266,18 @@ export function MyLogView({
                         testID={`filter-${s.value}`}
                         label={s.label}
                         selected={active.show === s.value}
-                        onPress={() => set({ show: s.value })}
+                        onPress={() => set({ show: s.value, projectStatus: undefined })}
+                      />
+                    )),
+                  )}
+                  {active.show === 'projects' && chipRow(
+                    PROJECT_STATUSES.map(({ value, label }) => (
+                      <Chip
+                        key={value ?? 'all'}
+                        testID={`filter-project-${value ?? 'all'}`}
+                        label={label}
+                        selected={active.projectStatus === value}
+                        onPress={() => set({ projectStatus: value })}
                       />
                     )),
                   )}
