@@ -1,4 +1,5 @@
 import { CRAG_DIRECTORY, CRAGS, GYMS, PHILIPPINES, type DirectoryCrag } from '../data';
+import { islandGroupOf } from '../data/regions';
 import type { Gym, RegionalCrag } from '../data/schema';
 import { createSearch } from './search';
 
@@ -55,19 +56,21 @@ const toGym = (gym: Gym, region: string): Place => ({
 });
 const gyms: Place[] = [
   ...GYMS.gyms.map((g) => toGym(g, 'Cebu Central Visayas Visayas')),
-  ...PHILIPPINES.gyms.map((g) => toGym(g, g.region)),
+  ...PHILIPPINES.gyms.map((g) => toGym(g, `${g.region} ${islandGroupOf(g.region)}`)),
 ];
 
 /** Places on the map come first. */
 export const PLACES: readonly Place[] = [...crags, ...gyms].sort((a, b) => Number(!!a.caveat) - Number(!!b.caveat));
 
-export const searchPlaces = createSearch(PLACES, (p) => ({
+export const createPlaceSearch = (places: readonly Place[]) => createSearch(places, (p) => ({
   names: p.names,
   places: [p.where, p.region, p.kind === 'gym' ? p.gym?.address : undefined],
   text: p.kind === 'gym'
     ? ['gym gyms indoor climbing', ...(p.gym?.disciplines ?? [])]
     : ['crag crags outdoor climbing', ...(p.crag?.disciplines ?? fullById.get(p.id)?.disciplines ?? [])],
 }));
+
+export const searchPlaces = createPlaceSearch(PLACES);
 
 export const searchCrags = createSearch(CRAG_DIRECTORY, (c) => ({
   names: [c.name, ...(fullById.get(c.id)?.alternateNames ?? regionalById.get(c.id)?.alternateNames ?? [])],

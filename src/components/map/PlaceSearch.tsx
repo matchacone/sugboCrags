@@ -7,15 +7,20 @@ import { getCrag, getSector } from '../../data';
 import { ROUTES_BY_GRADE, routeSearch } from '../../lib/filters';
 import { formatGrade } from '../../lib/grades';
 import type { MapPin } from '../../lib/ph-regions';
-import { searchPlaces, type Place } from '../../lib/places';
+import { createPlaceSearch, PLACES, searchPlaces, type Place } from '../../lib/places';
 import { useTheme } from '../../theme/ThemeProvider';
 import { tabBarSpace } from '../../theme/layout';
 import { shape } from '../../theme/shape';
 import { primitives, typography } from '../../theme/tokens';
 import { LinkChip, instagramUrl, isHttpUrl, mapsUrl, urlHost } from '../field/parts';
+import { Chip } from '../routes/Chip';
 import { SearchField } from '../ui/SearchField';
 
 const ROUTE_LIMIT = 8;
+const categories = ['All', 'Crags', 'Gyms', 'Routes'] as const;
+type Category = typeof categories[number];
+const disciplines = { bouldering: 'Bouldering', 'top-rope': 'Top rope', lead: 'Lead' } as const;
+type Discipline = keyof typeof disciplines;
 
 const placeLinks = ({ crag, gym, name, where }: Place): { label: string; url: string }[] => [
   { label: 'Maps', url: mapsUrl(gym?.googleMapsQuery ?? `${name} ${where} Philippines`) },
@@ -44,6 +49,15 @@ export function PlaceSearch({
   const { tokens, gradeSystem } = useTheme();
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState(initialQuery);
+  const [category, setCategory] = useState<Category>('All');
+  const [discipline, setDiscipline] = useState<Discipline | null>(null);
+  const [onMap, setOnMap] = useState(false);
+
+  const chooseCategory = (next: Category) => {
+    setCategory(next);
+    setDiscipline(null);
+    setOnMap(false);
+  };
   // Typing is never held up by the results.
   const shown = useDeferredValue(query);
 
@@ -59,10 +73,21 @@ export function PlaceSearch({
 
   const pinById = useMemo(() => new Map(pins.map((p) => [`${p.kind === 'gym' ? 'gym' : 'crag'}-${p.id}`, p])), [pins]);
 
+  // Scope the index first so an excluded exact match cannot suppress suggestions.
+  const findPlaces = useMemo(() => {
+    if (category === 'All') return searchPlaces;
+    if (category === 'Routes') return null;
+    return createPlaceSearch(PLACES.filter((p) => {
+      if (category === 'Crags') return p.kind === 'crag';
+      return p.kind === 'gym' && (!discipline || p.gym?.disciplines.includes(discipline)) &&
+        (!onMap || pinById.has(`gym-${p.id}`));
+    }));
+  }, [category, discipline, onMap, pinById]);
+
   const { crags, gyms, routes, similar } = useMemo(() => {
-    const typed = !!shown.trim();
-    const places = searchPlaces(shown);
-    const found = typed ? routeSearch(ROUTES_BY_GRADE)(shown) : { items: [], similar: false };
+    const includeRoutes = category === 'Routes' || (category === 'All' && !!shown.trim());
+    const places = findPlaces?.(shown) ?? { items: [], similar: false };
+    const found = includeRoutes ? routeSearch(ROUTES_BY_GRADE)(shown) : { items: [], similar: false };
     // A real match anywhere beats similar names elsewhere.
     const exact = (places.items.length > 0 && !places.similar) || (found.items.length > 0 && !found.similar);
     const placeItems = exact && places.similar ? [] : places.items;
@@ -72,7 +97,7 @@ export function PlaceSearch({
       routes: exact && found.similar ? [] : found.items,
       similar: !exact && (places.similar || found.similar),
     };
-  }, [shown]);
+  }, [shown, category, findPlaces]);
 
   const heading = (text: string, count: number) => (
     <View style={styles.heading}>
@@ -211,6 +236,21 @@ export function PlaceSearch({
         keyboardDismissMode="on-drag"
         contentContainerStyle={{ paddingBottom: tabBarSpace(insets.bottom) + primitives.spacing.xl }}
       >
+        <View style={styles.filters}>
+          {categories.map((item) => (
+            <Chip key={item} testID={`scope-${item}`} label={item} selected={category === item}
+              onPress={() => chooseCategory(item)} />
+          ))}
+        </View>
+        {category === 'Gyms' ? (
+          <View style={styles.filters}>
+            {(Object.keys(disciplines) as Discipline[]).map((item) => (
+              <Chip key={item} testID={`discipline-${item}`} label={disciplines[item]} selected={discipline === item}
+                onPress={() => setDiscipline(discipline === item ? null : item)} />
+            ))}
+            <Chip testID="gym-on-map" label="On map" selected={onMap} onPress={() => setOnMap(!onMap)} />
+          </View>
+        ) : null}
         {initialQuery && shown === initialQuery ? (
           <Text style={[typography.bodyEditorial, styles.note, { color: tokens.text.secondary }]}>
             No confirmed map pins in {initialQuery}. Check each listing before visiting.
@@ -223,7 +263,7 @@ export function PlaceSearch({
         ) : null}
         {nothing ? (
           <Text style={[typography.bodyEditorial, styles.note, { color: tokens.text.secondary }]}>
-            No crag, gym or route matches.
+            {category === 'All' ? 'No crag, gym or route matches.' : `No ${category.toLowerCase()} match these filters.`}
           </Text>
         ) : null}
         {places('Crags', crags)}
@@ -247,6 +287,13 @@ const styles = StyleSheet.create({
   field: { flex: 1 },
   close: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', ...shape.control },
   note: { paddingHorizontal: primitives.spacing.lg, paddingTop: primitives.spacing.md },
+  filters: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: primitives.spacing.sm,
+    paddingHorizontal: primitives.spacing.lg,
+    paddingTop: primitives.spacing.sm,
+  },
   heading: {
     flexDirection: 'row',
     justifyContent: 'space-between',
