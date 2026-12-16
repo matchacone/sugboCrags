@@ -1,5 +1,5 @@
 {
-  "lastReviewed": "2026-12-09",
+  "lastReviewed": "2026-12-14",
   "note": "Overview only, outside Cebu. Route-level data is not included: link out to the listed guides. Every entry needs a public source; 'confidence' says how fresh and solid those sources are. Gyms marked unverified come from undated directories. approxLocation is town/city level, for map placement only; never use it as a GPS pin.",
   "crags": [
     {
@@ -52,17 +52,19 @@
       ],
       "approxRouteCount": "~15 routes (2010)",
       "status": "unknown",
-      "accessNotes": "Private land. Ask permission first (2010 source).",
+      "accessNotes": "Private conservation land (2010 source said to ask permission first). The site has been in a dispute with the DENR since 2024, and no current source says climbers are allowed. Do not visit to climb without written permission from the site managers.",
       "summary": "Sharp limestone towers with trad-only routes from 5.5 to 5.12, 10 to 60 m long.",
       "sources": [
-        "https://www.climbphilippines.com/blog/category/masungi"
+        "https://www.climbphilippines.com/blog/category/masungi",
+        "https://en.wikipedia.org/wiki/Masungi_Georeserve"
       ],
       "confidence": "low",
       "approxLocation": {
         "lat": 14.6,
         "lng": 121.31,
         "precision": "town"
-      }
+      },
+      "municipality": "Baras"
     },
     {
       "id": "atimonan",
@@ -81,14 +83,17 @@
       "sources": [
         "https://www.climbphilippines.com/atimonan.html",
         "https://www.mountainproject.com/area/107844439/atimonan-quezon",
-        "https://thetopo.com/crags/atimonan"
+        "https://thetopo.com/crags/atimonan",
+        "https://www.climbphilippines.com/blog/category/developments",
+        "https://www.windowseat.ph/?p=14650"
       ],
       "confidence": "low",
       "approxLocation": {
         "lat": 13.9991,
         "lng": 121.8787,
         "precision": "town"
-      }
+      },
+      "approxRouteCount": "~20 routes (2014)"
     },
     {
       "id": "mt-palay",
@@ -263,10 +268,11 @@
       ],
       "approxRouteCount": "~2 routes",
       "status": "unknown",
-      "accessNotes": "Arrange through the Sagada tourism office. Guide/belayer not always available.",
+      "accessNotes": "Ask at the Sagada Tourist Information Center for a climbing guide, who brings the gear. Guide/belayer not always available.",
       "summary": "Small bolted limestone wall near the hanging coffins, run as a guided tourist climb.",
       "sources": [
-        "https://adrenalineromance.com/2015/01/29/rock-climbing-in-sagada-a-fun-climb-in-a-valley-of-echoes/"
+        "https://adrenalineromance.com/2015/01/29/rock-climbing-in-sagada-a-fun-climb-in-a-valley-of-echoes/",
+        "https://www.windowseat.ph/?p=14650"
       ],
       "confidence": "low",
       "approxLocation": {
@@ -291,16 +297,18 @@
       ],
       "status": "unknown",
       "accessNotes": "PhP10 boat crossing. Camping only.",
-      "summary": "Limestone walls with tufas along the Siitan River, bolted since 2014. 9 to 12 hours' drive from Manila.",
+      "summary": "Limestone walls with tufas along the Siitan River, bolted since 2014. About 9 to 12 hours' drive from Manila. In 2017 the provincial tourism office counted over 22 routes and was still working out fees and rules.",
       "sources": [
-        "https://www.climbphilippines.com/nagtipunan.html"
+        "https://www.climbphilippines.com/nagtipunan.html",
+        "https://www.windowseat.ph/?p=14650"
       ],
       "confidence": "low",
       "approxLocation": {
         "lat": 16.22,
         "lng": 121.59,
         "precision": "town"
-      }
+      },
+      "approxRouteCount": "22+ routes (2017)"
     },
     {
       "id": "el-nido",
@@ -318,7 +326,7 @@
         "trad",
         "sport"
       ],
-      "approxRouteCount": "30+ DWS lines",
+      "approxRouteCount": "30+ DWS lines (2014); 13 climbs logged on Mountain Project",
       "status": "unknown",
       "accessNotes": "Hired boat or kayak. Tourist fees at the tourism office. Bacuit Bay is a marine reserve.",
       "summary": "Sharp karst sea cliffs. Deep-water soloing explored in 2014 at 6a to 7c.",
@@ -353,7 +361,7 @@
       ],
       "status": "active",
       "accessNotes": "Boat from Bacacay or Pili port. Contact the Albay Climbing Community; a guide is recommended for beginners.",
-      "summary": "Beachside limestone with several walls, bolted by the Albay Climbing Community and still growing.",
+      "summary": "Beachside limestone with several walls (Covid, Shadow and Kiddie walls among them), bolted by the Albay Climbing Community with the PH Bolting Team and still growing.",
       "sources": [
         "https://wowlegazpi.com/?p=3430",
         "https://thelasallian.com/2025/02/16/ascending-heights-with-filipino-rock-climbers/"
@@ -433,7 +441,7 @@
       ],
       "approxRouteCount": "5+ old routes, being rebolted",
       "status": "active",
-      "summary": "1990s crag being re-bolted by the Iloilo Climbing Community, with a focus on beginner routes.",
+      "summary": "1990s crag being re-established by the Iloilo Climbing Community at the request of barangay leaders. They found at least five old routes and have bolted a new one, Pag-ulikid (2025 report).",
       "sources": [
         "https://sterlingrope.com/sterling-solid/philippine-climbers-building-their-own-future"
       ],
@@ -455,16 +463,17 @@
         "sport"
       ],
       "status": "unknown",
-      "summary": "White rock face about 18 m high, 5 km off the highway, under 3 hours from Bacolod.",
+      "summary": "White rock face about 18 m high, 5 km off the highway, under 3 hours by bus from Bacolod. A 2023 scouting report describes route potential only; no established route list was found.",
       "sources": [
         "https://cebu-outdoor-guy.blogspot.com/2023/08/ilog-negros-occidental-sports-climbing.html"
       ],
-      "confidence": "medium",
+      "confidence": "low",
       "approxLocation": {
         "lat": 10.03,
         "lng": 122.77,
         "precision": "town"
-      }
+      },
+      "accessNotes": "Approach was overgrown and blocked by fallen trees in 2023."
     },
     {
       "id": "apo-island",
@@ -627,6 +636,156 @@
       "approxLocation": {
         "lat": 8.655,
         "lng": 124.785,
+        "precision": "town"
+      }
+    },
+    {
+      "id": "cogeo",
+      "name": "Cogeo",
+      "alternateNames": [],
+      "region": "CALABARZON",
+      "province": "Rizal",
+      "municipality": "Antipolo",
+      "rockType": "limestone",
+      "disciplines": [],
+      "status": "unknown",
+      "accessNotes": "No current access information found. A quarry operated nearby in 2003.",
+      "summary": "Historic Manila-area crag: two limestone walls of about 60 m plus smaller crags, west-facing, with mostly harder routes. Only a 2003 source was found, so treat it as history until someone confirms it.",
+      "sources": [
+        "https://www.oocities.org/yosemite/Meadows/8520/phil_roc.html",
+        "https://en.wikipedia.org/wiki/Antipolo"
+      ],
+      "confidence": "low",
+      "approxLocation": {
+        "lat": 14.5842,
+        "lng": 121.1763,
+        "precision": "city"
+      }
+    },
+    {
+      "id": "mt-maculot-west-wall",
+      "name": "Mt. Maculot West Wall",
+      "alternateNames": [
+        "Maculot"
+      ],
+      "region": "CALABARZON",
+      "province": "Batangas",
+      "municipality": "Cuenca",
+      "disciplines": [
+        "multipitch"
+      ],
+      "approxRouteCount": "1 route recorded (1993)",
+      "status": "unknown",
+      "summary": "Big wall of roughly 270 m above Taal Lake. One 10-pitch line graded 5.8 was climbed in 1993, and the wall had only two known ascents by 2003. No recent reports found.",
+      "sources": [
+        "https://www.oocities.org/yosemite/Meadows/8520/phil_roc.html",
+        "https://en.wikipedia.org/wiki/Mount_Maculot"
+      ],
+      "confidence": "low",
+      "approxLocation": {
+        "lat": 13.9167,
+        "lng": 121.05,
+        "precision": "town"
+      }
+    },
+    {
+      "id": "camp-3-kennon",
+      "name": "Camp 3 (Kennon Road)",
+      "alternateNames": [
+        "Camp Three"
+      ],
+      "region": "Cordillera Administrative Region",
+      "province": "Benguet",
+      "municipality": "Tuba",
+      "disciplines": [
+        "bouldering"
+      ],
+      "status": "unknown",
+      "accessNotes": "No bolts, and the rock is thin and broken in places; the 2003 source advises top-roping.",
+      "summary": "Roadside bouldering, slabs and dry waterfall climbs on Kennon Road below Baguio. Only a 2003 source was found.",
+      "sources": [
+        "https://www.oocities.org/yosemite/Meadows/8520/phil_roc.html",
+        "https://en.wikipedia.org/wiki/Tuba,_Benguet"
+      ],
+      "confidence": "low",
+      "approxLocation": {
+        "lat": 16.3928,
+        "lng": 120.5603,
+        "precision": "town"
+      }
+    },
+    {
+      "id": "chapis-marcos-highway",
+      "name": "Chapis (Marcos Highway)",
+      "alternateNames": [],
+      "region": "Cordillera Administrative Region",
+      "province": "Benguet",
+      "rockType": "limestone",
+      "disciplines": [
+        "bouldering"
+      ],
+      "status": "unknown",
+      "summary": "Limestone crags 15 to 20 m high, plus boulders, a few kilometres from the centre of Baguio on Marcos Highway. Only a 2003 source was found.",
+      "sources": [
+        "https://www.oocities.org/yosemite/Meadows/8520/phil_roc.html"
+      ],
+      "confidence": "low",
+      "approxLocation": {
+        "lat": 16.41,
+        "lng": 120.6,
+        "precision": "city"
+      }
+    },
+    {
+      "id": "coron-busuanga",
+      "name": "Coron & Black Island (Busuanga)",
+      "alternateNames": [
+        "Coron Island",
+        "Black Island"
+      ],
+      "region": "MIMAROPA",
+      "province": "Palawan",
+      "municipality": "Coron / Busuanga",
+      "rockType": "limestone",
+      "disciplines": [
+        "dws"
+      ],
+      "status": "unknown",
+      "accessNotes": "Black Island: no bolts and hard access (2003). No current access rules found; check locally before any trip.",
+      "summary": "Sea cliffs in the Calamian islands. Black Island had two known climbing expeditions by 2003, and deep-water soloing at Coron was pictured in a January 2015 post. No route list found.",
+      "sources": [
+        "https://www.oocities.org/yosemite/Meadows/8520/phil_roc.html",
+        "https://www.climbphilippines.com/blog/climbing-outside",
+        "https://en.wikipedia.org/wiki/Coron,_Palawan"
+      ],
+      "confidence": "low",
+      "approxLocation": {
+        "lat": 11.9989,
+        "lng": 120.2053,
+        "precision": "town"
+      }
+    },
+    {
+      "id": "marabut-samar",
+      "name": "Marabut (Samar)",
+      "alternateNames": [],
+      "region": "Eastern Visayas",
+      "province": "Samar",
+      "municipality": "Marabut",
+      "disciplines": [
+        "dws",
+        "bouldering"
+      ],
+      "status": "unknown",
+      "summary": "Coastal cliffs where local climbers tried bouldering and deep-water soloing and found them promising (January 2015 report). No route list or later report found.",
+      "sources": [
+        "https://www.climbphilippines.com/blog/climbing-outside",
+        "https://en.wikipedia.org/wiki/Marabut,_Samar"
+      ],
+      "confidence": "low",
+      "approxLocation": {
+        "lat": 11.107,
+        "lng": 125.212,
         "precision": "town"
       }
     }
@@ -879,7 +1038,7 @@
       "city": "Pasig",
       "address": "6/F Ortigas Technopoint Bldg., Doña Julia Vargas Ave.",
       "locationSummary": "Ortigas",
-      "description": "Tall lead wall. Sources disagree on whether it is still open. Not related to Cebu.",
+      "description": "Tall lead wall inside The Upper Deck. A May 2026 gym roundup still lists it, but an older directory marked it closed and no first-hand recent source was found. Not related to Cebu.",
       "sources": [
         "https://www.climbphilippines.com/gym-directory.html",
         "https://shopee.ph/blog/indoor-rock-climbing/",
@@ -933,7 +1092,8 @@
       "description": "Cavite's mall climbing wall.",
       "sources": [
         "https://www.climbphilippines.com/gym-directory.html",
-        "https://www.mountainproject.com/gym/123538950/urban-peak-climbing-gym"
+        "https://www.mountainproject.com/gym/123538950/urban-peak-climbing-gym",
+        "https://climbing.org.ph/gyms"
       ],
       "confidence": "medium",
       "googleMapsQuery": "Urban Peak Climbing Gym Imus, Cavite",
@@ -1246,10 +1406,12 @@
       "city": "Davao City",
       "address": "La Herencia Compound, F. Torres St., Poblacion",
       "locationSummary": "F. Torres St.",
-      "description": "Bouldering gym with slab, overhang and incline walls.",
+      "description": "Bouldering gym with slab, overhang and incline walls. Featured with opening hours in May 2025; check their channels for anything newer.",
       "instagramHandle": "@boulder24.dvo",
       "sources": [
-        "https://www.climbphilippines.com/gym-directory.html"
+        "https://www.climbphilippines.com/gym-directory.html",
+        "https://www.wheninmanila.com/?p=480017",
+        "https://rollingstonephilippines.com/culture/sports/time-for-rock-climbing-guidebook/"
       ],
       "confidence": "medium",
       "googleMapsQuery": "Boulder24 Davao City",
@@ -1281,6 +1443,124 @@
         "lng": 125.36,
         "precision": "city"
       }
+    },
+    {
+      "id": "evolve-wall-fitness",
+      "name": "Evolve Wall Fitness",
+      "status": "unverified",
+      "disciplines": [
+        "bouldering"
+      ],
+      "region": "Davao Region",
+      "city": "Davao City",
+      "address": "Lanang, Davao City",
+      "locationSummary": "Lanang",
+      "description": "Bouldering gym that hosted a local competition in August 2024. Nothing newer found.",
+      "sources": [
+        "https://www.climbphilippines.com/gym-directory.html",
+        "https://philboxing.com/news/story-171301.html"
+      ],
+      "confidence": "medium",
+      "googleMapsQuery": "Evolve Wall Fitness Lanang Davao City",
+      "approxLocation": {
+        "lat": 7.1,
+        "lng": 125.64,
+        "precision": "city"
+      }
+    },
+    {
+      "id": "marco-hotel-sports-avenue",
+      "name": "Marco Hotel Sports Avenue",
+      "status": "unverified",
+      "disciplines": [
+        "top-rope",
+        "bouldering"
+      ],
+      "region": "Northern Mindanao",
+      "city": "Cagayan de Oro",
+      "address": "Alwana Business Park, Cugman",
+      "locationSummary": "Cugman",
+      "description": "Hotel sports complex with a climbing wall, listed in two undated directories.",
+      "sources": [
+        "https://www.climbphilippines.com/gym-directory.html",
+        "https://climbing.org.ph/gyms"
+      ],
+      "confidence": "low",
+      "googleMapsQuery": "Marco Hotel Alwana Business Park Cugman Cagayan de Oro",
+      "approxLocation": {
+        "lat": 8.47,
+        "lng": 124.71,
+        "precision": "city"
+      }
+    },
+    {
+      "id": "gosam-fitness-republic",
+      "name": "Gosam Fitness Republic",
+      "status": "unverified",
+      "disciplines": [
+        "top-rope"
+      ],
+      "region": "Eastern Visayas",
+      "city": "Tacloban",
+      "address": "Brgy. 92, Purok 6, Apitong",
+      "locationSummary": "Apitong",
+      "description": "Fitness gym with a roped wall, listed in two undated directories.",
+      "sources": [
+        "https://www.climbphilippines.com/gym-directory.html",
+        "https://climbing.org.ph/gyms"
+      ],
+      "confidence": "low",
+      "googleMapsQuery": "Gosam Fitness Republic Apitong Tacloban",
+      "approxLocation": {
+        "lat": 11.24,
+        "lng": 125,
+        "precision": "city"
+      }
+    },
+    {
+      "id": "ormoc-wall-climbing-facility",
+      "name": "Ormoc Wall Climbing Facility",
+      "status": "unverified",
+      "disciplines": [],
+      "region": "Eastern Visayas",
+      "city": "Ormoc",
+      "address": "Dominador Tan Ruins, Brgy. Cogon",
+      "locationSummary": "Brgy. Cogon",
+      "description": "City-built climbing wall inaugurated on 20 October 2026. The report does not give the wall type or say whether the public can walk in.",
+      "sources": [
+        "https://tribune.net.ph/2026/10/21/richard-gomez-lucy-torres-gomez-inaugurate-new-ormoc-sports-facilities",
+        "https://en.wikipedia.org/wiki/Ormoc"
+      ],
+      "confidence": "medium",
+      "googleMapsQuery": "Dominador Tan Ruins Cogon Ormoc City",
+      "approxLocation": {
+        "lat": 11.0106,
+        "lng": 124.6075,
+        "precision": "city"
+      }
+    },
+    {
+      "id": "tropeak-climbing-siargao",
+      "name": "Tropeak Climbing & Wellness",
+      "status": "unverified",
+      "disciplines": [
+        "bouldering"
+      ],
+      "region": "Caraga",
+      "city": "Siargao",
+      "address": "Siargao Island (see the booking listing for the meeting point)",
+      "locationSummary": "Siargao Island",
+      "description": "Bouldering gym with a recovery area, sold as a session on booking sites. No dated source found.",
+      "sources": [
+        "https://lokalee.app/en/tours/bouldering-and-wellness-experience-at-tropeak-climbing"
+      ],
+      "confidence": "low",
+      "googleMapsQuery": "Tropeak Climbing Siargao",
+      "approxLocation": {
+        "lat": 9.8,
+        "lng": 126.16,
+        "precision": "province"
+      }
     }
   ],
   "guidebooks": [
@@ -1293,7 +1573,7 @@
       ],
       "format": "print",
       "availability": "unknown",
-      "whereToGet": "CRCC Facebook page",
+      "whereToGet": "Amazon (per Rolling Stone Philippines, Nov 2024) or the CRCC Facebook page",
       "note": "May be an earlier edition of the CRCC mini guidebook.",
       "sources": [
         "https://rollingstonephilippines.com/culture/sports/time-for-rock-climbing-guidebook/"
