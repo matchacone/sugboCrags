@@ -437,13 +437,13 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 - [x] `route-ids.json` with the 250 published IDs; removing or changing one fails `validate:data` and Jest
 
 **PR 2: Types, converter, derivation, statistics (no database change)**
-- [ ] Every tick and log entry converts to exactly one log line, project mark or session
-- [ ] Repeated sends: one tick per route with the first send's date and style; route counts, progress and pyramid totals are not inflated; every send stays in the history
-- [ ] Pyramid style split uses the best ranked style (onsight, flash, redpoint, pinkpoint, top rope, unknown); top rope then flash reads as top rope in the entry and flash in the pyramid; a missing style is never filled in
-- [ ] Only whole-route sends count; partial sends stay in the history, and logging every pitch does not make a whole-route send
-- [ ] Routes with only partial sends are derived as a separate group that counts toward nothing
-- [ ] Unknown tries stay unknown in every statistic and are never zero
-- [ ] A failed attempt creates no project; a send completes one without removing history
+- [x] Every tick and log entry converts to exactly one log line, project mark or session
+- [x] Repeated sends: one tick per route with the first send's date and style; route counts, progress and pyramid totals are not inflated; every send stays in the history
+- [x] Pyramid style split uses the best ranked style (onsight, flash, redpoint, pinkpoint, top rope, unknown); top rope then flash reads as top rope in the entry and flash in the pyramid; a missing style is never filled in
+- [x] Only whole-route sends count; partial sends stay in the history, and logging every pitch does not make a whole-route send
+- [x] Routes with only partial sends are derived as a separate group that counts toward nothing
+- [x] Unknown tries stay unknown in every statistic and are never zero
+- [x] A failed attempt creates no project; a send completes one without removing history
 
 **PR 3: Version 3 migration, Backup V3, app state**
 - [x] Before and after upgrading: pyramid totals and projects match; send totals and progress differ only for routes with only pitch ticks
@@ -479,8 +479,8 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 - [x] A project across three sessions with 12 tries reads as one climb, one send
 
 **PR 7: Matching**
-- [ ] Matching and unmatching controls in climb history
-- [ ] Match then unmatch leaves the history unchanged
+- [x] Matching and unmatching controls in climb history
+- [x] Match then unmatch leaves the history unchanged
 
 **Device checks (none performed):**
 - [ ] Upgrade from an installed earlier build keeps every tick

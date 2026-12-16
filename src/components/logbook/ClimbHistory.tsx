@@ -13,6 +13,7 @@ import { InstrumentButton, PrimaryButton } from '../ui/Primitives';
 import { SHEET_HEADER_HEIGHT, SheetHeader } from '../ui/SheetHeader';
 import { DISCIPLINE_LABEL, summarizeClimbs } from './journalView';
 import { LineRow, MarkRow } from './LogRows';
+import { MatchControls } from './MatchControls';
 import { LoadError } from './LoadError';
 import { messageFor, useDelete } from './sheetHooks';
 
@@ -78,6 +79,7 @@ export function ClimbHistory({ climbKey, onClose }: { climbKey: string; onClose:
       <SheetHeader label="Climb history" onClose={onClose} />
       <ScrollView
         nestedScrollEnabled
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.content}
         scrollIndicatorInsets={{ top: SHEET_HEADER_HEIGHT }}
       >
@@ -109,6 +111,7 @@ export function ClimbHistory({ climbKey, onClose }: { climbKey: string; onClose:
         </View>
 
         <View style={[styles.pad, styles.actions]}>
+          <MatchControls key={climb.key} climbKey={climb.key} onChangeKey={(key) => router.setParams({ climb: key })} />
           {climb.marks.length ? null : (
             <InstrumentButton testID="history-mark" label="Mark as a project" onPress={() => void mark()} />
           )}

@@ -6,7 +6,7 @@ import * as Haptics from 'expo-haptics';
 import { ALL_ROUTES } from '../../src/data';
 import type { Journal } from '../../src/data/schema';
 import { toJournal } from '../../src/lib/journal-convert';
-import { addLine, addVisit, type NewLine } from '../../src/lib/journal-edit';
+import { addLine, addVisit, matchClimb, unmatchClimb, type NewLine } from '../../src/lib/journal-edit';
 import { emptyJournal, upsert } from '../../src/lib/journal-merge';
 import { todayIso } from '../../src/lib/ticks';
 import { ClimbForm, type ClimbFormProps } from '../../src/components/logbook/ClimbForm';
@@ -104,6 +104,22 @@ describe('logging from a route sheet', () => {
     const marked = await open({ routeId: single.id }, view.stored());
     expect(marked.getByTestId('already-project')).toBeTruthy();
     expect(marked.queryByTestId('mark-project')).toBeNull();
+  });
+
+  it('keeps new guidebook pitches separate from the original matched climb', async () => {
+    const original = logged({ climb: { kind: 'custom', cragId: multi.cragId, name: 'My wall' } });
+    const climbId = original.climbs[0]!.id;
+    const linked = apply(original, matchClimb(climbId, multi.id));
+    const editing = await open({ logId: original.logs[0]!.id }, linked);
+    expect(editing.queryByTestId('pitch-all')).toBeNull();
+    const view = await open({ climbId }, linked);
+    const pitch = multi.pitches![0]!.pitchLabel;
+    await press(view, 'result-attempted');
+    await press(view, `pitch-${pitch}`);
+    await save(view);
+    const after = apply(view.stored(), unmatchClimb(climbId));
+    expect(after.logs).toContainEqual(original.logs[0]);
+    expect(after.logs).toContainEqual(expect.objectContaining({ climbId: `route:${multi.id}`, pitchLabel: pitch }));
   });
 
   it('logs a single pitch of a multi-pitch route; other routes have no pitch picker', async () => {

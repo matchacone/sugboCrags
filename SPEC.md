@@ -283,8 +283,8 @@ sugboCrags/
 - **Not yet included:** screens and crag picker, statistics, and matching climbs to official routes.
 - **Replaced:** since database version 3, ticks and log entries live in one journal (§5.8). This table is kept for one release and only read by the upgrade and its recovery screen.
 
-### 5.8 Logbook v3: One Journal, Derived Ticks (storage, My log and sessions implemented; matching planned)
-**Status:** approved design. Implemented: database version 3, the migration, Backup V3, the Route ticks and My log screens, the climb and visit forms, climb history, deletion with Undo, the Partial sends group, sessions and project statistics. Planned: matching. This section replaces the separation between ticks and log entries described in §5.2 and §5.7.
+### 5.8 Logbook v3: One Journal, Derived Ticks
+**Status:** approved design. Implemented: database version 3, the migration, Backup V3, the Route ticks and My log screens, the climb and visit forms, climb history, deletion with Undo, the Partial sends group, sessions, project statistics and guidebook matching. This section replaces the separation between ticks and log entries described in §5.2 and §5.7.
 
 **Principle:** My log is the only record of climbing activity. Route ticks is computed from it. A climb is never recorded twice.
 
@@ -365,7 +365,7 @@ sugboCrags/
 **Matching a custom climb to a guidebook route**
 - Explicit only, to a route at the same crag. Names are never matched automatically.
 - Sets `route_id` and `matched_at` on the climb; no line, session or note moves. Unmatch clears them.
-- If the route already has a climb, both rows remain and are shown together.
+- If the route already has a climb, both rows remain and are shown together. Original custom names remain searchable. New guidebook entries, including Log another from a linked history, stay on the guidebook route after unmatching.
 - A send with no recorded style may be given one; it can stay unknown.
 - A custom climb has no pitches, so its sends count as whole-route sends once matched. The confirmation says so.
 
@@ -395,7 +395,7 @@ Route ticks keeps sends, projects, hardest grade, pyramid and crag progress, for
 - The Logbook tab keeps `Route ticks | My log`, Route ticks by default, with backup under both.
 - **Route ticks:** totals, one row per sent route under the date of its first whole-route send, then **Projects** (marked, not sent) and **Partial sends**, the pyramid and crag progress. A row with one send has Delete; a row with several, and every project and partial row, opens the climb history.
 - **My log:** **Log a climb** and **New session**; search; filters (all, sent, attempts, projects, sessions; guidebook or custom; crag; year). **Activity** lists log lines, project marks and visits by date, with a session’s lines under it; **Climbs** lists one row per climb. Custom climbs carry a `CUSTOM` label. An expandable all-time summary shows days, sessions, tries, completed projects and crags ranked by recorded visits. In Climbs, the selected year, outcome and note query must apply to the same record.
-- **Climb history:** Show whether a marked project is active or completed, its recorded sessions, tries and sends. Show every line and project mark of one climb, oldest first, each editable or deletable. A climb with no lines or marks left can be removed there.
+- **Climb history:** Show whether a marked project is active or completed, its recorded sessions, tries and sends. Offer confirmed matching and individual unmatching at the same crag. Show every line and project mark of one climb, oldest first, each editable or deletable. A climb with no lines or marks left can be removed there.
 - **Climb form:** pick an official route from any bundled crag, an earlier custom climb, or a new custom climb (crag and name required; grade and discipline optional). Outcome is required on a new line; tries and style may be left unknown. Marking as a project is a separate switch that only adds; marks are removed in the history. A route sheet's **Log ascent** opens this form with Sent and Redpoint preselected.
 - A custom climb's crag can change only while it has one line outside any session.
 
