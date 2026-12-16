@@ -8,6 +8,10 @@
  *   optional build-time official theCrag API sync (`scripts/sync-thecrag.ts`).
  */
 
+import type { ActivityVisibility, GymDiscipline, GymSession, GymSessionFocus, GymSessionInput } from '../lib/social-types';
+
+export type { ActivityVisibility, GymDiscipline, GymSession, GymSessionFocus, GymSessionInput };
+
 export type GradeSystem = 'FR' | 'YDS' | 'UIAA' | 'AUS';
 
 export type ClimbingDiscipline = 'sport' | 'multipitch' | 'bouldering' | 'trad' | 'dws';
@@ -450,7 +454,10 @@ export interface Session {
   cragName: string;
   region: PhRegion;
   dateIso: string; // YYYY-MM-DD
+  durationMinutes?: number;
+  title?: string;
   notes?: string;
+  visibility?: ActivityVisibility;
   createdAt: string;
   updatedAt: string;
 }
@@ -485,6 +492,7 @@ export interface ClimbLog {
   stars?: 1 | 2 | 3 | 4 | 5;
   perceivedGradeFr?: string;
   notes?: string;
+  visibility?: ActivityVisibility;
   createdAt: string;
   updatedAt: string;
 }
@@ -498,6 +506,7 @@ export interface ProjectMark {
   stars?: 1 | 2 | 3 | 4 | 5;
   perceivedGradeFr?: string;
   notes?: string;
+  visibility?: ActivityVisibility;
   createdAt: string;
   updatedAt: string;
 }

@@ -24,7 +24,10 @@ export const JOURNAL_SCHEMA = `
     crag_name TEXT NOT NULL,
     region TEXT NOT NULL,
     date_iso TEXT NOT NULL,
+    duration_minutes INTEGER CHECK (duration_minutes IS NULL OR (duration_minutes >= 1 AND duration_minutes <= 1440)),
+    title TEXT,
     notes TEXT,
+    visibility TEXT CHECK (visibility IS NULL OR visibility IN ('public', 'followers', 'private')),
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
   );
@@ -55,6 +58,7 @@ export const JOURNAL_SCHEMA = `
     stars INTEGER,
     perceived_grade_fr TEXT,
     notes TEXT,
+    visibility TEXT CHECK (visibility IS NULL OR visibility IN ('public', 'followers', 'private')),
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
     CHECK ((session_id IS NULL) <> (date_iso IS NULL)),
@@ -69,6 +73,7 @@ export const JOURNAL_SCHEMA = `
     stars INTEGER,
     perceived_grade_fr TEXT,
     notes TEXT,
+    visibility TEXT CHECK (visibility IS NULL OR visibility IN ('public', 'followers', 'private')),
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
   );

@@ -16,7 +16,8 @@ import { buildExport, parseBackup } from '../../src/lib/backup-format';
 import { reviseMark } from '../../src/lib/journal-edit';
 import { logStats } from '../../src/lib/journal-stats';
 import { applyCommand, getJournal } from '../../src/lib/journal-db';
-import { getAllTicks, getPreference, migrateDbIfNeeded } from '../../src/lib/tick-db';
+import { getAllTicks, getPreference, migrateDbIfNeeded, DATABASE_VERSION } from '../../src/lib/tick-db';
+import { addGymSession, getGymSessions } from '../../src/lib/gym-sessions-db';
 import { computeGradePyramid, computeProgress, projectRouteIds, sentRouteIds } from '../../src/lib/ticks';
 import { R, legacy, tick } from './legacyFixtures';
 import { nodeDb } from './nodeDb';
@@ -104,14 +105,14 @@ it('creates an empty version 3 database on a fresh install, once', async () => {
   const first = await dump(d);
   await migrateDbIfNeeded(d);
   expect(await dump(d)).toEqual(first);
-  expect(await version(d)).toBe(3);
+  expect(await version(d)).toBe(DATABASE_VERSION);
   expect(await getJournal(d)).toEqual({ sessions: [], climbs: [], logs: [], projectMarks: [] });
   expect(await d.getFirstAsync('PRAGMA foreign_keys')).toEqual({ foreign_keys: 1 });
 });
 
 it('upgrades version 2 keeping every tick, visit and personal climb, and the old tables', async () => {
   const { d, path } = await upgraded(2);
-  expect(await version(d)).toBe(3);
+  expect(await version(d)).toBe(DATABASE_VERSION);
   await expectSameRecords(d, legacy);
   expect(await getAllTicks(d)).toHaveLength(legacy.ticks.length);
 
@@ -125,7 +126,7 @@ it('upgrades version 2 keeping every tick, visit and personal climb, and the old
 it('upgrades version 1 through version 2 in one step', async () => {
   const records = { ticks: legacy.ticks, entries: [] };
   const { d } = await upgraded(1, records);
-  expect(await version(d)).toBe(3);
+  expect(await version(d)).toBe(DATABASE_VERSION);
   await expectSameRecords(d, records);
   expect(await d.getAllAsync('SELECT * FROM log_entries')).toEqual([]);
 });
@@ -174,7 +175,7 @@ describe('IDs that collide', () => {
     ['lines that would collide after a suffix', clash([tick('entry:x', R.goldenSplit, 'redpoint', '2025-01-01')], ['x', 'x~2'])],
   ])('keeps both: %s', async (_, records) => {
     const { d } = await upgraded(2, records);
-    expect(await version(d)).toBe(3);
+    expect(await version(d)).toBe(DATABASE_VERSION);
     await expectSameRecords(d, records);
   });
 });
@@ -232,7 +233,7 @@ describe.each([
       const reopened = fileDb(path);
       expect(await dump(reopened)).toEqual(before);
       await migrateDbIfNeeded(reopened);
-      expect(await version(reopened)).toBe(3);
+      expect(await version(reopened)).toBe(DATABASE_VERSION);
       if (from === 2) await expectSameRecords(reopened, small);
       await reopened.closeAsync();
     }
@@ -242,15 +243,36 @@ describe.each([
 
 it('leaves a database from a newer app version alone', async () => {
   const d = fileDb(newFile());
-  await d.execAsync('PRAGMA user_version = 4');
+  await d.execAsync(`PRAGMA user_version = ${DATABASE_VERSION + 1}`);
   await migrateDbIfNeeded(d);
-  expect(await dump(d)).toMatchObject({ version: { user_version: 4 }, schema: [] });
+  expect(await dump(d)).toMatchObject({ version: { user_version: DATABASE_VERSION + 1 }, schema: [] });
+});
+
+it('upgrades a version 3 database to version 4 without losing records and enables gym_sessions', async () => {
+  const path = newFile();
+  const d = fileDb(path);
+  await oldDatabase(d, 2, legacy);
+  await migrateDbIfNeeded(d);
+  const created = await addGymSession(d, {
+    gymId: 'rock-on-boulder-gym',
+    gymName: 'Rock On Boulder Gym',
+    city: 'Cebu City',
+    region: 'Central Visayas',
+    dateIso: '2026-12-16',
+    durationMinutes: 90,
+    focus: 'training',
+    disciplines: ['bouldering'],
+    notes: '4x4s',
+    visibility: 'followers',
+  });
+  expect(await getGymSessions(d)).toEqual([created]);
+  await expectSameRecords(d, legacy);
 });
 
 describe('the new tables refuse', () => {
   const stamp = "'2025-01-01T00:00:00.000Z', '2025-01-01T00:00:00.000Z'";
   const session = (id: string, crag: string) =>
-    `INSERT INTO sessions VALUES ('${id}', '${crag}', 'n', 'r', '2025-01-01', NULL, ${stamp})`;
+    `INSERT INTO sessions (id, crag_id, crag_name, region, date_iso, notes, created_at, updated_at) VALUES ('${id}', '${crag}', 'n', 'r', '2025-01-01', NULL, ${stamp})`;
   const climb = (id: string, crag: string) =>
     `INSERT INTO climbs (id, crag_id, crag_name, region, created_at, updated_at) VALUES ('${id}', '${crag}', 'n', 'r', ${stamp})`;
   const line = (id: string, values: string, columns = 'climb_id, date_iso, outcome') =>

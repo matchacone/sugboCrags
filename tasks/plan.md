@@ -78,7 +78,7 @@ Detailed acceptance criteria, file lists, and verification steps live in [tasks/
 
 ### Phase 6: Social Logbook MVP (Frontend-First) & Backend Readiness
 - [x] **Task 17:** Docs-First scope update, advance backend schema (`docs/social-schema.md`), and frontend MVP spec (`docs/social-frontend-spec.md`)
-- [ ] **Task 18:** Local SQLite v4 indoor gym sessions (`gym_sessions`), outdoor duration/visibility fields, and `SocialRepository` mock-data adapter (`src/data/mock-social.ts`) + unit tests
+- [x] **Task 18:** Local SQLite v4 indoor gym sessions (`gym_sessions`), outdoor duration/visibility fields, and `SocialRepository` mock-data adapter (`src/data/mock-social.ts`) + unit tests
 - [ ] **Task 19:** Separate logging UI — Log Type Chooser, Indoor Gym Session form, and Outdoor form duration/visibility/photos additions + component tests
 - [ ] **Task 20:** Social Frontend MVP screens — Social Feed, Activity Detail & Comments, Personal Profile (evolving Logbook), Climber Profile, and Find Climbers + component tests in both themes & offline states
 - [ ] **Task 21:** Bottom Tab Bar Rework (`Feed · Explore · Routes · Profile`, Feed as initial tab) — scheduled when user is ready

@@ -200,7 +200,7 @@ describe('loading', () => {
     await act(async () => {
       await Promise.all([state().reloadAll(), state().reloadAll()]);
     });
-    expect(reads).toHaveBeenCalledTimes(4); // each table once
+    expect(reads).toHaveBeenCalledTimes(5); // each table once (4 journal + gym_sessions)
   });
 
   it('keeps a line saved while the first read is still running', async () => {

@@ -372,9 +372,9 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 **Description:** Implement additive SQLite v4 migration (`gym_sessions`, `sessions` duration/title/visibility, `climb_logs` visibility, `local_activity_photos`, `sync_outbox`), pure gym session CRUD (`src/lib/gym-sessions-db.ts`), isolated mock social fixtures (`src/data/mock-social.ts`), and `SocialRepository` adapter (`src/lib/social-repo.ts`) with unit tests.
 
 **Acceptance criteria:**
-- [ ] Indoor `gym_sessions` persist offline in SQLite and never mix into outdoor `Route ticks`, crag progress, or the Grade Pyramid
-- [ ] Existing Logbook v3 data and Backup V3 import/export continue working cleanly after v4 migration
-- [ ] `SocialRepository` merges local SQLite outdoor & indoor logs with `mock-social.ts` fixtures cleanly
+- [x] Indoor `gym_sessions` persist offline in SQLite and never mix into outdoor `Route ticks`, crag progress, or the Grade Pyramid
+- [x] Existing Logbook v3 data and Backup V3 import/export continue working cleanly after v4 migration
+- [x] `SocialRepository` merges local SQLite outdoor & indoor logs with `mock-social.ts` fixtures cleanly
 
 ---
 
@@ -586,9 +586,9 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 **Description:** Implement additive SQLite v4 migration (`gym_sessions`, `sessions` duration/title/visibility, `climb_logs` visibility, `local_activity_photos`, `sync_outbox`), pure gym session CRUD (`src/lib/gym-sessions-db.ts`), isolated mock social fixtures (`src/data/mock-social.ts`), and `SocialRepository` adapter (`src/lib/social-repo.ts`) with unit tests.
 
 **Acceptance criteria:**
-- [ ] Indoor `gym_sessions` persist offline in SQLite and never mix into outdoor `Route ticks`, crag progress, or the Grade Pyramid
-- [ ] Existing Logbook v3 data and Backup V3 import/export continue working cleanly after v4 migration
-- [ ] `SocialRepository` merges local SQLite outdoor & indoor logs with `mock-social.ts` fixtures cleanly
+- [x] Indoor `gym_sessions` persist offline in SQLite and never mix into outdoor `Route ticks`, crag progress, or the Grade Pyramid
+- [x] Existing Logbook v3 data and Backup V3 import/export continue working cleanly after v4 migration
+- [x] `SocialRepository` merges local SQLite outdoor & indoor logs with `mock-social.ts` fixtures cleanly
 
 ---
 

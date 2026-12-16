@@ -18,6 +18,7 @@ import {
 import { SQLiteProvider } from 'expo-sqlite';
 import { ThemeProvider, useTheme } from '../src/theme/ThemeProvider';
 import { AppStateProvider } from '../src/state/AppState';
+import { SocialProvider } from '../src/state/SocialState';
 import { DB_NAME } from '../src/lib/tick-db';
 import { DatabaseGate } from '../src/components/recovery/DatabaseGate';
 import { FullWindowOverlay } from 'react-native-screens';
@@ -96,7 +97,9 @@ export default function RootLayout() {
           <SQLiteProvider databaseName={DB_NAME}>
             <DatabaseGate>
               <AppStateProvider>
-                <RootNavigator />
+                <SocialProvider>
+                  <RootNavigator />
+                </SocialProvider>
               </AppStateProvider>
             </DatabaseGate>
           </SQLiteProvider>
