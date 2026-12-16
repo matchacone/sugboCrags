@@ -390,6 +390,7 @@ function GymPreview({ gym }: { gym: Gym }) {
         style={[typography.bodyEditorial, styles.summaryText, { color: tokens.text.secondary }]}
         numberOfLines={2}
       >
+        {gym.approxLocation && gym.approxLocation.precision !== 'venue' ? 'Approximate pin. Use Maps for directions. ' : ''}
         {gym.description}
       </Text>
 

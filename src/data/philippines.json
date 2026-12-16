@@ -1,6 +1,6 @@
 {
-  "lastReviewed": "2026-12-14",
-  "note": "Overview only, outside Cebu. Route-level data is not included: link out to the listed guides. Every entry needs a public source; 'confidence' says how fresh and solid those sources are. Gyms marked unverified come from undated directories. approxLocation is town/city level, for map placement only; never use it as a GPS pin.",
+  "lastReviewed": "2026-12-16",
+  "note": "Overview outside Cebu. See the cited guides for routes. Confidence reflects the supporting sources. Only active crags and open gyms appear on the map. City and town markers are approximate. Use the venue address for directions.",
   "crags": [
     {
       "id": "wawa-montalban",
@@ -788,6 +788,60 @@
         "lng": 125.212,
         "precision": "town"
       }
+    },
+    {
+      "id": "tubungan-iloilo",
+      "name": "Tubungan Crag",
+      "alternateNames": [],
+      "region": "Western Visayas",
+      "province": "Iloilo",
+      "status": "unknown",
+      "confidence": "low",
+      "municipality": "Tubungan",
+      "disciplines": [
+        "sport"
+      ],
+      "summary": "Sport climbing area in Tubungan on Panay.",
+      "accessNotes": "Current climbing access is unverified. Check with local climbers before visiting.",
+      "sources": [
+        "https://crag.guide/crags/tubungan",
+        "https://www.thecrag.com/en/climbing/philippines/area/806881800",
+        "https://www.philatlas.com/visayas/r06/iloilo/tubungan.html"
+      ],
+      "approxLocation": {
+        "lat": 10.7654,
+        "lng": 122.3181,
+        "precision": "town"
+      }
+    },
+    {
+      "id": "antonia-gigantes",
+      "name": "Antonia Boulder (Islas de Gigantes)",
+      "alternateNames": [
+        "Antonia Beach",
+        "Gigantes Islands"
+      ],
+      "region": "Western Visayas",
+      "province": "Iloilo",
+      "status": "unknown",
+      "confidence": "low",
+      "municipality": "Carles",
+      "disciplines": [
+        "bouldering"
+      ],
+      "summary": "An offshore bouldering location recorded at Antonia Beach in the Gigantes Islands.",
+      "accessNotes": "Confirm climbing permission with Carles Tourism first. Stay within guide-approved areas. Do not climb the walls at nearby Tangke Lagoon.",
+      "sources": [
+        "https://www.thecrag.com/en/climbing/philippines/area/1029466143",
+        "https://gigantesisland.com/antonia-beach/",
+        "https://gigantesisland.com/tangke-saltwater-lagoon/",
+        "https://www.philatlas.com/visayas/r06/iloilo/carles.html"
+      ],
+      "approxLocation": {
+        "lat": 11.5713,
+        "lng": 123.1326,
+        "precision": "town"
+      }
     }
   ],
   "gyms": [
@@ -1398,7 +1452,7 @@
     {
       "id": "boulder24-davao",
       "name": "Boulder24",
-      "status": "unverified",
+      "status": "open",
       "disciplines": [
         "bouldering"
       ],
@@ -1406,14 +1460,16 @@
       "city": "Davao City",
       "address": "La Herencia Compound, F. Torres St., Poblacion",
       "locationSummary": "F. Torres St.",
-      "description": "Bouldering gym with slab, overhang and incline walls. Featured with opening hours in May 2025; check their channels for anything newer.",
+      "description": "Bouldering gym in La Herencia Compound on F. Torres Street.",
       "instagramHandle": "@boulder24.dvo",
       "sources": [
+        "https://www.climbsea.com/events/deck-the-walls-trio-throwdown-2026",
+        "https://www.climbsea.com/gyms/boulder24-davao",
         "https://www.climbphilippines.com/gym-directory.html",
         "https://www.wheninmanila.com/?p=480017",
         "https://rollingstonephilippines.com/culture/sports/time-for-rock-climbing-guidebook/"
       ],
-      "confidence": "medium",
+      "confidence": "high",
       "googleMapsQuery": "Boulder24 Davao City",
       "approxLocation": {
         "lat": 7.07,
@@ -1542,24 +1598,106 @@
     {
       "id": "tropeak-climbing-siargao",
       "name": "Tropeak Climbing & Wellness",
-      "status": "unverified",
+      "status": "open",
       "disciplines": [
         "bouldering"
       ],
       "region": "Caraga",
-      "city": "Siargao",
-      "address": "Siargao Island (see the booking listing for the meeting point)",
-      "locationSummary": "Siargao Island",
-      "description": "Bouldering gym with a recovery area, sold as a session on booking sites. No dated source found.",
+      "city": "General Luna, Siargao",
+      "address": "Tourism Road, Catangnan, General Luna, Surigao del Norte",
+      "locationSummary": "Catangnan, Siargao",
+      "description": "Bouldering and calisthenics in General Luna, with a sauna and ice bath.",
       "sources": [
+        "https://www.climbsea.com/gyms/tropeak-siargao",
+        "https://siargaovibes.com/activities/tropeak-siargao-climbing-wellness/",
+        "https://www.philatlas.com/mindanao/caraga/surigao-del-norte/general-luna.html",
         "https://lokalee.app/en/tours/bouldering-and-wellness-experience-at-tropeak-climbing"
       ],
-      "confidence": "low",
+      "confidence": "medium",
       "googleMapsQuery": "Tropeak Climbing Siargao",
       "approxLocation": {
-        "lat": 9.8,
-        "lng": 126.16,
-        "precision": "province"
+        "lat": 9.7834,
+        "lng": 126.1563,
+        "precision": "town"
+      }
+    },
+    {
+      "id": "good-climbs-eton-centris",
+      "name": "Good Climbs – Eton Centris",
+      "status": "open",
+      "city": "Quezon City",
+      "region": "NCR",
+      "disciplines": [
+        "bouldering"
+      ],
+      "address": "2/F Centris Station Mall, EDSA corner Quezon Avenue, Diliman",
+      "locationSummary": "Eton Centris, QC",
+      "description": "Bouldering with a MoonBoard and campus board near Quezon Avenue MRT station.",
+      "websiteUrl": "https://goodclimbs.ph/locations/eton-centris",
+      "sources": [
+        "https://goodclimbs.ph/locations/eton-centris",
+        "https://www.climbsea.com/gyms/good-climbs-centris-quezon-city-manila"
+      ],
+      "confidence": "high",
+      "googleMapsQuery": "Good Climbs Eton Centris Quezon City",
+      "approxLocation": {
+        "lat": 14.6431,
+        "lng": 121.0388,
+        "precision": "venue"
+      }
+    },
+    {
+      "id": "hangar-8-magnolia",
+      "name": "Hangar 8",
+      "status": "open",
+      "city": "Quezon City",
+      "region": "NCR",
+      "disciplines": [
+        "bouldering",
+        "top-rope"
+      ],
+      "address": "5/F Robinsons Magnolia, Quezon City",
+      "locationSummary": "Robinsons Magnolia, QC",
+      "description": "Bouldering, training boards and auto belays on the fifth floor of Robinsons Magnolia.",
+      "sources": [
+        "https://www.climbsea.com/gyms/hangar-8-quezon-city-manila",
+        "https://robinsonsmalls.com/mall-info/robinsons-magnolia",
+        "https://mapcarta.com/W177368743"
+      ],
+      "confidence": "medium",
+      "googleMapsQuery": "Hangar 8 Robinsons Magnolia Quezon City",
+      "approxLocation": {
+        "lat": 14.61443,
+        "lng": 121.03801,
+        "precision": "venue"
+      }
+    },
+    {
+      "id": "climb-shack-lipa",
+      "name": "Climb Shack",
+      "status": "open",
+      "region": "CALABARZON",
+      "city": "Lipa City, Batangas",
+      "disciplines": [
+        "bouldering",
+        "top-rope",
+        "lead"
+      ],
+      "address": "Purok 5, Barangay Inosloban, Lipa City, Batangas",
+      "locationSummary": "Inosloban, Lipa",
+      "description": "Bouldering and roped climbing in Lipa. Check the gym for soft-opening schedules.",
+      "websiteUrl": "https://climbshackph.com/",
+      "sources": [
+        "https://climbshackph.com/",
+        "https://climbshackph.com/faqs/",
+        "https://gisgp.com/coordinates/philippines/lipa-city"
+      ],
+      "confidence": "high",
+      "googleMapsQuery": "Climb Shack Inosloban Lipa City Batangas",
+      "approxLocation": {
+        "lat": 13.9411,
+        "lng": 121.1631,
+        "precision": "city"
       }
     }
   ],

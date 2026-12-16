@@ -11,17 +11,17 @@ import {
 describe('ph-regions', () => {
   const summaries = buildRegionSummaries();
 
-  test('loads all 18 regions with 8 established active and 10 inactive', () => {
+  test('loads all 18 regions with 10 active and 8 inactive', () => {
     expect(summaries).toHaveLength(18);
-    expect(summaries.filter((s) => s.hasClimbing)).toHaveLength(8);
-    expect(summaries.filter((s) => !s.hasClimbing)).toHaveLength(10);
+    expect(summaries.filter((s) => s.hasClimbing)).toHaveLength(10);
+    expect(summaries.filter((s) => !s.hasClimbing)).toHaveLength(8);
   });
 
-  test('totals 12 established outdoor crags and 14 open indoor gyms across all regions', () => {
+  test('totals 12 established outdoor crags and 19 open indoor gyms across all regions', () => {
     const crags = summaries.reduce((n, s) => n + s.cragCount, 0);
     const gyms = summaries.reduce((n, s) => n + s.gymCount, 0);
     expect(crags).toBe(12);
-    expect(gyms).toBe(14);
+    expect(gyms).toBe(19);
   });
 
   test('Central Visayas includes all 4 Cebu crags and 2 open Cebu gyms (excluding coming-soon/unknown)', () => {
@@ -51,7 +51,17 @@ describe('ph-regions', () => {
     const allIds = new Set(summaries.flatMap((s) => s.pins.map((p) => p.id)));
     expect(allIds.has('el-nido')).toBe(false);
     expect(allIds.has('masungi')).toBe(false);
-    expect(allIds.has('boulder24-davao')).toBe(false);
+    for (const id of ['siargao-climbing', 'antonia-gigantes', 'tubungan-iloilo']) expect(allIds.has(id)).toBe(false);
+  });
+
+  test.each([
+    ['ncr', 'good-climbs-eton-centris'],
+    ['ncr', 'hangar-8-magnolia'],
+    ['calabarzon', 'climb-shack-lipa'],
+    ['caraga', 'tropeak-climbing-siargao'],
+    ['davao', 'boulder24-davao'],
+  ])('shows an open gym in %s: %s', (region, id) => {
+    expect(summaries.find((s) => s.region.id === region)?.pins.some((pin) => pin.id === id)).toBe(true);
   });
 
   test('clusters overlapping pins at region zoom and separates / spiderfies them at high zoom', () => {
@@ -158,7 +168,7 @@ describe('ph-regions', () => {
 
   test('sortActiveRegionsForQuickBar places Central Visayas first', () => {
     const quick = sortActiveRegionsForQuickBar(summaries);
-    expect(quick).toHaveLength(8);
+    expect(quick).toHaveLength(10);
     expect(quick[0]?.region.id).toBe('central-visayas');
   });
 
