@@ -54,6 +54,7 @@ function RootNavigator() {
         <Stack.Screen name="settings" options={sheetOptions(0.92)} />
         <Stack.Screen name="entry/new" options={sheetOptions(0.92)} />
         <Stack.Screen name="entry/[entryId]" options={sheetOptions(0.92)} />
+        <Stack.Screen name="gym" options={sheetOptions(0.7)} />
         <Stack.Screen name="history" options={sheetOptions(0.92)} />
       </Stack>
       {Platform.OS === 'ios' ? (

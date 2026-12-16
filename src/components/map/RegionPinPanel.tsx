@@ -7,6 +7,7 @@ import {
   View,
   type LayoutChangeEvent,
 } from 'react-native';
+import { GymDetailsButton } from './GymDetailsButton';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Building2, ChevronLeft, Mountain } from 'lucide-react-native';
 import type { Crag, GradeSystem, Gym, RegionalCrag } from '../../data/schema';
@@ -399,6 +400,7 @@ function GymPreview({ gym }: { gym: Gym }) {
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.linksRow}
       >
+        <GymDetailsButton gym={gym} />
         <LinkChip label="Maps" url={mapsUrl(gym.googleMapsQuery)} />
         {gym.websiteUrl ? <LinkChip label="Website" url={gym.websiteUrl} /> : null}
         {gym.instagramHandle ? (

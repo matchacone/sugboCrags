@@ -1,6 +1,7 @@
 import React, { useCallback, useDeferredValue, useMemo, useState } from 'react';
 import { BackHandler, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
+import { GymDetailsButton } from './GymDetailsButton';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChevronRight, X } from 'lucide-react-native';
 import { getCrag, getSector } from '../../data';
@@ -122,21 +123,23 @@ export function PlaceSearch({
     );
     if (pin) {
       return (
-        <Pressable
-          key={key}
-          testID={`result-${key}`}
-          onPress={() => onOpenPin(pin)}
-          accessibilityRole="button"
-          accessibilityLabel={`${place.name}, ${place.where}. Show on map`}
-          style={({ pressed }) => [
-            styles.row,
-            { borderBottomColor: tokens.border.hairline },
-            pressed && { backgroundColor: tokens.bg.surfaceRaised },
-          ]}
-        >
-          {body}
-          <ChevronRight size={18} strokeWidth={1.5} color={tokens.text.secondary} />
-        </Pressable>
+        <View key={key} style={[styles.result, { borderBottomColor: tokens.border.hairline }, place.gym && styles.gymResult]}>
+          <Pressable
+            testID={`result-${key}`}
+            onPress={() => onOpenPin(pin)}
+            accessibilityRole="button"
+            accessibilityLabel={`${place.name}, ${place.where}. Show on map`}
+            style={({ pressed }) => [
+              styles.row,
+              styles.pinAction,
+              pressed && { backgroundColor: tokens.bg.surfaceRaised },
+            ]}
+          >
+            {body}
+            <ChevronRight size={18} strokeWidth={1.5} color={tokens.text.secondary} />
+          </Pressable>
+          {place.gym ? <GymDetailsButton gym={place.gym} /> : null}
+        </View>
       );
     }
     return (
@@ -149,6 +152,7 @@ export function PlaceSearch({
           <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>{place.crag.accessNotes}</Text>
         ) : null}
         <View style={styles.links}>
+          {place.gym ? <GymDetailsButton gym={place.gym} /> : null}
           {placeLinks(place).map((link) => (
             <LinkChip key={link.url} label={link.label} url={link.url} accessibilityLabel={`${link.label}, ${place.name}`} />
           ))}
@@ -302,6 +306,9 @@ const styles = StyleSheet.create({
     paddingTop: primitives.spacing.lg,
     paddingBottom: primitives.spacing.sm,
   },
+  result: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1 },
+  gymResult: { paddingRight: primitives.spacing.md },
+  pinAction: { flex: 1, borderBottomWidth: 0 },
   row: {
     minHeight: 56,
     flexDirection: 'row',

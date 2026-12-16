@@ -78,7 +78,11 @@ it('shows all gyms and keeps unverified bouldering results off the map', async (
   const row = within(view.getByTestId('result-gym-siargao-climbing'));
   expect(row.getByText('Unverified')).toBeTruthy();
   expect(row.getByRole('link', { name: 'Maps, Siargao Climbing (Padel & Palms)' })).toBeTruthy();
-  expect(row.queryByRole('button')).toBeNull();
+  expect(row.queryByRole('button', { name: /Show on map/ })).toBeNull();
+  await fireEvent.press(row.getByRole('button', { name: /Details for Siargao Climbing/ }));
+  expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/gym', params: { gymId: 'siargao-climbing' } });
+  await fireEvent.press(view.getByTestId('gym-info-tropeak-climbing-siargao'));
+  expect(mockRouter.push).toHaveBeenLastCalledWith({ pathname: '/gym', params: { gymId: 'tropeak-climbing-siargao' } });
   await fireEvent.press(view.getByTestId('result-gym-tropeak-climbing-siargao'));
   expect(view.getByTestId('region-pin-item-tropeak-climbing-siargao')).toBeTruthy();
   expect(view.getByText(/Approximate pin/)).toBeTruthy();

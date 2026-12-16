@@ -135,6 +135,18 @@ describe('Crags Home Screen (Map-First Philippines Explorer)', () => {
     expect(jest.mocked(withTiming).mock.calls.length).toBe(callsAfterZoom);
   });
 
+  it('opens the same gym details from the pin preview and regional list', async () => {
+    const view = await screen();
+    const tap = (id: string) => fireEvent.press(view.getByTestId(id));
+    await tap('map-region-central-visayas');
+    await tap('region-pin-item-rock-on-cebu');
+    await tap('gym-info-rock-on-cebu');
+    await tap('home-mode-list');
+    await tap('gym-info-rock-on-cebu');
+    const target = { pathname: '/gym', params: { gymId: 'rock-on-cebu' } };
+    expect(mockRouter.push.mock.calls).toEqual([[target], [target]]);
+  });
+
   it('zooms into NCR and shows Metro Manila indoor gym pins in panel & map', async () => {
     const { getByTestId } = await screen();
 
