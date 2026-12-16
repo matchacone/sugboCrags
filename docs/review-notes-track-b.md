@@ -55,7 +55,7 @@ What you need to do:
 
 Contract in SPEC §5.6. Everything is in `src/data`:
 
-- `CRAG_DIRECTORY`: all 33 crags in one shape (4 Cebu `kind: 'full'` → `/crag/[cragId]`, 29 `kind: 'overview'` → summary + source links). Each has `islandGroup`, `region`, `province`, `approxLocation`, `status`.
+- `CRAG_DIRECTORY`: all 35 crags in one shape (4 Cebu `kind: 'full'` → `/crag/[cragId]`, 31 `kind: 'overview'` → summary + source links). Each has `islandGroup`, `region`, `province`, `approxLocation`, `status`.
 - `cragsByIslandGroup()`: `[{ islandGroup: 'Luzon' | 'Visayas' | 'Mindanao', crags }]`, sorted by name. Use it for the switcher and the List view.
 - `PH_MAP.paths`: 89 island outlines (Natural Earth 1:10m, 28 KB), viewBox `0 0 1000 1400`. Render with `react-native-svg` `<Path d=…>`; fill from tokens.
 - `projectToPhMap(lat, lng)`: pin position in that viewBox. Bounds changed to lng 115.7–127.9 so the country isn't stretched sideways.

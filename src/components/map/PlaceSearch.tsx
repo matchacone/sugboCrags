@@ -118,6 +118,9 @@ export function PlaceSearch({
           {body}
           <Text style={[typography.microLabel, { color: tokens.accent.alert }]}>{place.caveat ?? 'Not on map'}</Text>
         </View>
+        {place.crag?.accessNotes ? (
+          <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>{place.crag.accessNotes}</Text>
+        ) : null}
         <View style={styles.links}>
           {placeLinks(place).map((link) => (
             <LinkChip key={link.url} label={link.label} url={link.url} accessibilityLabel={`${link.label}, ${place.name}`} />

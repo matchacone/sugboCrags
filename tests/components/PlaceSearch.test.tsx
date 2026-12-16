@@ -37,10 +37,18 @@ it('shows all gyms and keeps unverified bouldering results off the map', async (
   expect(view.getAllByTestId(/^result-gym-/)).toHaveLength(GYMS.gyms.length + PHILIPPINES.gyms.length);
   await fireEvent.changeText(view.getByTestId('place-search-input'), 'bouldering gyms siargao');
   expect(view.queryByTestId('search-similar')).toBeNull();
-  const row = within(view.getByTestId('result-gym-tropeak-climbing-siargao'));
+  const row = within(view.getByTestId('result-gym-siargao-climbing'));
   expect(row.getByText('Unverified')).toBeTruthy();
-  expect(row.getByRole('link', { name: 'Maps, Tropeak Climbing & Wellness' })).toBeTruthy();
+  expect(row.getByRole('link', { name: 'Maps, Siargao Climbing (Padel & Palms)' })).toBeTruthy();
   expect(row.queryByRole('button')).toBeNull();
+  await fireEvent.press(view.getByTestId('result-gym-tropeak-climbing-siargao'));
+  expect(view.getByTestId('region-pin-item-tropeak-climbing-siargao')).toBeTruthy();
+  expect(view.getByText(/Approximate pin/)).toBeTruthy();
+});
+
+it('shows access restrictions for an off-map crag in search', async () => {
+  const view = await openSearch('Gigantes Islands');
+  expect(within(view.getByTestId('result-crag-antonia-gigantes')).getByText(/Confirm climbing permission/)).toBeTruthy();
 });
 
 it('opens a route, and hands a long list to the Routes tab', async () => {
