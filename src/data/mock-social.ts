@@ -27,7 +27,7 @@ export const INITIAL_VIEWER_PROFILE: ClimberProfile = {
   displayName: 'You',
   bio: 'Offline guidebook + climbing logbook across the Philippines.',
   homeRegion: 'Central Visayas',
-  homeGymId: 'rock-on-boulder-gym',
+  homeGymId: 'rock-on-cebu',
   followersCount: 14,
   followingCount: 3,
   isFollowedByViewer: false,

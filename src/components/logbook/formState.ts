@@ -1,5 +1,5 @@
 /** Values and checks of the climb form. No React here. */
-import type { ClimbingDiscipline, ClimbLog, Journal, LogResult, SendStyle, Session } from '../../data/schema';
+import type { ActivityVisibility, ClimbingDiscipline, ClimbLog, Journal, LogResult, SendStyle, Session } from '../../data/schema';
 import { isRealDate } from '../../lib/dates';
 import { bundledRoute } from '../../lib/journal-convert';
 import type { ClimbChoice, LineFields } from '../../lib/journal-edit';
@@ -23,6 +23,7 @@ export interface ClimbForm {
   stars?: 1 | 2 | 3 | 4 | 5;
   perceivedGradeFr?: string;
   notes: string;
+  visibility?: ActivityVisibility;
   project: boolean;
   /** The answer to "Same outing?": a session's ID, `new` or `separate`, for one crag and date. */
   outing?: { for: string; answer: string };
@@ -59,6 +60,7 @@ export function formFromLine(journal: Journal, log: ClimbLog): ClimbForm {
     stars: log.stars,
     perceivedGradeFr: log.perceivedGradeFr,
     notes: log.notes ?? '',
+    visibility: log.visibility,
     project: false,
   };
 }
@@ -74,6 +76,7 @@ export const fieldsFrom = (f: ClimbForm): LineFields => ({
   stars: f.stars,
   perceivedGradeFr: f.perceivedGradeFr,
   notes: f.notes,
+  visibility: f.visibility,
 });
 
 export function choiceFrom(f: ClimbForm): ClimbChoice | undefined {

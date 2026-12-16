@@ -40,6 +40,7 @@ import { climbName, DISCIPLINE_LABEL, RESULT_LABEL } from './journalView';
 import { LoadError } from './LoadError';
 import { RoutePicker } from './RoutePicker';
 import { messageFor, useDelete, useFormSheet } from './sheetHooks';
+import { VisibilityPicker } from '../social/VisibilityPicker';
 
 export interface ClimbFormProps {
   /** Edit this log line; leave out to log a new one. */
@@ -592,6 +593,16 @@ function FormView({
             }}
           />
         </Field>
+
+        {!inSession ? (
+          <Field label="Visibility">
+            <VisibilityPicker
+              value={form.visibility ?? 'followers'}
+              onChange={(visibility) => set({ visibility })}
+              testIDPrefix="climb-visibility"
+            />
+          </Field>
+        ) : null}
 
         {log ? (
           <InstrumentButton

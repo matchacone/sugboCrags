@@ -382,9 +382,9 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 **Description:** Build `LogTypeChooserSheet.tsx` (Outdoor Crag vs. Indoor Gym), `app/entry/gym-session.tsx` (gym picker, date, duration, focus `Training / Hard climbing / Projecting`, disciplines, what-you-did notes, MVP photo slot, visibility), and extend outdoor `EntrySheetScreen` / `ClimbForm` / `VisitForm` with optional duration, photos, and visibility.
 
 **Acceptance criteria:**
-- [ ] Indoor and outdoor logging are clearly separated; indoor sessions require gym, date, duration, and focus
-- [ ] Saving either form works 100% offline with Undo toast support
-- [ ] Component tests pass in both `canopy-dark` and `overcast-chalk` themes
+- [x] Indoor and outdoor logging are clearly separated; indoor sessions require gym, date, duration, and focus
+- [x] Saving either form works 100% offline with Undo toast support
+- [x] Component tests pass in both `canopy-dark` and `overcast-chalk` themes
 
 ---
 
@@ -596,9 +596,9 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 **Description:** Build `LogTypeChooserSheet.tsx` (Outdoor Crag vs. Indoor Gym), `app/entry/gym-session.tsx` (gym picker, date, duration, focus `Training / Hard climbing / Projecting`, disciplines, what-you-did notes, MVP photo slot, visibility), and extend outdoor `EntrySheetScreen` / `ClimbForm` / `VisitForm` with optional duration, photos, and visibility.
 
 **Acceptance criteria:**
-- [ ] Indoor and outdoor logging are clearly separated; indoor sessions require gym, date, duration, and focus
-- [ ] Saving either form works 100% offline with Undo toast support
-- [ ] Component tests pass in both `canopy-dark` and `overcast-chalk` themes
+- [x] Indoor and outdoor logging are clearly separated; indoor sessions require gym, date, duration, and focus
+- [x] Saving either form works 100% offline with Undo toast support
+- [x] Component tests pass in both `canopy-dark` and `overcast-chalk` themes
 
 ---
 

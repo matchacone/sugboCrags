@@ -54,6 +54,8 @@ function RootNavigator() {
         <Stack.Screen name="log/[routeId]" options={sheetOptions(0.92)} />
         <Stack.Screen name="settings" options={sheetOptions(0.92)} />
         <Stack.Screen name="entry/new" options={sheetOptions(0.92)} />
+        <Stack.Screen name="entry/choose" options={sheetOptions(0.65)} />
+        <Stack.Screen name="entry/gym-session" options={sheetOptions(0.92)} />
         <Stack.Screen name="entry/[entryId]" options={sheetOptions(0.92)} />
         <Stack.Screen name="gym" options={sheetOptions(0.7)} />
         <Stack.Screen name="history" options={sheetOptions(0.92)} />
