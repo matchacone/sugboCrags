@@ -121,6 +121,8 @@ function FormView({
       return newClimbForm(today, { target: { kind: 'route', routeId }, outcome: 'sent', sendStyle: 'redpoint' });
     }
     if (session) return newClimbForm(today, { cragId: session.cragId, dateIso: session.dateIso });
+    const linked = climbId && journal.climbs.find((c) => c.id === climbId && c.matchedAt);
+    if (linked && linked.routeId) return newClimbForm(today, { target: { kind: 'route', routeId: linked.routeId } });
     return newClimbForm(today, climbId ? { target: { kind: 'climb', climbId } } : {});
   });
   // A draft made before the line or its session moved is not restored over it.
@@ -186,7 +188,7 @@ function FormView({
   const dateError = submitted || form.dateIso.length === 10 ? errors.date : undefined;
   const oneTry = form.outcome === 'sent' && isOneTry(form.sendStyle);
 
-  const pitches = route?.isMultiPitch ? (route.pitches ?? []) : [];
+  const pitches = route?.isMultiPitch && !(log && climb?.matchedAt) ? (route.pitches ?? []) : [];
   // A stored pitch the guidebook no longer lists is still offered, so saving keeps it.
   const pitchLabels = [...new Set([...pitches.map((p) => p.pitchLabel), ...(initial.pitchLabel ? [initial.pitchLabel] : [])])];
   // Grades within three steps of the listed one; the whole chart for ungraded projects.

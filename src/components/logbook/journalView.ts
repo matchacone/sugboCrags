@@ -28,6 +28,7 @@ export interface ClimbSummary {
   climbId: string;
   routeId?: string;
   custom: boolean;
+  matchedNames: string[];
   /** The guidebook's current name for a listed route; otherwise the name as logged. */
   name: string;
   /** The grade as logged. */
@@ -92,6 +93,7 @@ export function summarizeClimbs(journal: Journal): Map<string, ClimbSummary> {
           climbId: main.id,
           routeId: main.routeId,
           custom: !main.routeId,
+          matchedNames: climbs.flatMap((c) => c.matchedAt && c.name ? [c.name] : []),
           name: climbName(main),
           gradeText: main.gradeText,
           discipline: main.discipline,
@@ -130,6 +132,7 @@ export const matchesClimb = (query: string, climb: ClimbSummary, ...extra: (stri
   matchesText(
     query,
     climb.name,
+    ...climb.matchedNames,
     climb.cragName,
     climb.gradeText,
     gradeText(climb.routeId ? getRoute(climb.routeId)?.gradeFr : undefined),

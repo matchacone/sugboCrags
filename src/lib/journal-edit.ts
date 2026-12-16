@@ -118,7 +118,8 @@ function resolveClimb(journal: Journal, choice: ClimbChoice, stamp: string): { c
   const space = [...journal.sessions, ...journal.climbs];
   if (choice.kind === 'route') {
     const id = routeClimbId(choice.routeId);
-    const same = journal.climbs.filter((c) => c.routeId === choice.routeId);
+    // Logging an official route must stay with that route if a custom record is later unlinked.
+    const same = journal.climbs.filter((c) => c.routeId === choice.routeId && c.matchedAt === undefined);
     const existing = same.find((c) => c.id === id) ?? same[0];
     if (existing) return { climb: existing, isNew: false };
     const facts = bundledRoute(choice.routeId);
@@ -138,6 +139,33 @@ function resolveClimb(journal: Journal, choice: ClimbChoice, stamp: string): { c
   });
   return { climb, isNew: true };
 }
+
+/** Link the selected custom record without moving its lines or replacing its logged details. */
+export const matchClimb =
+  (climbId: string, routeId: string, now = new Date()): Command =>
+  (journal) => {
+    const climb = find(journal.climbs, climbId, 'climb');
+    const route = bundledRoute(routeId);
+    if (!route) throw new EditError('That route is not in this guidebook.');
+    if (climb.cragId !== route.cragId) throw new EditError('Choose a route at the same crag.');
+    if (climb.routeId === routeId && climb.matchedAt !== undefined) return change({});
+    if (climb.routeId !== undefined) throw new EditError('This climb already has a guidebook route.');
+    const stamp = now.toISOString();
+    return change({ put: rows({ climbs: [{ ...climb, routeId, matchedAt: stamp, updatedAt: stamp }] }) });
+  };
+
+/** Only an explicit match can be removed. A native guidebook record always keeps its route. */
+export const unmatchClimb =
+  (climbId: string, now = new Date()): Command =>
+  (journal) => {
+    const climb = find(journal.climbs, climbId, 'climb');
+    if (climb.routeId === undefined) return change({});
+    if (climb.matchedAt === undefined || climb.cragId === undefined) {
+      throw new EditError('Only a matched custom climb can be unlinked.');
+    }
+    const { routeId: _, matchedAt: __, ...custom } = climb;
+    return change({ put: rows({ climbs: [{ ...custom, updatedAt: now.toISOString() }] }) });
+  };
 
 /** Marks of a climb, or of any climb row for the same route. */
 export function marksOf(journal: Journal, key: string): ProjectMark[] {
@@ -229,12 +257,14 @@ export const reviseLine =
     const stamp = now.toISOString();
     const log = find(journal.logs, logId, 'log entry');
     const climb = find(journal.climbs, log.climbId, 'climb');
+    if (input.custom && climb.matchedAt !== undefined) throw new EditError('This climb is linked to a guidebook route.');
     const sessionId = input.sessionId === undefined ? log.sessionId : (input.sessionId ?? undefined);
     if (sessionId === undefined) checkDate(input.dateIso);
     else if (sessionId !== log.sessionId) {
       // Joining never moves a line to another day: the dates must already agree.
       const from = journal.sessions.find((s) => s.id === log.sessionId);
-      checkSession(journal, sessionId, input.custom?.cragId ?? climb.cragId, from?.dateIso ?? input.dateIso);
+      const cragId = climb.routeId === undefined ? input.custom?.cragId ?? climb.cragId : climb.cragId;
+      checkSession(journal, sessionId, cragId, from?.dateIso ?? input.dateIso);
     }
     const next = compact<ClimbLog>({
       id: log.id, climbId: log.climbId, sessionId, dateIso: sessionId === undefined ? input.dateIso : undefined,
