@@ -83,6 +83,34 @@ describe('place search', () => {
     for (const p of PLACES) expect(searchPlaces(p.name).items).toContain(p);
   });
 
+  it('matches singular and plural categories across the directory', () => {
+    for (const kind of ['gym', 'crag']) {
+      const expected = PLACES.filter((p) => p.kind === kind);
+      for (const query of [kind, kind + 's', 'climbing ' + kind + 's']) {
+        const result = searchPlaces(query);
+        expect(result.similar).toBe(false);
+        expect(new Set(result.items)).toEqual(new Set(expected));
+      }
+    }
+    const gyms = PLACES.filter((p) => p.gym?.disciplines.includes('bouldering'));
+    expect(new Set(searchPlaces('bouldering gyms').items)).toEqual(new Set(gyms));
+  });
+
+  it('indexes disciplines for detailed Cebu crags', () => {
+    const found = (q: string) => searchPlaces(q).items.map((p) => p.id);
+    expect(found('sport crags Cebu')).toEqual(expect.arrayContaining(['cantabaco', 'danao', 'mansorela', 'poog']));
+    const multi = found('multipitch crags Cebu');
+    expect(multi).toEqual(expect.arrayContaining(['cantabaco', 'danao', 'mansorela']));
+    expect(multi).not.toContain('poog');
+  });
+
+  it('keeps discipline and category constraints when suggesting a misspelled city', () => {
+    const expected = searchPlaces('bouldering gyms davao').items;
+    expect(expected.map((p) => p.id)).toContain('boulder24-davao');
+    expect(searchPlaces('bouldering gyms davqo')).toEqual({ items: expected, similar: true });
+    expect(searchPlaces('lead gyms davqo').items).toHaveLength(0);
+  });
+
   it('finds crags by province, region and other names', () => {
     const found = (q: string) => searchCrags(q).items.map((c) => c.id);
     expect(found('rizal')).toContain('wawa-montalban');

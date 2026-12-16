@@ -15,8 +15,6 @@ import { primitives, typography } from '../../theme/tokens';
 import { LinkChip, instagramUrl, isHttpUrl, mapsUrl, urlHost } from '../field/parts';
 import { SearchField } from '../ui/SearchField';
 
-/** Enough to scan; typing narrows the rest. */
-const PLACE_LIMIT = 30;
 const ROUTE_LIMIT = 8;
 
 const placeLinks = ({ crag, gym, name, where }: Place): { label: string; url: string }[] => [
@@ -133,12 +131,7 @@ export function PlaceSearch({
     list.length ? (
       <View>
         {heading(title, list.length)}
-        {list.slice(0, PLACE_LIMIT).map(placeRow)}
-        {list.length > PLACE_LIMIT ? (
-          <Text style={[typography.specMono, styles.more, { color: tokens.text.secondary }]}>
-            Showing {PLACE_LIMIT} of {list.length}. Type to narrow.
-          </Text>
-        ) : null}
+        {list.map(placeRow)}
       </View>
     ) : null;
 
@@ -270,6 +263,5 @@ const styles = StyleSheet.create({
   offMapTop: { flexDirection: 'row', alignItems: 'flex-start', gap: primitives.spacing.md },
   body: { flex: 1, gap: 2 },
   links: { flexDirection: 'row', flexWrap: 'wrap', gap: primitives.spacing.sm },
-  more: { paddingHorizontal: primitives.spacing.lg, paddingTop: primitives.spacing.md },
   seeAll: { minHeight: 48, justifyContent: 'center', paddingHorizontal: primitives.spacing.lg },
 });

@@ -171,10 +171,9 @@ export function createSearch<T>(items: readonly T[], fieldsOf: (item: T) => Sear
       const next = new Set<number>();
       if (slips) {
         for (const [known, users] of itemsUsing()) if (isSlipOf(word, known, slips)) for (const i of users) next.add(i);
-      } else {
-        for (const [i, e] of entries.entries()) if (scoreWord(word, e) !== NO_MATCH) next.add(i);
       }
-      hits = new Set([...hits].filter((i) => next.has(i)));
+      // Keep exact matches in every field, even when another word needs a suggestion.
+      hits = new Set([...hits].filter((i) => next.has(i) || scoreWord(word, entries[i]!) !== NO_MATCH));
       if (!hits.size) return [];
     }
     return [...hits].sort((a, b) => a - b).map((i) => items[i]!);
