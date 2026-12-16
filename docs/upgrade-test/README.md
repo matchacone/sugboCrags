@@ -1,5 +1,9 @@
 # Manual Device Test: Database Version 3 Upgrade (SPEC §5.8)
 
+## Automated check
+
+Run `npm test -- --runInBand tests/unit/migration.test.ts` to exercise these seed files with file-backed Node SQLite. This covers conversion, restart, backup restore, duplicate import and editing a migrated mark. The native share sheet, file picker and installed-app upgrades still need the device checks below.
+
 ## Before you start
 
 - **Use a test phone or emulator, never the phone that holds your only records.** Opening this branch upgrades the database, and older builds cannot use the upgraded data.
@@ -31,7 +35,7 @@ Copy `seed-v1.json` and `seed-v2.json` from this folder to the device.
 4. Note every row (route, date, style, stars, notes). Export and keep the file.
 5. Run build V3. **If the logbook is empty, stop:** the two builds are not sharing storage.
 
-Expected, with only the seed: 4 rows, **2 sends, 1 project** (your hand-logged record adds to these). The row with pitch P1 is still listed, but no longer counts as a send. Dates, stars and notes match step 4. My log is empty.
+Expected, with only the seed: 4 rows, **2 sends, 1 project** (your hand-logged record adds to these). The row with pitch P1 is still listed, but no longer counts as a send. Dates, stars and notes match step 4. In My log, Activity shows three log lines and the Kalipay project mark. The totals show 3 climbs, 2 sent and 3 crag days.
 
 ## B. Version 2 → 3
 
@@ -41,20 +45,21 @@ Expected, with only the seed: 4 rows, **2 sends, 1 project** (your hand-logged r
 4. Note the tick rows. Export and keep the file.
 5. Run build V3.
 
-Expected: Route ticks shows 4 rows, **2 sends, 1 project**. My log shows **1 visit, 2 climbs**: Seed Arete (6a+, sport, sent, Danao Crag), Seed Slab (no result) and the Poog visit, with their notes.
+Expected: Route ticks shows 4 rows, **2 sends, 1 project**. My log includes all four tick records from A plus **1 visit and 2 personal climbs**. The totals show 5 climbs, 3 sent and 5 crag days. Look for Seed Arete (6a+, sport, sent, Danao Crag), Seed Slab (no result) and the Poog visit, with their notes.
 
 ## C. Restart and reload
 
 Continue from B.
 
 1. Add one My log entry, log one send, edit an entry, and delete one tick without undoing.
-2. Force-stop the app and open it again.
+2. In My log, open the Kalipay project history and tap its project mark. Change its date and notes and save.
+3. Force-stop the app and open it again.
 
-Expected: the added and edited records are there, the deleted tick stays deleted, and the project mark is still there even if you logged a send on that route.
+Expected: the added and edited records are there, the deleted tick stays deleted, and the project mark keeps its corrected date and notes even if you logged a send on that route.
 
 ## D. Version 3 export and import
 
-Continue from B or C.
+Start from an unchanged B for the counts below. If continuing from C, expect the counts to reflect your edits.
 
 1. Export and save the file. It should start with `"schemaVersion": 3`.
 2. Import it on the same device. Expected: "Nothing new in that backup."

@@ -335,6 +335,11 @@ export function MyLogView({
               {note('Nothing matches this search and these filters.')}
               <InstrumentButton testID="filter-clear" label="Clear filters" onPress={() => onFilterChange(NO_FILTER)} />
             </>
+          ) : view === 'activity' && journal.climbs.length > 0 ? (
+            <>
+              {note('Your saved climbs have no entries yet.')}
+              <InstrumentButton testID="view-saved-climbs" label="View saved climbs" onPress={() => onViewChange('climbs')} />
+            </>
           ) : (
             note('Nothing in your log yet. Log a climb or start a session.')
           )}

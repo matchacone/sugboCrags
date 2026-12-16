@@ -482,6 +482,9 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 - [x] Filter marked climbs by current project status in Activity and Climbs
 - [x] Annual and all-time statistics in My log and filters that match the same record
 - [x] A project across three sessions with 12 tries reads as one climb, one send
+- [x] Edit project mark dates and notes from climb history
+- [x] Back up and restore climbs with no remaining log lines or marks
+- [x] Run both documented upgrade seeds through file-backed SQLite and restore the resulting backups
 
 **PR 7: Matching**
 - [x] Matching and unmatching controls in climb history

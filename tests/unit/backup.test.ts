@@ -57,7 +57,7 @@ const byId = (j: ReturnType<typeof journal>) =>
 beforeEach(() => mockFiles.clear());
 
 test('Export writes a version 3 file that Import accepts, and counts both types', async () => {
-  expect(await exportBackup(journal(), 'FR')).toEqual({ ticks: 1, entries: 1 });
+  expect(await exportBackup(journal(), 'FR')).toEqual({ ticks: 1, entries: 1, standaloneClimbs: 0 });
   const [uri] = [...mockFiles.keys()];
   expect(uri).toBe(`cache/sugbocrags-backup-${todayIso()}.json`);
   expect(JSON.parse(mockFiles.get(uri!)!)).toMatchObject({ schemaVersion: 3, app: 'SugboCrags', preferredGradeSystem: 'FR' });

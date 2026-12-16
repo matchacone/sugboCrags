@@ -94,10 +94,13 @@ export function Harness({
         spies?.importBackup(incoming);
         const merge = mergeJournals(stored.current, incoming);
         write(upsert(stored.current, merge.add));
-        const { climbs, logs } = stored.current;
-        const withLines = new Set(logs.map((l) => l.sessionId));
-        const skipped = countRecords(merge.skipped, climbs, withLines);
-        return { added: countRecords(merge.add, climbs, withLines), skipped: skipped.ticks + skipped.entries, renamed: merge.renamed, kept: merge.kept };
+        const skipped = countRecords(merge.skipped, stored.current);
+        return {
+          added: countRecords(merge.add, stored.current),
+          skipped: skipped.ticks + skipped.entries + skipped.standaloneClimbs,
+          renamed: merge.renamed,
+          kept: merge.kept,
+        };
       },
     };
   }, [journal, ready, loadError, spies]);

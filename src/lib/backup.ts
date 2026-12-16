@@ -32,7 +32,7 @@ export async function exportBackup(journal: Journal, gradeSystem: GradeSystem): 
 export async function exportRecoveryBackup(
   records: BackupRecords,
   gradeSystem: GradeSystem,
-): Promise<{ counts: RecordCounts; problem?: string }> {
+): Promise<{ counts: Pick<RecordCounts, 'ticks' | 'entries'>; problem?: string }> {
   let problem: string | undefined;
   let payload: object;
   try {

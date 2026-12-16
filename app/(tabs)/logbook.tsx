@@ -5,7 +5,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Settings } from 'lucide-react-native';
 import { exportBackup, pickBackup, type RecordCounts } from '../../src/lib/backup';
 import { BackupFormatError } from '../../src/lib/backup-format';
-import { countRecords } from '../../src/lib/journal-adapter';
 import { useAppState } from '../../src/state/AppState';
 import { useTheme } from '../../src/theme/ThemeProvider';
 import { primitives, typography } from '../../src/theme/tokens';
@@ -16,9 +15,14 @@ import { MyLogView, type LogView } from '../../src/components/logbook/MyLogView'
 import { RouteTicksView } from '../../src/components/logbook/RouteTicksView';
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-/** "2 ticks and 1 log entry"; a kind with none is left out. */
-const describeRecords = ({ ticks, entries }: RecordCounts) =>
-  [ticks ? plural(ticks, 'tick') : '', entries ? plural(entries, 'log entry', 'log entries') : ''].filter(Boolean).join(' and ');
+function describeRecords({ ticks, entries, standaloneClimbs }: RecordCounts): string {
+  const kinds = [
+    ticks ? plural(ticks, 'tick') : '',
+    entries ? plural(entries, 'log entry', 'log entries') : '',
+    standaloneClimbs ? plural(standaloneClimbs, 'climb without entries', 'climbs without entries') : '',
+  ].filter(Boolean);
+  return kinds.length > 2 ? kinds.slice(0, -1).join(', ') + ', and ' + kinds.at(-1) : kinds.join(' and ');
+}
 
 export default function LogbookScreen() {
   const { tokens, gradeSystem, showToast } = useTheme();
@@ -37,8 +41,7 @@ export default function LogbookScreen() {
     try {
       // From the database, not the screen's lists, which may not have loaded.
       const records = await readBackup();
-      const found = countRecords(records);
-      if (!found.ticks && !found.entries) {
+      if (!records.climbs.length && !records.sessions.length && !records.logs.length && !records.projectMarks.length) {
         showToast({ message: 'Nothing to export yet.' });
         return;
       }

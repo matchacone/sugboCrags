@@ -39,7 +39,7 @@ Detailed acceptance criteria, file lists, and verification steps live in [tasks/
 - [x] **Task 1:** Scaffold Expo + Expo Router + TypeScript + Jest + Android/EAS config
 - [ ] **Task 2:** Build typed dataset loader (`src/data/index.ts`), `validate-data.ts` (incl. `gyms.json` & `philippines.json`), and optional `sync-thecrag.ts`
 - [ ] **Task 3:** Implement pure domain engines (`grades.ts`, `filters.ts`, `seasonality.ts`) with Jest unit tests
-- [ ] **Task 4:** Implement `expo-sqlite` local ticklist DB, grade pyramid & JSON export/import backup with unit tests
+- [x] **Task 4:** Implement `expo-sqlite` local ticklist DB, grade pyramid & JSON export/import backup with unit tests
 
 ### Checkpoint 1: Foundation Verified
 - [ ] `npm run validate:data`, `npm run typecheck`, `npm run test`, and `npx expo-doctor` all pass
@@ -72,7 +72,7 @@ Detailed acceptance criteria, file lists, and verification steps live in [tasks/
 
 ### Phase 5: Nationwide Philippine Crags Expansion (Post-Cebu Graduation)
 - [ ] **Task 15:** Generalize `Crag` schema & `src/data/index.ts` region grouping (`Luzon · Visayas · Mindanao`) and interactive offline `PhilippinesMap` (`ph-map.json`) with regional crag pins
-- [x] **Logbook v3 implementation** covers sessions, project status filters, annual and all-time project statistics and reversible guidebook matching (SPEC §5.8).
+- [x] **Logbook v3 implementation** covers sessions, project mark editing, standalone climb backups, project status filters, annual and all-time project statistics and reversible guidebook matching (SPEC §5.8).
 - [ ] **Logbook device verification** covers installed upgrades, Android forms and iPhone sessions as tracked in `tasks/todo.md`.
 - [ ] **Task 16:** Onboard next priority Philippine crag datasets (e.g., Wawa / Montalban, Atok / Benguet, El Nido, Bohol, Negros, Mindanao) from verified public/author-approved sources into `src/data/crags/<crag-id>.json`, updating `validate-data.ts` and regional poster imagery per Docs-First rules
 
