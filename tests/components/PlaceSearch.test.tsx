@@ -18,6 +18,44 @@ async function openSearch(text: string) {
   return view;
 }
 
+it('filters Mindanao gyms by discipline and map availability without losing the query', async () => {
+  const view = await openSearch('Mindanao');
+  const tap = (id: string) => fireEvent.press(view.getByTestId(id));
+  await tap('scope-Gyms');
+  await tap('discipline-bouldering');
+  expect(view.queryAllByTestId(/^result-crag-/)).toHaveLength(0);
+  expect(view.getByTestId('result-gym-tropeak-climbing-siargao')).toBeTruthy();
+  expect(view.getByTestId('result-gym-siargao-climbing')).toBeTruthy();
+  await tap('gym-on-map');
+  expect(view.getByTestId('result-gym-boulder24-davao')).toBeTruthy();
+  expect(view.getByTestId('result-gym-tropeak-climbing-siargao')).toBeTruthy();
+  expect(view.queryByTestId('result-gym-siargao-climbing')).toBeNull();
+  await tap('discipline-top-rope');
+  expect(view.getByText('No gyms match these filters.')).toBeTruthy();
+  await tap('gym-on-map');
+  expect(view.getByTestId('result-gym-siargao-climbing')).toBeTruthy();
+  expect(view.queryByTestId('result-gym-boulder24-davao')).toBeNull();
+  await tap('scope-All');
+  expect(view.getByTestId('place-search-input').props.value).toBe('Mindanao');
+  expect(view.getByTestId('result-gym-boulder24-davao')).toBeTruthy();
+});
+
+it('switches between crags and routes and limits suggestions to the selected gyms', async () => {
+  const view = await openSearch('Cantabaco');
+  const tap = (id: string) => fireEvent.press(view.getByTestId(id));
+  await tap('scope-Crags');
+  expect(view.getByTestId('result-crag-cantabaco')).toBeTruthy();
+  expect(view.queryByTestId('search-all-routes')).toBeNull();
+  await tap('scope-Routes');
+  expect(view.queryByTestId('result-crag-cantabaco')).toBeNull();
+  expect(view.getByTestId('search-all-routes')).toBeTruthy();
+  await tap('scope-Gyms');
+  await tap('discipline-lead');
+  await fireEvent.changeText(view.getByTestId('place-search-input'), 'Climb Shcak');
+  expect(view.getByTestId('search-similar')).toBeTruthy();
+  expect(view.getByTestId('result-gym-climb-shack-lipa')).toBeTruthy();
+});
+
 it('opens a crag found by its province on the map', async () => {
   const view = await openSearch('rizal');
   await fireEvent.press(view.getByTestId('result-crag-wawa-montalban'));
