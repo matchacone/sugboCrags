@@ -6,9 +6,9 @@
 
 SugboCrags is a **Docs-First** repository. Documentation is the single source of truth — never treat code as ahead of docs.
 
-1. **Read before writing:** Before starting any non-trivial task, read the relevant docs:
+1. **Auto-context & Read before writing:** A `SessionStart` hook (`.agents/hooks.json`) automatically injects live git state, open `tasks/todo.md` items, and the `app/` + `src/` file tree at the start of every session. Before starting any non-trivial task, proactively read the relevant docs and target source files without waiting to be asked:
    - Scope & goals: `docs/intent/sugbocrags.md`
-   - Architecture & contracts: `SPEC.md`, `CAPABILITY-MAP.md`
+   - Architecture & contracts: `SPEC.md`, `CAPABILITY-MAP.md` (inlined below)
    - Visuals & screens: `docs/design-system.md`, `docs/design-plan.md`, `docs/review-notes-track-b.md`
    - Execution & ownership: `tasks/plan.md`, `tasks/todo.md`
 2. **Update docs BEFORE implementing code:** Whenever you change scope, add a screen/flow, change data schemas (`src/data/schema.ts`), add a new Philippine crag dataset, or alter architecture/tokens, **update the relevant doc(s) first** (in the same commit or an earlier docs commit) before writing implementation code.
@@ -61,3 +61,9 @@ Automated CI runs in GitHub Actions (`.github/workflows/ci.yml`) on every pull r
 - **Design System Discipline:** Follow `docs/design-system.md` (black-poster `#0A0A0A` + single safety-orange `#F26A1B` focal point + `overcast-chalk` `#E8E6DF` high-sun mode, `shape.*` continuous corners, `GlassSurface` strictly for floating chrome, `tabBarSpace()` bottom padding on tab screens). Never hardcode hex colors in screens/components — always read from `useTheme().tokens`.
 - **Copyright & Attribution:** Never bundle `CRCC_Cebu_Miniguidebook_2026.pdf` (27.8 MB) into app assets. Never use Ape Bouldering's name, logo, or photos for branding. Respect CRCC, Danao Climbing, and local Philippine climbing community attribution and access advisories.
 - **Low-RAM Local Android Builds:** When building locally on laptops with ≤16 GB RAM, never run Gradle and the Android emulator simultaneously; build `x86_64` with `--no-daemon --max-workers=2` first, then run the emulator with `-memory 2048 -cores 2`.
+
+---
+
+## 6. Capability Map (Auto-Inlined)
+
+@[Capability Map](CAPABILITY-MAP.md)

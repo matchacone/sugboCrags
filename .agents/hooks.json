@@ -1,0 +1,11 @@
+{
+  "sugbocrags-session-context": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node ./session-context.mjs",
+        "timeout": 10
+      }
+    ]
+  }
+}
