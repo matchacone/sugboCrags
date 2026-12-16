@@ -42,6 +42,27 @@ describe('activity', () => {
     expect(ids({ show: 'projects' })).not.toContain('onsight');
   });
 
+  it('uses full history for project status while filtering visible records by year', () => {
+    const mark = journal.projectMarks.find((m) => m.id === 'mark')!;
+    const sent: Journal = {
+      ...journal,
+      logs: [...journal.logs, {
+        id: 'later', climbId: mark.climbId, dateIso: '2026-01-01', outcome: 'sent',
+        createdAt: mark.createdAt, updatedAt: mark.updatedAt,
+      }],
+    };
+    const completed: LogFilter = { ...NO_FILTER, show: 'projects', projectStatus: 'completed' };
+    const active: LogFilter = { ...completed, projectStatus: 'active' };
+    expect(ids({ ...completed, year: '2025', query: 'roof crux' }, sent)).toEqual(['mark']);
+    expect(ids(completed, sent)).toContain('later');
+    expect(ids(active, sent)).toEqual(expect.arrayContaining(['boyz-mark', 'boyz-p1', 'boyz-p2']));
+    expect(ids(active, sent)).not.toContain('mark');
+    expect(climbList(sent, { ...completed, year: '2025', query: 'roof crux' })).toMatchObject([{ routeId: R.chaltumay }]);
+    expect(climbList(sent, active).map((c) => c.routeId)).toContain(R.wildBoyz);
+    expect(climbList(sent, active).map((c) => c.routeId)).not.toContain(R.chaltumay);
+    expect(ids(active, journal)).toContain('mark');
+  });
+
   it('separates custom climbs from guidebook routes', () => {
     const route = new Set(journal.climbs.filter((c) => c.routeId).map((c) => c.id));
     const climbOf = (id: string) => [...journal.logs, ...journal.projectMarks].find((l) => l.id === id)!.climbId;

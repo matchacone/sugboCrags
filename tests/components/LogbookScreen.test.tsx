@@ -186,6 +186,29 @@ describe('My log', () => {
     expect(view.queryByTestId(`visit-${sessionId}`)).toBeNull();
   });
 
+  it('switches project status in both views and resets it when leaving Projects', async () => {
+    const journal = log(history(), {
+      climb: { kind: 'custom', cragId: 'poog', name: 'Green Roof' }, project: true, outcome: 'sent',
+    });
+    const custom = journal.climbs.at(-1)!;
+    const view = await openLog({ initialJournal: journal });
+    expect(view.queryByTestId('filter-project-active')).toBeNull();
+    await press(view, 'filter-projects');
+    await press(view, 'filter-project-active');
+    expect(view.getByTestId('mark-b-meta')).toBeTruthy();
+    expect(view.queryByText('Green Roof')).toBeNull();
+    await press(view, 'filter-project-completed');
+    expect(view.queryByTestId('mark-b-meta')).toBeNull();
+    await press(view, 'list-climbs');
+    expect(view.getByTestId('climb-' + custom.id)).toBeTruthy();
+    await press(view, 'filter-project-active');
+    expect(view.queryByTestId('climb-' + custom.id)).toBeNull();
+    await press(view, 'filter-all');
+    await press(view, 'filter-projects');
+    expect(view.getByTestId('filter-project-all').props.accessibilityState.selected).toBe(true);
+    expect(view.getByTestId('climb-' + custom.id)).toBeTruthy();
+  });
+
   it('scopes totals and expanded statistics by year and restores all years', async () => {
     let journal = log(emptyJournal(), { dateIso: '2025-12-31', outcome: 'attempted', tries: 7, newSession: true });
     journal = log(journal, { dateIso: '2026-01-01', tries: 4, newSession: true });

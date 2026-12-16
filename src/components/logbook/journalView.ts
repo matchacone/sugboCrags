@@ -116,10 +116,16 @@ export type Source = 'all' | 'guidebook' | 'custom';
 
 export interface LogFilter {
   show: Show;
+  projectStatus?: 'active' | 'completed';
   source: Source;
   cragId?: string;
   year?: string;
   query: string;
+}
+
+// Project status belongs to the whole climb, even when viewing a single year's records.
+function matchesProject(climb: ClimbSummary, { projectStatus }: LogFilter): boolean {
+  return climb.marks.length > 0 && (!projectStatus || climb.sent === (projectStatus === 'completed'));
 }
 
 export const NO_FILTER: LogFilter = { show: 'all', source: 'all', query: '' };
@@ -185,7 +191,7 @@ export function activityItems(journal: Journal, filter: LogFilter): ActivityItem
       show === 'all' ||
       (show === 'sends' && line.outcome === 'sent') ||
       (show === 'attempts' && line.outcome === 'attempted') ||
-      (show === 'projects' && climb.marks.length > 0) ||
+      (show === 'projects' && matchesProject(climb, filter)) ||
       (show === 'visits' && !!session);
     if (!shown || !inYear(year, line.dateIso) || !climbMatches(climb, line.notes, line.pitchLabel, session?.notes)) continue;
     const item: ActivityItem = { type: 'line', key: `line-${line.id}`, line, climb, inSession: !!session };
@@ -199,7 +205,7 @@ export function activityItems(journal: Journal, filter: LogFilter): ActivityItem
   if (show === 'all' || show === 'projects') {
     for (const mark of journal.projectMarks) {
       const climb = byClimbId.get(mark.climbId);
-      if (!climb) continue;
+      if (!climb || (show === 'projects' && !matchesProject(climb, filter))) continue;
       if (!inYear(year, mark.dateIso) || !climbMatches(climb, mark.notes)) continue;
       day(mark.dateIso).rest.push({ type: 'mark', key: `mark-${mark.id}`, mark, climb, at: mark.createdAt });
     }
@@ -241,7 +247,7 @@ export function climbList(journal: Journal, filter: LogFilter): ClimbSummary[] {
   return [...summarizeClimbs(journal).values()]
     .filter((climb) => {
       if (!fromSource(source, climb.custom) || (cragId && climb.cragId !== cragId)) return false;
-      const includeAll = show === 'all' || (show === 'projects' && climb.marks.length > 0);
+      const includeAll = show === 'all' || (show === 'projects' && matchesProject(climb, filter));
       if (includeAll && !year && matchesClimb(query, climb)) return true;
       if (includeAll && climb.marks.some((m) => inYear(year, m.dateIso) && matchesClimb(query, climb, m.notes))) {
         return true;
