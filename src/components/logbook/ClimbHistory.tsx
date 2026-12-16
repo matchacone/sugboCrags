@@ -2,7 +2,7 @@ import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { oldestFirst } from '../../lib/journal';
+import { climbKey as keyOf, oldestFirst } from '../../lib/journal';
 import { deleteClimb, markProject } from '../../lib/journal-edit';
 import { formatTries, triesBeforeSend } from '../../lib/journal-stats';
 import { todayIso } from '../../lib/ticks';
@@ -64,11 +64,15 @@ export function ClimbHistory({ climbKey, onClose }: { climbKey: string; onClose:
     .filter(Boolean)
     .join(' · ');
   const empty = !climb.lines.length && !climb.marks.length;
+  const groupCount = journal.climbs.filter((c) => keyOf(c) === climb.key).length;
 
   const openLine = (id: string) => router.push({ pathname: '/entry/[entryId]', params: { entryId: id } });
   const mark = async () => {
     try {
-      await edit(markProject({ kind: 'climb', climbId: climb.climbId }, todayIso()));
+      const choice = climb.routeId
+        ? { kind: 'route' as const, routeId: climb.routeId }
+        : { kind: 'climb' as const, climbId: climb.climbId };
+      await edit(markProject(choice, todayIso()));
     } catch (e) {
       showToast({ message: messageFor(e, 'Could not save. Try again.') });
     }
@@ -123,15 +127,19 @@ export function ClimbHistory({ climbKey, onClose }: { climbKey: string; onClose:
           {empty ? (
             <>
               <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>
-                Nothing is recorded for this climb.
+                {groupCount > 1
+                  ? 'Nothing is recorded for this climb. Unmatch custom climbs above before removing it.'
+                  : 'Nothing is recorded for this climb.'}
               </Text>
-              <InstrumentButton
-                testID="history-remove-climb"
-                label="Remove this climb"
-                onPress={() => {
-                  void remove(deleteClimb(climb.climbId), 'Climb removed').then((done) => done && onClose());
-                }}
-              />
+              {groupCount === 1 ? (
+                <InstrumentButton
+                  testID="history-remove-climb"
+                  label="Remove this climb"
+                  onPress={() => {
+                    void remove(deleteClimb(climb.climbId), 'Climb removed').then((done) => done && onClose());
+                  }}
+                />
+              ) : null}
             </>
           ) : null}
         </View>

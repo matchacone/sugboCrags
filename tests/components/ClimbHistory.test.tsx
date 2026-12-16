@@ -4,7 +4,7 @@ import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
 import { ALL_ROUTES } from '../../src/data';
 import type { Journal } from '../../src/data/schema';
-import { addLine, addVisit, markProject, type Command, type NewLine } from '../../src/lib/journal-edit';
+import { addLine, addVisit, markProject, matchClimb, unmatchClimb, type Command, type NewLine } from '../../src/lib/journal-edit';
 import { emptyJournal, upsert, without } from '../../src/lib/journal-merge';
 import { MarkForm } from '../../src/components/logbook/MarkForm';
 import { ClimbHistory } from '../../src/components/logbook/ClimbHistory';
@@ -167,6 +167,39 @@ describe('climb history', () => {
     const view = await history(project());
     await fireEvent.press(view.getByTestId('history-log'));
     expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/entry/new', params: { climbId: `route:${single.id}` } });
+  });
+
+  it('keeps a new guidebook project mark independent of a matched custom climb', async () => {
+    let journal = apply(
+      emptyJournal(),
+      addLine({ climb: { kind: 'custom', cragId: single.cragId, name: 'My Line' }, dateIso: '2026-10-01', outcome: 'attempted' }),
+    );
+    const customId = journal.climbs[0]!.id;
+    journal = apply(journal, matchClimb(customId, single.id));
+
+    const view = await history(journal);
+    await fireEvent.press(view.getByTestId('history-mark'));
+
+    const afterMark = view.stored();
+    const mark = afterMark.projectMarks[0]!;
+    expect(mark.climbId).toBe(`route:${single.id}`);
+    const afterUnmatch = apply(afterMark, unmatchClimb(customId));
+    expect(afterUnmatch.projectMarks[0]!.climbId).toBe(`route:${single.id}`);
+  });
+
+  it('waits for matched custom climbs to be unmatched before removing an empty route group', async () => {
+    let journal = log(emptyJournal(), { outcome: 'attempted' });
+    journal = apply(
+      journal,
+      addLine({ climb: { kind: 'custom', cragId: single.cragId, name: 'My Line' }, dateIso: '2026-10-01', outcome: 'attempted' }),
+    );
+    const customId = journal.climbs.find((c) => !c.routeId)!.id;
+    journal = apply(journal, matchClimb(customId, single.id));
+    journal = { ...journal, logs: [] };
+
+    const view = await history(journal);
+    expect(view.queryByTestId('history-remove-climb')).toBeNull();
+    expect(view.getByText(/Unmatch custom climbs above before removing it/)).toBeTruthy();
   });
 });
 
