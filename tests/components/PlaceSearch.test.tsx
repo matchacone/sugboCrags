@@ -1,7 +1,7 @@
 import { mockRouter, mockSearchParams } from './mocks';
 import React from 'react';
-import { fireEvent, render } from '@testing-library/react-native';
-import { CRAG_DIRECTORY } from '../../src/data';
+import { fireEvent, render, within } from '@testing-library/react-native';
+import { CRAG_DIRECTORY, GYMS, PHILIPPINES } from '../../src/data';
 import CragsHomeScreen from '../../app/(tabs)/index';
 import RoutesScreen from '../../app/(tabs)/routes';
 import { Harness } from './harness';
@@ -30,6 +30,17 @@ it('lists a crag that is not on the map, with its status', async () => {
   const view = await openSearch(hidden.name);
   expect(view.getByTestId(`result-crag-${hidden.id}`)).toBeTruthy();
   expect(view.getAllByText('Unverified').length).toBeGreaterThan(0);
+});
+
+it('shows all gyms and keeps unverified bouldering results off the map', async () => {
+  const view = await openSearch('gyms');
+  expect(view.getAllByTestId(/^result-gym-/)).toHaveLength(GYMS.gyms.length + PHILIPPINES.gyms.length);
+  await fireEvent.changeText(view.getByTestId('place-search-input'), 'bouldering gyms siargao');
+  expect(view.queryByTestId('search-similar')).toBeNull();
+  const row = within(view.getByTestId('result-gym-tropeak-climbing-siargao'));
+  expect(row.getByText('Unverified')).toBeTruthy();
+  expect(row.getByRole('link', { name: 'Maps, Tropeak Climbing & Wellness' })).toBeTruthy();
+  expect(row.queryByRole('button')).toBeNull();
 });
 
 it('opens a route, and hands a long list to the Routes tab', async () => {

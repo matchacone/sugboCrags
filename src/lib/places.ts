@@ -64,7 +64,9 @@ export const PLACES: readonly Place[] = [...crags, ...gyms].sort((a, b) => Numbe
 export const searchPlaces = createSearch(PLACES, (p) => ({
   names: p.names,
   places: [p.where, p.region, p.kind === 'gym' ? p.gym?.address : undefined],
-  text: [p.kind === 'gym' ? 'gym indoor' : 'crag outdoor', ...(p.gym?.disciplines ?? p.crag?.disciplines ?? [])],
+  text: p.kind === 'gym'
+    ? ['gym gyms indoor climbing', ...(p.gym?.disciplines ?? [])]
+    : ['crag crags outdoor climbing', ...(p.crag?.disciplines ?? fullById.get(p.id)?.disciplines ?? [])],
 }));
 
 export const searchCrags = createSearch(CRAG_DIRECTORY, (c) => ({
