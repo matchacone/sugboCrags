@@ -392,10 +392,10 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 **Description:** Build `app/(tabs)/feed.tsx`, `app/activity/[activityId].tsx`, `app/climber/[handle].tsx`, `app/climbers.tsx`, and evolve `app/(tabs)/logbook.tsx` into the Personal Profile (`Activity` of outdoor + indoor logs, `Route Ticks` + Grade Pyramid, `Backup`, `Followers/Following`, `Edit profile`).
 
 **Acceptance criteria:**
-- [ ] Feed renders outdoor and indoor cards with photos, kudos, comments, and `Following / All / Outdoor / Indoor` filters
-- [ ] Activity Detail displays full sends/session details, photos, comments thread + composer, and `Report / Block` or `Edit / Delete` actions
-- [ ] Personal Profile displays past outdoor & indoor logs alongside preserved Route Ticks & JSON Backup
-- [ ] Component tests pass for Feed, Activity Detail, Profile, and offline/empty states
+- [x] Feed renders outdoor and indoor cards with photos, kudos, comments, and `Following / All / Outdoor / Indoor` filters
+- [x] Activity Detail displays full sends/session details, photos, comments thread + composer, and `Report / Block` or `Edit / Delete` actions
+- [x] Personal Profile displays past outdoor & indoor logs alongside preserved Route Ticks & JSON Backup
+- [x] Component tests pass for Feed, Activity Detail, Profile, and offline/empty states
 
 ---
 
@@ -606,10 +606,10 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 **Description:** Build `app/(tabs)/feed.tsx`, `app/activity/[activityId].tsx`, `app/climber/[handle].tsx`, `app/climbers.tsx`, and evolve `app/(tabs)/logbook.tsx` into the Personal Profile (`Activity` of outdoor + indoor logs, `Route Ticks` + Grade Pyramid, `Backup`, `Followers/Following`, `Edit profile`).
 
 **Acceptance criteria:**
-- [ ] Feed renders outdoor and indoor cards with photos, kudos, comments, and `Following / All / Outdoor / Indoor` filters
-- [ ] Activity Detail displays full sends/session details, photos, comments thread + composer, and `Report / Block` or `Edit / Delete` actions
-- [ ] Personal Profile displays past outdoor & indoor logs alongside preserved Route Ticks & JSON Backup
-- [ ] Component tests pass for Feed, Activity Detail, Profile, and offline/empty states
+- [x] Feed renders outdoor and indoor cards with photos, kudos, comments, and `Following / All / Outdoor / Indoor` filters
+- [x] Activity Detail displays full sends/session details, photos, comments thread + composer, and `Report / Block` or `Edit / Delete` actions
+- [x] Personal Profile displays past outdoor & indoor logs alongside preserved Route Ticks & JSON Backup
+- [x] Component tests pass for Feed, Activity Detail, Profile, and offline/empty states
 
 ---
 

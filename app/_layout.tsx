@@ -59,6 +59,10 @@ function RootNavigator() {
         <Stack.Screen name="entry/[entryId]" options={sheetOptions(0.92)} />
         <Stack.Screen name="gym" options={sheetOptions(0.7)} />
         <Stack.Screen name="history" options={sheetOptions(0.92)} />
+        <Stack.Screen name="feed" />
+        <Stack.Screen name="activity/[activityId]" options={sheetOptions(0.92)} />
+        <Stack.Screen name="climber/[handle]" options={sheetOptions(0.92)} />
+        <Stack.Screen name="climbers" options={sheetOptions(0.92)} />
       </Stack>
       {Platform.OS === 'ios' ? (
         // iOS form sheets are native modals; this keeps the toast above them.

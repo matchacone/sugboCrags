@@ -2,10 +2,11 @@ import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Settings } from 'lucide-react-native';
+import { Plus, Rss, Settings } from 'lucide-react-native';
 import { exportBackup, pickBackup, type RecordCounts } from '../../src/lib/backup';
 import { BackupFormatError } from '../../src/lib/backup-format';
 import { useAppState } from '../../src/state/AppState';
+import { useSocial } from '../../src/state/SocialState';
 import { useTheme } from '../../src/theme/ThemeProvider';
 import { primitives, typography } from '../../src/theme/tokens';
 import { InstrumentButton, OfflinePill } from '../../src/components/ui/Primitives';
@@ -13,6 +14,9 @@ import { Chip } from '../../src/components/routes/Chip';
 import { NO_FILTER, type LogFilter } from '../../src/components/logbook/journalView';
 import { MyLogView, type LogView } from '../../src/components/logbook/MyLogView';
 import { RouteTicksView } from '../../src/components/logbook/RouteTicksView';
+import { EditProfileModal } from '../../src/components/social/EditProfileModal';
+import { GymSessionsView } from '../../src/components/social/GymSessionsView';
+import { ProfileHeader } from '../../src/components/social/ProfileHeader';
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 function describeRecords({ ticks, entries, standaloneClimbs }: RecordCounts): string {
@@ -29,10 +33,12 @@ export default function LogbookScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { readBackup, importBackup } = useAppState();
-  const [view, setView] = useState<'ticks' | 'log'>('ticks');
+  const { viewer, viewerStats, updateViewerProfile } = useSocial();
+  const [view, setView] = useState<'ticks' | 'log' | 'gym'>('ticks');
   // Kept here so they survive looking at Route ticks.
   const [filter, setFilter] = useState<LogFilter>(NO_FILTER);
   const [logView, setLogView] = useState<LogView>('activity');
+  const [editingProfile, setEditingProfile] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const onExport = async () => {
@@ -81,21 +87,47 @@ export default function LogbookScreen() {
   };
 
   const top = (
-    <View style={styles.pad}>
-      <View style={styles.headerTopRow}>
-        <OfflinePill />
-        <InstrumentButton
-          testID="open-settings"
-          label="Settings"
-          compact
-          icon={<Settings size={13} strokeWidth={1.6} color={tokens.text.secondary} />}
-          onPress={() => router.push('/settings')}
-        />
+    <View>
+      <View style={styles.pad}>
+        <View style={styles.headerTopRow}>
+          <OfflinePill />
+          <View style={styles.topActions}>
+            <InstrumentButton
+              testID="open-feed"
+              label="Feed"
+              compact
+              icon={<Rss size={13} strokeWidth={1.6} color={tokens.text.secondary} />}
+              onPress={() => router.push('/feed')}
+            />
+            <InstrumentButton
+              testID="open-log-chooser"
+              label="Log"
+              compact
+              icon={<Plus size={13} strokeWidth={1.8} color={tokens.accent.primary} />}
+              onPress={() => router.push('/entry/choose')}
+            />
+            <InstrumentButton
+              testID="open-settings"
+              label="Settings"
+              compact
+              icon={<Settings size={13} strokeWidth={1.6} color={tokens.text.secondary} />}
+              onPress={() => router.push('/settings')}
+            />
+          </View>
+        </View>
+        <Text style={[typography.displayHero, styles.title, { color: tokens.text.primary }]}>Logbook</Text>
       </View>
-      <Text style={[typography.displayHero, styles.title, { color: tokens.text.primary }]}>Logbook</Text>
-      <View style={styles.views}>
+      <ProfileHeader
+        profile={viewer}
+        stats={viewerStats}
+        compact
+        onActionPress={() => setEditingProfile(true)}
+        onFollowCountsPress={() => router.push('/climbers')}
+      />
+      <View style={[styles.pad, styles.views]}>
         <Chip testID="view-ticks" label="Route ticks" selected={view === 'ticks'} onPress={() => setView('ticks')} />
         <Chip testID="view-log" label="My log" selected={view === 'log'} onPress={() => setView('log')} />
+        <Chip testID="view-gym" label="Gym" selected={view === 'gym'} onPress={() => setView('gym')} />
       </View>
     </View>
   );
@@ -121,9 +153,17 @@ export default function LogbookScreen() {
           filter={filter}
           onFilterChange={setFilter}
         />
+      ) : view === 'gym' ? (
+        <GymSessionsView header={top} footer={backup} />
       ) : (
         <RouteTicksView header={top} footer={backup} />
       )}
+      <EditProfileModal
+        visible={editingProfile}
+        profile={viewer}
+        onClose={() => setEditingProfile(false)}
+        onSave={updateViewerProfile}
+      />
     </View>
   );
 }
@@ -132,8 +172,9 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   pad: { paddingHorizontal: primitives.spacing.lg },
   headerTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: primitives.spacing.sm },
+  topActions: { flexDirection: 'row', alignItems: 'center', gap: primitives.spacing.xs },
   title: { marginTop: primitives.spacing.lg, paddingTop: 4 },
-  views: { flexDirection: 'row', gap: primitives.spacing.sm, marginTop: primitives.spacing.md },
+  views: { flexDirection: 'row', flexWrap: 'wrap', gap: primitives.spacing.sm, marginTop: primitives.spacing.md },
   actions: { flexDirection: 'row', gap: primitives.spacing.md },
   action: { flex: 1 },
   label: { marginTop: primitives.spacing.xl, marginBottom: primitives.spacing.sm },
