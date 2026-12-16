@@ -386,6 +386,17 @@ export const deleteLine =
     return change({ remove: rows({ logs: [log] }), parents: parentsOf(journal, [log]) });
   };
 
+export const reviseMark =
+  (id: string, dateIso: string, notes: string, now = new Date()): Command =>
+  (journal) => {
+    const mark = find(journal.projectMarks, id, 'project mark');
+    checkDate(dateIso);
+    const nextNotes = keep(notes, mark.notes);
+    if (dateIso === mark.dateIso && nextNotes === mark.notes) return change({});
+    const updated = compact({ ...mark, dateIso, notes: nextNotes, updatedAt: now.toISOString() });
+    return change({ put: rows({ projectMarks: [updated] }) });
+  };
+
 export const deleteMark =
   (id: string): Command =>
   (journal) => {

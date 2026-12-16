@@ -2,7 +2,7 @@
  * Upgrades to database version 3, run on database files so that they can be closed and reopened.
  * Node's SQLite stands in for expo-sqlite; this is not a test of a phone.
  */
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { SQLiteDatabase } from 'expo-sqlite';
@@ -11,7 +11,11 @@ import type { BackupRecords, TickEntry } from '../../src/data/schema';
 import { newestFirst } from '../../src/lib/dates';
 import { deriveRouteTicks, derivedPyramid } from '../../src/lib/journal';
 import { entriesFromJournal, ticksFromJournal } from '../../src/lib/journal-adapter';
-import { getJournal } from '../../src/lib/journal-db';
+import { importRecords } from '../../src/lib/backup-db';
+import { buildExport, parseBackup } from '../../src/lib/backup-format';
+import { reviseMark } from '../../src/lib/journal-edit';
+import { logStats } from '../../src/lib/journal-stats';
+import { applyCommand, getJournal } from '../../src/lib/journal-db';
 import { getAllTicks, getPreference, migrateDbIfNeeded } from '../../src/lib/tick-db';
 import { computeGradePyramid, computeProgress, projectRouteIds, sentRouteIds } from '../../src/lib/ticks';
 import { R, legacy, tick } from './legacyFixtures';
@@ -52,6 +56,47 @@ async function upgraded(from: 1 | 2, records: BackupRecords = legacy) {
   await migrateDbIfNeeded(d);
   return { d, path };
 }
+
+it.each([1, 2] as const)('restores the documented v%i seed after upgrade, restart and export', async (from) => {
+  const text = readFileSync(join(__dirname, '../../docs/upgrade-test/seed-v' + from + '.json'), 'utf8');
+  const { ticks: seedTicks, entries = [] } = JSON.parse(text) as BackupRecords;
+  const seed = { ticks: seedTicks, entries };
+  const { d, path } = await upgraded(from, seed);
+  await d.closeAsync();
+  const reopened = fileDb(path);
+  await migrateDbIfNeeded(reopened);
+  await expectSameRecords(reopened, seed);
+  const journal = await getJournal(reopened);
+  const ticks = deriveRouteTicks(journal);
+  expect(ticks.sent.size).toBe(2);
+  expect(ticks.projects.size).toBe(1);
+  expect(ticks.partials).toHaveLength(1);
+  expect(logStats(journal)).toMatchObject(from === 1
+    ? { climbs: 3, sends: 2, cragDays: 3 }
+    : { climbs: 5, sends: 3, cragDays: 5 });
+  const clean = fileDb(newFile());
+  await migrateDbIfNeeded(clean);
+  const backup = parseBackup(JSON.stringify(buildExport(journal, 'FR')));
+  const restored = await importRecords(clean, backup);
+  expect(restored.added).toMatchObject({ ticks: 4, entries: seed.entries.length });
+  await expectSameRecords(clean, seed);
+  for (const copy of [backup, parseBackup(text)]) {
+    expect(await importRecords(clean, copy)).toMatchObject({
+      added: { ticks: 0, entries: 0, standaloneClimbs: 0 }, skipped: 4 + seed.entries.length, renamed: 0,
+    });
+  }
+  await applyCommand(reopened, reviseMark('seed-project', '2026-10-09', 'Updated'));
+  await reopened.closeAsync();
+  const finalDb = fileDb(path);
+  await migrateDbIfNeeded(finalDb);
+  const final = await getJournal(finalDb);
+  expect(final.projectMarks).toEqual([{
+    ...journal.projectMarks[0], dateIso: '2026-10-09', notes: 'Updated', updatedAt: expect.any(String),
+  }]);
+  expect(final.logs).toEqual(journal.logs);
+  await applyCommand(finalDb, reviseMark('seed-project', '2026-10-09', ''));
+  expect((await getJournal(finalDb)).projectMarks[0]?.notes).toBeUndefined();
+});
 
 it('creates an empty version 3 database on a fresh install, once', async () => {
   const d = fileDb(newFile());

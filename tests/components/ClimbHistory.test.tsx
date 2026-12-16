@@ -6,6 +6,7 @@ import { ALL_ROUTES } from '../../src/data';
 import type { Journal } from '../../src/data/schema';
 import { addLine, addVisit, markProject, type Command, type NewLine } from '../../src/lib/journal-edit';
 import { emptyJournal, upsert, without } from '../../src/lib/journal-merge';
+import { MarkForm } from '../../src/components/logbook/MarkForm';
 import { ClimbHistory } from '../../src/components/logbook/ClimbHistory';
 import { drawsLabel, RouteSheet } from '../../src/components/ticks/RouteSheet';
 import { Harness, makeSpies, makeTick } from './harness';
@@ -43,6 +44,44 @@ async function history(journal: Journal, climbKey = key) {
 beforeEach(() => jest.clearAllMocks());
 
 describe('climb history', () => {
+  it('opens the selected mark and changes only its date and notes', async () => {
+    const journal = project();
+    const mark = journal.projectMarks[0]!;
+    mark.stars = 4;
+    mark.perceivedGradeFr = '6a';
+    const list = await history(journal);
+    await fireEvent.press(list.getByTestId('mark-' + mark.id));
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/entry/[entryId]', params: { entryId: mark.id, type: 'mark' } });
+    await list.unmount();
+    const spies = makeSpies();
+    const close = jest.fn();
+    const view = await render(
+      <Harness spies={spies} initialJournal={journal}><MarkForm markId={mark.id} onClose={close} /></Harness>,
+    );
+    await fireEvent.changeText(view.getByTestId('mark-notes'), '  Left side  ');
+    await fireEvent.press(view.getByTestId('sheet-close'));
+    await fireEvent.press(view.getByTestId('discard-confirm-keep'));
+    await fireEvent.changeText(view.getByTestId('date-input'), '2025-02-30');
+    expect(view.getByTestId('date-error')).toBeTruthy();
+    expect(view.getByTestId('log-save')).toBeDisabled();
+    await fireEvent.changeText(view.getByTestId('date-input'), '2025-02-28');
+    await fireEvent.press(view.getByTestId('log-save'));
+    expect(close).toHaveBeenCalledTimes(1);
+    expect(spies.journal.mock.calls.at(-1)![0]).toEqual({
+      ...journal, projectMarks: [{ ...mark, updatedAt: expect.any(String), dateIso: '2025-02-28', notes: 'Left side' }],
+    });
+  });
+
+  it('closes a stale mark link without creating a record', async () => {
+    const close = jest.fn();
+    const view = await render(
+      <Harness spies={makeSpies()} initialJournal={emptyJournal()}><MarkForm markId="missing" onClose={close} /></Harness>,
+    );
+    expect(view.getByText('This project mark no longer exists.')).toBeTruthy();
+    await fireEvent.press(view.getByTestId('sheet-close'));
+    expect(close).toHaveBeenCalledTimes(1);
+  });
+
   it('shows project progress and interleaves marks with sessions by date', async () => {
     let journal = emptyJournal();
     for (const [index, tries] of [4, 5, 3].entries()) {

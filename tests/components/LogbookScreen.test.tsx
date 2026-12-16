@@ -310,6 +310,24 @@ describe('backup', () => {
     expect(view.getByTestId(`route-tick-${r2.id}`)).toBeTruthy();
   });
 
+  it('exports and reports a climb without any log lines or project marks', async () => {
+    const recorded = log(emptyJournal(), { climb: { kind: 'custom', cragId: 'poog', name: 'Blue Arete' } });
+    const journal = { ...recorded, logs: [] };
+    const source = await open({ initialJournal: journal });
+    await press(source, 'export');
+    expect(exportBackup).toHaveBeenCalledWith(journal, expect.any(String));
+    expect(source.getByText('Backup ready to share: 1 climb without entries.')).toBeTruthy();
+
+    (pickBackup as jest.Mock).mockResolvedValueOnce({ kind: 'ok', journal });
+    const destination = await open();
+    await press(destination, 'import');
+    expect(destination.getByText('1 climb without entries added')).toBeTruthy();
+    expect(destination.stored()).toEqual(journal);
+    await press(destination, 'view-log');
+    await press(destination, 'view-saved-climbs');
+    expect(destination.getByText('Blue Arete')).toBeTruthy();
+  });
+
   it('says when a changed climb or session was kept as it is on this phone', async () => {
     const journal = log(emptyJournal(), { climb: { kind: 'custom', cragId: 'poog', name: 'Blue Arete' } });
     const older = { ...journal, climbs: journal.climbs.map((c) => ({ ...c, name: 'Old name' })) };

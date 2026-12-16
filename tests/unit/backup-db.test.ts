@@ -67,6 +67,22 @@ it('round-trips the whole journal through a version 3 file', async () => {
   expect(result).toMatchObject({ added: { ticks: 10, entries: 4 }, skipped: 0, renamed: 0 });
 });
 
+it('imports and counts a climb with no log lines or project marks just once', async () => {
+  const d = await migrated();
+  const journal = { ...journalOf([], [entry('e1')]), logs: [] };
+  const backup = parseBackup(JSON.stringify(buildExport(journal, 'FR')));
+
+  expect(await importRecords(d, backup)).toMatchObject({
+    added: { ticks: 0, entries: 0, standaloneClimbs: 1 },
+    skipped: 0,
+  });
+  expect(await readRecords(d)).toEqual(journal);
+  expect(await importRecords(d, backup)).toMatchObject({
+    added: { ticks: 0, entries: 0, standaloneClimbs: 0 },
+    skipped: 1,
+  });
+});
+
 it('adds nothing when a version 2 backup made before the upgrade is imported after it', async () => {
   const d = nodeDb();
   await oldDatabase(d, 2, legacy);
@@ -423,7 +439,7 @@ describe('backup in app state', () => {
     await act(async () => {
       result = await state().importBackup(incoming());
     });
-    expect(result).toEqual({ added: { ticks: 2, entries: 2 }, skipped: 0, renamed: 0, kept: 0 });
+    expect(result).toEqual({ added: { ticks: 2, entries: 2, standaloneClimbs: 0 }, skipped: 0, renamed: 0, kept: 0 });
     expect(ticksFromJournal(state().journal).map((t) => t.id).sort()).toEqual(['old', 't1', 't2']);
     expect(entriesFromJournal(state().journal).map((e) => e.id).sort()).toEqual(['e1', 'e2', 'old-visit']);
     expect(reads).toBe(4);

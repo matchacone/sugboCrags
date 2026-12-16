@@ -32,11 +32,10 @@ export async function importRecords(
   incoming: Journal,
 ): Promise<ImportResult & { stored: Journal }> {
   const { add, full, skipped, renamed, kept } = await mergeIntoJournal(db, incoming);
-  const withLines = new Set(full.logs.map((log) => log.sessionId));
-  const already = countRecords(skipped, full.climbs, withLines);
+  const already = countRecords(skipped, full);
   return {
-    added: countRecords(add, full.climbs, withLines),
-    skipped: already.ticks + already.entries,
+    added: countRecords(add, full),
+    skipped: already.ticks + already.entries + already.standaloneClimbs,
     renamed,
     kept,
     stored: full,

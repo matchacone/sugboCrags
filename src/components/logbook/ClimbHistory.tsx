@@ -105,7 +105,12 @@ export function ClimbHistory({ climbKey, onClose }: { climbKey: string; onClose:
             kind === 'line' ? (
               <LineRow key={`line-${record.id}`} line={record} onPress={() => openLine(record.id)} deletable />
             ) : (
-              <MarkRow key={`mark-${record.id}`} mark={record} deletable />
+              <MarkRow
+                key={`mark-${record.id}`}
+                mark={record}
+                deletable
+                onPress={() => router.push({ pathname: '/entry/[entryId]', params: { entryId: record.id, type: 'mark' } })}
+              />
             ),
           )}
         </View>

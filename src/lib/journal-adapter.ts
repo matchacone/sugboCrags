@@ -9,6 +9,7 @@ import { datedLogs, type DatedLog } from './journal';
 export interface RecordCounts {
   ticks: number;
   entries: number;
+  standaloneClimbs: number;
 }
 
 const defined = <T>(record: T): T =>
@@ -65,14 +66,16 @@ export function entriesFromJournal(journal: Journal): LogEntry[] {
   return entries.sort(newestFirst);
 }
 
-/** How the user counts records: ticks (route sends and marks) and log entries (the rest). */
-export function countRecords(
-  records: Journal,
-  climbs: Climb[] = records.climbs,
-  sessionsWithLines: Set<string | undefined> = new Set(records.logs.map((log) => log.sessionId)),
-): RecordCounts {
-  const route = new Set(climbs.filter((c) => c.routeId !== undefined).map((c) => c.id));
+/** Counts the records in a backup or an import result. The full journal supplies relationships. */
+export function countRecords(records: Journal, full = records): RecordCounts {
+  const routes = new Set(full.climbs.filter((c) => c.routeId !== undefined).map((c) => c.id));
+  const sessionsWithLines = new Set(full.logs.map((log) => log.sessionId));
+  const climbsWithRecords = new Set([...full.logs, ...full.projectMarks].map((record) => record.climbId));
   const lines = [...records.logs, ...records.projectMarks];
-  const ticks = lines.filter((line) => route.has(line.climbId)).length;
-  return { ticks, entries: lines.length - ticks + records.sessions.filter((s) => !sessionsWithLines.has(s.id)).length };
+  const ticks = lines.filter((line) => routes.has(line.climbId)).length;
+  return {
+    ticks,
+    entries: lines.length - ticks + records.sessions.filter((s) => !sessionsWithLines.has(s.id)).length,
+    standaloneClimbs: records.climbs.filter((c) => !climbsWithRecords.has(c.id)).length,
+  };
 }
