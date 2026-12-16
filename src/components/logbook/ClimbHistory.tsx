@@ -2,6 +2,7 @@ import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { oldestFirst } from '../../lib/journal';
 import { deleteClimb, markProject } from '../../lib/journal-edit';
 import { formatTries, triesBeforeSend } from '../../lib/journal-stats';
 import { todayIso } from '../../lib/ticks';
@@ -41,6 +42,11 @@ export function ClimbHistory({ climbKey, onClose }: { climbKey: string; onClose:
     );
   }
 
+  const timeline = [
+    ...climb.lines.map((record) => ({ kind: 'line' as const, record })),
+    ...climb.marks.map((record) => ({ kind: 'mark' as const, record })),
+  ].sort((a, b) => oldestFirst(a.record, b.record));
+  const sessions = new Set(climb.lines.flatMap((line) => line.sessionId ?? [])).size;
   const before = triesBeforeSend(journal, climb.key);
   const facts = [
     climb.custom ? 'CUSTOM' : 'GUIDEBOOK',
@@ -81,18 +87,25 @@ export function ClimbHistory({ climbKey, onClose }: { climbKey: string; onClose:
           <Text testID="history-facts" style={[typography.specMono, { color: tokens.text.secondary }]}>
             {[climb.gradeText, facts].filter(Boolean).join(' · ')}
           </Text>
+          {climb.marks.length ? (
+            <Text testID="history-project" style={[typography.specMono, { color: tokens.text.primary }]}>
+              {climb.sent ? 'PROJECT COMPLETED' : 'ACTIVE PROJECT'}
+              {sessions ? ` · ${sessions} ${sessions === 1 ? 'SESSION' : 'SESSIONS'}` : ''}
+            </Text>
+          ) : null}
           <Text testID="history-totals" style={[typography.specMono, { color: tokens.text.secondary }]}>
             {totals}
           </Text>
         </View>
 
         <View style={styles.list}>
-          {climb.lines.map((line) => (
-            <LineRow key={line.id} line={line} onPress={() => openLine(line.id)} deletable />
-          ))}
-          {climb.marks.map((m) => (
-            <MarkRow key={m.id} mark={m} deletable />
-          ))}
+          {timeline.map(({ kind, record }) =>
+            kind === 'line' ? (
+              <LineRow key={`line-${record.id}`} line={record} onPress={() => openLine(record.id)} deletable />
+            ) : (
+              <MarkRow key={`mark-${record.id}`} mark={record} deletable />
+            ),
+          )}
         </View>
 
         <View style={[styles.pad, styles.actions]}>

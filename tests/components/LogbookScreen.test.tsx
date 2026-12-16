@@ -186,6 +186,38 @@ describe('My log', () => {
     expect(view.queryByTestId(`visit-${sessionId}`)).toBeNull();
   });
 
+  it('expands all-time statistics for one project sent after 12 tries across three sessions', async () => {
+    let journal = log(emptyJournal(), { outcome: 'attempted', project: true, tries: 5, newSession: true });
+    journal = log(journal, { dateIso: '2026-12-02', outcome: 'attempted', tries: 4, newSession: true });
+    journal = log(journal, { dateIso: '2026-12-03', tries: 3, newSession: true });
+    journal = apply(journal, addVisit({ cragId: 'poog', dateIso: '2026-12-04' }));
+    const view = await openLog({ initialJournal: journal });
+    const toggle = () => view.getByRole('button', { name: 'All-time statistics' });
+
+    expect(view.getByTestId('activity-totals')).toHaveTextContent('1 CLIMB · 1 SENT · 3 CRAG DAYS');
+    expect(toggle().props.accessibilityState.expanded).toBe(false);
+    expect(view.queryByText('Recorded sessions')).toBeNull();
+    await fireEvent.press(toggle());
+
+    expect(toggle().props.accessibilityState.expanded).toBe(true);
+    expect(view.getByText('Climbing days')).toBeTruthy();
+    expect(view.getByText('Recorded sessions')).toBeTruthy();
+    expect(view.getAllByText('3')).toHaveLength(2);
+    expect(view.getByText('Tries')).toBeTruthy();
+    expect(view.getByText('12')).toBeTruthy();
+    expect(view.getByText('Projects completed')).toBeTruthy();
+    expect(view.getByText('1')).toBeTruthy();
+    expect(view.getByRole('header', { name: 'Most visited crags' })).toBeTruthy();
+    expect(view.getByText('3 visits')).toBeTruthy();
+    expect(view.getByText('1 visit')).toBeTruthy();
+
+    await press(view, 'filter-visits');
+    expect(view.getByText('12')).toBeTruthy();
+    await fireEvent.press(toggle());
+    expect(toggle().props.accessibilityState.expanded).toBe(false);
+    expect(view.queryByText('12')).toBeNull();
+  });
+
   it('searches and filters, keeps the choice, and clears an empty result', async () => {
     const view = await openLog({ initialJournal: history() });
     await fireEvent.changeText(view.getByTestId('log-search'), 'blue');

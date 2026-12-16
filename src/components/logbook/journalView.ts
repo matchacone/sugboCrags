@@ -237,17 +237,16 @@ export function climbList(journal: Journal, filter: LogFilter): ClimbSummary[] {
   const { show, source, cragId, year, query } = filter;
   return [...summarizeClimbs(journal).values()]
     .filter((climb) => {
-      const shown =
-        show === 'all' ||
-        (show === 'sends' && climb.sent) ||
-        (show === 'attempts' && climb.lines.some((l) => l.outcome === 'attempted')) ||
-        (show === 'projects' && climb.marks.length > 0);
-      return (
-        shown &&
-        fromSource(source, climb.custom) &&
-        (!cragId || climb.cragId === cragId) &&
-        (!year || [...climb.lines, ...climb.marks].some((r) => inYear(year, r.dateIso))) &&
-        matchesClimb(query, climb, ...climb.lines.map((l) => l.notes))
+      if (!fromSource(source, climb.custom) || (cragId && climb.cragId !== cragId)) return false;
+      const includeAll = show === 'all' || (show === 'projects' && climb.marks.length > 0);
+      if (includeAll && !year && matchesClimb(query, climb)) return true;
+      if (includeAll && climb.marks.some((m) => inYear(year, m.dateIso) && matchesClimb(query, climb, m.notes))) {
+        return true;
+      }
+      return climb.lines.some((line) =>
+        (includeAll || (show === 'sends' && isWholeSend(line)) ||
+          (show === 'attempts' && line.outcome === 'attempted')) &&
+        inYear(year, line.dateIso) && matchesClimb(query, climb, line.notes, line.pitchLabel),
       );
     })
     .sort((a, b) => (b.lastDateIso ?? '').localeCompare(a.lastDateIso ?? '') || a.name.localeCompare(b.name));

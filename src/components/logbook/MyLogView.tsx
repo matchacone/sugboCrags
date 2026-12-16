@@ -1,13 +1,14 @@
-import React, { useCallback, useMemo } from 'react';
-import { FlatList, ScrollView, StyleSheet, Text, View, type ListRenderItem } from 'react-native';
+import React, { useCallback, useMemo, useState } from 'react';
+import { FlatList, Pressable, ScrollView, StyleSheet, Text, View, type ListRenderItem } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { MapPin } from 'lucide-react-native';
-import { logStats } from '../../lib/journal-stats';
+import { ChevronDown, ChevronUp, MapPin } from 'lucide-react-native';
+import { formatTries, logStats, type LogStats } from '../../lib/journal-stats';
 import { todayIso } from '../../lib/ticks';
 import { useAppState } from '../../state/AppState';
 import { useTheme } from '../../theme/ThemeProvider';
 import { tabBarSpace } from '../../theme/layout';
+import { shape } from '../../theme/shape';
 import { primitives, typography } from '../../theme/tokens';
 import { Chip } from '../routes/Chip';
 import { formatDate } from '../ticks/dates';
@@ -51,6 +52,57 @@ function dateHeading(iso: string): string {
 
 type Item = ActivityItem | { type: 'climb'; key: string; climb: ClimbSummary };
 const keyExtractor = (item: Item) => item.key;
+
+function AllTimeStats({ stats }: { stats: LogStats }) {
+  const { tokens } = useTheme();
+  const [expanded, setExpanded] = useState(false);
+  const Chevron = expanded ? ChevronUp : ChevronDown;
+  const metrics = [
+    { label: 'Climbing days', value: stats.climbingDays },
+    { label: 'Recorded sessions', value: stats.sessions },
+    { label: 'Tries', value: formatTries(stats.attempts) },
+    { label: 'Projects completed', value: stats.projectsCompleted },
+  ];
+
+  return (
+    <View style={[styles.statsCard, { borderColor: tokens.border.strong, backgroundColor: tokens.bg.surface }]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded }}
+        onPress={() => setExpanded((current) => !current)}
+        style={({ pressed }) => [styles.statsButton, pressed && { backgroundColor: tokens.bg.interactive }]}
+      >
+        <Text style={[typography.microLabel, styles.statsLabel, { color: tokens.text.primary }]}>
+          All-time statistics
+        </Text>
+        <Chevron size={16} color={tokens.text.secondary} />
+      </Pressable>
+      {expanded ? (
+        <View style={[styles.statsBody, { borderColor: tokens.border.hairline }]}>
+          {metrics.map(({ label, value }) => (
+            <View key={label} style={styles.statsRow}>
+              <Text style={[typography.bodyEditorial, styles.statsLabel, { color: tokens.text.secondary }]}>{label}</Text>
+              <Text style={[typography.specMono, { color: tokens.text.primary }]}>{value}</Text>
+            </View>
+          ))}
+          <Text accessibilityRole="header" style={[typography.microLabel, { color: tokens.text.primary }]}>
+            Most visited crags
+          </Text>
+          {stats.mostVisited.length ? stats.mostVisited.map(({ cragId, cragName, visits }) => (
+            <View key={cragId} style={styles.statsRow}>
+              <Text style={[typography.bodyEditorial, styles.statsLabel, { color: tokens.text.secondary }]}>{cragName}</Text>
+              <Text style={[typography.specMono, { color: tokens.text.primary }]}>
+                {visits === 1 ? '1 visit' : `${visits} visits`}
+              </Text>
+            </View>
+          )) : (
+            <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>No visits recorded.</Text>
+          )}
+        </View>
+      ) : null}
+    </View>
+  );
+}
 
 /** The My log half of the Logbook tab: everything recorded, searched and filtered. */
 export function MyLogView({
@@ -186,6 +238,7 @@ export function MyLogView({
                   plural(stats.cragDays, 'CRAG DAY'),
                 ].join(' · ')}
               </Text>
+              <AllTimeStats stats={stats} />
               <PrimaryButton testID="log-climb" label="Log a climb" onPress={() => router.push('/entry/new')} />
               <InstrumentButton
                 testID="add-visit"
@@ -280,6 +333,19 @@ const styles = StyleSheet.create({
   content: { paddingTop: primitives.spacing.lg },
   pad: { paddingHorizontal: primitives.spacing.lg, gap: primitives.spacing.md },
   controls: { marginTop: primitives.spacing.md },
+  statsCard: { ...shape.control, borderWidth: 1, overflow: 'hidden' },
+  statsButton: {
+    minHeight: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: primitives.spacing.sm,
+    paddingHorizontal: primitives.spacing.md,
+    paddingVertical: primitives.spacing.sm,
+  },
+  statsBody: { borderTopWidth: 1, padding: primitives.spacing.md, gap: primitives.spacing.sm },
+  statsRow: { flexDirection: 'row', justifyContent: 'space-between', gap: primitives.spacing.md },
+  statsLabel: { flex: 1 },
   bleed: { marginHorizontal: -primitives.spacing.lg },
   chips: { gap: primitives.spacing.sm, paddingHorizontal: primitives.spacing.lg, paddingVertical: 4 },
   views: { flexDirection: 'row', gap: primitives.spacing.sm },

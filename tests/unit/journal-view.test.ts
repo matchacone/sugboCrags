@@ -79,6 +79,15 @@ describe('activity', () => {
 });
 
 describe('climbs', () => {
+  it('applies year, whole-send and note filters to the same record', () => {
+    const sent = (year: string, query: string) => climbList(journal, { ...NO_FILTER, show: 'sends', year, query });
+    expect(sent('2024', 'kalipay')).toHaveLength(0); // Pitch only that year.
+    expect(sent('2025', 'kalipay first go')).toHaveLength(1);
+    expect(sent('2025', 'kalipay P1')).toHaveLength(0);
+    expect(climbList(journal, { ...NO_FILTER, show: 'projects', query: 'roof crux' }).map((c) => c.routeId))
+      .toEqual([R.chaltumay]);
+  });
+
   it('has one row per climb, with its sends, unknown tries and projects', () => {
     const kalipay = summarizeClimbs(journal).get(`route:${R.kalipay}`)!;
     expect(kalipay).toMatchObject({ custom: false, sent: true, sendCount: 2, name: 'Kalipay' });

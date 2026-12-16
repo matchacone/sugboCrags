@@ -43,6 +43,27 @@ async function history(journal: Journal, climbKey = key) {
 beforeEach(() => jest.clearAllMocks());
 
 describe('climb history', () => {
+  it('shows project progress and interleaves marks with sessions by date', async () => {
+    let journal = emptyJournal();
+    for (const [index, tries] of [4, 5, 3].entries()) {
+      const dateIso = ['2026-10-01', '2026-10-03', '2026-10-04'][index]!;
+      journal = apply(journal, addVisit({ cragId: single.cragId, dateIso }));
+      journal = log(journal, { dateIso, sessionId: journal.sessions.at(-1)!.id, tries,
+        outcome: index === 2 ? 'sent' : 'attempted' });
+    }
+    journal = apply(journal, markProject({ kind: 'route', routeId: single.id }, '2026-10-02'));
+    const view = await history(journal);
+    expect(view.getByTestId('history-project')).toHaveTextContent('PROJECT COMPLETED · 3 SESSIONS');
+    expect(view.getByTestId('history-totals')).toHaveTextContent('1 SEND · TRIES 12 · BEFORE FIRST SEND 11');
+    const lines = journal.logs.map((l) => `line-${l.id}`);
+    const ids = [lines[0], `mark-${journal.projectMarks[0]!.id}`, lines[1], lines[2]];
+    expect(view.getAllByTestId(/^(line|mark)-/).map((row) => row.props.testID).filter((id) => ids.includes(id)))
+      .toEqual(ids);
+    await fireEvent.press(view.getByTestId(`${lines[2]}-delete`));
+    await fireEvent.press(view.getByTestId('confirm-yes'));
+    expect(view.getByTestId('history-project')).toHaveTextContent('ACTIVE PROJECT · 2 SESSIONS');
+  });
+
   it('shows every attempt and send, oldest first, with totals', async () => {
     const journal = project();
     const view = await history(journal);
