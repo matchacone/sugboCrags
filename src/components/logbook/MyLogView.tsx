@@ -53,7 +53,7 @@ function dateHeading(iso: string): string {
 type Item = ActivityItem | { type: 'climb'; key: string; climb: ClimbSummary };
 const keyExtractor = (item: Item) => item.key;
 
-function AllTimeStats({ stats }: { stats: LogStats }) {
+function JournalStats({ stats, year }: { stats: LogStats; year?: string }) {
   const { tokens } = useTheme();
   const [expanded, setExpanded] = useState(false);
   const Chevron = expanded ? ChevronUp : ChevronDown;
@@ -73,7 +73,7 @@ function AllTimeStats({ stats }: { stats: LogStats }) {
         style={({ pressed }) => [styles.statsButton, pressed && { backgroundColor: tokens.bg.interactive }]}
       >
         <Text style={[typography.microLabel, styles.statsLabel, { color: tokens.text.primary }]}>
-          All-time statistics
+          {year ? year + ' statistics' : 'All-time statistics'}
         </Text>
         <Chevron size={16} color={tokens.text.secondary} />
       </Pressable>
@@ -150,7 +150,7 @@ export function MyLogView({
     [loaded, view, journal, active],
   );
   const empty = !journal.sessions.length && !journal.logs.length && !journal.projectMarks.length;
-  const stats = useMemo(() => logStats(journal), [journal]);
+  const stats = useMemo(() => logStats(journal, active.year), [journal, active.year]);
   const set = (patch: Partial<LogFilter>) => onFilterChange({ ...active, ...patch });
 
   const openLine = useCallback(
@@ -238,7 +238,7 @@ export function MyLogView({
                   plural(stats.cragDays, 'CRAG DAY'),
                 ].join(' · ')}
               </Text>
-              <AllTimeStats stats={stats} />
+              <JournalStats stats={stats} year={active.year} />
               <PrimaryButton testID="log-climb" label="Log a climb" onPress={() => router.push('/entry/new')} />
               <InstrumentButton
                 testID="add-visit"

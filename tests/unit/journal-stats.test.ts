@@ -32,6 +32,25 @@ it('reads a project across three sessions as one climb and one send', () => {
   expect(triesBeforeSend(project(), 'custom:v6')).toBe(11);
 });
 
+it('uses session dates, counts visits without climbs and credits only the first full send', () => {
+  const journal = project();
+  journal.sessions[2]!.dateIso = '2026-01-01';
+  journal.sessions.push(session('visit', '2026-12-31'));
+  journal.logs.unshift(line('repeat', 'v6', { dateIso: '2027-01-01', outcome: 'sent' }));
+  journal.logs.push(line('pitch', 'v6', { dateIso: '2025-12-31', outcome: 'sent', pitchLabel: 'P1', tries: 1 }));
+  expect(logStats(journal, '2025')).toMatchObject({
+    climbingDays: 3, sessions: 2, attempts: { known: 10, unknown: 0 }, sends: 0, projectsCompleted: 0,
+  });
+  expect(logStats(journal, '2026')).toMatchObject({
+    climbingDays: 1, sessions: 1, cragDays: 1, climbs: 1, sends: 1, projectsCompleted: 1,
+    attempts: { known: 3, unknown: 0 }, mostVisited: [{ visits: 2 }],
+  });
+  expect(logStats(journal, '2027')).toMatchObject({
+    sends: 1, projectsCompleted: 0, attempts: { known: 0, unknown: 1 }, mostVisited: [],
+  });
+  expect(logStats(journal)).toMatchObject({ sends: 1, projectsCompleted: 1, sessions: 3 });
+});
+
 describe('unknown tries', () => {
   it('are never counted as zero', () => {
     const journal = project();
