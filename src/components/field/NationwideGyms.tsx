@@ -75,18 +75,24 @@ function Group({ islandGroup, gyms }: { islandGroup: IslandGroup; gyms: Director
 
       {open
         ? gyms.map((g) => (
-            <View key={g.id}>
-              {/* The shared row as it is, one gym at a time, with its city, region and any source confidence under it. */}
-              <GymsList gyms={[g]} />
-              <Text testID={`gym-detail-${g.id}`} style={[typography.specMono, styles.detail, { color: tokens.text.secondary }]}>
-                {[g.city, g.region, g.confidence ? `Source confidence: ${g.confidence}` : '']
-                  .filter(Boolean)
-                  .join(' · ')
-                  .toUpperCase()}
-              </Text>
-            </View>
+            <DirectoryGymCard key={g.id} gym={g} />
           ))
         : null}
+    </View>
+  );
+}
+
+export function DirectoryGymCard({ gym: g }: { gym: DirectoryGym }) {
+  const { tokens } = useTheme();
+  return (
+    <View>
+      <GymsList gyms={[g]} />
+      <Text testID={`gym-detail-${g.id}`} style={[typography.specMono, styles.detail, { color: tokens.text.secondary }]}>
+        {[g.city, g.region, g.confidence ? `Source confidence: ${g.confidence}` : '']
+          .filter(Boolean)
+          .join(' · ')
+          .toUpperCase()}
+      </Text>
     </View>
   );
 }

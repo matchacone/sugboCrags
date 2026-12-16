@@ -7,6 +7,7 @@ import { View as mockView } from 'react-native';
 export const mockRouter = {
   push: jest.fn(),
   setParams: jest.fn(),
+  canGoBack: jest.fn(() => true),
   back: jest.fn(),
   dismiss: jest.fn(),
   replace: jest.fn(),

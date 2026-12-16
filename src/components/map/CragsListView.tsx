@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { GymDetailsButton } from './GymDetailsButton';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MapPin as MapPinIcon } from 'lucide-react-native';
 import type { MapPin, RegionSummary } from '../../lib/ph-regions';
@@ -352,6 +353,7 @@ export function CragsListView({
                         showsHorizontalScrollIndicator={false}
                         contentContainerStyle={styles.linksRow}
                       >
+                        <GymDetailsButton gym={gym} />
                         <LinkChip label="Maps" url={mapsUrl(gym.googleMapsQuery)} />
                         {gym.websiteUrl ? (
                           <LinkChip label="Website" url={gym.websiteUrl} />
