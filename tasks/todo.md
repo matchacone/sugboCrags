@@ -474,10 +474,12 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 - [ ] Checked on an iPhone
 
 **PR 6: Project history, statistics, filters**
-- [ ] Project statistics and match/unmatch views added to the climb history
-- [ ] A project across three sessions with 12 tries reads as one climb, one send
+- [x] Project progress, session counts and chronological marks in climb history
+- [x] All-time statistics in My log and filters that match the same record
+- [x] A project across three sessions with 12 tries reads as one climb, one send
 
 **PR 7: Matching**
+- [ ] Matching and unmatching controls in climb history
 - [ ] Match then unmatch leaves the history unchanged
 
 **Device checks (none performed):**
