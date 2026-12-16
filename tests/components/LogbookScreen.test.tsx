@@ -186,6 +186,22 @@ describe('My log', () => {
     expect(view.queryByTestId(`visit-${sessionId}`)).toBeNull();
   });
 
+  it('scopes totals and expanded statistics by year and restores all years', async () => {
+    let journal = log(emptyJournal(), { dateIso: '2025-12-31', outcome: 'attempted', tries: 7, newSession: true });
+    journal = log(journal, { dateIso: '2026-01-01', tries: 4, newSession: true });
+    const view = await openLog({ initialJournal: journal });
+    await fireEvent.press(view.getByRole('button', { name: 'All-time statistics' }));
+    await fireEvent.press(view.getByTestId('filter-year-2025'));
+    expect(view.getByRole('button', { name: '2025 statistics' }).props.accessibilityState.expanded).toBe(true);
+    expect(view.getByTestId('activity-totals')).toHaveTextContent('1 CLIMB · 0 SENT · 1 CRAG DAY');
+    expect(view.getByText('1 visit')).toBeTruthy();
+    expect(view.getByText('7')).toBeTruthy();
+    await fireEvent.press(view.getByTestId('filter-year-all'));
+    expect(view.getByTestId('activity-totals')).toHaveTextContent('1 CLIMB · 1 SENT · 2 CRAG DAYS');
+    expect(view.getByText('2 visits')).toBeTruthy();
+    expect(view.getByText('11')).toBeTruthy();
+  });
+
   it('expands all-time statistics for one project sent after 12 tries across three sessions', async () => {
     let journal = log(emptyJournal(), { outcome: 'attempted', project: true, tries: 5, newSession: true });
     journal = log(journal, { dateIso: '2026-12-02', outcome: 'attempted', tries: 4, newSession: true });

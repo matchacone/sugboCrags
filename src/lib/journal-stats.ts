@@ -1,6 +1,6 @@
 /** My log statistics (SPEC §5.8). A climb is counted once, however often it was tried or sent. */
 import type { ClimbLog, Journal } from '../data/schema';
-import { climbKey, datedLogs, isWholeRoute, isWholeSend, type DatedLog } from './journal';
+import { climbKey, datedLogs, isWholeRoute, isWholeSend } from './journal';
 
 /** A sum of tries that admits what it does not know. */
 export interface Tries {
@@ -53,8 +53,11 @@ export interface LogStats {
   mostVisited: CragVisitCount[];
 }
 
-export function logStats(journal: Journal): LogStats {
-  const lines: DatedLog[] = datedLogs(journal);
+export function logStats(journal: Journal, year?: string): LogStats {
+  const inPeriod = ({ dateIso }: { dateIso: string }) => !year || dateIso.startsWith(year + '-');
+  const history = datedLogs(journal);
+  const lines = history.filter(inPeriod);
+  const sessions = journal.sessions.filter(inPeriod);
   const climbById = new Map(journal.climbs.map((c) => [c.id, c]));
 
   // A converted tick whose route is unknown has no crag.
@@ -67,10 +70,17 @@ export function logStats(journal: Journal): LogStats {
       return climb ? [climbKey(climb)] : [];
     }),
   );
-  const withClimbs = new Set(journal.logs.flatMap((log) => log.sessionId ?? []));
+  // History is oldest first. Repeat sends still count as sends in later years.
+  let projectsCompleted = 0;
+  for (const line of history) {
+    if (!isWholeSend(line)) continue;
+    const key = climbKey(line.climb);
+    if (marked.delete(key) && inPeriod(line)) projectsCompleted += 1;
+  }
+  const withClimbs = new Set(lines.flatMap((log) => log.sessionId ?? []));
 
   const crags = new Map<string, CragVisitCount>();
-  for (const { cragId, cragName } of journal.sessions) {
+  for (const { cragId, cragName } of sessions) {
     const crag = crags.get(cragId) ?? { cragId, cragName, visits: 0 };
     crags.set(cragId, { ...crag, visits: crag.visits + 1 });
   }
@@ -78,12 +88,12 @@ export function logStats(journal: Journal): LogStats {
 
   return {
     climbingDays: new Set(lines.map((line) => line.dateIso)).size,
-    sessions: journal.sessions.filter((s) => withClimbs.has(s.id)).length,
+    sessions: sessions.filter((s) => withClimbs.has(s.id)).length,
     cragDays: cragDays.size,
     climbs: new Set(lines.map((line) => climbKey(line.climb))).size,
-    attempts: sumTries(journal.logs),
+    attempts: sumTries(lines),
     sends: sent.size,
-    projectsCompleted: [...marked].filter((key) => sent.has(key)).length,
+    projectsCompleted,
     mostVisited,
   };
 }
