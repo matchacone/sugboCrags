@@ -1,21 +1,20 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useDeferredValue, useMemo, useRef, useState } from 'react';
 import { FlatList, StyleSheet, Text, View, type LayoutChangeEvent, type ListRenderItem } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ALL_ROUTES, ALL_SECTORS, CRAGS } from '../../src/data';
 import type { Route } from '../../src/data/schema';
-import { filterRoutes, sortByGrade, type RouteFilter } from '../../src/lib/filters';
+import { findRoutes, ROUTES_BY_GRADE, type RouteFilter } from '../../src/lib/filters';
 import { useAppState } from '../../src/state/AppState';
 import { useTheme } from '../../src/theme/ThemeProvider';
 import { primitives, typography } from '../../src/theme/tokens';
 import { tabBarSpace } from '../../src/theme/layout';
-import { OfflinePill } from '../../src/components/ui/Primitives';
+import { InstrumentButton, OfflinePill } from '../../src/components/ui/Primitives';
 import { GlassSurface } from '../../src/components/ui/Glass';
 import { RouteFilterBar } from '../../src/components/routes/RouteFilterBar';
 import { ROUTE_ROW_HEIGHT, RouteListRow } from '../../src/components/routes/RouteListRow';
-import { filterFromParams } from '../../src/components/routes/filterState';
+import { activeFilterCount, filterFromParams } from '../../src/components/routes/filterState';
 
-const SORTED_ROUTES = sortByGrade(ALL_ROUTES);
 const CRAG_NAMES = new Map(CRAGS.map((c) => [c.id, c.name]));
 const SECTOR_NAMES = new Map(ALL_SECTORS.map((s) => [s.id, s.name]));
 
@@ -52,15 +51,16 @@ export default function RoutesScreen() {
     listRef.current?.scrollToOffset({ offset: 0, animated: false });
   }, []);
 
-  const results = useMemo(
-    () =>
-      filterRoutes(SORTED_ROUTES, filter, {
-        sentRouteIds: sent,
-        projectRouteIds: projects,
-        sectorNameById: SECTOR_NAMES,
-        cragNameById: CRAG_NAMES,
-      }),
-    [filter, sent, projects],
+  // Typing is never held up by the list.
+  const shown = useDeferredValue(filter);
+  const { items: results, similar } = useMemo(
+    () => findRoutes(ROUTES_BY_GRADE, shown, { sentRouteIds: sent, projectRouteIds: projects }),
+    [shown, sent, projects],
+  );
+  // The text is in the guidebook, but the other filters hide it.
+  const hidden = useMemo(
+    () => (!results.length && shown.query?.trim() && activeFilterCount(shown) ? findRoutes(ROUTES_BY_GRADE, { query: shown.query }).items.length : 0),
+    [results, shown],
   );
 
   const openRoute = useCallback(
@@ -109,9 +109,14 @@ export default function RoutesScreen() {
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
           ListEmptyComponent={
-            <Text style={[typography.bodyEditorial, styles.empty, { color: tokens.text.secondary }]}>
-              No routes match.
-            </Text>
+            <View style={styles.empty}>
+              <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>
+                {hidden ? `No routes match with these filters. ${hidden} without them.` : 'No routes match.'}
+              </Text>
+              {hidden ? (
+                <InstrumentButton testID="search-without-filters" label="Clear filters" onPress={() => applyFilter({ query: shown.query })} />
+              ) : null}
+            </View>
           }
           contentContainerStyle={{ paddingTop: barHeight, paddingBottom: bottomSpace + primitives.spacing.lg }}
           scrollIndicatorInsets={{ top: barHeight, bottom: bottomSpace }}
@@ -123,6 +128,7 @@ export default function RoutesScreen() {
             onChange={applyFilter}
             matchCount={results.length}
             totalCount={ALL_ROUTES.length}
+            similar={similar && results.length > 0}
           />
         </GlassSurface>
       </View>
@@ -140,5 +146,5 @@ const styles = StyleSheet.create({
   title: { marginTop: primitives.spacing.md, paddingTop: 4 },
   body: { flex: 1 },
   bar: { position: 'absolute', top: 0, left: 0, right: 0, paddingBottom: 4 },
-  empty: { paddingHorizontal: primitives.spacing.lg, paddingTop: primitives.spacing.lg },
+  empty: { paddingHorizontal: primitives.spacing.lg, paddingTop: primitives.spacing.lg, gap: primitives.spacing.md },
 });

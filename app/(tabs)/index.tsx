@@ -27,11 +27,16 @@ import {
   type CameraFocusRequest,
 } from '../../src/components/map/PhilippinesMapCanvas';
 import { RegionPinPanel } from '../../src/components/map/RegionPinPanel';
+import { HomeSearchButton } from '../../src/components/map/HomeSearchButton';
+import { PlaceSearch } from '../../src/components/map/PlaceSearch';
 import { CragsListView } from '../../src/components/map/CragsListView';
 import {
   HomeModeToggle,
   type HomeViewMode,
 } from '../../src/components/map/HomeModeToggle';
+
+/** Makes every "See all routes" link new, so the Routes tab applies a search it has shown before. */
+let searchCount = 0;
 
 const QUICK_CHIP_HIT_SLOP = { top: 6, bottom: 6 };
 
@@ -41,6 +46,7 @@ export default function CragsScreen() {
   const router = useRouter();
 
   const [mode, setMode] = useState<HomeViewMode>('map');
+  const [searching, setSearching] = useState(false);
   const [selectedRegionId, setSelectedRegionId] = useState<string | null>(null);
   const [selectedPinId, setSelectedPinId] = useState<string | null>(null);
   const [pinFilter, setPinFilter] = useState<PinFilter>('all');
@@ -125,16 +131,48 @@ export default function CragsScreen() {
     [router],
   );
 
+  const openSearch = useCallback(() => setSearching(true), []);
+  const closeSearch = useCallback(() => setSearching(false), []);
+  const handleOpenResult = useCallback((pin: MapPin) => {
+    setSelectedRegionId(pin.regionId);
+    setSelectedPinId(pin.id);
+    setPinFilter('all');
+    setCameraFocus((prev) => ({ regionId: pin.regionId, nonce: (prev?.nonce ?? 0) + 1 }));
+    setMode('map');
+    setSearching(false);
+  }, []);
+  const handleOpenRoute = useCallback(
+    (routeId: string) => router.push({ pathname: '/route/[routeId]', params: { routeId } }),
+    [router],
+  );
+  const handleSeeAllRoutes = useCallback(
+    (q: string) => router.push({ pathname: '/routes', params: { q, search: String(++searchCount) } }),
+    [router],
+  );
+
   const onPanelLayout = useCallback((e: LayoutChangeEvent) => {
     const h = Math.round(e.nativeEvent.layout.height);
     if (h > 0) setPanelHeight(h);
   }, []);
+
+  if (searching) {
+    return (
+      <PlaceSearch
+        pins={allPins}
+        onClose={closeSearch}
+        onOpenPin={handleOpenResult}
+        onOpenRoute={handleOpenRoute}
+        onSeeAllRoutes={handleSeeAllRoutes}
+      />
+    );
+  }
 
   if (mode === 'list') {
     return (
       <CragsListView
         selectedSummary={selectedSummary}
         onChangeMode={setMode}
+        onSearch={openSearch}
         onOpenCrag={handleBrowseRoutes}
       />
     );
@@ -172,9 +210,12 @@ export default function CragsScreen() {
       >
         <BrandMark size={30} />
 
-        <GlassSurface style={shape.control}>
-          <HomeModeToggle mode={mode} onChange={setMode} borderless />
-        </GlassSurface>
+        <View style={styles.topActions}>
+          <HomeSearchButton onPress={openSearch} />
+          <GlassSurface style={shape.control}>
+            <HomeModeToggle mode={mode} onChange={setMode} borderless />
+          </GlassSurface>
+        </View>
       </View>
 
       {/* Overview bottom bar or zoomed region preview panel */}
@@ -281,6 +322,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: primitives.spacing.sm,
+  },
+  topActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: primitives.spacing.sm,
   },
   overviewBottom: {

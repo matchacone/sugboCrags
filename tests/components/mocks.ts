@@ -15,6 +15,7 @@ export const mockSearchParams: { current: Record<string, string> } = { current: 
 jest.mock('expo-router', () => ({
   useRouter: () => mockRouter,
   useLocalSearchParams: () => mockSearchParams.current,
+  useFocusEffect: (effect: () => void | (() => void)) => mockReact.useEffect(effect, [effect]),
 }));
 
 jest.mock('expo-status-bar', () => ({ StatusBar: () => null }));

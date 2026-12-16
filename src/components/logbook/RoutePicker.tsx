@@ -1,22 +1,20 @@
-import React, { useMemo, useState } from 'react';
+import React, { useDeferredValue, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { ALL_ROUTES, getCrag, getSector } from '../../data';
-import type { Journal } from '../../data/schema';
+import { getCrag, getSector } from '../../data';
+import type { Journal, Route } from '../../data/schema';
+import { ROUTES_BY_GRADE, routeSearch } from '../../lib/filters';
 import { formatGrade } from '../../lib/grades';
 import { useTheme } from '../../theme/ThemeProvider';
 import { primitives, typography } from '../../theme/tokens';
+import { SearchField } from '../ui/SearchField';
 import { SHEET_HEADER_HEIGHT } from '../ui/SheetHeader';
-import { Input } from './formParts';
 import type { Target } from './formState';
-import { climbList, matches, NO_FILTER } from './journalView';
+import { climbList, matchesClimb, NO_FILTER } from './journalView';
 
 /** Enough to scroll; anything further is found by typing. */
 const LIMIT = 40;
 
-const ROUTES = ALL_ROUTES.map((route) => ({
-  route,
-  place: [getCrag(route.cragId)?.name, getSector(route.sectorId)?.name].filter(Boolean).join(' · '),
-}));
+const placeOf = (route: Route) => [getCrag(route.cragId)?.name, getSector(route.sectorId)?.name].filter(Boolean).join(' · ');
 
 /** The climb step of the form: the user's own climbs, then guidebook routes, then a new name. */
 export function RoutePicker({
@@ -35,18 +33,11 @@ export function RoutePicker({
   const { tokens, gradeSystem } = useTheme();
   const [query, setQuery] = useState('');
   const own = useMemo(() => climbList(journal, { ...NO_FILTER, cragId }).filter((c) => c.custom), [journal, cragId]);
-  const mine = own.filter((c) => matches(query, c.name, c.cragName, c.gradeText));
-  const listed = useMemo(() => (cragId ? ROUTES.filter(({ route }) => route.cragId === cragId) : ROUTES), [cragId]);
-  const found = listed.filter(({ route, place }) =>
-    matches(
-      query,
-      route.name,
-      ...(route.alternateNames ?? []),
-      place,
-      route.gradeFr,
-      formatGrade(route.gradeFr, gradeSystem),
-    ),
-  );
+  // Typing is never held up by the list.
+  const shown = useDeferredValue(query);
+  const mine = own.filter((c) => matchesClimb(shown, c));
+  const listed = useMemo(() => (cragId ? ROUTES_BY_GRADE.filter((r) => r.cragId === cragId) : ROUTES_BY_GRADE), [cragId]);
+  const { items: found, similar } = useMemo(() => routeSearch(listed)(shown), [listed, shown]);
   const typed = query.trim();
 
   const heading = (text: string) => (
@@ -79,7 +70,7 @@ export function RoutePicker({
       contentContainerStyle={[styles.content, { paddingBottom: primitives.spacing.xxl + keyboardHeight }]}
     >
       <View style={styles.pad}>
-        <Input testID="climb-search" label="Search climbs" placeholder="Route, crag or grade" value={query} onChangeText={setQuery} autoCorrect={false} />
+        <SearchField testID="climb-search" label="Search climbs" placeholder="Route, crag or grade" value={query} onChangeText={setQuery} />
       </View>
 
       {row('pick-custom', typed ? `Add “${typed}” as your own climb` : 'Add your own climb', 'NOT IN THE GUIDEBOOK', () =>
@@ -96,12 +87,12 @@ export function RoutePicker({
         ),
       )}
 
-      {found.length ? heading('Guidebook routes') : null}
-      {found.slice(0, LIMIT).map(({ route, place }) =>
+      {found.length ? heading(similar ? 'Similar guidebook routes' : 'Guidebook routes') : null}
+      {found.slice(0, LIMIT).map((route) =>
         row(
           `pick-route-${route.id}`,
           route.name,
-          `${formatGrade(route.gradeFr, gradeSystem)} · ${place.toUpperCase()}`,
+          `${formatGrade(route.gradeFr, gradeSystem)} · ${placeOf(route).toUpperCase()}`,
           () => onSelect({ kind: 'route', routeId: route.id }),
         ),
       )}

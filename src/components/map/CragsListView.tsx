@@ -15,16 +15,19 @@ import { GlassSurface } from '../ui/Glass';
 import { PosterHeader } from '../ui/PosterHeader';
 import { InstrumentButton, PrimaryButton } from '../ui/Primitives';
 import { HomeModeToggle, type HomeViewMode } from './HomeModeToggle';
+import { HomeSearchButton } from './HomeSearchButton';
 
 export interface CragsListViewProps {
   selectedSummary: RegionSummary | null;
   onChangeMode: (next: HomeViewMode) => void;
+  onSearch: () => void;
   onOpenCrag: (cragId: string) => void;
 }
 
 export function CragsListView({
   selectedSummary,
   onChangeMode,
+  onSearch,
   onOpenCrag,
 }: CragsListViewProps) {
   const { tokens } = useTheme();
@@ -380,9 +383,12 @@ export function CragsListView({
         <GlassSurface style={[shape.control, styles.brandBadge]}>
           <BrandMark size={26} />
         </GlassSurface>
-        <GlassSurface style={shape.control}>
-          <HomeModeToggle mode="list" onChange={onChangeMode} borderless />
-        </GlassSurface>
+        <View style={styles.topActions}>
+          <HomeSearchButton onPress={onSearch} />
+          <GlassSurface style={shape.control}>
+            <HomeModeToggle mode="list" onChange={onChangeMode} borderless />
+          </GlassSurface>
+        </View>
       </View>
     </View>
   );
@@ -400,6 +406,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     zIndex: 10,
+  },
+  topActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: primitives.spacing.sm,
   },
   brandBadge: {
     padding: 5,

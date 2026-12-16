@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Check } from 'lucide-react-native';
 import { CRAG_DIRECTORY, cragsByIslandGroup, type DirectoryCrag } from '../../data';
+import { searchCrags } from '../../lib/places';
 import { useTheme } from '../../theme/ThemeProvider';
-import { shape } from '../../theme/shape';
-import { fonts, primitives, typography } from '../../theme/tokens';
+import { primitives, typography } from '../../theme/tokens';
+import { SearchField } from '../ui/SearchField';
 import { SHEET_HEADER_HEIGHT } from '../ui/SheetHeader';
 
 const STATUS_LABEL: Partial<Record<DirectoryCrag['status'], string>> = { closed: 'CLOSED', unknown: 'UNVERIFIED' };
@@ -27,10 +28,8 @@ export function CragPicker({
 }) {
   const { tokens } = useTheme();
   const [query, setQuery] = useState('');
-  const needle = query.trim().toLowerCase();
-  const groups = cragsByIslandGroup(CRAG_DIRECTORY.filter((c) => c.name.toLowerCase().includes(needle))).filter(
-    (g) => g.crags.length,
-  );
+  const { items, similar } = searchCrags(query);
+  const groups = cragsByIslandGroup(items).filter((g) => g.crags.length);
   const gone = saved && !CRAG_DIRECTORY.some((c) => c.id === saved.cragId) ? saved : undefined;
 
   const row = (id: string, name: string, detail: string) => {
@@ -65,22 +64,10 @@ export function CragPicker({
       contentContainerStyle={[styles.content, { paddingBottom: primitives.spacing.xxl + keyboardHeight }]}
     >
       <View style={styles.pad}>
-        <View style={[styles.search, { borderColor: tokens.border.strong }]}>
-          <TextInput
-            testID="crag-search"
-            value={query}
-            onChangeText={setQuery}
-            placeholder="Search crags"
-            placeholderTextColor={tokens.text.secondary}
-            autoCorrect={false}
-            returnKeyType="search"
-            underlineColorAndroid="transparent"
-            cursorColor={tokens.accent.primary}
-            selectionColor={tokens.accent.primary}
-            accessibilityLabel="Search crags"
-            style={[styles.input, { color: tokens.text.primary }]}
-          />
-        </View>
+        <SearchField testID="crag-search" label="Search crags" placeholder="Crag, town or province" value={query} onChangeText={setQuery} />
+        {similar ? (
+          <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>No exact match. Similar names:</Text>
+        ) : null}
         {gone ? (
           <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>
             This entry is saved under {gone.cragName}, which is no longer in the crag list. You can keep it, or replace
@@ -114,8 +101,6 @@ export function CragPicker({
 const styles = StyleSheet.create({
   content: { paddingTop: SHEET_HEADER_HEIGHT + primitives.spacing.sm },
   pad: { paddingHorizontal: primitives.spacing.lg, gap: primitives.spacing.md },
-  search: { borderWidth: 1, ...shape.control },
-  input: { height: 46, paddingHorizontal: primitives.spacing.md, fontFamily: fonts.regular, fontSize: 15 },
   group: { paddingHorizontal: primitives.spacing.lg, paddingTop: primitives.spacing.lg, paddingBottom: primitives.spacing.sm },
   row: {
     minHeight: 56,
