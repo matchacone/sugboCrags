@@ -395,6 +395,8 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 
 **Directory review 2026-12-14 (`feat/ph-verified-data`):** `philippines.json` now holds 29 overview crags and 31 gyms. No crag or gym status changed: no public source that could be opened supported a promotion or a closure. No new full crag dataset was added, because no route list was found under an open licence. The 8 active crags and 12 open gyms were not re-checked.
 
+**Open data check, 2026-12-16**. The [OpenBeta December 13 export](https://github.com/OpenBeta/parquet-exporter/releases/tag/v2026-12-13) had no Philippine records among 232,037 climbs. Checked country labels and the Philippine bounding box. The live API returned zero climbs for both Philippines and Atimonan. Recheck future releases before importing. [OpenBeta licensing](https://openbeta.io/about) excludes photos.
+
 **Route lists that need permission before onboarding (do not copy without it):**
 - Wawa/Montalban (100+ routes), Atimonan (~20), Dingle, Nagtipunan (22+), El Nido (30+ DWS lines), Baguio boulders: Climb Philippines guides. Owner: ClimbPH Project, Inc. (terms forbid copying without written permission); ask through `climbphilippines.com/contact.html`.
 - Kiokong (100+), Igbaras (~45), Rumagayray, Mataas: the developers. Ask the Philippine Bolting Team / PH Bolting Fund, the Iloilo Climbing Community and the Albay Climbing Community.

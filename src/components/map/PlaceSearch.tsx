@@ -27,6 +27,7 @@ const placeLinks = ({ crag, gym, name, where }: Place): { label: string; url: st
 /** Full-screen search on the Crags tab: every catalogued crag, gym and route (SPEC §5.10). */
 export function PlaceSearch({
   pins,
+  initialQuery = '',
   onClose,
   onOpenPin,
   onOpenRoute,
@@ -34,6 +35,7 @@ export function PlaceSearch({
 }: {
   /** What the map can open. Anything else is listed with its status and links. */
   pins: readonly MapPin[];
+  initialQuery?: string;
   onClose: () => void;
   onOpenPin: (pin: MapPin) => void;
   onOpenRoute: (routeId: string) => void;
@@ -41,7 +43,7 @@ export function PlaceSearch({
 }) {
   const { tokens, gradeSystem } = useTheme();
   const insets = useSafeAreaInsets();
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(initialQuery);
   // Typing is never held up by the results.
   const shown = useDeferredValue(query);
 
@@ -191,7 +193,7 @@ export function PlaceSearch({
           placeholder="Crag, gym, province or route"
           value={query}
           onChangeText={setQuery}
-          autoFocus
+          autoFocus={!initialQuery}
           style={styles.field}
         />
         <Pressable
@@ -209,6 +211,11 @@ export function PlaceSearch({
         keyboardDismissMode="on-drag"
         contentContainerStyle={{ paddingBottom: tabBarSpace(insets.bottom) + primitives.spacing.xl }}
       >
+        {initialQuery && shown === initialQuery ? (
+          <Text style={[typography.bodyEditorial, styles.note, { color: tokens.text.secondary }]}>
+            No confirmed map pins in {initialQuery}. Check each listing before visiting.
+          </Text>
+        ) : null}
         {similar ? (
           <Text testID="search-similar" style={[typography.bodyEditorial, styles.note, { color: tokens.text.secondary }]}>
             No exact match. Similar names:

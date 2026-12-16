@@ -33,6 +33,55 @@ describe('Crags Home Screen (Map-First Philippines Explorer)', () => {
     expect(queryByTestId('map-pin-cantabaco')).toBeNull();
   });
 
+  it.each([
+    ['mimaropa', 'MIMAROPA', 'el-nido', 2],
+    ['cagayan-valley', 'Cagayan Valley', 'nagtipunan-bimmapor', 1],
+    ['nir', 'Negros Island Region', 'ilog-crag', 4],
+    ['eastern-visayas', 'Eastern Visayas', 'marabut-samar', 4],
+  ] as const)('opens off-map listings for %s without adding pins', async (region, name, crag, count) => {
+    const view = await screen();
+    await fireEvent.press(view.getByTestId(`map-region-${region}`));
+    expect(view.getByTestId('place-search-input').props.value).toBe(name);
+    expect(view.getByText(/No confirmed map pins/)).toBeTruthy();
+    expect(view.getByTestId(`result-crag-${crag}`)).toBeTruthy();
+    expect(view.getAllByTestId(/^result-(crag|gym)-/)).toHaveLength(count);
+    await fireEvent.press(view.getByTestId('place-search-close'));
+    expect(view.queryByTestId('region-pin-panel')).toBeNull();
+    await fireEvent.press(view.getByTestId('home-search'));
+    expect(view.getByTestId('place-search-input').props.value).toBe('');
+  });
+
+  it('keeps the map open when a region has no directory entries', async () => {
+    const view = await screen();
+    await fireEvent.press(view.getByTestId('map-region-ilocos'));
+    expect(view.getByText(/No crags or gyms catalogued in Ilocos Region/)).toBeTruthy();
+    expect(view.queryByTestId('place-search')).toBeNull();
+  });
+
+  it('keeps the same-region filter but clears it when a pin changes regions', async () => {
+    const view = await screen();
+    const tap = (id: string) => fireEvent.press(view.getByTestId(id));
+    const camera = () => jest.mocked(withTiming).mock.calls.slice(-3).map(([value]) => value);
+    await tap('map-region-central-visayas');
+    const cebu = camera();
+    await tap('region-filter-crags');
+    await tap('region-pin-item-danao');
+    expect(view.queryByTestId('region-pin-item-rock-on-cebu')).toBeNull();
+    await tap('map-pin-gspot-laguindingan');
+    expect(view.getByTestId('region-pin-item-gspot-laguindingan').props.accessibilityState.selected).toBe(true);
+    expect(view.getByTestId('map-cluster-habagat-metrosports')).toBeTruthy();
+    await tap('home-search');
+    await tap('place-search-close');
+    const restored = camera();
+    expect(restored).not.toEqual(cebu);
+    await tap('home-mode-list');
+    await tap('home-mode-map');
+    expect(camera()).toEqual(restored);
+    await tap('map-zoom-out');
+    await tap('map-region-northern-mindanao');
+    expect(camera()).toEqual(restored);
+  });
+
   it('zooms into Central Visayas, shows pins/clusters, filters them, and navigates to routes', async () => {
     const { getByTestId, queryByTestId } = await screen();
 

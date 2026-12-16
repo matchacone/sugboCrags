@@ -16,6 +16,7 @@ import {
   type MapPin,
   type PinFilter,
 } from '../../src/lib/ph-regions';
+import { PHILIPPINES } from '../../src/data';
 import { useTheme } from '../../src/theme/ThemeProvider';
 import { tabBarSpace } from '../../src/theme/layout';
 import { shape } from '../../src/theme/shape';
@@ -38,6 +39,8 @@ import {
 /** Makes every "See all routes" link new, so the Routes tab applies a search it has shown before. */
 let searchCount = 0;
 
+const listedRegions = new Set<string>([...PHILIPPINES.crags, ...PHILIPPINES.gyms].map((place) => place.region));
+
 const QUICK_CHIP_HIT_SLOP = { top: 6, bottom: 6 };
 
 export default function CragsScreen() {
@@ -46,7 +49,7 @@ export default function CragsScreen() {
   const router = useRouter();
 
   const [mode, setMode] = useState<HomeViewMode>('map');
-  const [searching, setSearching] = useState(false);
+  const [searchQuery, setSearchQuery] = useState<string | null>(null);
   const [selectedRegionId, setSelectedRegionId] = useState<string | null>(null);
   const [selectedPinId, setSelectedPinId] = useState<string | null>(null);
   const [pinFilter, setPinFilter] = useState<PinFilter>('all');
@@ -95,6 +98,10 @@ export default function CragsScreen() {
 
   const handleSelectInactiveRegion = useCallback(
     (regionName: string) => {
+      if (listedRegions.has(regionName)) {
+        setSearchQuery(regionName);
+        return;
+      }
       showToast({ message: `No crags or gyms catalogued in ${regionName} yet.` });
     },
     [showToast],
@@ -113,9 +120,10 @@ export default function CragsScreen() {
   );
 
   const handleSelectPin = useCallback((pin: MapPin) => {
+    if (pin.regionId !== selectedRegionId) setPinFilter('all');
     setSelectedRegionId(pin.regionId);
     setSelectedPinId(pin.id);
-  }, []);
+  }, [selectedRegionId]);
 
   const handleZoomOut = useCallback(() => {
     setSelectedRegionId(null);
@@ -131,15 +139,28 @@ export default function CragsScreen() {
     [router],
   );
 
-  const openSearch = useCallback(() => setSearching(true), []);
-  const closeSearch = useCallback(() => setSearching(false), []);
+  // Pin taps leave the camera alone. On remount, restore the region the panel now shows.
+  const restoreRegion = useCallback(() => {
+    if (selectedRegionId) {
+      setCameraFocus((prev) => ({ regionId: selectedRegionId, nonce: (prev?.nonce ?? 0) + 1 }));
+    }
+  }, [selectedRegionId]);
+  const openSearch = useCallback(() => setSearchQuery(''), []);
+  const closeSearch = useCallback(() => {
+    restoreRegion();
+    setSearchQuery(null);
+  }, [restoreRegion]);
+  const changeMode = useCallback((next: HomeViewMode) => {
+    if (mode === 'list' && next === 'map') restoreRegion();
+    setMode(next);
+  }, [mode, restoreRegion]);
   const handleOpenResult = useCallback((pin: MapPin) => {
     setSelectedRegionId(pin.regionId);
     setSelectedPinId(pin.id);
     setPinFilter('all');
     setCameraFocus((prev) => ({ regionId: pin.regionId, nonce: (prev?.nonce ?? 0) + 1 }));
     setMode('map');
-    setSearching(false);
+    setSearchQuery(null);
   }, []);
   const handleOpenRoute = useCallback(
     (routeId: string) => router.push({ pathname: '/route/[routeId]', params: { routeId } }),
@@ -155,9 +176,10 @@ export default function CragsScreen() {
     if (h > 0) setPanelHeight(h);
   }, []);
 
-  if (searching) {
+  if (searchQuery !== null) {
     return (
       <PlaceSearch
+        initialQuery={searchQuery}
         pins={allPins}
         onClose={closeSearch}
         onOpenPin={handleOpenResult}
@@ -171,7 +193,7 @@ export default function CragsScreen() {
     return (
       <CragsListView
         selectedSummary={selectedSummary}
-        onChangeMode={setMode}
+        onChangeMode={changeMode}
         onSearch={openSearch}
         onOpenCrag={handleBrowseRoutes}
       />
@@ -254,7 +276,7 @@ export default function CragsScreen() {
                   style={[styles.legendDot, { backgroundColor: tokens.accent.primary }]}
                 />
                 <Text style={[typography.microLabel, { color: tokens.text.primary }]}>
-                  TAP A HIGHLIGHTED REGION TO ZOOM
+                  TAP A REGION TO EXPLORE
                 </Text>
               </View>
               <Text style={[typography.specMono, { color: tokens.text.secondary }]}>
