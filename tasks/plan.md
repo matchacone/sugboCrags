@@ -54,9 +54,9 @@ Detailed acceptance criteria, file lists, and verification steps live in [tasks/
 - [ ] All tests pass; Home & Crag Dossier verified visually on Android in both `canopy-dark` and `overcast-chalk`
 
 ### Phase 3: Interactive Dot-Grid SVG Topos, Sector Screen & Explorer
-- [ ] **Task 9:** Author declarative SVG topo geometry for all 12 CRCC guidebook sectors (Cantabaco 0–5, Poog 1–4 + Meteor, Mansorela R→L)
+- [x] **Task 9:** Author declarative SVG topo geometry for all 12 CRCC guidebook sectors (Cantabaco 0–5, Poog 1–4 + Meteor, Mansorela R→L)
 - [x] Sector guide with numbered routes, warnings, project and send status, route sheets, ascent logging and Undo
-- [ ] **Task 10:** Build native pinch-zoom dot-grid `SectorTopoCanvas` & synchronized Sector Screen (incl. rich Danao beta & rope-warning manifests)
+- [x] **Task 10:** Build native pinch-zoom dot-grid `SectorTopoCanvas` & synchronized Sector Screen (incl. rich Danao beta & rope-warning manifests)
 - [ ] **Task 11:** Build island-wide Route Explorer Screen (search & filter chips across all 250 routes)
 
 ### Checkpoint 3: Core Crag Experience Verified

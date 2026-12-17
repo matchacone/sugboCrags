@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
+import { SectorTopoCanvas } from '../../../src/components/topo/SectorTopoCanvas';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -17,10 +18,14 @@ import { primitives, typography } from '../../../src/theme/tokens';
 function SectorRouteRow({
   route,
   tickState,
+  selected,
+  onPosition,
   onPress,
 }: {
   route: Route;
   tickState: RouteTickState;
+  selected: boolean;
+  onPosition: (y: number) => void;
   onPress: () => void;
 }) {
   const { tokens, gradeSystem } = useTheme();
@@ -49,10 +54,13 @@ function SectorRouteRow({
       testID={'sector-route-' + route.id}
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={{ selected }}
+      onLayout={(e) => onPosition(e.nativeEvent.layout.y)}
       onPress={onPress}
       style={({ pressed }) => [
         styles.routeRow,
         { borderColor: tokens.border.hairline, backgroundColor: pressed ? tokens.bg.surfaceRaised : tokens.bg.canvas },
+        selected && { borderLeftWidth: 3, borderLeftColor: tokens.topo.lineActive, backgroundColor: tokens.bg.surfaceRaised },
       ]}
     >
       <Text style={[typography.specMono, styles.routeNumber, { color: tokens.text.secondary }]}>{number}</Text>
@@ -90,6 +98,14 @@ export default function SectorScreen() {
   const insets = useSafeAreaInsets();
   const crag = cragId ? getCrag(cragId) : undefined;
   const sector = crag?.sectors.find((entry) => entry.id === sectorId);
+  const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const positions = useRef(new Map<string, number>());
+  const [selectedId, select] = useState<string>();
+  const selected = sector?.routes.find((r) => r.id === selectedId);
+  const locate = (route: Route) => {
+    const y = positions.current.get(route.id);
+    if (y != null) scroll.current?.scrollTo({ y, animated: true });
+  };
   const backLabel = crag?.name ?? 'Crags';
 
   function goBack() {
@@ -124,7 +140,7 @@ export default function SectorScreen() {
         </Pressable>
         {sector ? <OfflinePill /> : null}
       </View>
-      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + primitives.spacing.lg }}>
+      <ScrollView ref={scroll} contentContainerStyle={{ paddingBottom: insets.bottom + primitives.spacing.lg }}>
         {sector ? (
           <>
             <View style={styles.header}>
@@ -150,6 +166,8 @@ export default function SectorScreen() {
                 </View>
               ) : null}
             </View>
+            <SectorTopoCanvas key={sector.id} sector={sector} selected={selected}
+              onSelect={(route) => select(route.id)} onLocate={locate} />
             <Text
               accessibilityRole="header"
               style={[typography.sectionHeader, styles.routesHeading, { color: tokens.text.primary }]}
@@ -160,8 +178,13 @@ export default function SectorScreen() {
               <SectorRouteRow
                 key={route.id}
                 route={route}
+                selected={route === selected}
+                onPosition={(y) => positions.current.set(route.id, y)}
                 tickState={sent.has(route.id) ? 'sent' : projects.has(route.id) ? 'project' : 'none'}
-                onPress={() => router.push({ pathname: '/route/[routeId]', params: { routeId: route.id } })}
+                onPress={() => {
+                  if (sector.topoPanels?.length) select(route.id);
+                  router.push({ pathname: '/route/[routeId]', params: { routeId: route.id } });
+                }}
               />
             ))}
           </>
@@ -176,6 +199,15 @@ export default function SectorScreen() {
           </View>
         )}
       </ScrollView>
+      {selected ? (
+        <Pressable accessibilityRole="button" accessibilityLabel="Return to topo" testID="topo-return"
+          onPress={() => scroll.current?.scrollTo({ y: 0, animated: true })}
+          style={{ padding: primitives.spacing.lg, paddingBottom: insets.bottom + primitives.spacing.md, backgroundColor: tokens.bg.surface }}>
+          <Text style={[typography.routeTitle, { color: tokens.topo.lineActive }]}>
+            ↑ Topo · {selected.topoNumber} · {selected.name}
+          </Text>
+        </Pressable>
+      ) : null}
     </View>
   );
 }

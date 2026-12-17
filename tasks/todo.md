@@ -194,12 +194,12 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 **Description:** Create declarative normalized `0..1000` vector cliff silhouettes, foliage edges, anchor `× ×` glyphs, shared starts, extensions, and route paths in `src/data/topos/` for Cantabaco (Areas 0–5, incl. Lower/Upper panels on Areas 1–2 with `#4 Kalipay` as the 3-pitch line), Poog (Areas 1–4 + Meteor Wall, incl. Left/Main panels on Area 1), and Mansorela (Main Wall right-to-left `20 ← 1`). Extend `scripts/validate-data.ts` to assert 100% 1:1 topo coverage across all 148 CRCC routes.
 
 **Acceptance criteria:**
-- [ ] All 148 routes across all 12 CRCC sectors have a matching SVG path keyed by `topoNumber`
-- [ ] Multi-panel sectors (`cantabaco-area-1`, `cantabaco-area-2`, `poog-area-1`) cleanly separate `lower`/`upper` and `left`/`main` paths
-- [ ] `npm run validate:data` enforces 1:1 route-to-topo integrity
+- [x] All 148 route numbers across 12 CRCC sectors have a trace keyed by `topoNumber`. Cantabaco Area 5 #19 is partial. Mansorela #2 and #7 stop before unnumbered continuations.
+- [x] Multi-panel sectors (`cantabaco-area-1`, `cantabaco-area-2`, `poog-area-1`) cleanly separate `lower`/`upper` and `left`/`main` paths
+- [x] `npm run validate:data` enforces 1:1 route-to-topo integrity
 
 **Verification:**
-- [ ] Validation passes: `npm run validate:data`
+- [x] Validation passes: `npm run validate:data`
 
 **Dependencies:** Task 2
 
@@ -214,13 +214,16 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 **Description:** Build Screen 03 (**Sector** — `app/crag/[cragId]/[sectorId].tsx`) and `SectorTopoCanvas.tsx` matching `docs/design-plan.md`: breadcrumb + `SAVED OFFLINE` pill, poster title, mono spec strip, interactive `react-native-svg` topo on a technical dot grid with `GestureDetector` pinch/pan/double-tap zoom (`reanimated`), `20px` touch hit-targets, safety-orange active line highlight, panel toggle, fullscreen modal, and synchronized hairline `RouteRow` manifest (including Danao's stars, lengths, clay-red `ROPE` warnings, descriptions, equippers & FAs).
 
 **Acceptance criteria:**
-- [ ] Tapping any SVG route line triggers haptic feedback, highlights the line in safety orange (`#F26A1B`/`#A8440C`), dims others to `0.16`, and highlights/scrolls to the matching route row
+- [x] Tapping any SVG route line triggers haptic feedback, highlights the line in safety orange (`#F26A1B`/`#A8440C`), dims others to `0.16`, and highlights/scrolls to the matching route row
 - [x] Offline sector routes open the route sheet and reflect a logged ascent and Undo
-- [ ] Mansorela renders clearly labeled `20 ← 1` right-to-left numbering; multi-panel sectors switch smoothly
+- [x] Mansorela renders clearly labeled `20 ← 1` right-to-left numbering; multi-panel sectors switch smoothly
 - [x] Every Danao route with `ropeWarning` displays a prominent clay-red rope advisory tag
 
 **Verification:**
-- [ ] Tests pass: `npx jest tests/components/SectorTopoCanvas.test.tsx`
+- [x] Tests pass: `npx jest tests/components/SectorTopoCanvas.test.tsx`
+
+- [ ] Check pinch, pan, line selection and modal dismissal on Android and iOS.
+- [ ] Confirm the upper branch of Cantabaco Area 5 route 19 with the authors. Its current trace covers the shared lower section only.
 
 **Dependencies:** Task 8, Task 9
 
