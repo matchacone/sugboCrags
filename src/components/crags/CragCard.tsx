@@ -9,19 +9,7 @@ import { bestMonthsLabel, getSeasonStatus } from '../../lib/seasonality';
 import { useTheme } from '../../theme/ThemeProvider';
 import { primitives, typography } from '../../theme/tokens';
 import { shape } from '../../theme/shape';
-import { POSTER_IMAGES, type PosterImageKey } from '../ui/PosterHeader';
-
-function posterKeyForCrag(cragId: string): PosterImageKey {
-  if (
-    cragId === 'cantabaco' ||
-    cragId === 'poog' ||
-    cragId === 'mansorela' ||
-    cragId === 'danao'
-  ) {
-    return cragId;
-  }
-  return 'hero-cebu';
-}
+import { POSTER_IMAGES, posterKeyForCrag } from '../ui/PosterHeader';
 
 export function CragCard({
   crag,

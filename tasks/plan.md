@@ -48,13 +48,14 @@ Detailed acceptance criteria, file lists, and verification steps live in [tasks/
 - [x] **Task 5:** Build typed 3-layer Ape black-poster tokens (`canopy-dark` / `overcast-chalk`), bundled Inter (incl. `800`) + IBM Plex Mono fonts, edge-to-edge StatusBar, Undo Toast & 4-tab Expo Router shell
 - [x] **Task 6:** Generate & optimize 5 dark jungle-foliage & limestone-texture WebP poster photos (`assets/images/*.webp`) & `PosterHeader` component
 - [x] **Task 7:** Build offline `react-native-svg` 18-region Philippines Map (`ph-map.json`), region zoom + crag/gym pins (`PhilippinesMapCanvas`, `RegionPinPanel`), & Map/List Crags Home Screen (`CragsListView`)
-- [ ] **Task 8:** Build Crag Dossier Screen (poster header, spec strip, 12-tick season row, clickable grade chart, access/Danao advisory, sectors list, Directions CTA)
+- [x] **Task 8:** Build Crag Dossier Screen (poster header, spec strip, 12-tick season row, clickable grade chart, access/Danao advisory, sectors list, Directions CTA)
 
 ### Checkpoint 2: Visual Identity & Navigation Verified
 - [ ] All tests pass; Home & Crag Dossier verified visually on Android in both `canopy-dark` and `overcast-chalk`
 
 ### Phase 3: Interactive Dot-Grid SVG Topos, Sector Screen & Explorer
 - [ ] **Task 9:** Author declarative SVG topo geometry for all 12 CRCC guidebook sectors (Cantabaco 0–5, Poog 1–4 + Meteor, Mansorela R→L)
+- [x] Sector guide with numbered routes, warnings, project and send status, route sheets, ascent logging and Undo
 - [ ] **Task 10:** Build native pinch-zoom dot-grid `SectorTopoCanvas` & synchronized Sector Screen (incl. rich Danao beta & rope-warning manifests)
 - [ ] **Task 11:** Build island-wide Route Explorer Screen (search & filter chips across all 250 routes)
 

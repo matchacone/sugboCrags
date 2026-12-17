@@ -7,6 +7,8 @@ export interface RouteFilter {
   query?: string;
   cragIds?: string[];
   bands?: GradeBand[];
+  /** Exact source grade, including open and ungraded values. */
+  gradeFr?: string;
   maxDraws?: number;
   multiPitchOnly?: boolean;
   minStars?: number;
@@ -53,6 +55,7 @@ export function findRoutes(routes: Route[], f: RouteFilter, ctx: FilterContext =
     items: items.filter((r) => {
       if (crags && !crags.has(r.cragId)) return false;
       if (bands && !bands.has(gradeBand(r.gradeFr))) return false;
+      if (f.gradeFr != null && r.gradeFr !== f.gradeFr) return false;
       if (f.maxDraws != null && (r.quickdraws == null || r.quickdraws > f.maxDraws)) return false;
       if (f.multiPitchOnly && !r.isMultiPitch) return false;
       if (f.minStars != null && (r.stars ?? 0) < f.minStars) return false;

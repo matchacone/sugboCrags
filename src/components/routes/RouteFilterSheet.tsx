@@ -21,7 +21,7 @@ const TICK_OPTIONS: { value: NonNullable<RouteFilter['tickStatus']>; label: stri
 ];
 
 /**
- * Every filter except search and grade band, in a bottom sheet over the list.
+ * Crag, protection, route type and tick filters in a bottom sheet over the list.
  * Chips apply at once, so the list behind and the button count stay live.
  */
 export function RouteFilterSheet({
@@ -36,7 +36,7 @@ export function RouteFilterSheet({
   filter: RouteFilter;
   onChange: (next: RouteFilter) => void;
   matchCount: number;
-  /** Filters set in this sheet (search and grade bands not counted). */
+  /** Filters set in this sheet. */
   activeCount: number;
   onClose: () => void;
 }) {
@@ -49,6 +49,7 @@ export function RouteFilterSheet({
     const next: RouteFilter = {};
     if (filter.query) next.query = filter.query;
     if (filter.bands) next.bands = filter.bands;
+    if (filter.gradeFr != null) next.gradeFr = filter.gradeFr;
     onChange(next);
   };
 
