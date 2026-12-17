@@ -93,7 +93,8 @@ describe('Crags Home Screen (Map-First Philippines Explorer)', () => {
     expect(queryByTestId('map-pin-crag-dog-beach')).toBeNull();
     expect(queryByTestId('region-pin-item-ape-bouldering')).toBeNull();
 
-    // Default first pin is Cantabaco; Browse routes navigates to /routes?cragId=cantabaco.
+    await fireEvent.press(getByTestId('pin-open-crag'));
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/crag/[cragId]', params: { cragId: 'cantabaco' } });
     await fireEvent.press(getByTestId('pin-browse-routes'));
     expect(mockRouter.push).toHaveBeenCalledWith({
       pathname: '/routes',
@@ -196,6 +197,8 @@ describe('Crags Home Screen (Map-First Philippines Explorer)', () => {
     expect(getByTestId('crag-card-poog')).toBeTruthy();
     expect(getByTestId('crag-card-danao')).toBeTruthy();
     expect(getByTestId('crag-card-mansorela')).toBeTruthy();
+    await fireEvent.press(getByTestId('crag-card-poog'));
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/crag/[cragId]', params: { cragId: 'poog' } });
     expect(getByTestId('list-gym-rock-on-cebu')).toBeTruthy();
     expect(queryByTestId('list-gym-climb-central-manila')).toBeNull();
 

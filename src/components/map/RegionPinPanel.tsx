@@ -7,6 +7,8 @@ import {
   View,
   type LayoutChangeEvent,
 } from 'react-native';
+import { useRouter } from 'expo-router';
+import { InstrumentButton } from '../ui/Primitives';
 import { GymDetailsButton } from './GymDetailsButton';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Building2, ChevronLeft, Mountain } from 'lucide-react-native';
@@ -222,6 +224,7 @@ function FullCragPreview({
   onBrowseRoutes: (cragId: string) => void;
 }) {
   const { tokens } = useTheme();
+  const router = useRouter();
   const season = getSeasonStatus(crag, currentMonth);
   const seasonWindow = bestMonthsLabel(crag.bestMonths).toUpperCase();
   const routeCount = crag.sectors.reduce((sum, s) => sum + s.routes.length, 0);
@@ -266,10 +269,10 @@ function FullCragPreview({
 
       <View style={styles.actionsRow}>
         <Pressable
-          testID="pin-browse-routes"
+          testID="pin-open-crag"
           accessibilityRole="button"
-          accessibilityLabel={`Browse routes at ${crag.name}`}
-          onPress={() => onBrowseRoutes(crag.id)}
+          accessibilityLabel={`Open guide for ${crag.name}`}
+          onPress={() => router.push({ pathname: '/crag/[cragId]', params: { cragId: crag.id } })}
           style={({ pressed }) => [
             styles.browseBtn,
             shape.control,
@@ -280,10 +283,11 @@ function FullCragPreview({
           ]}
         >
           <Text style={[typography.microLabel, { color: tokens.accent.onPrimary }]}>
-            BROWSE ROUTES
+            OPEN GUIDE
           </Text>
         </Pressable>
 
+        <InstrumentButton testID="pin-browse-routes" label="Routes" onPress={() => onBrowseRoutes(crag.id)} />
         <LinkChip label="Maps" url={mapsUrl(crag.coordinates.googleMapsQuery)} />
       </View>
     </View>
@@ -473,12 +477,14 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   actionsRow: {
+    flexWrap: 'wrap',
     flexDirection: 'row',
     alignItems: 'center',
     gap: primitives.spacing.sm,
     marginTop: 4,
   },
   browseBtn: {
+    minWidth: 102,
     flex: 1,
     minHeight: 48,
     alignItems: 'center',
