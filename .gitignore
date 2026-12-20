@@ -42,3 +42,6 @@ expo-env.d.ts
 
 # Build caches (scripts/build-ph-map.ts source data)
 .cache/
+
+# Supabase CLI temp files
+supabase/.temp/

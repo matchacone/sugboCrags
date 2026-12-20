@@ -24,7 +24,10 @@ export const JOURNAL_SCHEMA = `
     crag_name TEXT NOT NULL,
     region TEXT NOT NULL,
     date_iso TEXT NOT NULL,
+    duration_minutes INTEGER CHECK (duration_minutes IS NULL OR (duration_minutes >= 1 AND duration_minutes <= 1440)),
+    title TEXT,
     notes TEXT,
+    visibility TEXT CHECK (visibility IS NULL OR visibility IN ('public', 'followers', 'private')),
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
   );
@@ -55,6 +58,7 @@ export const JOURNAL_SCHEMA = `
     stars INTEGER,
     perceived_grade_fr TEXT,
     notes TEXT,
+    visibility TEXT CHECK (visibility IS NULL OR visibility IN ('public', 'followers', 'private')),
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
     CHECK ((session_id IS NULL) <> (date_iso IS NULL)),
@@ -152,7 +156,8 @@ async function inTransaction<T>(db: SQLiteDatabase, task: () => Promise<T>): Pro
   });
 }
 
-async function mergeUnqueued(db: SQLiteDatabase, incoming: Journal): Promise<Merge & { full: Journal }> {
+/** Unqueued: only for use inside a transaction. Everything else calls mergeIntoJournal. */
+export async function mergeJournalUnqueued(db: SQLiteDatabase, incoming: Journal): Promise<Merge & { full: Journal }> {
   const current = await selectJournal(db);
   const merge = mergeJournals(current, incoming);
   await insertJournal(db, merge.add);
@@ -161,7 +166,7 @@ async function mergeUnqueued(db: SQLiteDatabase, incoming: Journal): Promise<Mer
 
 /** Adds what is not there, all or nothing. Used by import, logging and Undo. */
 export const mergeIntoJournal = (db: SQLiteDatabase, incoming: Journal): Promise<Merge & { full: Journal }> =>
-  inTransaction(db, () => mergeUnqueued(db, incoming));
+  inTransaction(db, () => mergeJournalUnqueued(db, incoming));
 
 /** Parents are written first and deleted last, for the foreign keys. */
 async function writeChange(db: SQLiteDatabase, journal: Journal, { put, remove }: Change): Promise<void> {

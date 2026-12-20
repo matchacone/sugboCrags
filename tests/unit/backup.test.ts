@@ -56,18 +56,45 @@ const byId = (j: ReturnType<typeof journal>) =>
 
 beforeEach(() => mockFiles.clear());
 
-test('Export writes a version 3 file that Import accepts, and counts both types', async () => {
-  expect(await exportBackup(journal(), 'FR')).toEqual({ ticks: 1, entries: 1, standaloneClimbs: 0 });
+test('Export writes a version 4 file that Import accepts, and counts all types', async () => {
+  expect(await exportBackup(journal(), 'FR')).toEqual({ ticks: 1, entries: 1, standaloneClimbs: 0, gymSessions: 0 });
   const [uri] = [...mockFiles.keys()];
   expect(uri).toBe(`cache/sugbocrags-backup-${todayIso()}.json`);
-  expect(JSON.parse(mockFiles.get(uri!)!)).toMatchObject({ schemaVersion: 3, app: 'SugboCrags', preferredGradeSystem: 'FR' });
+  expect(JSON.parse(mockFiles.get(uri!)!)).toMatchObject({ schemaVersion: 4, app: 'SugboCrags', preferredGradeSystem: 'FR', gymSessions: [] });
   choose(uri!);
-  expect(await pickBackup()).toEqual({ kind: 'ok', journal: byId(journal()) });
+  expect(await pickBackup()).toEqual({ kind: 'ok', journal: byId(journal()), gymSessions: [] });
+});
+
+test('round-trips indoor gym sessions in version 4 backups', async () => {
+  const gymSession = {
+    id: 'gym-1',
+    gymId: 'rock-on-boulder-gym',
+    gymName: 'Rock On Boulder Gym',
+    city: 'Cebu City',
+    region: 'Central Visayas' as const,
+    dateIso: '2026-12-18',
+    durationMinutes: 90,
+    focus: 'projecting' as const,
+    disciplines: ['bouldering' as const],
+    notes: 'Board climbs',
+    visibility: 'followers' as const,
+    createdAt: '2026-12-18T10:00:00.000Z',
+    updatedAt: '2026-12-18T10:00:00.000Z',
+  };
+  expect(await exportBackup(journal([], []), 'FR', [gymSession])).toEqual({
+    ticks: 0,
+    entries: 0,
+    standaloneClimbs: 0,
+    gymSessions: 1,
+  });
+  const [uri] = [...mockFiles.keys()];
+  choose(uri!);
+  expect(await pickBackup()).toEqual({ kind: 'ok', journal: byId(journal([], [])), gymSessions: [gymSession] });
 });
 
 test('writes empty arrays when there are no records', async () => {
   await exportBackup(journal([], []), 'FR');
-  expect(JSON.parse([...mockFiles.values()][0]!)).toMatchObject({ sessions: [], climbs: [], logs: [], projectMarks: [] });
+  expect(JSON.parse([...mockFiles.values()][0]!)).toMatchObject({ sessions: [], climbs: [], logs: [], projectMarks: [], gymSessions: [] });
 });
 
 test('writes and shares nothing when a record is invalid', async () => {
@@ -89,7 +116,7 @@ test('does not report a backup when the phone cannot share files', async () => {
 });
 
 test('shows our reason for a rejected file and a plain one for a read error', async () => {
-  mockFiles.set('newer.json', '{"app":"SugboCrags","schemaVersion":4,"ticks":[],"entries":[]}');
+  mockFiles.set('newer.json', '{"app":"SugboCrags","schemaVersion":5,"ticks":[],"entries":[]}');
   choose('newer.json');
   expect(await pickBackup()).toEqual({
     kind: 'error',

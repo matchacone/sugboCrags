@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { StyleSheet, View, Platform } from 'react-native';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -15,9 +15,11 @@ import {
   IBMPlexMono_500Medium,
   IBMPlexMono_600SemiBold,
 } from '@expo-google-fonts/ibm-plex-mono';
-import { SQLiteProvider } from 'expo-sqlite';
+import { SQLiteProvider, useSQLiteContext } from 'expo-sqlite';
 import { ThemeProvider, useTheme } from '../src/theme/ThemeProvider';
 import { AppStateProvider } from '../src/state/AppState';
+import { SocialProvider } from '../src/state/SocialState';
+import { createSQLiteSocialPersistence } from '../src/lib/social-db';
 import { DB_NAME } from '../src/lib/tick-db';
 import { DatabaseGate } from '../src/components/recovery/DatabaseGate';
 import { FullWindowOverlay } from 'react-native-screens';
@@ -54,10 +56,17 @@ function RootNavigator() {
         <Stack.Screen name="route/[routeId]" options={sheetOptions(0.7)} />
         <Stack.Screen name="log/[routeId]" options={sheetOptions(0.92)} />
         <Stack.Screen name="settings" options={sheetOptions(0.92)} />
+        <Stack.Screen name="account" options={sheetOptions(0.92)} />
         <Stack.Screen name="entry/new" options={sheetOptions(0.92)} />
+        <Stack.Screen name="entry/choose" options={sheetOptions(0.65)} />
+        <Stack.Screen name="entry/gym-session" options={sheetOptions(0.92)} />
         <Stack.Screen name="entry/[entryId]" options={sheetOptions(0.92)} />
         <Stack.Screen name="gym" options={sheetOptions(0.7)} />
         <Stack.Screen name="history" options={sheetOptions(0.92)} />
+        <Stack.Screen name="feed" />
+        <Stack.Screen name="activity/[activityId]" options={sheetOptions(0.92)} />
+        <Stack.Screen name="climber/[handle]" options={sheetOptions(0.92)} />
+        <Stack.Screen name="climbers" options={sheetOptions(0.92)} />
       </Stack>
       {Platform.OS === 'ios' ? (
         // iOS form sheets are native modals; this keeps the toast above them.
@@ -69,6 +78,12 @@ function RootNavigator() {
       )}
     </View>
   );
+}
+
+function SQLiteSocialProvider({ children }: { children: React.ReactNode }) {
+  const sqlite = useSQLiteContext();
+  const persistence = useMemo(() => createSQLiteSocialPersistence(sqlite), [sqlite]);
+  return <SocialProvider persistence={persistence}>{children}</SocialProvider>;
 }
 
 export default function RootLayout() {
@@ -98,7 +113,9 @@ export default function RootLayout() {
           <SQLiteProvider databaseName={DB_NAME}>
             <DatabaseGate>
               <AppStateProvider>
-                <RootNavigator />
+                <SQLiteSocialProvider>
+                  <RootNavigator />
+                </SQLiteSocialProvider>
               </AppStateProvider>
             </DatabaseGate>
           </SQLiteProvider>

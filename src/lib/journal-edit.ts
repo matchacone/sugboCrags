@@ -5,6 +5,7 @@
  */
 import { CRAG_DIRECTORY } from '../data';
 import type {
+  ActivityVisibility,
   Climb,
   ClimbingDiscipline,
   ClimbLog,
@@ -51,6 +52,7 @@ export interface LineFields {
   stars?: 1 | 2 | 3 | 4 | 5;
   perceivedGradeFr?: string;
   notes?: string;
+  visibility?: ActivityVisibility;
 }
 
 export interface NewLine extends LineFields {
@@ -73,7 +75,10 @@ export interface LineRevision extends LineFields {
 export interface VisitFields {
   cragId: string;
   dateIso: string;
+  durationMinutes?: number;
+  title?: string;
   notes?: string;
+  visibility?: ActivityVisibility;
 }
 
 const change = (patch: Partial<Change>): Change => ({
@@ -195,7 +200,7 @@ function lineFields(fields: LineFields, stored?: ClimbLog) {
   }
   return {
     outcome, tries, sendStyle, pitchLabel: keep(pitchLabel, stored?.pitchLabel), stars, perceivedGradeFr,
-    notes: keep(fields.notes, stored?.notes),
+    notes: keep(fields.notes, stored?.notes), visibility: fields.visibility,
   };
 }
 
@@ -298,14 +303,28 @@ export const reviseLine =
     return change({ put: rows({ climbs, logs, projectMarks: marks }) });
   };
 
+function checkDuration(durationMinutes: number | undefined) {
+  if (durationMinutes !== undefined && (!Number.isInteger(durationMinutes) || durationMinutes < 1 || durationMinutes > 1440)) {
+    throw new EditError('Duration must be between 1 and 1440 minutes.');
+  }
+}
+
 export const addVisit =
   (input: VisitFields, now = new Date()): Command =>
   (journal) => {
     checkDate(input.dateIso);
+    checkDuration(input.durationMinutes);
     const stamp = now.toISOString();
     const session = compact<Session>({
       id: freeId(newTickId(), [...journal.sessions, ...journal.climbs]),
-      ...crag(input.cragId), dateIso: input.dateIso, notes: clean(input.notes), createdAt: stamp, updatedAt: stamp,
+      ...crag(input.cragId),
+      dateIso: input.dateIso,
+      durationMinutes: input.durationMinutes,
+      title: clean(input.title),
+      notes: clean(input.notes),
+      visibility: input.visibility,
+      createdAt: stamp,
+      updatedAt: stamp,
     });
     return change({ put: rows({ sessions: [session] }) });
   };
@@ -315,17 +334,30 @@ export const reviseVisit =
   (journal) => {
     const session = find(journal.sessions, id, 'visit');
     checkDate(input.dateIso);
+    checkDuration(input.durationMinutes);
     let place = { cragId: session.cragId, cragName: session.cragName, region: session.region };
     if (input.cragId !== session.cragId) {
       if (journal.logs.some((l) => l.sessionId === id)) throw new EditError('A session with climbs cannot change crag.');
       place = crag(input.cragId);
     }
     const next = compact<Session>({
-      id, ...place, dateIso: input.dateIso, notes: keep(input.notes, session.notes),
-      createdAt: session.createdAt, updatedAt: session.updatedAt,
+      id,
+      ...place,
+      dateIso: input.dateIso,
+      durationMinutes: input.durationMinutes,
+      title: keep(input.title, session.title),
+      notes: keep(input.notes, session.notes),
+      visibility: input.visibility,
+      createdAt: session.createdAt,
+      updatedAt: session.updatedAt,
     });
     const same =
-      next.cragId === session.cragId && next.dateIso === session.dateIso && next.notes === session.notes;
+      next.cragId === session.cragId &&
+      next.dateIso === session.dateIso &&
+      next.durationMinutes === session.durationMinutes &&
+      next.title === session.title &&
+      next.notes === session.notes &&
+      next.visibility === session.visibility;
     return change({ put: rows({ sessions: same ? [] : [{ ...next, updatedAt: now.toISOString() }] }) });
   };
 

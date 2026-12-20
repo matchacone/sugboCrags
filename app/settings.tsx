@@ -13,6 +13,7 @@ import { EmergencyContacts } from '../src/components/field/EmergencyContacts';
 import { GradeConverter } from '../src/components/field/GradeConverter';
 import { TopAnchorDiagrams } from '../src/components/field/TopAnchorDiagrams';
 import { Body, LinkChip, Section, instagramUrl } from '../src/components/field/parts';
+import { InstrumentButton } from '../src/components/ui/Primitives';
 
 /** Form sheet (see app/_layout.tsx). Open with /settings. */
 export default function SettingsScreen() {
@@ -53,6 +54,19 @@ export default function SettingsScreen() {
       >
         <Section title="Preferences & Grades">
           <GradeConverter />
+        </Section>
+
+        <Section title="Account & Sync" note="Optional">
+          <View style={styles.anchorsBlock}>
+            <Body muted>Sign in to sync logs and follow climbers, or manage account deletion. Offline guidebook always works without an account.</Body>
+            <View style={styles.boltRow}>
+              <InstrumentButton
+                testID="open-account"
+                label="Account & sync"
+                onPress={() => router.push('/account')}
+              />
+            </View>
+          </View>
         </Section>
 
         <Section

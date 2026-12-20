@@ -11,6 +11,7 @@ module.exports = defineConfig([
       'android/**',
       'ios/**',
       'node_modules/**',
+      'supabase/functions/**',
     ],
   },
 ]);

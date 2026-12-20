@@ -1,11 +1,11 @@
 # Statement of Intent — SugboCrags
 
-**Date:** 2026-12-11  
-**Status:** Confirmed (Updated for All-Philippines Scope, Android + iOS, Docs-First)  
+**Date:** 2026-12-17  
+**Status:** Confirmed (Updated for All-Philippines Guidebook + Social Logbook MVP, Docs-First)  
 
 ## Intent Summary
 
-- **Outcome:** **SugboCrags** — a free, non-commercial, offline-first **Android & iOS mobile app** (React Native + Expo) serving as a digital climbing guidebook and personal logbook for **all Philippine climbing crags** (Luzon, Visayas, and Mindanao), launching with **Cebu** as the complete flagship region (**Cantabaco, Poog, Mansorela, and Danao Crag — 250 routes / 279 pitches**) alongside a source-backed **nationwide Philippines crags, gyms, and guidebooks directory** (`philippines.json`, `ph-map.json`) that expands incrementally into full crag dossiers, route lists, and SVG topos region by region.
+- **Outcome:** **SugboCrags** — an offline-first **Android & iOS mobile app** (React Native + Expo) serving as an all-in-one climbing guidebook for **all Philippine climbing crags and indoor gyms** (Luzon, Visayas, and Mindanao) paired with a **Strava-style social logbook**, where climbers log **outdoor sends/sessions** and **indoor gym sessions** separately, follow other climbers, browse a social **Feed** (with optional photos & comments), and view their own **Profile** page of past logs and stats. Launches with **Cebu** as the complete flagship dataset (**Cantabaco, Poog, Mansorela, and Danao Crag — 250 routes / 279 pitches**) alongside a source-backed **nationwide Philippines crags, gyms, and guidebooks directory** (`philippines.json`, `ph-map.json`) that expands incrementally.
 - **Users:** Local Filipino climbers and visiting climbers across the Philippines planning trips or checking beta directly at the crag where cellular signal is spotty or absent.
 - **Why Now:** Philippine climbing beta is fragmented across static PDFs (like the 27.8 MB CRCC 2026 mini-guidebook for Cebu), community Google Sheets (like Danao), local club pages, out-of-print print guides, and online databases that require signal and lack local Philippine transit, access advisories, and emergency quick-access. Climbers need one unified, native, offline-first pocket field companion for the entire country.
 - **Data Strategy (Nationwide, Source-Backed, Incremental):**
@@ -24,6 +24,10 @@
   - Custom **interactive SVG sector topos** on a technical dot grid with native pinch-to-zoom, pan, and route-line tapping + **offline SVG Cebu island and crag approach maps** with native Google Maps (`geo:`) links.
   - **Local-only personal ticklist & ascent log** (`Onsight`, `Flash`, `Redpoint`, `Pinkpoint`, `Toprope`, `Project`) stored in on-device **SQLite (`expo-sqlite`)** with dates, stars, perceived grade, beta notes, Undo toast, sector progress, grade pyramid analytics, and native Android Share/Picker JSON export & import backup.
   - **Nationwide logbook (in progress):** one on-device record of sessions, visits, climbs and attempts at any Philippine crag, including routes not yet in the guidebook. Route ticks are derived from it, and history survives guidebook updates (SPEC §5.8; matching to guidebook routes planned). Route coverage is incomplete and will keep growing.
+  - **Social Feed & Follows:** Strava-style chronological feed of followed climbers' outdoor sends/sessions and indoor gym sessions, with kudos, comments, optional photos, and per-log visibility (`Public` / `Followers` / `Private`).
+  - **Separate Indoor Gym vs. Outdoor Logging:** Indoor gym sessions record gym, date, duration, focus (`Training` / `Hard climbing` / `Projecting`), notes, and optional photos; outdoor sessions & sends record crag, date, time/duration, routes & grades sent, style/tries, notes, and optional photos.
+  - **Personal Profile Page:** Climber profile with stats, past outdoor + indoor logs, derived Route Ticks & Grade Pyramid, followers/following, and offline JSON backup.
+  - **Target Navigation:** 4 bottom tabs ordered `Feed · Explore · Routes · Profile` (Feed first; bottom tab bar rework scheduled as a dedicated step).
   - **Crag-day Field utilities:** Global grade system switcher (`FR` / `YDS` / `UIAA` / `AUS`) + AAJ converter, offline **Emergency & Safety quick-sheet** (one-tap native `tel:` dialer links, top-anchor setup SVG diagrams, crag ethics, bad-bolt report), **Trip Logistics & Notable Places**, **Local Gyms** directory, and **CRCC community credit & copyable donations**.
 - **Aesthetic Direction:** Match the **Ape Bouldering Gym Instagram** (`instagram.com/ape_bouldering`) black-poster feel blended with **basement.studio** (instrument labels, mono metadata, hairlines, dot grid) and **Anduril** (spec strips): near-black `#0A0A0A` canvas, heavy white uppercase headlines with **one safety-orange (`#F26A1B`) key word/action per view**, tiny uppercase captions, thin white `1.5px` line icons, 5 dark desaturated jungle-foliage & limestone-texture WebP poster backgrounds — plus an optional off-white *"overcast chalk"* (`#E8E6DF`) light mode for midday sun. Match the feel, never Ape's name, logo, or photos.
 - **Tech Stack & Distribution:** **React Native + Expo (TypeScript)** with Expo Router, typed 3-layer theme tokens (`src/theme/tokens.ts`), `react-native-svg` + `react-native-gesture-handler` + `react-native-reanimated`, `expo-sqlite`, bundled `@expo-google-fonts/inter` + `ibm-plex-mono`, targeting **Android / Google Play Store** (signed `.aab` via EAS Build, Play Console metadata & zero-data-collection privacy policy ready, iOS-compatible codebase).
@@ -32,12 +36,14 @@
   - Every route, pitch, quickdraw count, grade, contact, rope warning, gym, and nationwide entry passes automated validation.
   - Builds cleanly as both a testable Android APK and a Play-Store-ready signed Android App Bundle (`.aab`) with minimal permissions and clean Google Play Data Safety compliance.
 - **Binding Constraints:**
-  - Zero server/database hosting cost or ongoing moderation overhead.
-  - Zero invasive Android permissions (no location/camera/call-phone permissions required; zero user data collection).
+  - **Offline-first guidebook & personal logging:** Guidebook data, SVG topos, and personal outdoor/indoor logging must work 100% offline in Airplane Mode at the crag; social feed, follows, comments, and cloud sync require connectivity.
+  - **Frontend-first MVP:** Reuse existing [design-system.md](../design-system.md) colors and tokens (`canopy-dark` / `overcast-chalk`) without a visual redesign, and draft the advance backend schema in [social-schema.md](../social-schema.md) ahead of live backend wiring.
+  - **Store & UGC compliance gate:** Before shipping live user accounts, sync, or photo uploads, update [privacy-policy.md](../privacy-policy.md), Google Play Data Safety, App Store Privacy Labels, in-app account deletion, and UGC report/block moderation flows.
+  - Zero invasive permissions (no GPS/location, contacts, or `CALL_PHONE` permissions required; photo picker evaluated only when live photo uploads land).
   - Respectful of CRCC / Lilay Marquez copyright (custom vector topos + explicit attribution & donation links), Danao Climbing access advisories, and theCrag Terms of Service.
-- **Out of Scope (v1):**
-  - iOS App Store build/submission (codebase stays iOS-ready, Android ships first).
-  - User accounts, login, or cloud-synced ticklists.
-  - Public tick feeds, route comments, user ratings consensus, or community wiki editing.
-  - Monetization, ads, analytics SDKs, or paywalled content.
+- **Out of Scope (Current Frontend-First MVP):**
+  - Wiring up live backend auth, database sync, or cloud photo storage (schema documented in advance in [social-schema.md](../social-schema.md); frontend MVP runs on local SQLite + mock social fixtures).
+  - Full visual redesign or switching the bottom tab bar until ready (`Feed · Explore · Routes · Profile` is the target layout).
+  - Direct messages (DMs), clubs/groups, leaderboards, or community wiki route editing.
+  - Monetization, ads, or paywalled content.
   - Heavy downloadable offline satellite/raster map tile packs.

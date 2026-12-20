@@ -139,7 +139,7 @@ export const primitives = {
 
 ## 4. Screen Grammar & Component State Matrix (Aligned to `docs/design-plan.md`)
 
-- **Always-Visible 3 Tabs:** `Crags · Routes · Logbook` in a floating `60dp` glass pill, `16dp` from the sides, above the bottom safe-area inset. Screens scroll under it and pad their content with `tabBarSpace()`.
+- **Always-Visible 4 Tabs:** `Feed · Explore · Routes · Profile` in a floating `60dp` glass pill, `16dp` from the sides, above the bottom safe-area inset (`Feed` opens first). Screens scroll under it and pad their content with `tabBarSpace()`.
 - **Single Orange Rule:** One safety-orange focal point per screen (primary 52pt bottom CTA OR active topo line; active tab icon is the sole exception).
 - **Saved Offline Pill:** Compact hairline pill (`SAVED OFFLINE`) on screens whose dataset is bundled on-device.
 - **Zero Card Soup:** Hairline `56dp` rows, no shadows, no cards inside cards; secondary actions rendered as `1px` outlined instrument labels (`12` control radius, micro caps).

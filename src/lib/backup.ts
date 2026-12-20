@@ -1,8 +1,8 @@
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import * as DocumentPicker from 'expo-document-picker';
-import type { BackupRecords, GradeSystem, Journal } from '../data/schema';
-import { BackupFormatError, buildExport, buildRecordsExport, parseBackup } from './backup-format';
+import type { BackupRecords, GradeSystem, GymSession, Journal } from '../data/schema';
+import { BackupFormatError, buildBackupV4, buildRecordsExport, parseBackupV4 } from './backup-format';
 import { countRecords, type RecordCounts } from './journal-adapter';
 import { todayIso } from './ticks';
 
@@ -19,10 +19,14 @@ async function share(payload: object): Promise<void> {
 }
 
 /** Throws before any file is written if a record could not be imported again. */
-export async function exportBackup(journal: Journal, gradeSystem: GradeSystem): Promise<RecordCounts> {
-  const payload = buildExport(journal, gradeSystem);
+export async function exportBackup(
+  journal: Journal,
+  gradeSystem: GradeSystem,
+  gymSessions: GymSession[] = [],
+): Promise<RecordCounts & { gymSessions: number }> {
+  const payload = buildBackupV4(journal, gymSessions, gradeSystem);
   await share(payload);
-  return countRecords(payload);
+  return { ...countRecords(payload), gymSessions: payload.gymSessions.length };
 }
 
 /**
@@ -50,7 +54,7 @@ export async function exportRecoveryBackup(
 
 export type PickResult =
   | { kind: 'canceled' }
-  | { kind: 'ok'; journal: Journal }
+  | { kind: 'ok'; journal: Journal; gymSessions: GymSession[] }
   | { kind: 'error'; message: string };
 
 const MAX_BACKUP_BYTES = 25 * 1024 * 1024;
@@ -66,7 +70,8 @@ export async function pickBackup(): Promise<PickResult> {
   }
   try {
     const text = await new File(asset.uri).text();
-    return { kind: 'ok', journal: parseBackup(text) };
+    const { journal, gymSessions } = parseBackupV4(text);
+    return { kind: 'ok', journal, gymSessions };
   } catch (e) {
     // Only our own reasons are shown; a native read error would mean nothing to the user.
     return { kind: 'error', message: e instanceof BackupFormatError ? e.message : 'Could not read that file.' };

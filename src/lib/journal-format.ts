@@ -20,11 +20,12 @@ const may = (valid: Check) => ({ required: false, valid });
 const stamps = { createdAt: need(isTimestamp), updatedAt: need(isTimestamp) };
 const region = (v: unknown) => typeof v === 'string' && isPhRegion(v);
 const sendFields = { pitchLabel: may(text), stars: may(whole(1, 5)), perceivedGradeFr: may(text), notes: may(text) };
+const visibility = oneOf('public', 'followers', 'private');
 
 const SPECS: Record<keyof Journal, Spec> = {
   sessions: {
     id: need(filled), cragId: need(filled), cragName: need(filled), region: need(region), dateIso: need(isRealDate),
-    notes: may(text), ...stamps,
+    durationMinutes: may(whole(1, 1440)), title: may(text), notes: may(text), visibility: may(visibility), ...stamps,
   },
   climbs: {
     id: need(filled), cragId: may(filled), cragName: may(filled), region: may(region), routeId: may(filled),
@@ -34,7 +35,7 @@ const SPECS: Record<keyof Journal, Spec> = {
   logs: {
     id: need(filled), climbId: need(filled), sessionId: may(filled), dateIso: may(isRealDate),
     outcome: may(oneOf('sent', 'attempted')), tries: may(whole(1, Number.MAX_SAFE_INTEGER)),
-    sendStyle: may(oneOf(...SENT_STYLES)), ...sendFields, ...stamps,
+    sendStyle: may(oneOf(...SENT_STYLES)), ...sendFields, visibility: may(visibility), ...stamps,
   },
   projectMarks: { id: need(filled), climbId: need(filled), dateIso: need(isRealDate), ...sendFields, ...stamps },
 };

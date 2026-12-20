@@ -8,6 +8,30 @@
  *   optional build-time official theCrag API sync (`scripts/sync-thecrag.ts`).
  */
 
+export type ActivityVisibility = 'public' | 'followers' | 'private';
+
+export type GymSessionFocus = 'training' | 'hard-climbing' | 'projecting';
+
+export type GymDiscipline = 'bouldering' | 'top-rope' | 'lead';
+
+export interface GymSession {
+  id: string;
+  gymId?: string;
+  gymName: string;
+  city?: string;
+  region?: PhRegion;
+  dateIso: string; // YYYY-MM-DD
+  durationMinutes: number;
+  focus: GymSessionFocus;
+  disciplines: GymDiscipline[];
+  notes?: string;
+  visibility: ActivityVisibility;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type GymSessionInput = Omit<GymSession, 'id' | 'createdAt' | 'updatedAt'>;
+
 export type GradeSystem = 'FR' | 'YDS' | 'UIAA' | 'AUS';
 
 export type ClimbingDiscipline = 'sport' | 'multipitch' | 'bouldering' | 'trad' | 'dws';
@@ -450,7 +474,10 @@ export interface Session {
   cragName: string;
   region: PhRegion;
   dateIso: string; // YYYY-MM-DD
+  durationMinutes?: number;
+  title?: string;
   notes?: string;
+  visibility?: ActivityVisibility;
   createdAt: string;
   updatedAt: string;
 }
@@ -485,6 +512,7 @@ export interface ClimbLog {
   stars?: 1 | 2 | 3 | 4 | 5;
   perceivedGradeFr?: string;
   notes?: string;
+  visibility?: ActivityVisibility;
   createdAt: string;
   updatedAt: string;
 }
@@ -515,4 +543,12 @@ export interface JournalBackup extends Journal {
   app: 'SugboCrags';
   exportedAt: string;
   preferredGradeSystem: GradeSystem;
+}
+
+export interface FullBackup extends Journal {
+  schemaVersion: 4;
+  app: 'SugboCrags';
+  exportedAt: string;
+  preferredGradeSystem: GradeSystem;
+  gymSessions: GymSession[];
 }

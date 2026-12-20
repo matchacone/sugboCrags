@@ -11,7 +11,7 @@ import { selectLogEntries } from './log-db';
  */
 
 export const DB_NAME = 'sugbocrags.db';
-export const DATABASE_VERSION = 3;
+export const DATABASE_VERSION = 4;
 
 const VERSION_1 = `
   CREATE TABLE IF NOT EXISTS ticks (
@@ -51,6 +51,57 @@ const VERSION_2 = `
   CREATE INDEX IF NOT EXISTS log_entries_date ON log_entries(date_iso);
 `;
 
+const VERSION_4_ALTER = `
+  ALTER TABLE sessions ADD COLUMN duration_minutes INTEGER CHECK (duration_minutes IS NULL OR (duration_minutes >= 1 AND duration_minutes <= 1440));
+  ALTER TABLE sessions ADD COLUMN title TEXT;
+  ALTER TABLE sessions ADD COLUMN visibility TEXT CHECK (visibility IS NULL OR visibility IN ('public', 'followers', 'private'));
+  ALTER TABLE climb_logs ADD COLUMN visibility TEXT CHECK (visibility IS NULL OR visibility IN ('public', 'followers', 'private'));
+`;
+
+const VERSION_4_TABLES = `
+  CREATE TABLE IF NOT EXISTS gym_sessions (
+    id TEXT PRIMARY KEY NOT NULL,
+    gym_id TEXT,
+    gym_name TEXT NOT NULL CHECK (trim(gym_name) <> ''),
+    city TEXT,
+    region TEXT,
+    date_iso TEXT NOT NULL,
+    duration_minutes INTEGER NOT NULL CHECK (duration_minutes >= 1 AND duration_minutes <= 1440),
+    focus TEXT NOT NULL CHECK (focus IN ('training', 'hard-climbing', 'projecting')),
+    disciplines_json TEXT NOT NULL DEFAULT '[]',
+    notes TEXT,
+    visibility TEXT NOT NULL DEFAULT 'followers' CHECK (visibility IN ('public', 'followers', 'private')),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    deleted_at TEXT
+  );
+  CREATE INDEX IF NOT EXISTS gym_sessions_date ON gym_sessions(date_iso DESC);
+
+  CREATE TABLE IF NOT EXISTS local_activity_photos (
+    id TEXT PRIMARY KEY NOT NULL,
+    activity_kind TEXT NOT NULL,
+    target_id TEXT NOT NULL,
+    local_uri TEXT NOT NULL,
+    remote_path TEXT,
+    width INTEGER NOT NULL,
+    height INTEGER NOT NULL,
+    caption TEXT,
+    sort_order INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS sync_outbox (
+    id TEXT PRIMARY KEY NOT NULL,
+    table_name TEXT NOT NULL,
+    record_id TEXT NOT NULL,
+    op TEXT NOT NULL,
+    payload_json TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    last_error TEXT
+  );
+`;
+
 /** Copies every tick and log entry into the new tables, then checks that none is missing. */
 async function copyToJournal(db: SQLiteDatabase): Promise<void> {
   const records = { ticks: await selectTicks(db), entries: await selectLogEntries(db) };
@@ -81,7 +132,9 @@ export async function migrateDbIfNeeded(db: SQLiteDatabase): Promise<void> {
   await db.withTransactionAsync(async () => {
     if (version < 1) await db.execAsync(VERSION_1);
     if (version < 2) await db.execAsync(VERSION_2);
-    await copyToJournal(db);
+    if (version < 3) await copyToJournal(db);
+    if (version === 3) await db.execAsync(VERSION_4_ALTER);
+    if (version < 4) await db.execAsync(VERSION_4_TABLES);
     await db.execAsync(`PRAGMA user_version = ${DATABASE_VERSION}`);
   });
 }

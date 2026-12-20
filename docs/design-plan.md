@@ -15,11 +15,13 @@ Mode: native mobile (iPhone frame 390×844). Direction: `docs/design-system.md` 
 | Components: icons (19), Button, Chip, Grade pill, Route row, Tab bar, Offline pill, Toast | Page "Design system" | Done |
 | 03 Sector (proof screen) | Page "Screens" | Done |
 | 01–02, 04–08 | — | Blocked: Figma Starter plan hit its MCP call limit |
+| Social Backend Schema (Advance) | `docs/social-schema.md` | Done |
+| Social Frontend MVP Spec | `docs/social-frontend-spec.md` | Done |
 
 ## Navigation
 
-Three tabs, always visible: **Crags · Routes · Logbook**.
-Crags → Crag → Sector → Route sheet → Log sheet → back to Sector with ✓ and an Undo toast.
+4-tab layout: **Feed · Explore · Routes · Profile** (Feed is the initial landing tab).
+Explore → Crag → Sector → Route sheet → Log sheet → back to Sector with ✓ and an Undo toast.
 
 ## Rules every screen follows
 
@@ -30,6 +32,7 @@ Crags → Crag → Sector → Route sheet → Log sheet → back to Sector with 
 - Grades are mono, outlined in band colour, with the grade text always shown.
 - Hairline rows, no shadows, no cards inside cards.
 - "Saved offline" pill on any screen whose data is on the device.
+- Social Logbook MVP reuses existing `docs/design-system.md` colors, typography, hairlines, and primitives without a visual redesign.
 
 ## Screens to build
 
@@ -41,9 +44,13 @@ Crags → Crag → Sector → Route sheet → Log sheet → back to Sector with 
    - *Planned (SPEC §5.8):* one climb form for every entry point, adding Sent/Attempted, an optional number of tries, a Project toggle and custom route names.
 6. **Routes**: search field, chips (grade bands, discipline, crag/region, beginner-friendly), results as Route rows with crag name in the meta line across all bundled Philippine crags.
    - *Search everywhere (SPEC §5.10):* the same field (icon, text, clear button) in Routes, the pickers, My log and the Crags tab. The Crags tab opens it full screen from a glass search button; results are grouped Crags, Gyms, Routes. Category chips preserve the query. Gyms offers Bouldering, Top rope, Lead and On map filters. Gym details open in a scrollable sheet from results, map previews or regional lists. Closing it preserves the current view.
-7. **Logbook**: totals in mono, grade pyramid (horizontal bars, band colours), tick list by date. Outline actions: **Export**, **Import**, plus a compact **Settings** button in the header opening the **Settings & Safety** formSheet (Theme, Grade system + AAJ converter, Emergency dial (starts open), Top Anchors with anchor warnings and the bad-bolt report link, CRCC credits/donations).
+7. **Logbook (evolving to Profile)**: totals in mono, grade pyramid (horizontal bars, band colours), tick list by date. Outline actions: **Export**, **Import**, plus a compact **Settings** button in the header opening the **Settings & Safety** formSheet (Theme, Grade system + AAJ converter, Emergency dial (starts open), Top Anchors with anchor warnings and the bad-bolt report link, CRCC credits/donations).
    - *Upgrade recovery (SPEC §5.8):* shown only if the logbook upgrade fails. Says nothing was deleted; **Retry** and **Export backup**.
    - *Implemented (SPEC §5.8):* `Route ticks | My log` switch. Route ticks: one row per sent route, then **Projects** and **Partial sends**; deleting confirms, and several sends open the climb history. My log: **Log a climb**, **New session**, search, filters, `Activity | Climbs`, climb history, and a session screen with its climbs and **Add a climb**. Selecting Projects reveals All projects, Active and Completed chips in Activity and Climbs. The year chips in My log update the totals and expandable statistics. The heading names the selected year or shows All-time statistics. In climb history, tapping a project mark opens its date and notes editor with Save and discard protection. Backup summaries include standalone climbs. When only standalone climbs remain, Activity offers a shortcut to Climbs. Climb history shows project progress and offers confirmed matching to a guidebook route at the same crag. Each linked custom climb can be unlinked individually.
+8. **00 Feed (target home tab)**: Strava-style chronological feed of followed climbers' outdoor sends/sessions and indoor gym sessions (`Following · All · Outdoor · Indoor`), with optional photos, kudos, comments, Find Climbers, and `+ Log` entry point. See `docs/social-frontend-spec.md` §3.
+9. **08 Indoor Gym Session Sheet & Outdoor Form Updates**: Log Type Chooser separating **Outdoor Crag** vs. **Indoor Gym**; Indoor Gym Session form records gym, date, duration, focus (`Training · Hard climbing · Projecting`), disciplines, "what you did" notes, optional photos, and visibility; Outdoor forms add optional duration, photos, and visibility. See `docs/social-frontend-spec.md` §5.
+10. **09 Activity Detail & Comments**: Full outdoor climbs/pitches or indoor gym session breakdown, photo gallery, kudos, comments list + composer, and own/other overflow actions (`Edit / Visibility / Delete` or `Report / Block`). See `docs/social-frontend-spec.md` §4.
+11. **10 Climber Profile & Find Climbers**: Other climber profile (`/climber/[handle]`) with `Follow / Following` toggle, public stats, and past logs; Find Climbers (`/climbers`) with `SearchField` and suggested PH climbers. See `docs/social-frontend-spec.md` §7.
 
 States to draw for each: empty (no ticks, no results), offline (no change; the data is local), and the chalk theme for high sun.
 

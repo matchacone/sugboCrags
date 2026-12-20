@@ -4,7 +4,12 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { CRAG_DIRECTORY } from '../../data';
-import type { Session } from '../../data/schema';
+import type { ActivityVisibility, Session } from '../../data/schema';
+import type { ActivityPhoto } from '../../lib/social-types';
+import { useSocial } from '../../state/SocialState';
+import { SamplePhotoPicker } from '../social/SamplePhotoPicker';
+import { VisibilityPicker } from '../social/VisibilityPicker';
+import { Chip } from '../routes/Chip';
 import { isRealDate } from '../../lib/dates';
 import { climbKey, datedLogs } from '../../lib/journal';
 import {
@@ -85,7 +90,11 @@ export function VisitForm(props: Props) {
 interface Values {
   cragId: string;
   dateIso: string;
+  title: string;
+  durationText: string;
   notes: string;
+  visibility?: ActivityVisibility;
+  photos: ActivityPhoto[];
 }
 
 function FormView({
@@ -99,13 +108,22 @@ function FormView({
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { journal, edit } = useAppState();
+  const { getActivityPhotos, setActivityPhotos } = useSocial();
   const remove = useDelete();
   const today = todayIso();
 
   const [initial] = useState<Values>(() =>
     session
-      ? { cragId: session.cragId, dateIso: session.dateIso, notes: session.notes ?? '' }
-      : { cragId, dateIso: today, notes: '' },
+      ? {
+          cragId: session.cragId,
+          dateIso: session.dateIso,
+          title: session.title ?? '',
+          durationText: session.durationMinutes !== undefined ? String(session.durationMinutes) : '',
+          notes: session.notes ?? '',
+          visibility: session.visibility,
+          photos: getActivityPhotos(session.id),
+        }
+      : { cragId, dateIso: today, title: '', durationText: '', notes: '', photos: [] },
   );
   const draftKey = session ? `visit:${session.id}:${session.updatedAt}` : 'visit:new';
   const [form, setForm] = useState<Values>(() => getDraft<Values>(draftKey) ?? initial);
@@ -158,8 +176,19 @@ function FormView({
       return;
     }
     setMoving(false);
+    const parsedDuration = form.durationText.trim() ? Number(form.durationText.trim()) : undefined;
+    const visitPayload = {
+      cragId: form.cragId,
+      dateIso: form.dateIso,
+      title: form.title,
+      durationMinutes: parsedDuration,
+      notes: form.notes,
+      visibility: form.visibility,
+    };
     void sheet.write(async () => {
-      const change = await edit(session ? reviseVisit(session.id, form) : addVisit(form));
+      const change = await edit(session ? reviseVisit(session.id, visitPayload) : addVisit(visitPayload));
+      const savedId = session?.id ?? change.put.sessions[0]?.id;
+      if (savedId) setActivityPhotos(savedId, form.photos, 'outdoor_session');
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       showToast({ message: session ? 'Session updated.' : thenAdd ? 'Session saved.' : 'Visit saved.' });
       if (session) {
@@ -261,6 +290,36 @@ function FormView({
               You already have a session at this crag on this day. Saving adds a separate one.
             </Text>
           ) : null}
+          <Field label="Title (optional)">
+            <Input
+              testID="visit-title"
+              label="Title"
+              value={form.title}
+              onChangeText={(title) => set({ title })}
+              placeholder="e.g. Morning shade at Area 5"
+            />
+          </Field>
+          <Field label="Duration in minutes (optional)">
+            <View style={styles.durationChips}>
+              {[60, 120, 180, 240].map((mins) => (
+                <Chip
+                  key={mins}
+                  testID={`visit-duration-${mins}`}
+                  label={`${mins / 60}h`}
+                  selected={form.durationText.trim() === String(mins)}
+                  onPress={() => set({ durationText: form.durationText.trim() === String(mins) ? '' : String(mins) })}
+                />
+              ))}
+            </View>
+            <Input
+              testID="visit-duration"
+              label="Duration"
+              value={form.durationText}
+              onChangeText={(t) => set({ durationText: t.replace(/\D/g, '') })}
+              keyboardType="number-pad"
+              placeholder="Minutes (e.g. 180)"
+            />
+          </Field>
           <Field label="Notes (optional)">
             <Input
               testID="visit-notes"
@@ -269,6 +328,16 @@ function FormView({
               onChangeText={(notes) => set({ notes })}
               multiline
               textAlignVertical="top"
+            />
+          </Field>
+          <Field label="Photos (optional)">
+            <SamplePhotoPicker value={form.photos} onChange={(photos) => set({ photos })} />
+          </Field>
+          <Field label="Visibility">
+            <VisibilityPicker
+              value={form.visibility ?? 'followers'}
+              onChange={(visibility) => set({ visibility })}
+              testIDPrefix="visit-visibility"
             />
           </Field>
         </View>
@@ -396,6 +465,7 @@ const styles = StyleSheet.create({
   missing: { padding: primitives.spacing.xl, paddingTop: SHEET_HEADER_HEIGHT + primitives.spacing.xl },
   content: { paddingTop: SHEET_HEADER_HEIGHT + primitives.spacing.xs },
   pad: { paddingHorizontal: primitives.spacing.lg },
+  durationChips: { flexDirection: 'row', flexWrap: 'wrap', gap: primitives.spacing.xs },
   climbs: { marginTop: primitives.spacing.xl, gap: primitives.spacing.md },
   footer: {
     gap: primitives.spacing.sm,

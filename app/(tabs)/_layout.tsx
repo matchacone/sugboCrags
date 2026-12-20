@@ -2,12 +2,16 @@ import React from 'react';
 import { StyleSheet } from 'react-native';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BookCheck, Mountain, Search } from 'lucide-react-native';
+import { Mountain, Rss, Search, User } from 'lucide-react-native';
 import { useTheme } from '../../src/theme/ThemeProvider';
 import { fonts } from '../../src/theme/tokens';
 import { TAB_BAR_HEIGHT, TAB_BAR_MARGIN, tabBarBottom } from '../../src/theme/layout';
 import { shape } from '../../src/theme/shape';
 import { GlassSurface } from '../../src/components/ui/Glass';
+
+export const unstable_settings = {
+  initialRouteName: 'feed',
+};
 
 /** Glass pill behind the tab items. */
 const renderTabBarBackground = () => <GlassSurface style={[StyleSheet.absoluteFill, shape.pill]} />;
@@ -48,9 +52,18 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen
+        name="feed"
+        options={{
+          title: 'Feed',
+          tabBarIcon: ({ color }) => (
+            <Rss size={20} strokeWidth={1.5} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="index"
         options={{
-          title: 'Crags',
+          title: 'Explore',
           tabBarIcon: ({ color }) => (
             <Mountain size={20} strokeWidth={1.5} color={color} />
           ),
@@ -68,9 +81,9 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="logbook"
         options={{
-          title: 'Logbook',
+          title: 'Profile',
           tabBarIcon: ({ color }) => (
-            <BookCheck size={20} strokeWidth={1.5} color={color} />
+            <User size={20} strokeWidth={1.5} color={color} />
           ),
         }}
       />

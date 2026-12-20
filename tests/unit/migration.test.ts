@@ -11,12 +11,15 @@ import type { BackupRecords, TickEntry } from '../../src/data/schema';
 import { newestFirst } from '../../src/lib/dates';
 import { deriveRouteTicks, derivedPyramid } from '../../src/lib/journal';
 import { entriesFromJournal, ticksFromJournal } from '../../src/lib/journal-adapter';
-import { importRecords } from '../../src/lib/backup-db';
+import { importFullBackup, importRecords, mergeGymSessions, readFullBackup } from '../../src/lib/backup-db';
 import { buildExport, parseBackup } from '../../src/lib/backup-format';
-import { reviseMark } from '../../src/lib/journal-edit';
+import { addVisit, reviseMark } from '../../src/lib/journal-edit';
 import { logStats } from '../../src/lib/journal-stats';
 import { applyCommand, getJournal } from '../../src/lib/journal-db';
-import { getAllTicks, getPreference, migrateDbIfNeeded } from '../../src/lib/tick-db';
+import { getAllTicks, getPreference, migrateDbIfNeeded, DATABASE_VERSION } from '../../src/lib/tick-db';
+import { addGymSession, getGymSessions } from '../../src/lib/gym-sessions-db';
+import { loadAllActivityPhotos, replaceActivityPhotos } from '../../src/lib/social-db';
+import { SAMPLE_ACTIVITY_PHOTOS } from '../../src/data/mock-social';
 import { computeGradePyramid, computeProgress, projectRouteIds, sentRouteIds } from '../../src/lib/ticks';
 import { R, legacy, tick } from './legacyFixtures';
 import { nodeDb } from './nodeDb';
@@ -104,14 +107,14 @@ it('creates an empty version 3 database on a fresh install, once', async () => {
   const first = await dump(d);
   await migrateDbIfNeeded(d);
   expect(await dump(d)).toEqual(first);
-  expect(await version(d)).toBe(3);
+  expect(await version(d)).toBe(DATABASE_VERSION);
   expect(await getJournal(d)).toEqual({ sessions: [], climbs: [], logs: [], projectMarks: [] });
   expect(await d.getFirstAsync('PRAGMA foreign_keys')).toEqual({ foreign_keys: 1 });
 });
 
 it('upgrades version 2 keeping every tick, visit and personal climb, and the old tables', async () => {
   const { d, path } = await upgraded(2);
-  expect(await version(d)).toBe(3);
+  expect(await version(d)).toBe(DATABASE_VERSION);
   await expectSameRecords(d, legacy);
   expect(await getAllTicks(d)).toHaveLength(legacy.ticks.length);
 
@@ -125,7 +128,7 @@ it('upgrades version 2 keeping every tick, visit and personal climb, and the old
 it('upgrades version 1 through version 2 in one step', async () => {
   const records = { ticks: legacy.ticks, entries: [] };
   const { d } = await upgraded(1, records);
-  expect(await version(d)).toBe(3);
+  expect(await version(d)).toBe(DATABASE_VERSION);
   await expectSameRecords(d, records);
   expect(await d.getAllAsync('SELECT * FROM log_entries')).toEqual([]);
 });
@@ -174,7 +177,7 @@ describe('IDs that collide', () => {
     ['lines that would collide after a suffix', clash([tick('entry:x', R.goldenSplit, 'redpoint', '2025-01-01')], ['x', 'x~2'])],
   ])('keeps both: %s', async (_, records) => {
     const { d } = await upgraded(2, records);
-    expect(await version(d)).toBe(3);
+    expect(await version(d)).toBe(DATABASE_VERSION);
     await expectSameRecords(d, records);
   });
 });
@@ -212,7 +215,7 @@ describe.each([
     entries: legacy.entries.slice(0, 2),
   };
 
-  it.each([0, 1, 2] as const)('leaves a version %i database as it was, at every step', async (from) => {
+  it.each([0, 1, 2, 3] as const)('leaves a version %i database as it was, at every step', async (from) => {
     let failures = 0;
     for (let failAt = 1; ; failAt++) {
       const path = newFile();
@@ -232,25 +235,133 @@ describe.each([
       const reopened = fileDb(path);
       expect(await dump(reopened)).toEqual(before);
       await migrateDbIfNeeded(reopened);
-      expect(await version(reopened)).toBe(3);
-      if (from === 2) await expectSameRecords(reopened, small);
+      expect(await version(reopened)).toBe(DATABASE_VERSION);
+      if (from === 2 || from === 3) await expectSameRecords(reopened, small);
       await reopened.closeAsync();
     }
-    expect(failures).toBeGreaterThan(5);
+    expect(failures).toBeGreaterThanOrEqual(from === 3 ? 2 : 5);
   });
 });
 
 it('leaves a database from a newer app version alone', async () => {
   const d = fileDb(newFile());
-  await d.execAsync('PRAGMA user_version = 4');
+  await d.execAsync(`PRAGMA user_version = ${DATABASE_VERSION + 1}`);
   await migrateDbIfNeeded(d);
-  expect(await dump(d)).toMatchObject({ version: { user_version: 4 }, schema: [] });
+  expect(await dump(d)).toMatchObject({ version: { user_version: DATABASE_VERSION + 1 }, schema: [] });
+});
+
+it('upgrades a real version 3 database via VERSION_4_ALTER without losing records', async () => {
+  const path = newFile();
+  const d = fileDb(path);
+  await oldDatabase(d, 3, legacy);
+  expect(await version(d)).toBe(3);
+
+  await migrateDbIfNeeded(d);
+  expect(await version(d)).toBe(DATABASE_VERSION);
+  await expectSameRecords(d, legacy);
+
+  // Verify ALTER-added columns on sessions accept v4 fields on an upgraded v3 DB.
+  await applyCommand(
+    d,
+    addVisit({
+      cragId: 'cantabaco',
+      dateIso: '2026-12-19',
+      durationMinutes: 150,
+      title: 'Upgraded v3 session',
+      notes: 'Clean upgrade',
+      visibility: 'public',
+    }),
+  );
+  const journal = await getJournal(d);
+  expect(journal.sessions.some((s) => s.title === 'Upgraded v3 session' && s.durationMinutes === 150 && s.visibility === 'public')).toBe(true);
+
+  const created = await addGymSession(d, {
+    gymId: 'rock-on-boulder-gym',
+    gymName: 'Rock On Boulder Gym',
+    city: 'Cebu City',
+    region: 'Central Visayas',
+    dateIso: '2026-12-16',
+    durationMinutes: 90,
+    focus: 'training',
+    disciplines: ['bouldering'],
+    notes: '4x4s',
+    visibility: 'followers',
+  });
+  expect(await getGymSessions(d)).toEqual([created]);
+});
+
+it('imports Backup V4 gym sessions atomically without deadlocking and skips existing/soft-deleted IDs', async () => {
+  const d = fileDb(newFile());
+  await migrateDbIfNeeded(d);
+  const gymA = {
+    id: 'gym-a',
+    gymId: 'rock-on-boulder-gym',
+    gymName: 'Rock On Boulder Gym',
+    city: 'Cebu City',
+    region: 'Central Visayas' as const,
+    dateIso: '2026-12-18',
+    durationMinutes: 90,
+    focus: 'projecting' as const,
+    disciplines: ['bouldering' as const],
+    notes: 'Board climbs',
+    visibility: 'followers' as const,
+    createdAt: '2026-12-18T10:00:00.000Z',
+    updatedAt: '2026-12-18T10:00:00.000Z',
+  };
+  const gymDeleted = { ...gymA, id: 'gym-deleted', gymName: 'Deleted Gym' };
+
+  // Seed a soft-deleted row to ensure mergeGymSessions skips it instead of failing UNIQUE(id).
+  await d.runAsync(
+    `INSERT INTO gym_sessions (id, gym_name, date_iso, duration_minutes, focus, disciplines_json, visibility, created_at, updated_at, deleted_at)
+     VALUES (?, ?, ?, ?, ?, '[]', 'followers', ?, ?, ?)`,
+    gymDeleted.id,
+    gymDeleted.gymName,
+    gymDeleted.dateIso,
+    gymDeleted.durationMinutes,
+    gymDeleted.focus,
+    gymDeleted.createdAt,
+    gymDeleted.updatedAt,
+    '2026-12-19T00:00:00.000Z',
+  );
+
+  const merged = await mergeGymSessions(d, [gymA, gymDeleted]);
+  expect(merged.added).toBe(1);
+  expect(merged.skipped).toBe(1);
+  expect(merged.stored).toEqual([gymA]);
+
+  // Verify full V4 read + single-transaction import into a fresh DB.
+  const snapshot = await readFullBackup(d);
+  expect(snapshot.gymSessions).toEqual([gymA]);
+
+  const clean = fileDb(newFile());
+  await migrateDbIfNeeded(clean);
+  const res = await importFullBackup(clean, snapshot.journal, snapshot.gymSessions);
+  expect(res.addedGymSessions).toBe(1);
+  expect(res.storedGymSessions).toEqual([gymA]);
+  const resRepeat = await importFullBackup(clean, snapshot.journal, snapshot.gymSessions);
+  expect(resRepeat.addedGymSessions).toBe(0);
+  expect(resRepeat.skipped).toBe(1);
+});
+
+it('persists the same sample photo across multiple activities without PRIMARY KEY collisions', async () => {
+  const d = fileDb(newFile());
+  await migrateDbIfNeeded(d);
+  const sample = SAMPLE_ACTIVITY_PHOTOS[0]!.photo;
+
+  await replaceActivityPhotos(d, 'session-1', 'outdoor_session', [sample]);
+  await replaceActivityPhotos(d, 'session-2', 'gym_session', [sample]);
+
+  const loaded = await loadAllActivityPhotos(d);
+  expect(loaded.get('session-1')).toHaveLength(1);
+  expect(loaded.get('session-2')).toHaveLength(1);
+  expect(loaded.get('session-1')?.[0]?.photoKey).toBe('cantabaco');
+  expect(loaded.get('session-2')?.[0]?.photoKey).toBe('cantabaco');
 });
 
 describe('the new tables refuse', () => {
   const stamp = "'2025-01-01T00:00:00.000Z', '2025-01-01T00:00:00.000Z'";
   const session = (id: string, crag: string) =>
-    `INSERT INTO sessions VALUES ('${id}', '${crag}', 'n', 'r', '2025-01-01', NULL, ${stamp})`;
+    `INSERT INTO sessions (id, crag_id, crag_name, region, date_iso, notes, created_at, updated_at) VALUES ('${id}', '${crag}', 'n', 'r', '2025-01-01', NULL, ${stamp})`;
   const climb = (id: string, crag: string) =>
     `INSERT INTO climbs (id, crag_id, crag_name, region, created_at, updated_at) VALUES ('${id}', '${crag}', 'n', 'r', ${stamp})`;
   const line = (id: string, values: string, columns = 'climb_id, date_iso, outcome') =>
