@@ -8,6 +8,7 @@ import { GradeBadge } from '../../../src/components/routes/GradeBadge';
 import { routeSpecs, type RouteTickState } from '../../../src/components/routes/RouteListRow';
 import { StarRow } from '../../../src/components/ticks/Stars';
 import { OfflinePill } from '../../../src/components/ui/Primitives';
+import { shape } from '../../../src/theme/shape';
 import { getCrag } from '../../../src/data';
 import type { Route } from '../../../src/data/schema';
 import { formatGrade } from '../../../src/lib/grades';
@@ -69,6 +70,11 @@ function SectorRouteRow({
           <Text style={[typography.routeTitle, styles.routeTitle, { color: tokens.text.primary }]}>{route.name}</Text>
           {tickState === 'sent' ? <Check size={16} color={tokens.accent.sent} /> : null}
           {tickState === 'project' ? <Circle size={14} color={tokens.accent.season} /> : null}
+          {route.ropeWarning ? (
+            <View testID={'rope-tag-' + route.id} style={[styles.ropeTag, { borderColor: tokens.accent.alert }]}>
+              <Text style={[typography.microLabel, styles.ropeTagText, { color: tokens.accent.alert }]}>Rope</Text>
+            </View>
+          ) : null}
           <GradeBadge gradeFr={route.gradeFr} />
           <ChevronRight size={16} color={tokens.text.secondary} />
         </View>
@@ -246,4 +252,6 @@ const styles = StyleSheet.create({
   routeBody: { flex: 1, gap: primitives.spacing.xs },
   routeTitleRow: { flexDirection: 'row', alignItems: 'center', gap: primitives.spacing.sm },
   routeTitle: { flex: 1 },
+  ropeTag: { borderWidth: 1, ...shape.tag, paddingHorizontal: 6, paddingVertical: 3 },
+  ropeTagText: { fontSize: 10, lineHeight: 12 },
 });

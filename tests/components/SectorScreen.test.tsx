@@ -32,6 +32,7 @@ it.each(ALL_SECTORS)('shows the bundled route manifest for $id', async (sector) 
     expect(row.getByText(String(route.topoNumber).padStart(2, '0'))).toBeTruthy();
     expect(row.getByText(route.name)).toBeTruthy();
     if (route.ropeWarning) expect(row.getByText(route.ropeWarning)).toBeTruthy();
+    expect(!!view.queryByTestId('rope-tag-' + route.id)).toBe(!!route.ropeWarning);
     if (route.description) expect(row.getByText(route.description)).toBeTruthy();
   });
 });
