@@ -195,7 +195,7 @@ export default function CragsScreen() {
         selectedSummary={selectedSummary}
         onChangeMode={changeMode}
         onSearch={openSearch}
-        onOpenCrag={handleBrowseRoutes}
+        onOpenCrag={(cragId) => router.push({ pathname: '/crag/[cragId]', params: { cragId } })}
       />
     );
   }

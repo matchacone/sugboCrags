@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { RouteFilter } from '../../lib/filters';
-import { GRADE_BANDS } from '../../lib/grades';
+import { formatGrade, gradeBand, GRADE_BANDS } from '../../lib/grades';
 import { useTheme } from '../../theme/ThemeProvider';
 import { primitives, typography } from '../../theme/tokens';
 import { InstrumentButton } from '../ui/Primitives';
@@ -31,11 +31,12 @@ export function RouteFilterBar({
   /** Start with the filter sheet open. */
   initiallyExpanded?: boolean;
 }) {
-  const { tokens } = useTheme();
+  const { tokens, gradeSystem } = useTheme();
   const [sheetOpen, setSheetOpen] = useState(initiallyExpanded);
   const set = (patch: Partial<RouteFilter>) => onChange({ ...filter, ...patch });
-  // Filters that live in the sheet (everything except grade bands).
-  const inSheet = activeFilterCount(filter) - (filter.bands?.length ?? 0);
+  const exactGrade = filter.gradeFr;
+  const gradeLabel = exactGrade == null ? '' : formatGrade(exactGrade, gradeSystem) || 'Ungraded';
+  const inSheet = activeFilterCount(filter) - (filter.bands?.length ?? 0) - (exactGrade == null ? 0 : 1);
 
   return (
     <View style={styles.wrap}>
@@ -62,6 +63,17 @@ export function RouteFilterBar({
           selected={inSheet > 0}
           onPress={() => setSheetOpen(true)}
         />
+        {exactGrade != null && (
+          <Chip
+            testID="exact-grade"
+            label={`${gradeLabel} \u00d7`}
+            keepCase
+            accessibilityLabel={`Remove grade ${gradeLabel}`}
+            swatch={tokens.grade[gradeBand(exactGrade)]}
+            selected
+            onPress={() => set({ gradeFr: undefined })}
+          />
+        )}
         {GRADE_BANDS.map(({ band, label }) => (
           <Chip
             key={band}

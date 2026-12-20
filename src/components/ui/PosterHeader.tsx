@@ -20,6 +20,18 @@ export const POSTER_IMAGES: Record<PosterImageKey, ImageSource> = {
   danao: require('../../../assets/images/danao.webp') as ImageSource,
 };
 
+export function posterKeyForCrag(cragId: string): PosterImageKey {
+  if (
+    cragId === 'cantabaco' ||
+    cragId === 'poog' ||
+    cragId === 'mansorela' ||
+    cragId === 'danao'
+  ) {
+    return cragId;
+  }
+  return 'hero-cebu';
+}
+
 export interface PosterHeaderProps {
   imageKey: PosterImageKey;
   kicker?: string;

@@ -16,6 +16,7 @@ export const mockSearchParams: { current: Record<string, string> } = { current: 
 
 jest.mock('expo-router', () => ({
   useRouter: () => mockRouter,
+  useNavigation: () => ({ setOptions: jest.fn() }),
   useLocalSearchParams: () => mockSearchParams.current,
   useFocusEffect: (effect: () => void | (() => void)) => mockReact.useEffect(effect, [effect]),
 }));
@@ -108,6 +109,7 @@ jest.mock('react-native-gesture-handler', () => {
     return g;
   };
   return {
+    GestureHandlerRootView: mockView,
     GestureDetector: ({ children }: { children: unknown }) => children,
     Gesture: {
       Pinch: makeGesture,
