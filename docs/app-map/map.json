@@ -261,13 +261,14 @@
     {
       "id": "ROUTES",
       "n": "Routes",
-      "w": "Search, sort and browse guide routes",
+      "w": "Search routes, open details or log a climb directly from a result",
       "e": "Routes tab or place link",
       "x": [
         "FILTER",
-        "ROUTE"
+        "ROUTE",
+        "CLIMB"
       ],
-      "b": "app/(tabs)/routes.tsx · src/components/routes/RouteFilterBar.tsx",
+      "b": "app/(tabs)/routes.tsx · src/components/routes/RouteFilterBar.tsx · src/components/routes/RouteListRow.tsx",
       "t": [
         "RouteFilterBar.test.tsx",
         "filters.test.ts",

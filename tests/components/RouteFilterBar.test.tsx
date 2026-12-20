@@ -27,16 +27,16 @@ describe('RouteFilterBar', () => {
       </Harness>,
     );
 
-    expect(getByTestId('match-count')).toHaveTextContent(`${TOTAL} ROUTES`);
+    expect(getByTestId('match-count')).toHaveTextContent(`${TOTAL} routes`);
     expect(queryByTestId('filters-reset')).toBeNull();
 
     await fireEvent.press(getByTestId('crag-danao'));
-    expect(getByTestId('match-count')).toHaveTextContent(`${count({ cragIds: ['danao'] })} OF ${TOTAL}`);
+    expect(getByTestId('match-count')).toHaveTextContent(`${count({ cragIds: ['danao'] })} of ${TOTAL}`);
 
     await fireEvent.press(getByTestId('toggle-rope'));
     const both = count({ cragIds: ['danao'], ropeWarningOnly: true });
     expect(both).toBeGreaterThan(0);
-    expect(getByTestId('match-count')).toHaveTextContent(`${both} OF ${TOTAL}`);
+    expect(getByTestId('match-count')).toHaveTextContent(`${both} of ${TOTAL}`);
     expect(getByTestId('toggle-rope').props.accessibilityState.selected).toBe(true);
 
     // The sheet button always says how many routes the list will show.
@@ -44,7 +44,7 @@ describe('RouteFilterBar', () => {
     expect(getByTestId('filters-toggle')).toHaveTextContent('Filters · 2');
 
     await fireEvent.press(getByTestId('filters-reset'));
-    expect(getByTestId('match-count')).toHaveTextContent(`${TOTAL} ROUTES`);
+    expect(getByTestId('match-count')).toHaveTextContent(`${TOTAL} routes`);
     expect(getByTestId('toggle-rope').props.accessibilityState.selected).toBe(false);
 
     await fireEvent.press(getByTestId('filters-show'));
@@ -60,11 +60,23 @@ describe('RouteFilterBar', () => {
     );
 
     await fireEvent.changeText(getByTestId('route-search'), 'king of danao');
-    expect(getByTestId('match-count')).toHaveTextContent(`${count({ query: 'king of danao' })} OF ${TOTAL}`);
+    expect(getByTestId('match-count')).toHaveTextContent(`${count({ query: 'king of danao' })} of ${TOTAL}`);
 
     await fireEvent.changeText(getByTestId('route-search'), '');
     await fireEvent.press(getByTestId('band-elite'));
-    expect(getByTestId('match-count')).toHaveTextContent(`${count({ bands: ['elite'] })} OF ${TOTAL}`);
+    expect(getByTestId('match-count')).toHaveTextContent(`${count({ bands: ['elite'] })} of ${TOTAL}`);
+  });
+
+  it('removes a crag from the bar and keeps the grade selection', async () => {
+    const view = await render(
+      <Harness>
+        <Bar initial={{ cragIds: ['poog'], bands: ['intermediate'] }} />
+      </Harness>,
+    );
+    await fireEvent.press(view.getByTestId('remove-crag-poog'));
+    expect(view.queryByTestId('remove-crag-poog')).toBeNull();
+    expect(view.getByTestId('band-intermediate').props.accessibilityState.selected).toBe(true);
+    expect(view.getByTestId('match-count')).toHaveTextContent(`${count({ bands: ['intermediate'] })} of ${TOTAL}`);
   });
 
   it('single-select groups swap rather than stack', async () => {
@@ -77,7 +89,7 @@ describe('RouteFilterBar', () => {
     await fireEvent.press(getByTestId('draws-8'));
     await fireEvent.press(getByTestId('draws-12'));
     expect(getByTestId('draws-8').props.accessibilityState.selected).toBe(false);
-    expect(getByTestId('match-count')).toHaveTextContent(`${count({ maxDraws: 12 })} OF ${TOTAL}`);
+    expect(getByTestId('match-count')).toHaveTextContent(`${count({ maxDraws: 12 })} of ${TOTAL}`);
   });
 });
 
@@ -132,7 +144,7 @@ describe('Routes screen', () => {
       </Harness>,
     );
 
-    expect(getByTestId('match-count')).toHaveTextContent(`${expected.length} OF ${TOTAL}`);
+    expect(getByTestId('match-count')).toHaveTextContent(`${expected.length} of ${TOTAL}`);
     // One crag filtered: rows drop the crag name.
     expect(getByTestId('filters-toggle')).toHaveTextContent('Filters · 1');
 
@@ -144,6 +156,10 @@ describe('Routes screen', () => {
     const graded = expected.filter((r) => r.gradeSortIndex != null);
     const easiest = Math.min(...graded.map((r) => r.gradeSortIndex ?? Infinity));
     expect(ALL_ROUTES.find((r) => r.id === firstId)?.gradeSortIndex).toBe(easiest);
+
+    await fireEvent.press(getByTestId(`quick-log-${firstId}`));
+    expect(mockRouter.push).toHaveBeenCalledTimes(1);
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/log/[routeId]', params: { routeId: firstId } });
 
     await fireEvent.press(first);
     expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/route/[routeId]', params: { routeId: firstId } });
@@ -165,7 +181,7 @@ describe('Routes screen', () => {
 
     await fireEvent.press(getByTestId('filters-toggle'));
     await fireEvent.press(getByTestId('tick-sent'));
-    expect(getByTestId('match-count')).toHaveTextContent(`1 OF ${TOTAL}`);
+    expect(getByTestId('match-count')).toHaveTextContent(`1 of ${TOTAL}`);
     expect(getAllByTestId(/^route-row-/)).toHaveLength(1);
     expect(getByTestId(`route-row-${route.id}`).props.accessibilityLabel).toContain('sent');
   });

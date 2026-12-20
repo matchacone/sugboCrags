@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { CRAGS } from '../../data';
 import type { RouteFilter } from '../../lib/filters';
 import { formatGrade, gradeBand, GRADE_BANDS } from '../../lib/grades';
 import { useTheme } from '../../theme/ThemeProvider';
@@ -57,12 +58,24 @@ export function RouteFilterBar({
         contentContainerStyle={styles.chipRow}
       >
         <Chip
+          keepCase
           testID="filters-toggle"
           label={inSheet ? `Filters · ${inSheet}` : 'Filters'}
           accessibilityLabel={inSheet ? `Filters, ${inSheet} on` : 'Filters'}
           selected={inSheet > 0}
           onPress={() => setSheetOpen(true)}
         />
+        {CRAGS.filter((crag) => filter.cragIds?.includes(crag.id)).map((crag) => (
+          <Chip
+            key={crag.id}
+            testID={`remove-crag-${crag.id}`}
+            label={`${crag.name} ×`}
+            keepCase
+            accessibilityLabel={`Remove ${crag.name} filter`}
+            selected
+            onPress={() => set({ cragIds: toggleIn(filter.cragIds, crag.id) })}
+          />
+        ))}
         {exactGrade != null && (
           <Chip
             testID="exact-grade"
@@ -91,14 +104,14 @@ export function RouteFilterBar({
       <View style={styles.countRow}>
         <Text
           testID="match-count"
-          style={[typography.specMono, { color: tokens.text.secondary }]}
+          style={[typography.bodyEditorial, { color: tokens.text.secondary }]}
           accessibilityLiveRegion="polite"
         >
           {similar
-            ? `NO EXACT MATCH · ${matchCount} SIMILAR`
+            ? `No exact match · ${matchCount} similar`
             : matchCount === totalCount
-              ? `${totalCount} ROUTES`
-              : `${matchCount} OF ${totalCount}`}
+              ? `${totalCount} routes`
+              : `${matchCount} of ${totalCount}`}
         </Text>
         {isFilterEmpty(filter) ? null : (
           <InstrumentButton label="Reset" onPress={() => onChange(EMPTY_FILTER)} compact testID="filters-reset" />
@@ -118,11 +131,11 @@ export function RouteFilterBar({
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: primitives.spacing.sm, paddingTop: primitives.spacing.md },
+  wrap: { gap: primitives.spacing.xs, paddingTop: primitives.spacing.md },
   search: { marginHorizontal: primitives.spacing.lg },
   chipRow: { gap: primitives.spacing.sm, paddingHorizontal: primitives.spacing.lg, paddingVertical: 4 },
   countRow: {
-    minHeight: 40,
+    minHeight: 36,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',

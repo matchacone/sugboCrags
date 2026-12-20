@@ -64,7 +64,7 @@ describe('GradeDistributionChart', () => {
     mockSearchParams.current = first;
     await screen.rerender(view());
     const matching = routes.filter((route) => route.gradeFr === '6a+');
-    const exactCount = `${matching.length} OF ${ALL_ROUTES.length}`;
+    const exactCount = `${matching.length} of ${ALL_ROUTES.length}`;
     expect(screen.getByTestId('match-count')).toHaveTextContent(exactCount);
     expect(screen.getAllByTestId(/^route-row-/).map((row) => row.props.testID).sort()).toEqual(
       matching.map(({ id }) => `route-row-${id}`).sort(),
@@ -72,7 +72,7 @@ describe('GradeDistributionChart', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: 'Remove grade 6a+' }));
     expect(screen.queryByTestId('exact-grade')).toBeNull();
-    expect(screen.getByTestId('match-count')).toHaveTextContent(`${routes.length} OF ${ALL_ROUTES.length}`);
+    expect(screen.getByTestId('match-count')).toHaveTextContent(`${routes.length} of ${ALL_ROUTES.length}`);
 
     await fireEvent.press(bar());
     const again = mockRouter.push.mock.calls[1]?.[0].params;
@@ -85,7 +85,7 @@ describe('GradeDistributionChart', () => {
     mockSearchParams.current = mockRouter.push.mock.calls[2]?.[0].params;
     await screen.rerender(view());
     expect(screen.getByTestId('match-count')).toHaveTextContent(
-      `${routes.filter((route) => route.gradeFr === 'Open').length} OF ${ALL_ROUTES.length}`,
+      `${routes.filter((route) => route.gradeFr === 'Open').length} of ${ALL_ROUTES.length}`,
     );
   });
 

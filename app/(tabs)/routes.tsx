@@ -7,12 +7,12 @@ import type { Route } from '../../src/data/schema';
 import { findRoutes, ROUTES_BY_GRADE, type RouteFilter } from '../../src/lib/filters';
 import { useAppState } from '../../src/state/AppState';
 import { useTheme } from '../../src/theme/ThemeProvider';
-import { primitives, typography } from '../../src/theme/tokens';
+import { fonts, primitives, typography } from '../../src/theme/tokens';
 import { tabBarSpace } from '../../src/theme/layout';
-import { InstrumentButton, OfflinePill } from '../../src/components/ui/Primitives';
+import { InstrumentButton } from '../../src/components/ui/Primitives';
 import { GlassSurface } from '../../src/components/ui/Glass';
 import { RouteFilterBar } from '../../src/components/routes/RouteFilterBar';
-import { ROUTE_ROW_HEIGHT, RouteListRow } from '../../src/components/routes/RouteListRow';
+import { RouteListRow } from '../../src/components/routes/RouteListRow';
 import { activeFilterCount, filterFromParams } from '../../src/components/routes/filterState';
 
 const CRAG_NAMES = new Map(CRAGS.map((c) => [c.id, c.name]));
@@ -22,11 +22,6 @@ const SECTOR_NAMES = new Map(ALL_SECTORS.map((s) => [s.id, s.name]));
 const FILTER_BAR_ESTIMATE = 170;
 
 const keyExtractor = (r: Route) => r.id;
-const getItemLayout = (_: unknown, index: number) => ({
-  length: ROUTE_ROW_HEIGHT,
-  offset: ROUTE_ROW_HEIGHT * index,
-  index,
-});
 
 export default function RoutesScreen() {
   const { tokens } = useTheme();
@@ -68,6 +63,11 @@ export default function RoutesScreen() {
     [router],
   );
 
+  const logRoute = useCallback(
+    (routeId: string) => router.push({ pathname: '/log/[routeId]', params: { routeId } }),
+    [router],
+  );
+
   // The glass filter bar floats over the top of the list; the list starts below it and scrolls under.
   const [barHeight, setBarHeight] = useState(FILTER_BAR_ESTIMATE);
   const onBarLayout = useCallback((e: LayoutChangeEvent) => setBarHeight(Math.round(e.nativeEvent.layout.height)), []);
@@ -85,17 +85,17 @@ export default function RoutesScreen() {
           place={oneCrag ? sector : `${CRAG_NAMES.get(item.cragId) ?? ''} · ${sector}`}
           tickState={sent.has(item.id) ? 'sent' : projects.has(item.id) ? 'project' : 'none'}
           onPress={openRoute}
+          onLog={logRoute}
         />
       );
     },
-    [sent, projects, openRoute, oneCrag],
+    [sent, projects, openRoute, logRoute, oneCrag],
   );
 
   return (
     <View style={[styles.screen, { backgroundColor: tokens.bg.canvas, paddingTop: insets.top }]}>
       <View style={styles.headerTop}>
-        <OfflinePill />
-        <Text style={[typography.displayHero, styles.title, { color: tokens.text.primary }]}>Routes</Text>
+        <Text style={[styles.title, { color: tokens.text.primary }]}>Routes</Text>
       </View>
       <View style={styles.body}>
         <FlatList
@@ -103,7 +103,6 @@ export default function RoutesScreen() {
           data={results}
           keyExtractor={keyExtractor}
           renderItem={renderItem}
-          getItemLayout={getItemLayout}
           initialNumToRender={12}
           windowSize={9}
           keyboardShouldPersistTaps="handled"
@@ -138,12 +137,8 @@ export default function RoutesScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  headerTop: {
-    paddingTop: primitives.spacing.lg,
-    paddingBottom: primitives.spacing.md,
-    paddingHorizontal: primitives.spacing.lg,
-  },
-  title: { marginTop: primitives.spacing.md, paddingTop: 4 },
+  headerTop: { paddingHorizontal: primitives.spacing.lg, paddingTop: primitives.spacing.sm },
+  title: { fontFamily: fonts.semiBold, fontSize: 22, lineHeight: 30 },
   body: { flex: 1 },
   bar: { position: 'absolute', top: 0, left: 0, right: 0, paddingBottom: 4 },
   empty: { paddingHorizontal: primitives.spacing.lg, paddingTop: primitives.spacing.lg, gap: primitives.spacing.md },

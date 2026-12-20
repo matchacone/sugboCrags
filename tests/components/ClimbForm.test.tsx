@@ -62,14 +62,24 @@ describe('logging from a route sheet', () => {
     expect(view.stored()).toEqual(before);
   });
 
+  it('keeps the rope warning visible when logging directly from the list', async () => {
+    const route = ALL_ROUTES.find((r) => r.ropeWarning)!;
+    const view = await open({ routeId: route.id });
+    expect(view.getByTestId('log-rope-warning')).toHaveTextContent(route.ropeWarning!);
+    expect(view.onClose).not.toHaveBeenCalled();
+  });
+
   it('saves the chosen style, date, stars, felt grade and note', async () => {
     const view = await open({ routeId: single.id });
     expect(view.getByTestId('date-next').props.accessibilityState.disabled).toBe(true);
     await press(view, 'style-onsight');
     expect(view.getByTestId('one-try')).toBeTruthy();
     await press(view, 'date-prev');
+    expect(view.queryByTestId('star-4')).toBeNull();
+    await press(view, 'toggle-ratings');
     await press(view, 'star-4');
     await press(view, `felt-${single.gradeFr}`);
+    await press(view, 'toggle-ratings');
     await type(view, 'log-notes', '  crimpy start  ');
     await save(view);
 
@@ -136,6 +146,7 @@ describe('logging from a route sheet', () => {
   it('never uppercases a grade on Felt like or pitch chips', async () => {
     const pitch = multi.pitches!.find((p) => /[a-c]/.test(p.gradeFr))!;
     const view = await open({ routeId: multi.id });
+    await press(view, 'toggle-ratings');
     const felt = view.getAllByTestId(/^felt-.*[a-c]/)[0]!;
     expect(within(felt).getByText(String(felt.props.testID).replace('felt-', ''))).toHaveStyle({ textTransform: 'none' });
     expect(within(view.getByTestId(`pitch-${pitch.pitchLabel}`)).getByText(`${pitch.pitchLabel} · ${pitch.gradeFr}`)).toHaveStyle({
