@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useSQLiteContext } from 'expo-sqlite';
 import type { GymSession, GymSessionInput, Journal } from '../data/schema';
-import { importRecords, mergeGymSessions, readRecords, type ImportResult } from '../lib/backup-db';
+import { importFullBackup, readFullBackup, readRecords, type ImportResult } from '../lib/backup-db';
 import * as gymSessionsDb from '../lib/gym-sessions-db';
 import { deriveRouteTicks, type RouteTicks } from '../lib/journal';
 import * as journalDb from '../lib/journal-db';
@@ -33,6 +33,8 @@ export interface AppState {
   edit: (command: Command) => Promise<Change>;
   /** The journal read from the database now, for Export. */
   readBackup: () => Promise<Journal>;
+  /** Both outdoor journal and indoor gym sessions read from SQLite together, for Backup V4 Export. */
+  readFullBackup?: () => Promise<{ journal: Journal; gymSessions: GymSession[] }>;
   /** Adds a parsed backup in one transaction; records already here are kept. */
   importBackup: (journal: Journal, incomingGymSessions?: GymSession[]) => Promise<ImportResult>;
 }
@@ -117,22 +119,14 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         return change;
       },
       readBackup: () => readRecords(sqlite),
+      readFullBackup: () => readFullBackup(sqlite),
       importBackup: async (incoming, incomingGymSessions = []) => {
-        const { stored, ...result } = await importRecords(sqlite, incoming);
+        const { stored, storedGymSessions, ...result } = await importFullBackup(sqlite, incoming, incomingGymSessions);
         setJournal(stored);
-        let addedGymSessions = 0;
-        let skippedGyms = 0;
-        if (incomingGymSessions.length > 0) {
-          const gymResult = await mergeGymSessions(sqlite, incomingGymSessions);
-          setGymSessions(gymResult.stored);
-          addedGymSessions = gymResult.added;
-          skippedGyms = gymResult.skipped;
-        }
+        if (storedGymSessions !== undefined) setGymSessions(storedGymSessions);
         setReady(true);
         setLoadError(null);
-        return addedGymSessions || skippedGyms
-          ? { ...result, addedGymSessions, skipped: result.skipped + skippedGyms }
-          : result;
+        return result;
       },
     }),
     [ready, loadError, reloadAll, journal, routeTicks, gymSessions, sqlite],

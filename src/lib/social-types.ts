@@ -2,13 +2,17 @@
  * Canonical TypeScript contracts for the Social Logbook MVP & advance backend schema
  * (docs/social-schema.md §7).
  */
-import type { PhRegion, SendStyle } from '../data/schema';
+import type {
+  ActivityVisibility,
+  GymDiscipline,
+  GymSession,
+  GymSessionFocus,
+  GymSessionInput,
+  PhRegion,
+  SendStyle,
+} from '../data/schema';
 
-export type ActivityVisibility = 'public' | 'followers' | 'private';
-
-export type GymSessionFocus = 'training' | 'hard-climbing' | 'projecting';
-
-export type GymDiscipline = 'bouldering' | 'top-rope' | 'lead';
+export type { ActivityVisibility, GymDiscipline, GymSession, GymSessionFocus, GymSessionInput };
 
 export interface ClimberProfile {
   id: string;
@@ -23,24 +27,6 @@ export interface ClimberProfile {
   isFollowedByViewer: boolean;
   isViewer?: boolean;
 }
-
-export interface GymSession {
-  id: string;
-  gymId?: string;
-  gymName: string;
-  city?: string;
-  region?: PhRegion;
-  dateIso: string; // YYYY-MM-DD
-  durationMinutes: number;
-  focus: GymSessionFocus;
-  disciplines: GymDiscipline[];
-  notes?: string;
-  visibility: ActivityVisibility;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export type GymSessionInput = Omit<GymSession, 'id' | 'createdAt' | 'updatedAt'>;
 
 export type SamplePhotoKey = 'cantabaco' | 'poog' | 'mansorela' | 'danao' | 'hero-cebu';
 

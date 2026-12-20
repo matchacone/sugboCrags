@@ -115,11 +115,13 @@ export function replaceActivityPhotos(
         const photo = photos[i]!;
         const localUri = photo.photoKey ? `sample:${photo.photoKey}` : (photo.uri ?? '');
         if (!localUri) continue;
+        // Scope static sample IDs by target so reusing a sample photo across activities never collides on PK.
+        const rowId = photo.id.startsWith('sample-') ? `${targetId}:${photo.id}:${i}` : photo.id;
         await db.runAsync(
           `INSERT INTO local_activity_photos (
             id, activity_kind, target_id, local_uri, width, height, caption, sort_order, created_at
           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-          photo.id,
+          rowId,
           activityKind,
           targetId,
           localUri,

@@ -122,13 +122,16 @@ function fromRow(row: GymSessionRow): GymSession {
   };
 }
 
+/** Unqueued: only for use inside a transaction or queued block. Everything else calls getGymSessions. */
+export async function selectGymSessions(db: SQLiteDatabase): Promise<GymSession[]> {
+  const rows = await db.getAllAsync<GymSessionRow>(
+    'SELECT * FROM gym_sessions WHERE deleted_at IS NULL ORDER BY date_iso DESC, created_at DESC, id DESC',
+  );
+  return rows.map(fromRow);
+}
+
 export const getGymSessions = (db: SQLiteDatabase): Promise<GymSession[]> =>
-  queued(async () => {
-    const rows = await db.getAllAsync<GymSessionRow>(
-      'SELECT * FROM gym_sessions WHERE deleted_at IS NULL ORDER BY date_iso DESC, created_at DESC, id DESC',
-    );
-    return rows.map(fromRow);
-  });
+  queued(() => selectGymSessions(db));
 
 export const addGymSession = (db: SQLiteDatabase, rawInput: GymSessionInput, now = new Date()): Promise<GymSession> =>
   queued(async () => {

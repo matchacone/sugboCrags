@@ -132,6 +132,10 @@ export function Harness({
         spies?.readBackup();
         return stored.current;
       },
+      readFullBackup: async () => {
+        spies?.readBackup();
+        return { journal: stored.current, gymSessions: storedGyms.current };
+      },
       // tests/unit/backup-db.test.ts covers the real import.
       importBackup: async (incoming, incomingGyms = []) => {
         spies?.importBackup(incoming);
