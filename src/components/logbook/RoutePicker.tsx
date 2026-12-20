@@ -59,7 +59,7 @@ export function RoutePicker({
       ]}
     >
       <Text style={[typography.routeTitle, { color: tokens.text.primary }]}>{title}</Text>
-      <Text style={[typography.specMono, { color: tokens.text.secondary }]}>{detail}</Text>
+      <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>{detail}</Text>
     </Pressable>
   );
 
@@ -73,7 +73,7 @@ export function RoutePicker({
         <SearchField testID="climb-search" label="Search climbs" placeholder="Route, crag or grade" value={query} onChangeText={setQuery} />
       </View>
 
-      {row('pick-custom', typed ? `Add “${typed}” as your own climb` : 'Add your own climb', 'NOT IN THE GUIDEBOOK', () =>
+      {row('pick-custom', typed ? `Add “${typed}” as your own climb` : 'Add your own climb', 'Outside the guidebook', () =>
         onSelect({ kind: 'custom' }, typed),
       )}
 
@@ -82,7 +82,7 @@ export function RoutePicker({
         row(
           `pick-climb-${c.climbId}`,
           c.name,
-          [c.gradeText, 'CUSTOM', c.cragName?.toUpperCase()].filter(Boolean).join(' · '),
+          [c.gradeText, 'Custom', c.cragName].filter(Boolean).join(' · '),
           () => onSelect({ kind: 'climb', climbId: c.climbId }),
         ),
       )}
@@ -92,13 +92,13 @@ export function RoutePicker({
         row(
           `pick-route-${route.id}`,
           route.name,
-          `${formatGrade(route.gradeFr, gradeSystem)} · ${placeOf(route).toUpperCase()}`,
+          `${formatGrade(route.gradeFr, gradeSystem)} · ${placeOf(route)}`,
           () => onSelect({ kind: 'route', routeId: route.id }),
         ),
       )}
 
       {found.length > LIMIT ? (
-        <Text style={[typography.specMono, styles.pad, styles.more, { color: tokens.text.secondary }]}>
+        <Text style={[typography.bodyEditorial, styles.pad, styles.more, { color: tokens.text.secondary }]}>
           Showing {LIMIT} of {found.length}. Type to narrow.
         </Text>
       ) : found.length ? null : (

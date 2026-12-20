@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Keyboard, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Keyboard, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { CRAG_DIRECTORY, GRADE_CHART, getCrag, getRoute, getSector } from '../../data';
@@ -10,7 +10,7 @@ import { addLine, canMoveClimb, deleteLine, marksOf, reviseLine, undoAdd } from 
 import { SENT_STYLES, TICK_STYLE_LABEL, todayIso } from '../../lib/ticks';
 import { useAppState } from '../../state/AppState';
 import { useTheme } from '../../theme/ThemeProvider';
-import { primitives, typography } from '../../theme/tokens';
+import { fonts, primitives, typography } from '../../theme/tokens';
 import { Chip } from '../routes/Chip';
 import { GradeBadge } from '../routes/GradeBadge';
 import { formatDate } from '../ticks/dates';
@@ -133,6 +133,7 @@ function FormView({
     return draft && draftStillFits(journal, draft) ? draft : initial;
   });
   const [step, setStep] = useState<'climb' | 'crag' | null>(null);
+  const [ratingsOpen, setRatingsOpen] = useState(() => !!(form.stars || form.perceivedGradeFr));
   const [submitted, setSubmitted] = useState(false);
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const noteFocused = useRef(false);
@@ -319,7 +320,7 @@ function FormView({
       >
         {log || routeId ? (
           <View style={styles.titleRow}>
-            <Text style={[typography.sectionHeader, styles.name, { color: tokens.text.primary }]}>{title}</Text>
+            <Text style={[styles.routeName, styles.name, { color: tokens.text.primary }]}>{title}</Text>
             {route ? <GradeBadge gradeFr={route.gradeFr} /> : null}
           </View>
         ) : (
@@ -389,11 +390,18 @@ function FormView({
           </>
         ) : null}
 
+        {route?.ropeWarning ? (
+          <Text testID="log-rope-warning" style={[typography.bodyEditorial, { color: tokens.accent.alert }]}>
+            {route.ropeWarning}
+          </Text>
+        ) : null}
+
         <Field label="Result" error={shown.outcome} errorId="outcome-error">
           <ChipWrap>
             {(Object.keys(RESULT_LABEL) as LogResult[]).map((r) => (
               <Chip
                 key={r}
+                keepCase
                 testID={`result-${r}`}
                 label={RESULT_LABEL[r]}
                 selected={form.outcome === r}
@@ -409,6 +417,7 @@ function FormView({
               {SENT_STYLES.map((s) => (
                 <Chip
                   key={s}
+                  keepCase
                   testID={`style-${s}`}
                   label={TICK_STYLE_LABEL[s]}
                   selected={form.sendStyle === s}
@@ -422,7 +431,7 @@ function FormView({
         <Field label="Tries (optional)" error={shown.tries} errorId="tries-error">
           {oneTry ? (
             <Text testID="one-try" style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>
-              1 try: that is what {TICK_STYLE_LABEL[form.sendStyle!].toLowerCase()} means.
+              1 try
             </Text>
           ) : (
             <Input
@@ -430,7 +439,7 @@ function FormView({
               label="Tries"
               value={form.tries}
               onChangeText={(tries) => set({ tries })}
-              placeholder="Leave blank if you don't know"
+              placeholder="Number of tries"
               keyboardType="number-pad"
             />
           )}
@@ -545,33 +554,51 @@ function FormView({
           )}
         </Field>
 
-        <Field label="Stars">
-          <StarInput value={form.stars} onChange={(stars) => set({ stars })} />
-        </Field>
+        <Pressable
+          testID="toggle-ratings"
+          accessibilityRole="button"
+          accessibilityState={{ expanded: ratingsOpen }}
+          onPress={() => setRatingsOpen((open) => !open)}
+          style={({ pressed }) => [styles.ratings, pressed && { backgroundColor: tokens.bg.surfaceRaised }]}
+        >
+          <Text style={[typography.routeTitle, { color: tokens.text.primary }]}>
+            {gradeOptions.length ? 'Stars and felt grade' : 'Stars'}
+          </Text>
+          <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>
+            {ratingsOpen ? 'Hide' : form.stars || form.perceivedGradeFr ? 'Edit' : 'Add'}
+          </Text>
+        </Pressable>
+        {ratingsOpen ? (
+          <>
+            <Field label="Stars">
+              <StarInput value={form.stars} onChange={(stars) => set({ stars })} />
+            </Field>
 
-        {gradeOptions.length ? (
-          <Field label="Felt like">
-            <ScrollView
-              horizontal
-              nestedScrollEnabled
-              showsHorizontalScrollIndicator={false}
-              keyboardShouldPersistTaps="handled"
-              contentContainerStyle={styles.gradeScroll}
-              style={styles.bleed}
-            >
-              {gradeOptions.map((g) => (
-                <Chip
-                  key={g.fr}
-                  testID={`felt-${g.fr}`}
-                  label={formatGrade(g.fr, gradeSystem)}
-                  keepCase
-                  accessibilityLabel={`Felt like ${formatGrade(g.fr, gradeSystem)}`}
-                  selected={form.perceivedGradeFr === g.fr}
-                  onPress={() => set({ perceivedGradeFr: form.perceivedGradeFr === g.fr ? undefined : g.fr })}
-                />
-              ))}
-            </ScrollView>
-          </Field>
+            {gradeOptions.length ? (
+              <Field label="Felt like">
+                <ScrollView
+                  horizontal
+                  nestedScrollEnabled
+                  showsHorizontalScrollIndicator={false}
+                  keyboardShouldPersistTaps="handled"
+                  contentContainerStyle={styles.gradeScroll}
+                  style={styles.bleed}
+                >
+                  {gradeOptions.map((g) => (
+                    <Chip
+                      key={g.fr}
+                      testID={`felt-${g.fr}`}
+                      label={formatGrade(g.fr, gradeSystem)}
+                      keepCase
+                      accessibilityLabel={`Felt like ${formatGrade(g.fr, gradeSystem)}`}
+                      selected={form.perceivedGradeFr === g.fr}
+                      onPress={() => set({ perceivedGradeFr: form.perceivedGradeFr === g.fr ? undefined : g.fr })}
+                    />
+                  ))}
+                </ScrollView>
+              </Field>
+            ) : null}
+          </>
         ) : null}
 
         <Field label="Note">
@@ -663,6 +690,8 @@ function FormView({
 }
 
 const styles = StyleSheet.create({
+  routeName: { fontFamily: fonts.semiBold, fontSize: 20, lineHeight: 26 },
+  ratings: { flexDirection: 'row', flexWrap: 'wrap', minHeight: 48, alignItems: 'center', justifyContent: 'space-between', gap: primitives.spacing.sm },
   sheet: { flex: 1 },
   missing: { padding: primitives.spacing.xl, paddingTop: SHEET_HEADER_HEIGHT + primitives.spacing.xl },
   // The glass header floats over the top of the scroll area.
