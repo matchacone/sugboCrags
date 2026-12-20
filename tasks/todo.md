@@ -561,8 +561,8 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 **Description:** Switch the bottom tab bar in `app/(tabs)/_layout.tsx` to the target 4-tab layout (`Feed · Explore · Routes · Profile`, landing on `Feed`).
 
 **Acceptance criteria:**
-- [x] `app/(tabs)/feed.tsx` and `app/(tabs)/_layout.tsx` wired with 4 tabs (`Feed`, `Explore`, `Routes`, `Profile`), `unstable_settings.initialRouteName = 'feed'`, and `tabBarSpace()` preserved (`app/feed.tsx` kept as compatibility route)
-- [ ] Cold-start landing tab and social MVP screens verified on a real Android/iOS device or emulator
+- [x] `app/(tabs)/index.tsx` (`Feed`), `app/(tabs)/explore.tsx` (`Explore`), and `app/(tabs)/_layout.tsx` wired with 4 tabs (`Feed`, `Explore`, `Routes`, `Profile`), `unstable_settings.anchor = 'index'`, `backBehavior="initialRoute"`, and `tabBarSpace()` preserved (`app/feed.tsx` kept as compatibility route)
+- [x] Cold-start landing tab and social MVP screens verified on a real Android/iOS device or emulator (verified on 3 GB Android emulator `Medium_Phone`, zero logcat errors/warnings)
 
 ---
 

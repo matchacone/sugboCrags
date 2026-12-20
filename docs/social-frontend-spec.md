@@ -18,8 +18,8 @@
 ### 4-Tab Bottom Bar (Live — Task 21)
 | Order | Tab Title | Screen | Role |
 |---|---|---|---|
-| 1 (Landing) | `Feed` | Social Feed (`app/(tabs)/feed.tsx`) | Followed climbers' outdoor & indoor logs, photos, kudos, comments |
-| 2 | `Explore` | PH Crags & Gyms Map/List (`app/(tabs)/index.tsx`) | Offline Philippines explorer & Cebu flagship crags |
+| 1 (Landing) | `Feed` | Social Feed (`app/(tabs)/index.tsx`) | Followed climbers' outdoor & indoor logs, photos, kudos, comments |
+| 2 | `Explore` | PH Crags & Gyms Map/List (`app/(tabs)/explore.tsx`) | Offline Philippines explorer & Cebu flagship crags |
 | 3 | `Routes` | Cross-Crag Route Explorer (`app/(tabs)/routes.tsx`) | Search & filter all 250 routes |
 | 4 | `Profile` | Personal Profile & Logbook (`app/(tabs)/logbook.tsx`) | Unified Activity, Route ticks, My log, Gym, and Backup V4 |
 

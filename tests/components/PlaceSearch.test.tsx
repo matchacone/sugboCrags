@@ -2,7 +2,7 @@ import { mockRouter, mockSearchParams } from './mocks';
 import React from 'react';
 import { fireEvent, render, within } from '@testing-library/react-native';
 import { CRAG_DIRECTORY, GYMS, PHILIPPINES } from '../../src/data';
-import CragsHomeScreen from '../../app/(tabs)/index';
+import CragsHomeScreen from '../../app/(tabs)/explore';
 import RoutesScreen from '../../app/(tabs)/routes';
 import { Harness } from './harness';
 

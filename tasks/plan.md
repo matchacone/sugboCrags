@@ -82,7 +82,7 @@ Detailed acceptance criteria, file lists, and verification steps live in [tasks/
 - [x] **Task 18:** Local SQLite v4 indoor gym sessions (`gym_sessions`), outdoor duration/visibility fields, and `SocialRepository` mock-data adapter (`src/data/mock-social.ts`) + unit tests
 - [x] **Task 19:** Separate logging UI — Log Type Chooser, Indoor Gym Session form, and Outdoor form duration/visibility/photos additions + component tests
 - [x] **Task 20:** Social Frontend MVP screens — Social Feed, Activity Detail & Comments, Personal Profile (evolving Logbook), Climber Profile, and Find Climbers + component tests in both themes & offline states
-- [x] **Task 21:** Bottom Tab Bar Rework (`Feed · Explore · Routes · Profile`, `unstable_settings.initialRouteName = 'feed'`, `tabBarSpace()` preserved; device cold-start check pending)
+- [x] **Task 21:** Bottom Tab Bar Rework (`Feed · Explore · Routes · Profile`, `Feed` as `app/(tabs)/index.tsx` landing tab, `Explore` at `app/(tabs)/explore.tsx`, `anchor: 'index'`, `backBehavior="initialRoute"`, `tabBarSpace()` preserved; verified on 3 GB Android emulator)
 - [ ] **Task 22:** Live Backend & Store Compliance — `sugbocrags` (`vtisgzgggplfofmrbqhp`, `ap-southeast-1`) live with RLS, storage, `delete-account` Edge Function, client, outbox flusher, Account sheet & store docs; pending live device auth/sync test, support email & public Privacy Policy URL
 
 ## Parallelization & Team Split (2 Contributors)

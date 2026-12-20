@@ -10,7 +10,7 @@ import { shape } from '../../src/theme/shape';
 import { GlassSurface } from '../../src/components/ui/Glass';
 
 export const unstable_settings = {
-  initialRouteName: 'feed',
+  anchor: 'index',
 };
 
 /** Glass pill behind the tab items. */
@@ -22,6 +22,7 @@ export default function TabsLayout() {
 
   return (
     <Tabs
+      backBehavior="initialRoute"
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: tokens.accent.primary,
@@ -52,7 +53,7 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen
-        name="feed"
+        name="index"
         options={{
           title: 'Feed',
           tabBarIcon: ({ color }) => (
@@ -61,7 +62,7 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="index"
+        name="explore"
         options={{
           title: 'Explore',
           tabBarIcon: ({ color }) => (

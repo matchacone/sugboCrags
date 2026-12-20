@@ -3,7 +3,7 @@ import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
 import { withTiming } from 'react-native-reanimated';
 import { PH_MAP } from '../../src/data';
-import CragsScreen from '../../app/(tabs)/index';
+import CragsScreen from '../../app/(tabs)/explore';
 import { Harness } from './harness';
 
 const screen = () =>
