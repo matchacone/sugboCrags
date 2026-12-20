@@ -34,7 +34,7 @@ export default function LogbookScreen() {
   const { tokens, gradeSystem, showToast } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { readBackup, importBackup, gymSessions } = useAppState();
+  const { readBackup, readFullBackup, importBackup, gymSessions } = useAppState();
   const { viewer, viewerStats, updateViewerProfile } = useSocial();
   const [view, setView] = useState<'ticks' | 'activity' | 'log' | 'gym'>('ticks');
   // Kept here so they survive looking at Route ticks.
@@ -48,19 +48,21 @@ export default function LogbookScreen() {
     setBusy(true);
     try {
       // From the database, not the screen's lists, which may not have loaded.
-      const records = await readBackup();
+      const { journal: records, gymSessions: dbGymSessions } = readFullBackup
+        ? await readFullBackup()
+        : { journal: await readBackup(), gymSessions };
       if (
         !records.climbs.length &&
         !records.sessions.length &&
         !records.logs.length &&
         !records.projectMarks.length &&
-        !gymSessions.length
+        !dbGymSessions.length
       ) {
         showToast({ message: 'Nothing to export yet.' });
         return;
       }
-      const counts = gymSessions.length
-        ? await exportBackup(records, gradeSystem, gymSessions)
+      const counts = dbGymSessions.length
+        ? await exportBackup(records, gradeSystem, dbGymSessions)
         : await exportBackup(records, gradeSystem);
       showToast({ message: `Backup ready to share: ${describeRecords(counts, counts.gymSessions ?? 0)}.` });
     } catch (e) {
@@ -110,7 +112,7 @@ export default function LogbookScreen() {
               label="Feed"
               compact
               icon={<Rss size={13} strokeWidth={1.6} color={tokens.text.secondary} />}
-              onPress={() => router.push('/feed')}
+              onPress={() => router.navigate('/(tabs)/feed')}
             />
             <InstrumentButton
               testID="open-log-chooser"

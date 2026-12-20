@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { InstrumentButton } from '../src/components/ui/Primitives';
 import { SearchField } from '../src/components/ui/SearchField';
-import { SheetHeader } from '../src/components/ui/SheetHeader';
+import { SHEET_HEADER_HEIGHT, SheetHeader } from '../src/components/ui/SheetHeader';
 import type { ClimberProfile } from '../src/lib/social-types';
 import { useSocial } from '../src/state/SocialState';
 import { useTheme } from '../src/theme/ThemeProvider';
@@ -48,7 +48,7 @@ export default function ClimbersDirectoryScreen() {
   );
 
   return (
-    <View style={[styles.screen, { backgroundColor: tokens.bg.canvas, paddingTop: insets.top }]}>
+    <View style={[styles.screen, { backgroundColor: tokens.bg.canvas }]}>
       <SheetHeader label="Climbers" onClose={() => router.dismiss()} />
       <View style={styles.searchWrap}>
         <SearchField
@@ -81,6 +81,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   searchWrap: {
+    paddingTop: SHEET_HEADER_HEIGHT + primitives.spacing.sm,
     paddingHorizontal: primitives.spacing.md,
     paddingBottom: primitives.spacing.sm,
   },

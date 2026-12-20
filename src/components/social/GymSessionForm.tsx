@@ -399,7 +399,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
-    paddingTop: primitives.spacing.sm,
+    paddingTop: SHEET_HEADER_HEIGHT + primitives.spacing.xs,
   },
   pad: {
     paddingHorizontal: primitives.spacing.md,
@@ -408,6 +408,7 @@ const styles = StyleSheet.create({
   missing: {
     flex: 1,
     padding: primitives.spacing.lg,
+    paddingTop: SHEET_HEADER_HEIGHT + primitives.spacing.lg,
     justifyContent: 'center',
     alignItems: 'center',
   },

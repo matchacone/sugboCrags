@@ -74,7 +74,9 @@ export function SocialProvider({
   const [kudoOverrides, setKudoOverrides] = useState<Map<string, boolean>>(() => new Map());
   const [comments, setComments] = useState<ActivityComment[]>(() => [...MOCK_COMMENTS]);
   const [photosByTarget, setPhotosByTarget] = useState<Map<string, ActivityPhoto[]>>(() => new Map());
-  const hydrated = useRef(!persistence);
+  const [hydrated, setHydrated] = useState(!persistence);
+  const mutatedFields = useRef(new Set<keyof StoredSocialState | 'photos'>());
+  const skipNextSave = useRef(false);
 
   useEffect(() => {
     if (!persistence) return;
@@ -83,19 +85,23 @@ export function SocialProvider({
       try {
         const [saved, savedPhotos] = await Promise.all([persistence.loadState(), persistence.loadPhotos()]);
         if (!active) return;
+        const dirty = mutatedFields.current;
         if (saved) {
-          if (saved.viewerBase) setViewerBase(saved.viewerBase);
-          if (Array.isArray(saved.followedIds)) setFollowedIds(new Set(saved.followedIds));
-          if (Array.isArray(saved.blockedIds)) setBlockedIds(new Set(saved.blockedIds));
-          if (Array.isArray(saved.reports)) setReports(saved.reports);
-          if (Array.isArray(saved.kudoOverrides)) setKudoOverrides(new Map(saved.kudoOverrides));
-          if (Array.isArray(saved.comments)) setComments(saved.comments);
+          if (saved.viewerBase && !dirty.has('viewerBase')) setViewerBase(saved.viewerBase);
+          if (Array.isArray(saved.followedIds) && !dirty.has('followedIds')) setFollowedIds(new Set(saved.followedIds));
+          if (Array.isArray(saved.blockedIds) && !dirty.has('blockedIds')) setBlockedIds(new Set(saved.blockedIds));
+          if (Array.isArray(saved.reports) && !dirty.has('reports')) setReports(saved.reports);
+          if (Array.isArray(saved.kudoOverrides) && !dirty.has('kudoOverrides')) {
+            setKudoOverrides(new Map(saved.kudoOverrides));
+          }
+          if (Array.isArray(saved.comments) && !dirty.has('comments')) setComments(saved.comments);
+          if (dirty.size === 0) skipNextSave.current = true;
         }
-        if (savedPhotos.size > 0) setPhotosByTarget(savedPhotos);
+        if (savedPhotos.size > 0 && !dirty.has('photos')) setPhotosByTarget(savedPhotos);
       } catch {
         // Ignore read errors and fall back to defaults/mock fixtures.
       } finally {
-        hydrated.current = true;
+        if (active) setHydrated(true);
       }
     })();
     return () => {
@@ -104,7 +110,11 @@ export function SocialProvider({
   }, [persistence]);
 
   useEffect(() => {
-    if (!persistence || !hydrated.current) return;
+    if (!persistence || !hydrated) return;
+    if (skipNextSave.current) {
+      skipNextSave.current = false;
+      return;
+    }
     const payload: StoredSocialState = {
       viewerBase,
       followedIds: [...followedIds],
@@ -114,7 +124,7 @@ export function SocialProvider({
       comments,
     };
     void persistence.saveState(payload).catch(() => {});
-  }, [persistence, viewerBase, followedIds, blockedIds, reports, kudoOverrides, comments]);
+  }, [persistence, hydrated, viewerBase, followedIds, blockedIds, reports, kudoOverrides, comments]);
 
   const viewer = useMemo<ClimberProfile>(
     () => ({ ...viewerBase, followingCount: followedIds.size }),
@@ -185,6 +195,7 @@ export function SocialProvider({
 
   const updateViewerProfile = useCallback(
     (patch: Partial<Pick<ClimberProfile, 'displayName' | 'handle' | 'bio' | 'homeRegion' | 'homeGymId'>>) => {
+      mutatedFields.current.add('viewerBase');
       setViewerBase((prev) => ({
         ...prev,
         ...patch,
@@ -214,6 +225,7 @@ export function SocialProvider({
     (activityId: string) => {
       const target = activities.find((a) => a.id === activityId);
       if (!target) return;
+      mutatedFields.current.add('kudoOverrides');
       setKudoOverrides((prev) => {
         const next = new Map(prev);
         next.set(activityId, !target.viewerHasKudoed);
@@ -227,6 +239,7 @@ export function SocialProvider({
     (activityId: string, body: string): ActivityComment | undefined => {
       const trimmed = body.trim();
       if (!trimmed) return undefined;
+      mutatedFields.current.add('comments');
       const comment: ActivityComment = {
         id: newTickId(),
         activityId,
@@ -241,11 +254,13 @@ export function SocialProvider({
   );
 
   const deleteComment = useCallback((commentId: string) => {
+    mutatedFields.current.add('comments');
     setComments((prev) => prev.filter((c) => c.id !== commentId));
   }, []);
 
   const toggleFollow = useCallback((climberId: string) => {
     if (climberId === INITIAL_VIEWER_PROFILE.id) return;
+    mutatedFields.current.add('followedIds');
     setFollowedIds((prev) => {
       const next = new Set(prev);
       if (next.has(climberId)) next.delete(climberId);
@@ -282,6 +297,8 @@ export function SocialProvider({
   );
 
   const blockUser = useCallback((climberId: string) => {
+    mutatedFields.current.add('blockedIds');
+    mutatedFields.current.add('followedIds');
     setBlockedIds((prev) => new Set(prev).add(climberId));
     setFollowedIds((prev) => {
       if (!prev.has(climberId)) return prev;
@@ -293,6 +310,7 @@ export function SocialProvider({
 
   const reportContent = useCallback(
     (targetType: 'activity' | 'comment' | 'profile', targetId: string, reason: ReportReason) => {
+      mutatedFields.current.add('reports');
       setReports((prev) => [...prev, { targetType, targetId, reason, createdAt: new Date().toISOString() }]);
     },
     [],
@@ -305,6 +323,7 @@ export function SocialProvider({
 
   const setActivityPhotos = useCallback(
     (targetId: string, photos: ActivityPhoto[], activityKind: FeedActivityKind | 'unknown' = 'unknown') => {
+      mutatedFields.current.add('photos');
       const clipped = photos.slice(0, 5);
       setPhotosByTarget((prev) => {
         const next = new Map(prev);

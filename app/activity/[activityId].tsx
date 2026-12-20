@@ -21,7 +21,7 @@ import { VisibilityPicker } from '../../src/components/social/VisibilityPicker';
 import { formatDate } from '../../src/components/ticks/dates';
 import { UNDO_MS } from '../../src/components/ticks/undo';
 import { InstrumentButton } from '../../src/components/ui/Primitives';
-import { SheetHeader } from '../../src/components/ui/SheetHeader';
+import { SHEET_HEADER_HEIGHT, SheetHeader } from '../../src/components/ui/SheetHeader';
 
 const param = (v: string | string[] | undefined): string => (Array.isArray(v) ? v[0] ?? '' : v ?? '');
 
@@ -40,7 +40,7 @@ export default function ActivityDetailScreen() {
   const { activityId } = useLocalSearchParams<{ activityId: string }>();
   const id = param(activityId);
 
-  const { journal, edit, updateGymSession, deleteGymSession, restoreGymSession } = useAppState();
+  const { journal, gymSessions, edit, updateGymSession, deleteGymSession, restoreGymSession } = useAppState();
   const {
     getActivity,
     getComments,
@@ -64,7 +64,7 @@ export default function ActivityDetailScreen() {
 
   if (!activity) {
     return (
-      <View style={[styles.screen, { backgroundColor: tokens.bg.surface, paddingTop: insets.top }]}>
+      <View style={[styles.screen, { backgroundColor: tokens.bg.surface }]}>
         <SheetHeader label="Activity" onClose={() => router.dismiss()} />
         <View style={styles.empty}>
           <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>
@@ -101,15 +101,18 @@ export default function ActivityDetailScreen() {
     }
     try {
       if (activity.kind === 'gym_session') {
-        await updateGymSession(activity.sourceId, {
-          gymId: activity.placeId,
-          gymName: activity.placeName,
-          region: activity.region,
-          dateIso: activity.occurredOn,
-          durationMinutes: activity.durationMinutes ?? 60,
-          focus: activity.gymFocus ?? 'training',
-          disciplines: activity.gymDisciplines ?? [],
-          notes: activity.notes,
+        const stored = gymSessions.find((s) => s.id === activity.sourceId);
+        if (!stored) return;
+        await updateGymSession(stored.id, {
+          gymId: stored.gymId,
+          gymName: stored.gymName,
+          city: stored.city,
+          region: stored.region,
+          dateIso: stored.dateIso,
+          durationMinutes: stored.durationMinutes,
+          focus: stored.focus,
+          disciplines: stored.disciplines,
+          notes: stored.notes,
           visibility: nextVisibility,
         });
       } else if (activity.kind === 'outdoor_session') {
@@ -186,13 +189,17 @@ export default function ActivityDetailScreen() {
           UNDO_MS,
         );
       } else {
-        const change = await edit(deleteLine(activity.sourceId));
+        const savedPhotos = getActivityPhotos(activity.sourceId);
+        const sourceId = activity.sourceId;
+        const change = await edit(deleteLine(sourceId));
+        setActivityPhotos(sourceId, [], 'outdoor_send');
         router.dismiss();
         showToast(
           {
             message: `Deleted · ${activity.sends?.[0]?.name ?? activity.placeName}`,
             onUndo: async () => {
               await edit(restore(change));
+              setActivityPhotos(sourceId, savedPhotos, 'outdoor_send');
             },
           },
           UNDO_MS,
@@ -218,12 +225,15 @@ export default function ActivityDetailScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={[styles.screen, { backgroundColor: tokens.bg.surface, paddingTop: insets.top }]}
+      style={[styles.screen, { backgroundColor: tokens.bg.surface }]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <SheetHeader label={isIndoor ? 'Gym session' : 'Outdoor log'} onClose={() => router.dismiss()} />
 
-      <ScrollView contentContainerStyle={styles.body}>
+      <ScrollView
+        scrollIndicatorInsets={{ top: SHEET_HEADER_HEIGHT }}
+        contentContainerStyle={styles.body}
+      >
         <Pressable
           testID="detail-author"
           onPress={() => router.push({ pathname: '/climber/[handle]', params: { handle: activity.author.handle } })}
@@ -489,11 +499,13 @@ const styles = StyleSheet.create({
   empty: {
     flex: 1,
     padding: primitives.spacing.lg,
+    paddingTop: SHEET_HEADER_HEIGHT + primitives.spacing.lg,
     justifyContent: 'center',
     alignItems: 'center',
   },
   body: {
     padding: primitives.spacing.md,
+    paddingTop: SHEET_HEADER_HEIGHT + primitives.spacing.md,
     gap: primitives.spacing.md,
   },
   authorHeader: {

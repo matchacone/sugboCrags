@@ -4,9 +4,10 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Confirm } from '../../src/components/logbook/formParts';
 import { ActivityCard } from '../../src/components/social/ActivityCard';
+import { EditProfileModal } from '../../src/components/social/EditProfileModal';
 import { ProfileHeader } from '../../src/components/social/ProfileHeader';
 import { InstrumentButton } from '../../src/components/ui/Primitives';
-import { SheetHeader } from '../../src/components/ui/SheetHeader';
+import { SHEET_HEADER_HEIGHT, SheetHeader } from '../../src/components/ui/SheetHeader';
 import { useSocial } from '../../src/state/SocialState';
 import { useTheme } from '../../src/theme/ThemeProvider';
 import { primitives, typography } from '../../src/theme/tokens';
@@ -18,17 +19,27 @@ export default function ClimberProfileScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { handle } = useLocalSearchParams<{ handle: string }>();
-  const { getClimberByHandle, getClimberActivities, toggleFollow, toggleKudo, blockUser, reportContent } = useSocial();
+  const {
+    viewerStats,
+    updateViewerProfile,
+    getClimberByHandle,
+    getClimberActivities,
+    toggleFollow,
+    toggleKudo,
+    blockUser,
+    reportContent,
+  } = useSocial();
   const [confirmBlock, setConfirmBlock] = useState(false);
+  const [editingProfile, setEditingProfile] = useState(false);
 
   const profile = getClimberByHandle(param(handle));
   const activities = useMemo(() => (profile ? getClimberActivities(profile.handle) : []), [profile, getClimberActivities]);
 
   if (!profile) {
     return (
-      <View style={[styles.screen, { backgroundColor: tokens.bg.canvas, paddingTop: insets.top }]}>
+      <View style={[styles.screen, { backgroundColor: tokens.bg.canvas }]}>
         <SheetHeader label="Climber" onClose={() => router.dismiss()} />
-        <View style={styles.empty}>
+        <View style={[styles.empty, { paddingTop: SHEET_HEADER_HEIGHT + primitives.spacing.lg }]}>
           <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>
             Climber not found.
           </Text>
@@ -37,18 +48,20 @@ export default function ClimberProfileScreen() {
     );
   }
 
-  const stats = {
-    outdoorSends: activities.reduce((sum, a) => sum + (a.sends?.filter((s) => s.outcome === 'sent').length ?? 0), 0),
-    indoorSessions: activities.filter((a) => a.kind === 'gym_session').length,
-    climbingDays: new Set(activities.map((a) => a.occurredOn)).size,
-  };
+  const stats = profile.isViewer
+    ? viewerStats
+    : {
+        outdoorSends: activities.reduce((sum, a) => sum + (a.sends?.filter((s) => s.outcome === 'sent').length ?? 0), 0),
+        indoorSessions: activities.filter((a) => a.kind === 'gym_session').length,
+        climbingDays: new Set(activities.map((a) => a.occurredOn)).size,
+      };
 
   const header = (
     <View>
       <ProfileHeader
         profile={profile}
         stats={stats}
-        onActionPress={() => toggleFollow(profile.id)}
+        onActionPress={() => (profile.isViewer ? setEditingProfile(true) : toggleFollow(profile.id))}
       />
       {!profile.isViewer ? (
         <View style={[styles.moderationRow, { borderBottomColor: tokens.border.hairline }]}>
@@ -91,7 +104,7 @@ export default function ClimberProfileScreen() {
   );
 
   return (
-    <View style={[styles.screen, { backgroundColor: tokens.bg.canvas, paddingTop: insets.top }]}>
+    <View style={[styles.screen, { backgroundColor: tokens.bg.canvas }]}>
       <SheetHeader label={`@${profile.handle}`} onClose={() => router.dismiss()} />
       <FlatList
         data={activities}
@@ -112,8 +125,20 @@ export default function ClimberProfileScreen() {
             onKudoPress={() => toggleKudo(item.id)}
           />
         )}
-        contentContainerStyle={{ paddingBottom: insets.bottom + primitives.spacing.xl }}
+        scrollIndicatorInsets={{ top: SHEET_HEADER_HEIGHT }}
+        contentContainerStyle={{
+          paddingTop: SHEET_HEADER_HEIGHT + primitives.spacing.xs,
+          paddingBottom: insets.bottom + primitives.spacing.xl,
+        }}
       />
+      {profile.isViewer ? (
+        <EditProfileModal
+          visible={editingProfile}
+          profile={profile}
+          onClose={() => setEditingProfile(false)}
+          onSave={updateViewerProfile}
+        />
+      ) : null}
     </View>
   );
 }

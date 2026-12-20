@@ -86,6 +86,6 @@ describe('Climbers & Profile screens', () => {
     expect(view.getByText('Ace Climber')).toBeTruthy();
 
     await fireEvent.press(view.getByTestId('open-feed'));
-    expect(mockRouter.push).toHaveBeenCalledWith('/feed');
+    expect(mockRouter.navigate).toHaveBeenCalledWith('/(tabs)/feed');
   });
 });

@@ -10,6 +10,7 @@ import { primitives, typography } from '../../theme/tokens';
 import { Input } from '../logbook/formParts';
 import { InstrumentButton } from '../ui/Primitives';
 import { SearchField } from '../ui/SearchField';
+import { SHEET_HEADER_HEIGHT } from '../ui/SheetHeader';
 
 export interface GymChoice {
   gymId?: string;
@@ -94,6 +95,7 @@ export function GymPicker({
     <ScrollView
       nestedScrollEnabled
       keyboardShouldPersistTaps="handled"
+      scrollIndicatorInsets={{ top: SHEET_HEADER_HEIGHT }}
       contentContainerStyle={[styles.content, { paddingBottom: primitives.spacing.xxl + keyboardHeight }]}
     >
       <View style={styles.pad}>
@@ -167,7 +169,7 @@ export function GymPicker({
 
 const styles = StyleSheet.create({
   content: {
-    paddingTop: primitives.spacing.sm,
+    paddingTop: SHEET_HEADER_HEIGHT + primitives.spacing.xs,
   },
   pad: {
     paddingHorizontal: primitives.spacing.md,

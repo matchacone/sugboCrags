@@ -2,6 +2,7 @@ import { mockRouter, mockSearchParams } from './mocks';
 import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
 import ActivityDetailScreen from '../../app/activity/[activityId]';
+import { useAppState } from '../../src/state/AppState';
 import { Harness } from './harness';
 
 describe('ActivityDetailScreen', () => {
@@ -83,5 +84,41 @@ describe('ActivityDetailScreen', () => {
     expect(view.getByTestId('delete-confirm')).toBeTruthy();
     await fireEvent.press(view.getByTestId('delete-confirm-yes'));
     expect(mockRouter.dismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it('preserves gym session city when updating visibility from Activity Detail', async () => {
+    const gymSession = {
+      id: 'gym-vis-1',
+      gymId: 'rock-on-boulder-gym',
+      gymName: 'Rock On Boulder Gym',
+      city: 'Cebu City',
+      region: 'Central Visayas' as const,
+      dateIso: '2026-12-18',
+      durationMinutes: 90,
+      focus: 'training' as const,
+      disciplines: ['bouldering' as const],
+      notes: 'Circuit laps',
+      visibility: 'followers' as const,
+      createdAt: '2026-12-18T10:00:00.000Z',
+      updatedAt: '2026-12-18T10:00:00.000Z',
+    };
+    let latestCity: string | undefined;
+    function Spy() {
+      const { gymSessions } = useAppState();
+      latestCity = gymSessions[0]?.city;
+      return null;
+    }
+    mockSearchParams.current = { activityId: 'local-gym:gym-vis-1' };
+    const view = await render(
+      <Harness initialGymSessions={[gymSession]}>
+        <Spy />
+        <ActivityDetailScreen />
+      </Harness>,
+    );
+
+    await fireEvent.press(view.getByTestId('detail-visibility-btn'));
+    await fireEvent.press(view.getByTestId('visibility-public'));
+    expect(view.getByTestId('detail-visibility-btn')).toHaveTextContent('Visibility · public');
+    expect(latestCity).toBe('Cebu City');
   });
 });

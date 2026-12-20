@@ -4,6 +4,7 @@ import { Image } from 'expo-image';
 import { Check } from 'lucide-react-native';
 import { SAMPLE_ACTIVITY_PHOTOS, SAMPLE_PHOTO_SOURCES } from '../../data/mock-social';
 import type { ActivityPhoto } from '../../lib/social-types';
+import { newTickId } from '../../lib/ticks';
 import { shape } from '../../theme/shape';
 import { useTheme } from '../../theme/ThemeProvider';
 import { primitives, typography } from '../../theme/tokens';
@@ -18,13 +19,13 @@ export function SamplePhotoPicker({
   max?: number;
 }) {
   const { tokens } = useTheme();
-  const selectedIds = new Set(value.map((p) => p.id));
+  const selectedKeys = new Set(value.map((p) => p.photoKey).filter(Boolean));
 
   const toggle = (photo: ActivityPhoto) => {
-    if (selectedIds.has(photo.id)) {
-      onChange(value.filter((p) => p.id !== photo.id));
+    if (photo.photoKey && selectedKeys.has(photo.photoKey)) {
+      onChange(value.filter((p) => p.photoKey !== photo.photoKey));
     } else if (value.length < max) {
-      onChange([...value, photo]);
+      onChange([...value, { ...photo, id: newTickId() }]);
     }
   };
 
@@ -35,7 +36,7 @@ export function SamplePhotoPicker({
       </Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip}>
         {SAMPLE_ACTIVITY_PHOTOS.map(({ key, label, photo }) => {
-          const selected = selectedIds.has(photo.id);
+          const selected = selectedKeys.has(key);
           return (
             <Pressable
               key={key}
@@ -54,13 +55,13 @@ export function SamplePhotoPicker({
               ]}
             >
               <Image source={SAMPLE_PHOTO_SOURCES[key]} style={styles.image} contentFit="cover" />
-              <View style={styles.overlay}>
-                <Text style={[typography.microLabel, { color: tokens.text.primary }]} numberOfLines={1}>
+              <View style={[styles.overlay, { backgroundColor: tokens.bg.scrimTop }]}>
+                <Text style={[typography.microLabel, { color: primitives.chalk[100] }]} numberOfLines={1}>
                   {label}
                 </Text>
                 {selected ? (
                   <View style={[styles.check, { backgroundColor: tokens.accent.primary }]}>
-                    <Check size={12} strokeWidth={2.5} color={tokens.bg.canvas} />
+                    <Check size={12} strokeWidth={2.5} color={tokens.accent.onPrimary} />
                   </View>
                 ) : null}
               </View>
@@ -92,7 +93,6 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     padding: 6,
     justifyContent: 'space-between',
-    backgroundColor: 'rgba(10, 10, 10, 0.35)',
   },
   check: {
     alignSelf: 'flex-end',
