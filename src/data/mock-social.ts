@@ -109,7 +109,7 @@ export const MOCK_FEED_ACTIVITIES: readonly FeedActivity[] = [
       {
         routeId: 'cantabaco-area-5-jack-sparrow',
         name: 'Jack Sparrow',
-        gradeText: '6b+',
+        gradeText: '8b+',
         outcome: 'sent',
         sendStyle: 'redpoint',
       },
