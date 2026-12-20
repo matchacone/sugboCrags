@@ -31,7 +31,7 @@ export function CragsListView({
   onSearch,
   onOpenCrag,
 }: CragsListViewProps) {
-  const { tokens } = useTheme();
+  const { scrollRate, tokens } = useTheme();
   const insets = useSafeAreaInsets();
   const bottomSpace = tabBarSpace(insets.bottom);
 
@@ -120,6 +120,7 @@ export function CragsListView({
         </View>
       ) : (
         <ScrollView
+          decelerationRate={scrollRate}
           style={styles.screen}
           contentContainerStyle={{
             paddingBottom: bottomSpace + primitives.spacing.xl,

@@ -20,7 +20,7 @@ export function GymSessionsView({
 }: {
   header: React.ReactElement;
 }) {
-  const { tokens } = useTheme();
+  const { scrollRate, tokens } = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { gymSessions } = useAppState();
@@ -104,6 +104,7 @@ export function GymSessionsView({
 
   return (
     <FlatList
+      decelerationRate={scrollRate}
       data={filtered}
       keyExtractor={(item) => item.id}
       ListHeaderComponent={listHeader}

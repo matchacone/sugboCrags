@@ -47,7 +47,7 @@ export function PlaceSearch({
   onOpenRoute: (routeId: string) => void;
   onSeeAllRoutes: (query: string) => void;
 }) {
-  const { tokens, gradeSystem } = useTheme();
+  const { scrollRate, tokens, gradeSystem } = useTheme();
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState(initialQuery);
   const [category, setCategory] = useState<Category>('All');
@@ -236,6 +236,7 @@ export function PlaceSearch({
         </Pressable>
       </View>
       <ScrollView
+        decelerationRate={scrollRate}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         contentContainerStyle={{ paddingBottom: tabBarSpace(insets.bottom) + primitives.spacing.xl }}

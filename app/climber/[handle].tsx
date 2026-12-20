@@ -15,7 +15,7 @@ import { primitives, typography } from '../../src/theme/tokens';
 const param = (v: string | string[] | undefined): string => (Array.isArray(v) ? v[0] ?? '' : v ?? '');
 
 export default function ClimberProfileScreen() {
-  const { tokens, showToast } = useTheme();
+  const { scrollRate, tokens, showToast } = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { handle } = useLocalSearchParams<{ handle: string }>();
@@ -107,6 +107,7 @@ export default function ClimberProfileScreen() {
     <View style={[styles.screen, { backgroundColor: tokens.bg.canvas }]}>
       <SheetHeader label={`@${profile.handle}`} onClose={() => router.dismiss()} />
       <FlatList
+        decelerationRate={scrollRate}
         data={activities}
         keyExtractor={(item) => item.id}
         ListHeaderComponent={header}

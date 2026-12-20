@@ -24,7 +24,7 @@ const FILTER_BAR_ESTIMATE = 170;
 const keyExtractor = (r: Route) => r.id;
 
 export default function RoutesScreen() {
-  const { tokens } = useTheme();
+  const { scrollRate, tokens } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { sent, projects } = useAppState();
@@ -99,6 +99,7 @@ export default function RoutesScreen() {
       </View>
       <View style={styles.body}>
         <FlatList
+          decelerationRate={scrollRate}
           ref={listRef}
           data={results}
           keyExtractor={keyExtractor}

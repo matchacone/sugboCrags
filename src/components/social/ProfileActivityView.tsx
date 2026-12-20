@@ -24,7 +24,7 @@ export function ProfileActivityView({
 }: {
   header: React.ReactElement;
 }) {
-  const { tokens } = useTheme();
+  const { scrollRate, tokens } = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { viewer, activities, toggleKudo } = useSocial();
@@ -102,6 +102,7 @@ export function ProfileActivityView({
 
   return (
     <FlatList
+      decelerationRate={scrollRate}
       testID="profile-activity-list"
       data={filtered}
       keyExtractor={(item) => item.id}

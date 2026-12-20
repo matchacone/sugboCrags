@@ -11,7 +11,7 @@ import { useTheme } from '../src/theme/ThemeProvider';
 import { primitives, typography } from '../src/theme/tokens';
 
 export default function ClimbersDirectoryScreen() {
-  const { tokens } = useTheme();
+  const { scrollRate, tokens } = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { searchClimbers, toggleFollow } = useSocial();
@@ -60,6 +60,7 @@ export default function ClimbersDirectoryScreen() {
         />
       </View>
       <FlatList
+        decelerationRate={scrollRate}
         data={results}
         keyExtractor={(item) => item.id}
         renderItem={renderItem}

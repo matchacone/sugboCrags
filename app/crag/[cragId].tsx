@@ -51,7 +51,7 @@ export default function CragScreen() {
   const { cragId } = useLocalSearchParams<{ cragId: string }>();
   const crag = getCrag(cragId);
   const router = useRouter();
-  const { tokens, gradeSystem, showToast } = useTheme();
+  const { scrollRate, tokens, gradeSystem, showToast } = useTheme();
   const { sent, ready, loadError } = useAppState();
   const insets = useSafeAreaInsets();
   const back = () => router.canGoBack() ? router.back() : router.replace('/');
@@ -84,7 +84,7 @@ export default function CragScreen() {
   ] as const;
   const site = externalLinks.officialSiteUrl;
   return (
-    <ScrollView style={{ backgroundColor: tokens.bg.canvas }} contentContainerStyle={{ paddingBottom: insets.bottom + primitives.spacing.xxl }}>
+    <ScrollView decelerationRate={scrollRate} style={{ backgroundColor: tokens.bg.canvas }} contentContainerStyle={{ paddingBottom: insets.bottom + primitives.spacing.xxl }}>
       <PosterHeader
         imageKey={posterKeyForCrag(crag.id)}
         topLeft={<InstrumentButton label="Back" testID="crag-back" compact onDarkPoster onPress={back} />}

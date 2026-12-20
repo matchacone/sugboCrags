@@ -30,7 +30,7 @@ export function RoutePicker({
   /** `name` is what was typed, to start a custom climb with. */
   onSelect: (target: Target, name?: string) => void;
 }) {
-  const { tokens, gradeSystem } = useTheme();
+  const { scrollRate, tokens, gradeSystem } = useTheme();
   const [query, setQuery] = useState('');
   const own = useMemo(() => climbList(journal, { ...NO_FILTER, cragId }).filter((c) => c.custom), [journal, cragId]);
   // Typing is never held up by the list.
@@ -65,6 +65,7 @@ export function RoutePicker({
 
   return (
     <ScrollView
+      decelerationRate={scrollRate}
       nestedScrollEnabled
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={[styles.content, { paddingBottom: primitives.spacing.xxl + keyboardHeight }]}

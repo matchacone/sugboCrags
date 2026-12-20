@@ -70,7 +70,7 @@ export function GymPicker({
   onSelect: (choice: GymChoice) => void;
   keyboardHeight: number;
 }) {
-  const { tokens } = useTheme();
+  const { scrollRate, tokens } = useTheme();
   const [query, setQuery] = useState('');
   const [customName, setCustomName] = useState(selectedId ? '' : (selectedName ?? ''));
   const { items, similar } = useMemo(() => searchCatalogGyms(query), [query]);
@@ -93,6 +93,7 @@ export function GymPicker({
 
   return (
     <ScrollView
+      decelerationRate={scrollRate}
       nestedScrollEnabled
       keyboardShouldPersistTaps="handled"
       scrollIndicatorInsets={{ top: SHEET_HEADER_HEIGHT }}

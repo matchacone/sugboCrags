@@ -99,7 +99,7 @@ function SectorRouteRow({
 export default function SectorScreen() {
   const { cragId, sectorId } = useLocalSearchParams<{ cragId?: string; sectorId?: string }>();
   const router = useRouter();
-  const { tokens } = useTheme();
+  const { scrollRate, tokens } = useTheme();
   const { sent, projects } = useAppState();
   const insets = useSafeAreaInsets();
   const crag = cragId ? getCrag(cragId) : undefined;
@@ -149,7 +149,7 @@ export default function SectorScreen() {
         </Pressable>
         {sector ? <OfflinePill /> : null}
       </View>
-      <ScrollView ref={scroll} contentContainerStyle={{ paddingBottom: insets.bottom + primitives.spacing.lg }}>
+      <ScrollView decelerationRate={scrollRate} ref={scroll} contentContainerStyle={{ paddingBottom: insets.bottom + primitives.spacing.lg }}>
         {sector ? (
           <>
             <View style={styles.header}>
