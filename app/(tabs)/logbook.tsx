@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Plus, Rss, Settings } from 'lucide-react-native';
+import { Plus, Settings } from 'lucide-react-native';
 import { exportBackup, pickBackup, type RecordCounts } from '../../src/lib/backup';
 import { BackupFormatError } from '../../src/lib/backup-format';
 import { useAppState } from '../../src/state/AppState';
@@ -107,13 +107,6 @@ export default function LogbookScreen() {
         <View style={styles.headerTopRow}>
           <OfflinePill />
           <View style={styles.topActions}>
-            <InstrumentButton
-              testID="open-feed"
-              label="Feed"
-              compact
-              icon={<Rss size={13} strokeWidth={1.6} color={tokens.text.secondary} />}
-              onPress={() => router.navigate('/(tabs)/feed')}
-            />
             <InstrumentButton
               testID="open-log-chooser"
               label="Log"

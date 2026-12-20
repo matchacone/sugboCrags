@@ -59,7 +59,7 @@ describe('Climbers & Profile screens', () => {
     expect(view.getByTestId('follow-toggle-btn')).toHaveTextContent('Follow');
   });
 
-  it('shows Personal Profile header, Gym tab, and Feed navigation on LogbookScreen', async () => {
+  it('shows Personal Profile header, Gym tab, and Log/Settings actions on LogbookScreen', async () => {
     const view = await render(
       <Harness initialGymSessions={[gymSession]}>
         <LogbookScreen />
@@ -85,7 +85,9 @@ describe('Climbers & Profile screens', () => {
     await fireEvent.press(view.getByTestId('save-profile-btn'));
     expect(view.getByText('Ace Climber')).toBeTruthy();
 
-    await fireEvent.press(view.getByTestId('open-feed'));
-    expect(mockRouter.navigate).toHaveBeenCalledWith('/(tabs)/feed');
+    await fireEvent.press(view.getByTestId('open-log-chooser'));
+    expect(mockRouter.push).toHaveBeenCalledWith('/entry/choose');
+    await fireEvent.press(view.getByTestId('open-settings'));
+    expect(mockRouter.push).toHaveBeenCalledWith('/settings');
   });
 });
