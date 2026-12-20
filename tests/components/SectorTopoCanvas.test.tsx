@@ -6,7 +6,7 @@ import * as Haptics from 'expo-haptics';
 import SectorScreen from '../../app/crag/[cragId]/[sectorId]';
 import { ALL_SECTORS, getSector } from '../../src/data';
 import { panels, panelsFor, validateTopos } from '../../src/data/topos';
-import { boundPan } from '../../src/components/topo/SectorTopoCanvas';
+import { boundPan, routeFocus } from '../../src/components/topo/SectorTopoCanvas';
 import { Harness } from './harness';
 
 async function open(sectorId: string) {
@@ -36,7 +36,9 @@ it('selects a line, marks the matching row and allows unambiguous number selecti
   expect(view.getByTestId('sector-route-' + route.id).props.accessibilityState.selected).toBe(true);
   expect(view.getByTestId('topo-return')).toHaveTextContent(route.name, { exact: false });
   await fireEvent.press(view.getByTestId('topo-return'));
+  expect(view.queryByTestId('topo-return')).toBeNull();
   await fireEvent.press(view.getByTestId('topo-number-30'));
+  expect(view.queryByTestId('topo-return')).toBeNull();
   expect(view.getByTestId('topo-number-30').props.accessibilityState.selected).toBe(true);
   expect(view.getByTestId('sector-route-' + route.id).props.accessibilityState.selected).toBe(false);
 });
@@ -54,6 +56,9 @@ it('highlights the tapped line in safety orange, dims the others to 0.16 and scr
     expect(stroke('topo-line-1')).toBe(paint('#F26A1B'));
     expect(stroke('topo-line-2')).toBe(paint('rgba(226, 225, 218, 0.16)'));
     expect(scrollTo).toHaveBeenCalledWith({ y: 640, animated: true });
+    await fireEvent(view.getByTestId('sector-topo'), 'layout', { nativeEvent: { layout: { y: 240 } } });
+    await fireEvent.press(view.getByTestId('topo-return'));
+    expect(scrollTo).toHaveBeenLastCalledWith({ y: 240, animated: true });
   } finally {
     scrollTo.mockRestore();
   }
@@ -104,4 +109,43 @@ it('bounds panning to the scaled viewport', () => {
   expect(boundPan(-300, 400, 2)).toBe(-200);
   expect(boundPan(900, 400, 3)).toBe(400);
   expect(boundPan(100, 400, 1)).toBe(0);
+});
+
+it('scrolls the route strip to a selected number and clamps at the far end', async () => {
+  const scroll = jest.spyOn(ScrollView.prototype, 'scrollTo').mockImplementation(() => {});
+  try {
+    const view = await open('cantabaco-area-5');
+    const strip = view.getByTestId('topo-numbers');
+    await fireEvent(strip, 'layout', { nativeEvent: { layout: { width: 320 } } });
+    await fireEvent(strip, 'contentSizeChange', 1600, 48);
+    const last = view.getByTestId('topo-number-30');
+    await fireEvent(last, 'layout', { nativeEvent: { layout: { x: 1536, width: 48 } } });
+    await fireEvent.press(last);
+    expect(scroll).toHaveBeenCalledWith({ x: 1280, animated: false });
+  } finally {
+    scroll.mockRestore();
+  }
+});
+
+it('keeps every mapped route and its variants inside the expanded viewport', () => {
+  for (const panel of panels) {
+    for (const [number, line] of Object.entries(panel.lines)) {
+      for (const [width, height] of [[360, 520], [780, 200]] as const) {
+        const units = Math.max(1040 / width, (panel.height + 40) / height);
+        const focus = routeFocus(panel, Number(number), width, height);
+        expect(focus.scale).toBeGreaterThanOrEqual(1);
+        expect(focus.scale).toBeLessThanOrEqual(3);
+        const dx = boundPan(focus.x * focus.scale, width, focus.scale);
+        const dy = boundPan(focus.y * focus.scale, height, focus.scale);
+        const traces = [line, ...(panel.alternatives?.[number] ?? [])];
+        for (const trace of traces) {
+          for (const pair of trace.trim().split(/\s+/)) {
+            const [x, y] = pair.split(',').map(Number);
+            expect(Math.abs((x! - 500) * focus.scale / units + dx)).toBeLessThan(width / 2);
+            expect(Math.abs((y! - panel.height / 2) * focus.scale / units + dy)).toBeLessThan(height / 2);
+          }
+        }
+      }
+    }
+  }
 });

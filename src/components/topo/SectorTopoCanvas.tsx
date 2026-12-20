@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
@@ -17,6 +17,28 @@ export function boundPan(value: number, size: number, scale: number) {
   return Math.max(-edge, Math.min(edge, value));
 }
 
+// Match the SVG's centered viewBox, including its 20-unit margin on each side.
+export function routeFocus(panel: TopoPanel, number: number, width: number, height: number) {
+  const units = Math.max(1040 / width, (panel.height + 40) / height);
+  const paths = [panel.lines[number]!, ...(panel.alternatives?.[number] ?? [])];
+  const points = paths.flatMap((path) => path.trim().split(/\s+/).map((pair) => pair.split(',').map(Number)));
+  const xs = points.map((point) => point[0]!);
+  const ys = points.map((point) => point[1]!);
+  const left = Math.min(...xs);
+  const right = Math.max(...xs);
+  const top = Math.min(...ys);
+  const bottom = Math.max(...ys);
+  const scale = Math.max(1, Math.min(3,
+    (width - 32) * units / (right - left),
+    (height - 32) * units / (bottom - top),
+  ));
+  return {
+    scale,
+    x: (500 - (left + right) / 2) / units,
+    y: (panel.height - top - bottom) / (2 * units),
+  };
+}
+
 interface PlotProps {
   panel: TopoPanel;
   selected?: number;
@@ -29,7 +51,9 @@ function Plot({ panel, selected, pick, expanded }: PlotProps) {
   const screen = useWindowDimensions();
   const [width, setWidth] = useState(screen.width);
   const [zoomed, setZoomed] = useState(false);
-  const height = Math.min(screen.height * (expanded ? 0.63 : 0.44), Math.max(210, width * panel.height / 1000));
+  const height = expanded
+    ? Math.max(200, Math.min(screen.height * 0.66, screen.height - 240))
+    : Math.min(screen.height * 0.44, Math.max(210, width * panel.height / 1000));
   const scale = useSharedValue(1);
   const x = useSharedValue(0);
   const y = useSharedValue(0);
@@ -44,6 +68,21 @@ function Plot({ panel, selected, pick, expanded }: PlotProps) {
     y.set(0);
     setZoomed(false);
   };
+  // Fit the full trace in expanded mode. In the inline plot retain the current zoom.
+  useEffect(() => {
+    if (selected == null) return;
+    // Apply the transform after the modal or rotated plot has its new layout.
+    const frame = requestAnimationFrame(() => {
+      const focus = routeFocus(panel, selected, width, height);
+      const next = expanded ? focus.scale : scale.get();
+      scale.set(next);
+      x.set(boundPan(focus.x * next, width, next));
+      y.set(boundPan(focus.y * next, height, next));
+      setZoomed(next > 1);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [expanded, selected, panel, width, height, scale, x, y]);
+
   const pinch = Gesture.Pinch().onStart((e) => {
     start.set(scale.get());
     sx.set(e.focalX - width / 2 - x.get());
@@ -122,15 +161,76 @@ function Plot({ panel, selected, pick, expanded }: PlotProps) {
         </View>
       </GestureDetector>
       <View style={styles.controls}>
-        <Text style={[styles.flex, typography.specMono, { color: tokens.text.secondary }]}>
+        <Text style={[styles.flex, typography.bodyEditorial, { color: tokens.text.secondary }]}>
           Lilay Marquez / CRCC 2026 · p. {panel.page} · Schematic only
         </Text>
         <InstrumentButton compact label={zoomed ? 'Reset' : 'Zoom in'} onPress={() => {
           if (zoomed) reset();
-          else { scale.set(2); setZoomed(true); }
+          else {
+            const focus = selected == null ? null : routeFocus(panel, selected, width, height);
+            scale.set(2);
+            x.set(boundPan((focus?.x ?? 0) * 2, width, 2));
+            y.set(boundPan((focus?.y ?? 0) * 2, height, 2));
+            setZoomed(true);
+          }
         }} />
       </View>
     </>
+  );
+}
+
+// Measure actual button widths so large text and right-to-left walls both work.
+function RouteNumbers({ routes, active, pick }: {
+  routes: Route[];
+  active?: Route;
+  pick: (number: number) => void;
+}) {
+  const { tokens } = useTheme();
+  const strip = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const [width, setWidth] = useState(0);
+  const [centers, setCenters] = useState<Record<string, number>>({});
+  const [contentWidth, setContentWidth] = useState(0);
+  const center = active && centers[active.id];
+  useEffect(() => {
+    if (center != null && width > 0 && contentWidth > width) {
+      const x = Math.min(contentWidth - width, Math.max(0, center - width / 2));
+      strip.current?.scrollTo({ x, animated: false });
+    }
+  }, [center, width, contentWidth]);
+
+  return (
+    <ScrollView
+      ref={strip}
+      horizontal
+      testID="topo-numbers"
+      onContentSizeChange={setContentWidth}
+      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+      contentContainerStyle={styles.numbers}
+      showsHorizontalScrollIndicator={false}
+    >
+      {routes.map((route) => {
+        const selected = active === route;
+        return (
+          <Pressable
+            key={route.id}
+            testID={'topo-number-' + route.topoNumber}
+            accessibilityRole="button"
+            accessibilityState={{ selected }}
+            accessibilityLabel={'Highlight ' + route.topoNumber + ' ' + route.name}
+            onLayout={({ nativeEvent: { layout } }) => {
+              const midpoint = layout.x + layout.width / 2;
+              setCenters((prev) => prev[route.id] === midpoint ? prev : { ...prev, [route.id]: midpoint });
+            }}
+            onPress={() => pick(route.topoNumber)}
+            style={[styles.number, { borderColor: selected ? tokens.topo.lineActive : tokens.border.strong }]}
+          >
+            <Text style={[typography.routeTitle, { color: selected ? tokens.topo.lineActive : tokens.text.primary }]}>
+              {route.topoNumber}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </ScrollView>
   );
 }
 
@@ -182,17 +282,7 @@ export function SectorTopoCanvas({ sector, selected, onSelect, onLocate }: Props
         <InstrumentButton compact label={expanded ? 'Close' : 'Expand'} testID="topo-expand" onPress={() => setExpanded(!expanded)} />
       </View>
       <Plot key={panel.panel} expanded={expanded} panel={panel} selected={active?.topoNumber} pick={(n) => pick(n, true)} />
-      <ScrollView horizontal contentContainerStyle={styles.numbers} showsHorizontalScrollIndicator={false}>
-        {routes.map((route) => (
-          <Pressable key={route.id} testID={'topo-number-' + route.topoNumber}
-            accessibilityRole="button" accessibilityState={{ selected: active === route }}
-            accessibilityLabel={'Highlight ' + route.topoNumber + ' ' + route.name}
-            onPress={() => pick(route.topoNumber)}
-            style={[styles.number, { borderColor: active === route ? tokens.topo.lineActive : tokens.border.strong }]}>
-            <Text style={[typography.specMono, { color: active === route ? tokens.topo.lineActive : tokens.text.primary }]}>{route.topoNumber}</Text>
-          </Pressable>
-        ))}
-      </ScrollView>
+      <RouteNumbers key={panel.panel} routes={routes} active={active} pick={pick} />
       {active && panel.notes?.[active.topoNumber] ? (
         <Text accessibilityLiveRegion="polite" style={[typography.bodyEditorial, { color: tokens.accent.alert, paddingHorizontal: primitives.spacing.lg }]}>
           {panel.notes[active.topoNumber]}
@@ -200,7 +290,7 @@ export function SectorTopoCanvas({ sector, selected, onSelect, onLocate }: Props
       ) : null}
       <View style={styles.controls}>
         <Text numberOfLines={2} accessibilityLiveRegion="polite" style={[styles.flex, typography.routeTitle, { color: tokens.text.primary }]}>
-          {active ? active.topoNumber + ' · ' + active.name : 'Tap a line or number to highlight a route'}
+          {active ? active.topoNumber + ' · ' + active.name : 'Select a line or number'}
         </Text>
         {active ? <InstrumentButton compact label="Find row" testID="topo-locate" onPress={() => {
           setExpanded(false);

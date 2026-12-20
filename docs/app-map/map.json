@@ -243,13 +243,13 @@
     {
       "id": "SECTOR",
       "n": "Sector topo",
-      "w": "Route lines, sector description and route rows",
+      "w": "Select a line or number, expand to fit a route, locate its row and return to the topo",
       "e": "Crag sector",
       "x": [
         "CRAG",
         "ROUTE"
       ],
-      "b": "app/crag/[cragId]/[sectorId].tsx",
+      "b": "app/crag/[cragId]/[sectorId].tsx · src/components/topo/SectorTopoCanvas.tsx",
       "t": [
         "SectorScreen.test.tsx",
         "SectorTopoCanvas.test.tsx"

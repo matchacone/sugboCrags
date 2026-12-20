@@ -106,9 +106,12 @@ export default function SectorScreen() {
   const sector = crag?.sectors.find((entry) => entry.id === sectorId);
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const positions = useRef(new Map<string, number>());
+  const topoY = useRef(0);
+  const [showReturn, setShowReturn] = useState(false);
   const [selectedId, select] = useState<string>();
   const selected = sector?.routes.find((r) => r.id === selectedId);
   const locate = (route: Route) => {
+    setShowReturn(true);
     const y = positions.current.get(route.id);
     if (y != null) scroll.current?.scrollTo({ y, animated: true });
   };
@@ -172,8 +175,10 @@ export default function SectorScreen() {
                 </View>
               ) : null}
             </View>
-            <SectorTopoCanvas key={sector.id} sector={sector} selected={selected}
-              onSelect={(route) => select(route.id)} onLocate={locate} />
+            <View testID="sector-topo" onLayout={(event) => { topoY.current = event.nativeEvent.layout.y; }}>
+              <SectorTopoCanvas key={sector.id} sector={sector} selected={selected}
+                onSelect={(route) => { setShowReturn(false); select(route.id); }} onLocate={locate} />
+            </View>
             <Text
               accessibilityRole="header"
               style={[typography.sectionHeader, styles.routesHeading, { color: tokens.text.primary }]}
@@ -188,7 +193,10 @@ export default function SectorScreen() {
                 onPosition={(y) => positions.current.set(route.id, y)}
                 tickState={sent.has(route.id) ? 'sent' : projects.has(route.id) ? 'project' : 'none'}
                 onPress={() => {
-                  if (sector.topoPanels?.length) select(route.id);
+                  if (sector.topoPanels?.length) {
+                    select(route.id);
+                    setShowReturn(true);
+                  }
                   router.push({ pathname: '/route/[routeId]', params: { routeId: route.id } });
                 }}
               />
@@ -205,9 +213,12 @@ export default function SectorScreen() {
           </View>
         )}
       </ScrollView>
-      {selected ? (
+      {showReturn && selected ? (
         <Pressable accessibilityRole="button" accessibilityLabel="Return to topo" testID="topo-return"
-          onPress={() => scroll.current?.scrollTo({ y: 0, animated: true })}
+          onPress={() => {
+            setShowReturn(false);
+            scroll.current?.scrollTo({ y: topoY.current, animated: true });
+          }}
           style={{ padding: primitives.spacing.lg, paddingBottom: insets.bottom + primitives.spacing.md, backgroundColor: tokens.bg.surface }}>
           <Text style={[typography.routeTitle, { color: tokens.topo.lineActive }]}>
             ↑ Topo · {selected.topoNumber} · {selected.name}
