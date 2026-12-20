@@ -38,6 +38,7 @@ const ALLOWED_TABLES = new Set<SyncTableName>([
 ]);
 
 export const MAX_OUTBOX_ATTEMPTS = 5;
+const OUTBOX_BATCH_SIZE = 50;
 
 export interface OutboxEntry {
   id: string;
@@ -88,14 +89,39 @@ export function enqueueOutbox(
   });
 }
 
+/** Counts retryable pending outbox items (attempts < MAX_OUTBOX_ATTEMPTS). */
 export function countPendingOutbox(db: SQLiteDatabase): Promise<number> {
   return queued(async () => {
-    const row = await db.getFirstAsync<{ n: number }>('SELECT COUNT(*) AS n FROM sync_outbox');
+    const row = await db.getFirstAsync<{ n: number }>(
+      'SELECT COUNT(*) AS n FROM sync_outbox WHERE attempts < ?',
+      MAX_OUTBOX_ATTEMPTS,
+    );
     return row?.n ?? 0;
   });
 }
 
-export function getPendingOutbox(db: SQLiteDatabase, limit = 50): Promise<OutboxEntry[]> {
+/** Counts dead-letter outbox items that exhausted MAX_OUTBOX_ATTEMPTS. */
+export function countFailedOutbox(db: SQLiteDatabase): Promise<number> {
+  return queued(async () => {
+    const row = await db.getFirstAsync<{ n: number }>(
+      'SELECT COUNT(*) AS n FROM sync_outbox WHERE attempts >= ?',
+      MAX_OUTBOX_ATTEMPTS,
+    );
+    return row?.n ?? 0;
+  });
+}
+
+/** Resets dead-letter rows so the next flush retries them. */
+export function retryFailedOutbox(db: SQLiteDatabase): Promise<void> {
+  return queued(async () => {
+    await db.runAsync(
+      'UPDATE sync_outbox SET attempts = 0, last_error = NULL WHERE attempts >= ?',
+      MAX_OUTBOX_ATTEMPTS,
+    );
+  });
+}
+
+export function getPendingOutbox(db: SQLiteDatabase, limit = OUTBOX_BATCH_SIZE): Promise<OutboxEntry[]> {
   return queued(async () => {
     const rows = await db.getAllAsync<OutboxRow>(
       `SELECT id, table_name, record_id, op, payload_json, created_at, attempts, last_error
@@ -152,55 +178,87 @@ export interface FlushResult {
   synced: number;
   failed: number;
   remaining: number;
+  deadLetter: number;
+}
+
+const TRANSPORT_ERROR_RE = /offline|network|failed to fetch|fetch failed|timed? ?out|econn|enotfound|jwt|unauthorized/i;
+
+function isTransportOrAuthError(message: string): boolean {
+  return TRANSPORT_ERROR_RE.test(message);
 }
 
 /**
  * Flushes pending local mutations to Supabase for the currently authenticated user.
- * Stops cleanly without losing rows if offline or if Supabase returns an error.
+ * Paginates across batches and stops early on network/auth errors so offline retries
+ * do not burn retry counts across the entire queue.
  */
 export async function flushSyncOutbox(db: SQLiteDatabase, client: SupabaseClient): Promise<FlushResult> {
   const { data: userData } = await client.auth.getUser();
   if (!userData.user) {
-    return { synced: 0, failed: 0, remaining: await countPendingOutbox(db) };
+    return {
+      synced: 0,
+      failed: 0,
+      remaining: await countPendingOutbox(db),
+      deadLetter: await countFailedOutbox(db),
+    };
   }
 
-  const pending = await getPendingOutbox(db);
   let synced = 0;
   let failed = 0;
+  let aborted = false;
 
-  for (const item of pending) {
-    try {
-      const table = client.from(item.tableName);
-      if (item.op === 'delete') {
-        const { error } =
-          item.tableName === 'follows'
-            ? await table
-                .delete()
-                .eq('follower_id', userData.user.id)
-                .eq('following_id', item.recordId)
-            : item.tableName === 'user_blocks'
+  while (!aborted) {
+    const pending = await getPendingOutbox(db, OUTBOX_BATCH_SIZE);
+    if (pending.length === 0) break;
+
+    let batchSynced = 0;
+    for (const item of pending) {
+      try {
+        const table = client.from(item.tableName);
+        if (item.op === 'delete') {
+          const { error } =
+            item.tableName === 'follows'
               ? await table
                   .delete()
-                  .eq('blocker_id', userData.user.id)
-                  .eq('blocked_id', item.recordId)
-              : item.tableName === 'activity_kudos'
+                  .eq('follower_id', userData.user.id)
+                  .eq('following_id', item.recordId)
+              : item.tableName === 'user_blocks'
                 ? await table
                     .delete()
-                    .eq('user_id', userData.user.id)
-                    .eq('activity_id', item.recordId)
-                : await table.delete().eq('id', item.recordId);
-        if (error) throw new Error(error.message);
-      } else {
-        const { error } = await table.upsert(item.payload);
-        if (error) throw new Error(error.message);
+                    .eq('blocker_id', userData.user.id)
+                    .eq('blocked_id', item.recordId)
+                : item.tableName === 'activity_kudos'
+                  ? await table
+                      .delete()
+                      .eq('user_id', userData.user.id)
+                      .eq('activity_id', item.recordId)
+                  : await table.delete().eq('id', item.recordId);
+          if (error) throw new Error(error.message);
+        } else {
+          const { error } = await table.upsert(item.payload);
+          if (error) throw new Error(error.message);
+        }
+        await removeOutboxEntry(db, item.id);
+        synced += 1;
+        batchSynced += 1;
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : 'Sync failed';
+        failed += 1;
+        await recordOutboxFailure(db, item.id, msg);
+        if (isTransportOrAuthError(msg)) {
+          aborted = true;
+          break;
+        }
       }
-      await removeOutboxEntry(db, item.id);
-      synced += 1;
-    } catch (e) {
-      failed += 1;
-      await recordOutboxFailure(db, item.id, e instanceof Error ? e.message : 'Sync failed');
     }
+
+    if (batchSynced === 0 || pending.length < OUTBOX_BATCH_SIZE) break;
   }
 
-  return { synced, failed, remaining: await countPendingOutbox(db) };
+  return {
+    synced,
+    failed,
+    remaining: await countPendingOutbox(db),
+    deadLetter: await countFailedOutbox(db),
+  };
 }

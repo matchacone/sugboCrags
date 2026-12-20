@@ -1,10 +1,21 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { AppState as RNAppState, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { countPendingOutbox, flushSyncOutbox } from '../src/lib/social-sync';
-import { createSupabaseClient, isSupabaseConfigured } from '../src/lib/supabase';
+import {
+  countFailedOutbox,
+  countPendingOutbox,
+  flushSyncOutbox,
+  retryFailedOutbox,
+} from '../src/lib/social-sync';
+import {
+  completeAuthFromUrl,
+  getSupabaseClient,
+  isSupabaseConfigured,
+  MAGIC_LINK_REDIRECT_URL,
+} from '../src/lib/supabase';
 import { shape } from '../src/theme/shape';
 import { useTheme } from '../src/theme/ThemeProvider';
 import { fonts, primitives, typography } from '../src/theme/tokens';
@@ -20,35 +31,77 @@ export default function AccountScreen() {
   const sqlite = useSQLiteContext();
 
   const configured = isSupabaseConfigured();
-  const client = useMemo(() => (configured ? createSupabaseClient(sqlite) : null), [configured, sqlite]);
+  const client = useMemo(() => (configured ? getSupabaseClient(sqlite) : null), [configured, sqlite]);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [signedInEmail, setSignedInEmail] = useState<string | null>(null);
   const [pendingCount, setPendingCount] = useState(0);
+  const [failedCount, setFailedCount] = useState(0);
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   useEffect(() => {
-    void countPendingOutbox(sqlite)
-      .then(setPendingCount)
+    let active = true;
+    void Promise.all([countPendingOutbox(sqlite), countFailedOutbox(sqlite)])
+      .then(([pending, failed]) => {
+        if (!active) return;
+        setPendingCount(pending);
+        setFailedCount(failed);
+      })
       .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, [sqlite]);
 
   useEffect(() => {
     if (!client) return;
     let active = true;
-    void client.auth.getUser().then(({ data }) => {
-      if (active) setSignedInEmail(data.user?.email ?? null);
-    });
+
+    // Read cached local session first so signed-in climbers stay recognized while offline.
+    void client.auth
+      .getSession()
+      .then(({ data }) => {
+        if (active) setSignedInEmail(data.session?.user?.email ?? null);
+      })
+      .catch(() => {});
+
     const { data: sub } = client.auth.onAuthStateChange((_event, session) => {
       if (active) setSignedInEmail(session?.user?.email ?? null);
     });
+
+    // Manage auto-refresh lifecycle only while this sheet is active and foregrounded.
+    if (RNAppState.currentState === 'active') {
+      void client.auth.startAutoRefresh();
+    }
+    const appStateSub = RNAppState.addEventListener('change', (next) => {
+      if (next === 'active') void client.auth.startAutoRefresh();
+      else void client.auth.stopAutoRefresh();
+    });
+
+    const handleUrl = async (url: string | null) => {
+      if (!url) return;
+      try {
+        const handled = await completeAuthFromUrl(client, url);
+        if (handled && active) showToast({ message: 'Signed in via magic link.' });
+      } catch {
+        if (active) showToast({ message: 'Could not complete magic link sign-in.' });
+      }
+    };
+    void Linking.getInitialURL().then(handleUrl).catch(() => {});
+    const linkSub = Linking.addEventListener('url', ({ url }) => {
+      void handleUrl(url);
+    });
+
     return () => {
       active = false;
       sub.subscription.unsubscribe();
+      appStateSub.remove();
+      linkSub.remove();
+      void client.auth.stopAutoRefresh();
     };
-  }, [client]);
+  }, [client, showToast]);
 
   const onSignIn = async () => {
     if (!client || busy) return;
@@ -97,9 +150,12 @@ export default function AccountScreen() {
     }
     setBusy(true);
     try {
-      const { error } = await client.auth.signInWithOtp({ email: trimmed });
+      const { error } = await client.auth.signInWithOtp({
+        email: trimmed,
+        options: { emailRedirectTo: MAGIC_LINK_REDIRECT_URL },
+      });
       if (error) showToast({ message: error.message });
-      else showToast({ message: 'Magic link sent to your email.' });
+      else showToast({ message: 'Magic link sent. Open it on this device to sign in.' });
     } catch {
       showToast({ message: 'Could not reach server. Try again online.' });
     } finally {
@@ -113,6 +169,7 @@ export default function AccountScreen() {
     try {
       const res = await flushSyncOutbox(sqlite, client);
       setPendingCount(res.remaining);
+      setFailedCount(res.deadLetter);
       showToast({
         message: res.failed
           ? `Synced ${res.synced}. ${res.failed} failed — will retry.`
@@ -120,6 +177,26 @@ export default function AccountScreen() {
       });
     } catch {
       showToast({ message: 'Sync failed. Your logs stay safe on this device.' });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const onRetryFailed = async () => {
+    if (!client || busy) return;
+    setBusy(true);
+    try {
+      await retryFailedOutbox(sqlite);
+      const res = await flushSyncOutbox(sqlite, client);
+      setPendingCount(res.remaining);
+      setFailedCount(res.deadLetter);
+      showToast({
+        message: res.failed
+          ? `Retried: synced ${res.synced}, ${res.deadLetter} still failing.`
+          : `Synced ${res.synced}.`,
+      });
+    } catch {
+      showToast({ message: 'Retry failed. Your logs stay safe on this device.' });
     } finally {
       setBusy(false);
     }
@@ -158,6 +235,7 @@ export default function AccountScreen() {
     <View style={[styles.sheet, { backgroundColor: tokens.bg.surface }]}>
       <SheetHeader label="Account & Sync" onClose={() => router.dismiss()} />
       <ScrollView
+        scrollIndicatorInsets={{ top: SHEET_HEADER_HEIGHT }}
         contentContainerStyle={[
           styles.content,
           {
@@ -174,6 +252,7 @@ export default function AccountScreen() {
             </Text>
             <Text style={[typography.specMono, { color: tokens.text.secondary }]}>
               Pending outbox items: {pendingCount}
+              {failedCount ? ` · ${failedCount} failed` : ''}
             </Text>
           </View>
         ) : signedInEmail ? (
@@ -182,12 +261,32 @@ export default function AccountScreen() {
             <Text style={[typography.sectionHeader, { color: tokens.text.primary }]}>{signedInEmail}</Text>
             <Text style={[typography.specMono, { color: tokens.text.secondary }]}>
               Pending sync items: {pendingCount}
+              {failedCount ? ` · ${failedCount} failed` : ''}
             </Text>
-            <PrimaryButton testID="account-sync-btn" label="Sync now" onPress={() => void onSyncNow()} />
-            <InstrumentButton testID="account-signout-btn" label="Sign out" onPress={() => void onSignOut()} />
+            <PrimaryButton
+              testID="account-sync-btn"
+              label={busy ? 'Working...' : 'Sync now'}
+              disabled={busy}
+              onPress={() => void onSyncNow()}
+            />
+            {failedCount > 0 ? (
+              <InstrumentButton
+                testID="account-retry-failed-btn"
+                label={`Retry ${failedCount} failed`}
+                disabled={busy}
+                onPress={() => void onRetryFailed()}
+              />
+            ) : null}
+            <InstrumentButton
+              testID="account-signout-btn"
+              label="Sign out"
+              disabled={busy}
+              onPress={() => void onSignOut()}
+            />
             <InstrumentButton
               testID="account-delete-btn"
               label="Delete account"
+              disabled={busy}
               onPress={() => setConfirmDelete(true)}
             />
             {confirmDelete ? (
@@ -235,9 +334,24 @@ export default function AccountScreen() {
                 { borderColor: tokens.border.strong, color: tokens.text.primary, backgroundColor: tokens.bg.surfaceRaised },
               ]}
             />
-            <PrimaryButton testID="account-signin-btn" label="Sign in" onPress={() => void onSignIn()} />
-            <InstrumentButton testID="account-signup-btn" label="Create account" onPress={() => void onSignUp()} />
-            <InstrumentButton testID="account-magiclink-btn" label="Send magic link" onPress={() => void onMagicLink()} />
+            <PrimaryButton
+              testID="account-signin-btn"
+              label={busy ? 'Working...' : 'Sign in'}
+              disabled={busy}
+              onPress={() => void onSignIn()}
+            />
+            <InstrumentButton
+              testID="account-signup-btn"
+              label="Create account"
+              disabled={busy}
+              onPress={() => void onSignUp()}
+            />
+            <InstrumentButton
+              testID="account-magiclink-btn"
+              label="Send magic link"
+              disabled={busy}
+              onPress={() => void onMagicLink()}
+            />
           </View>
         )}
       </ScrollView>

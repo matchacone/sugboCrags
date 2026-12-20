@@ -69,6 +69,7 @@ export function InstrumentButton({
   label,
   onPress,
   active = false,
+  disabled = false,
   icon,
   compact = false,
   onDarkPoster = false,
@@ -78,6 +79,7 @@ export function InstrumentButton({
   label: string;
   onPress: () => void;
   active?: boolean;
+  disabled?: boolean;
   icon?: React.ReactNode;
   compact?: boolean;
   onDarkPoster?: boolean;
@@ -93,13 +95,15 @@ export function InstrumentButton({
   return (
     <Pressable
       testID={testID}
+      disabled={disabled}
       accessibilityRole="button"
-      accessibilityState={{ selected: active }}
+      accessibilityState={{ selected: active, disabled }}
       onPress={onPress}
       hitSlop={compact ? 8 : 0}
       style={({ pressed }) => [
         styles.instrumentButton,
         compact ? styles.instrumentCompact : styles.instrumentStandard,
+        disabled && { opacity: 0.45 },
         onDarkPoster
           ? {
               backgroundColor:
