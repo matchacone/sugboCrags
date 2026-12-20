@@ -266,13 +266,14 @@ All tables enable RLS (`ALTER TABLE ... ENABLE ROW LEVEL SECURITY`).
 
 | Table | `SELECT` | `INSERT` | `UPDATE` / `DELETE` |
 |---|---|---|---|
-| `profiles` | Anyone not mutually blocked (`user_blocks`) | `auth.uid() = id` | `auth.uid() = id` |
-| `follows` | Participant (`follower_id = uid` or `following_id = uid`) or accepted public graph | `follower_id = uid` (and not blocked) | `follower_id = uid` or `following_id = uid` (accept/reject/unfollow) |
+| `profiles` | Anyone not mutually blocked (`user_blocks`) | `auth.uid() = id` | `UPDATE`: `auth.uid() = id`; `DELETE`: service role (`delete-account` Edge Function) only |
+| `follows` | Participant (`follower_id = uid` or `following_id = uid`) or accepted public graph | `follower_id = uid`, not blocked, and `status = 'pending'` when target `is_private_account = true` | `UPDATE (status)` only by `following_id = uid`; `DELETE` by `follower_id = uid` or `following_id = uid` |
 | `user_blocks` | `blocker_id = uid` | `blocker_id = uid` | `blocker_id = uid` |
 | `content_reports` | `reporter_id = uid` | `reporter_id = uid` | Service role only |
-| `outdoor_sessions`, `climbs`, `climb_logs`, `gym_sessions`, `activities` | Author always; otherwise `deleted_at IS NULL` AND not blocked AND (`visibility = 'public'` OR (`visibility = 'followers'` AND accepted follow exists)); if `profiles.is_private_account = true`, `'public'` posts also require accepted follow | `author_id / user_id = uid` | `author_id / user_id = uid` |
-| `project_marks` | `user_id = uid` | `user_id = uid` | `user_id = uid` |
-| `activity_photos`, `activity_kudos`, `activity_comments` | Inherits visibility from parent `activities` row + not blocked | Authenticated user who can `SELECT` parent `activities` (`author_id / user_id = uid`) | Author of row (`uid`); activity author may also delete comments on their own activity |
+| `outdoor_sessions`, `climbs`, `climb_logs`, `gym_sessions`, `activities` | Author always; otherwise `deleted_at IS NULL` AND not blocked AND (`visibility = 'public'` OR (`visibility = 'followers'` AND accepted follow exists)); if `profiles.is_private_account = true`, `'public'` posts also require accepted follow | `author_id / user_id = uid` (+ referenced parent FK ownership; trigger-managed counters protected) | `author_id / user_id = uid` |
+| `project_marks` | `user_id = uid` | `user_id = uid` (+ owned `climb_id`) | `user_id = uid` |
+| `activity_photos` | Inherits visibility from parent `activities` row + not blocked | Activity author only (`author_id = uid` and owns parent `activity_id`) | Author of row (`uid`) and owns parent `activity_id` |
+| `activity_kudos`, `activity_comments` | Inherits visibility from parent `activities` row + not blocked (comment authors can also view own soft-deleted rows for `UPDATE`) | Authenticated user who can `SELECT` parent `activities` (`author_id / user_id = uid`) | Author of row (`uid`, comment `UPDATE` restricted to `body`/`updated_at`/`deleted_at`); activity author may also delete comments on their own activity |
 
 ---
 
@@ -436,6 +437,6 @@ Before enabling live accounts, cloud sync, or photo uploads in production builds
   - `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (preferred over legacy `anon` key)
 - When either variable is unset, the app stays in 100% offline local + mock mode with zero network requests.
 - Auth methods: **Email + Password** and **Email Magic Link** (no third-party OAuth, keeping the App Store Sign-in-with-Apple exemption).
-- Local session storage reuses the existing SQLite `preferences` table (`auth.session.*` keys) to avoid extra native dependencies.
-- Database migration lives in `supabase/migrations/20261220000000_social_schema.sql`; server-side account deletion Edge Function lives in `supabase/functions/delete-account/index.ts`.
-- RLS helper functions (`private.is_blocked`, `private.is_accepted_follower`, `private.can_view_activity`) live in the non-exposed `private` schema with `SET search_path = ''`, explicit `auth.uid()` checks, and `REVOKE EXECUTE ... FROM PUBLIC, anon, authenticated`.
+- Local session storage reuses the existing SQLite `preferences` table (`supabase.auth:*` keys) to avoid extra native dependencies.
+- Database migrations live in `supabase/migrations/` (`20261220000000_social_schema.sql` + `20261220000001_social_schema_hardening.sql`); server-side account deletion Edge Function lives in `supabase/functions/delete-account/index.ts`.
+- RLS helper functions (`private.is_blocked`, `private.is_accepted_follower`, `private.can_view_owner_content`, `private.can_view_activity`, `private.is_activity_author`) live in the non-exposed `private` schema with `SET search_path = ''`, explicit `auth.uid()` checks, `REVOKE EXECUTE ... FROM PUBLIC, anon`, and scoped `GRANT EXECUTE ... TO authenticated` so RLS policies can invoke them.

@@ -2,7 +2,7 @@
 // Satisfies Apple App Store Guideline 5.1.1(v) and Google Play account-deletion requirements.
 // Service role key is only ever read server-side from Deno env.
 
-import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { createClient, type SupabaseClient } from 'jsr:@supabase/supabase-js@2.120.1';
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -10,11 +10,40 @@ const CORS_HEADERS = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
+const PAGE_SIZE = 100;
+
 function json(body: Record<string, unknown>, status: number) {
   return new Response(JSON.stringify(body), {
     status,
     headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
   });
+}
+
+async function listAllPaths(adminClient: SupabaseClient, prefix: string): Promise<string[]> {
+  const paths: string[] = [];
+  let offset = 0;
+  for (;;) {
+    const { data, error } = await adminClient.storage
+      .from('activity-photos')
+      .list(prefix, { limit: PAGE_SIZE, offset });
+    if (error) {
+      console.error(`delete-account: storage list failed for ${prefix}:`, error.message);
+      break;
+    }
+    if (!data || data.length === 0) break;
+    for (const entry of data) {
+      const fullPath = `${prefix}/${entry.name}`;
+      if (entry.id) {
+        paths.push(fullPath);
+      } else {
+        const nested = await listAllPaths(adminClient, fullPath);
+        paths.push(...nested);
+      }
+    }
+    if (data.length < PAGE_SIZE) break;
+    offset += PAGE_SIZE;
+  }
+  return paths;
 }
 
 Deno.serve(async (req: Request) => {
@@ -40,27 +69,30 @@ Deno.serve(async (req: Request) => {
   }
 
   const userId = userData.user.id;
+  const jwt = authHeader.replace(/^Bearer\s+/i, '').trim();
   const adminClient = createClient(supabaseUrl, serviceKey);
 
-  // Best-effort cleanup of uploaded photos under {userId}/.
-  const { data: folders } = await adminClient.storage.from('activity-photos').list(userId, { limit: 100 });
-  if (folders && folders.length > 0) {
-    const pathsToRemove: string[] = [];
-    for (const entry of folders) {
-      if (entry.id) {
-        pathsToRemove.push(`${userId}/${entry.name}`);
-      } else {
-        const { data: nested } = await adminClient.storage.from('activity-photos').list(`${userId}/${entry.name}`, { limit: 100 });
-        for (const f of nested ?? []) pathsToRemove.push(`${userId}/${entry.name}/${f.name}`);
-      }
+  // Paginated cleanup of all uploaded photos under {userId}/.
+  const pathsToRemove = await listAllPaths(adminClient, userId);
+  for (let i = 0; i < pathsToRemove.length; i += PAGE_SIZE) {
+    const batch = pathsToRemove.slice(i, i + PAGE_SIZE);
+    const { error: removeError } = await adminClient.storage.from('activity-photos').remove(batch);
+    if (removeError) {
+      console.error('delete-account: storage remove failed:', removeError.message);
     }
-    if (pathsToRemove.length > 0) {
-      await adminClient.storage.from('activity-photos').remove(pathsToRemove);
+  }
+
+  // Best-effort revoke active sessions before deleting the auth user.
+  if (jwt) {
+    const { error: signOutError } = await adminClient.auth.admin.signOut(jwt, 'global');
+    if (signOutError) {
+      console.error('delete-account: global signOut warning:', signOutError.message);
     }
   }
 
   const { error: deleteError } = await adminClient.auth.admin.deleteUser(userId);
   if (deleteError) {
+    console.error('delete-account: deleteUser failed:', deleteError.message);
     return json({ error: 'Failed to delete account' }, 500);
   }
 
