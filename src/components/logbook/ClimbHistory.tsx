@@ -19,7 +19,7 @@ import { messageFor, useDelete } from './sheetHooks';
 
 /** Every attempt, send and project mark of one climb, oldest first (SPEC §5.8). */
 export function ClimbHistory({ climbKey, onClose }: { climbKey: string; onClose: () => void }) {
-  const { tokens, showToast } = useTheme();
+  const { scrollRate, tokens, showToast } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { ready, loadError, journal, edit } = useAppState();
@@ -82,6 +82,7 @@ export function ClimbHistory({ climbKey, onClose }: { climbKey: string; onClose:
     <View style={styles.sheet}>
       <SheetHeader label="Climb history" onClose={onClose} />
       <ScrollView
+        decelerationRate={scrollRate}
         nestedScrollEnabled
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.content}

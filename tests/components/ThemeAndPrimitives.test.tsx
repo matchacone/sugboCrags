@@ -1,6 +1,6 @@
 import React from 'react';
-import { Text } from 'react-native';
-import { fireEvent, render } from '@testing-library/react-native';
+import { AccessibilityInfo, Platform, Text } from 'react-native';
+import { act, fireEvent, render } from '@testing-library/react-native';
 import { ThemeProvider, useTheme } from '../../src/theme/ThemeProvider';
 import { InstrumentButton, PrimaryButton, UndoToast } from '../../src/components/ui/Primitives';
 
@@ -23,11 +23,12 @@ jest.mock('expo-haptics', () => ({
 }));
 
 function Harness() {
-  const { themeName, tokens, toggleTheme, gradeSystem, setGradeSystem, showToast } =
+  const { scrollRate, themeName, tokens, toggleTheme, gradeSystem, setGradeSystem, showToast } =
     useTheme();
 
   return (
     <>
+      <Text testID="scroll-rate">{scrollRate}</Text>
       <Text testID="theme-name">{themeName}</Text>
       <Text testID="canvas-bg">{tokens.bg.canvas}</Text>
       <Text testID="grade-system">{gradeSystem}</Text>
@@ -81,4 +82,27 @@ describe('ThemeProvider & UI Primitives', () => {
     await fireEvent.press(getByText('UNDO'));
     expect(queryByText('Saved Jack Sparrow')).toBeNull();
   });
+});
+
+it('respects live Reduce Motion changes even when the initial preference arrives late', async () => {
+  let resolveInitial!: (enabled: boolean) => void;
+  const initial = jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled')
+    .mockReturnValueOnce(new Promise<boolean>((resolve) => { resolveInitial = resolve; }));
+  const listener = jest.spyOn(AccessibilityInfo, 'addEventListener').mockClear();
+  try {
+    const view = await render(<ThemeProvider><Harness /></ThemeProvider>);
+    const change = listener.mock.calls.filter(([event]) => event === 'reduceMotionChanged').at(-1)![1] as (enabled: boolean) => void;
+    expect(view.getByTestId('scroll-rate')).toHaveTextContent('normal');
+    await act(async () => { change(false); });
+    const expected = Platform.OS === 'android' ? '0.989' : '0.9983';
+    expect(view.getByTestId('scroll-rate')).toHaveTextContent(expected);
+    await act(async () => { resolveInitial(true); });
+    expect(view.getByTestId('scroll-rate')).toHaveTextContent(expected);
+    await act(async () => { change(true); });
+    expect(view.getByTestId('scroll-rate')).toHaveTextContent('normal');
+    await view.unmount();
+  } finally {
+    initial.mockRestore();
+    listener.mockRestore();
+  }
 });

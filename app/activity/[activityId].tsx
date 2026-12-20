@@ -34,7 +34,7 @@ const REPORT_REASONS: readonly { value: ReportReason; label: string }[] = [
 ];
 
 export default function ActivityDetailScreen() {
-  const { tokens, showToast } = useTheme();
+  const { scrollRate, tokens, showToast } = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { activityId } = useLocalSearchParams<{ activityId: string }>();
@@ -231,6 +231,7 @@ export default function ActivityDetailScreen() {
       <SheetHeader label={isIndoor ? 'Gym session' : 'Outdoor log'} onClose={() => router.dismiss()} />
 
       <ScrollView
+        decelerationRate={scrollRate}
         scrollIndicatorInsets={{ top: SHEET_HEADER_HEIGHT }}
         contentContainerStyle={styles.body}
       >

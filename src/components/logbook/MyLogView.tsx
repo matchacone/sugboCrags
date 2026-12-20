@@ -123,7 +123,7 @@ export function MyLogView({
   filter: LogFilter;
   onFilterChange: (next: LogFilter) => void;
 }) {
-  const { tokens } = useTheme();
+  const { scrollRate, tokens } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { ready, loadError, journal } = useAppState();
@@ -221,6 +221,7 @@ export function MyLogView({
 
   return (
     <FlatList
+      decelerationRate={scrollRate}
       testID="activity-list"
       data={items}
       keyExtractor={keyExtractor}

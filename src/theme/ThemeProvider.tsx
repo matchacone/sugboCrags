@@ -7,6 +7,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { AccessibilityInfo, Platform } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import type { GradeSystem } from '../data/schema';
@@ -20,7 +21,33 @@ export interface ToastPayload {
   onUndo?: () => void | Promise<void>;
 }
 
+// Slightly longer native coasting than the platform defaults (0.998 iOS, 0.985 Android).
+// Leave dragging, interruption and animation timing on the native scroll view.
+const glideRate = Platform.select<number | 'normal'>({ ios: 0.9983, android: 0.989, default: 'normal' });
+
+function useScrollRate() {
+  const [reduced, setReduced] = useState(true);
+  useEffect(() => {
+    let pending = true;
+    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', (enabled) => {
+      pending = false;
+      setReduced(enabled);
+    });
+    void AccessibilityInfo.isReduceMotionEnabled().then((enabled) => {
+      if (pending) setReduced(enabled);
+    }).catch(() => {
+      // Keep system momentum when the OS cannot report the preference.
+    });
+    return () => {
+      pending = false;
+      subscription.remove();
+    };
+  }, []);
+  return reduced ? 'normal' as const : glideRate;
+}
+
 interface ThemeContextValue {
+  scrollRate: number | 'normal';
   themeName: ThemeName;
   tokens: ThemeTokens;
   setThemeName: (name: ThemeName) => void;
@@ -42,6 +69,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const toastCounterRef = useRef(0);
 
   const tokens = themes[themeName];
+  const scrollRate = useScrollRate();
 
   useEffect(() => {
     void SystemUI.setBackgroundColorAsync(tokens.bg.canvas).catch(() => {
@@ -101,6 +129,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<ThemeContextValue>(
     () => ({
       themeName,
+      scrollRate,
       tokens,
       setThemeName,
       toggleTheme,
@@ -112,6 +141,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     }),
     [
       themeName,
+      scrollRate,
       tokens,
       setThemeName,
       toggleTheme,

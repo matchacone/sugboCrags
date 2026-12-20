@@ -22,7 +22,7 @@ const FILTERS: readonly { value: FeedFilter; label: string }[] = [
 ];
 
 export function FeedScreen({ showBack = false }: { showBack?: boolean }) {
-  const { tokens } = useTheme();
+  const { scrollRate, tokens } = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { getFeed, toggleKudo } = useSocial();
@@ -96,6 +96,7 @@ export function FeedScreen({ showBack = false }: { showBack?: boolean }) {
   return (
     <View style={[styles.screen, { backgroundColor: tokens.bg.canvas, paddingTop: insets.top }]}>
       <FlatList
+        decelerationRate={scrollRate}
         data={items}
         keyExtractor={(item) => item.id}
         ListHeaderComponent={header}

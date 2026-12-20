@@ -18,7 +18,7 @@ import { InstrumentButton } from '../src/components/ui/Primitives';
 
 /** Form sheet (see app/_layout.tsx). Open with /settings. */
 export default function SettingsScreen() {
-  const { tokens, showToast } = useTheme();
+  const { scrollRate, tokens, showToast } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const attr = COMMUNITY.guidebookAttribution;
@@ -43,6 +43,7 @@ export default function SettingsScreen() {
     <View style={[styles.sheet, { backgroundColor: tokens.bg.surface }]}>
       <SheetHeader label="Settings & Safety" onClose={() => router.dismiss()} />
       <ScrollView
+        decelerationRate={scrollRate}
         nestedScrollEnabled
         contentContainerStyle={[
           styles.content,

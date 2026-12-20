@@ -52,7 +52,7 @@ function groupByDate(sends: RouteTick[]): Item[] {
 
 /** The official routes sent, derived from the journal (SPEC §5.8). */
 export function RouteTicksView({ header }: { header: React.ReactElement }) {
-  const { tokens, gradeSystem } = useTheme();
+  const { scrollRate, tokens, gradeSystem } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { ready, loadError, journal, routeTicks, sent, projects } = useAppState();
@@ -175,6 +175,7 @@ export function RouteTicksView({ header }: { header: React.ReactElement }) {
 
   return (
     <FlatList
+      decelerationRate={scrollRate}
       data={items}
       keyExtractor={keyExtractor}
       renderItem={renderItem}
