@@ -74,7 +74,7 @@ Detailed acceptance criteria, file lists, and verification steps live in [tasks/
 - [ ] Local Android debug APK & TestFlight/iOS build run 100% offline in Airplane Mode
 
 ### Phase 5: Nationwide Philippine Crags Expansion (Post-Cebu Graduation)
-- [ ] **Task 15:** *(data layer and map UI built; the on-device region-browsing check is open)* Generalize `Crag` schema & `src/data/index.ts` region grouping (`Luzon · Visayas · Mindanao`) and interactive offline `PhilippinesMap` (`ph-map.json`) with regional crag pins
+- [ ] **Task 15:** *(data layer and map UI built; the on-device region-browsing check is open. Automated island-group search coverage added 2026-12-20, see `todo.md`)* Generalize `Crag` schema & `src/data/index.ts` region grouping (`Luzon · Visayas · Mindanao`) and interactive offline `PhilippinesMap` (`ph-map.json`) with regional crag pins
 - [x] **Logbook v3 implementation** covers sessions, project mark editing, standalone climb backups, project status filters, annual and all-time project statistics and reversible guidebook matching (SPEC §5.8).
 - [ ] **Logbook device verification** covers installed upgrades, Android forms and iPhone sessions as tracked in `tasks/todo.md`.
 - [ ] **Task 16:** Onboard next priority Philippine crag datasets (e.g., Wawa / Montalban, Atok / Benguet, El Nido, Bohol, Negros, Mindanao) from verified public/author-approved sources into `src/data/crags/<crag-id>.json`, updating `validate-data.ts` and regional poster imagery per Docs-First rules

@@ -1,6 +1,7 @@
 import { CRAG_DIRECTORY, CRAGS, PH_MAP, PHILIPPINES, cragsByIslandGroup, projectToPhMap } from '../../src/data';
 import { ISLAND_GROUPS, PH_REGIONS, isPhRegion, islandGroupOf } from '../../src/data/regions';
 import { validateAll } from '../../src/data/validate';
+import { searchPlaces } from '../../src/lib/places';
 
 test('18 official regions, each in one island group', () => {
   expect(PH_REGIONS).toHaveLength(18);
@@ -29,6 +30,16 @@ test('cragsByIslandGroup: Luzon → Visayas → Mindanao, sorted, nothing lost',
     const names = g.crags.map((c) => c.name);
     expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
   }
+});
+
+test('searching an island group lists every directory crag in it, on the map or not', () => {
+  const found = new Set<string>();
+  for (const { islandGroup, crags } of cragsByIslandGroup()) {
+    const ids = searchPlaces(islandGroup).items.filter((p) => p.kind === 'crag').map((p) => p.id);
+    for (const crag of crags) expect(ids).toContain(crag.id);
+    ids.forEach((id) => found.add(id));
+  }
+  expect(found.size).toBe(CRAG_DIRECTORY.length);
 });
 
 test('PH map has outlines and true proportions', () => {
