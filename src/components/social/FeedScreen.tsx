@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChevronLeft, Plus, Users } from 'lucide-react-native';
 import type { FeedActivity, FeedFilter } from '../../lib/social-types';
 import { useSocial } from '../../state/SocialState';
+import { tabBarSpace } from '../../theme/layout';
 import { useTheme } from '../../theme/ThemeProvider';
 import { primitives, typography } from '../../theme/tokens';
 import { Chip } from '../routes/Chip';
@@ -27,6 +28,19 @@ export function FeedScreen({ showBack = false }: { showBack?: boolean }) {
   const [filter, setFilter] = useState<FeedFilter>('following');
 
   const items = useMemo(() => getFeed(filter), [getFeed, filter]);
+
+  const bottomPadding = showBack
+    ? insets.bottom + primitives.spacing.xl
+    : tabBarSpace(insets.bottom) + primitives.spacing.xl;
+
+  const emptyMessage =
+    filter === 'following'
+      ? 'Follow climbers or log a climb to fill your feed.'
+      : filter === 'outdoor'
+        ? 'No outdoor logs yet.'
+        : filter === 'indoor'
+          ? 'No indoor logs yet.'
+          : 'No logs match this filter yet.';
 
   const header = (
     <View style={styles.header}>
@@ -65,7 +79,7 @@ export function FeedScreen({ showBack = false }: { showBack?: boolean }) {
       </View>
 
       <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>
-        MVP LOCAL + MOCK FEED · OFFLINE READY
+        Offline — showing local & cached logs
       </Text>
 
       <View style={styles.filters}>
@@ -100,11 +114,17 @@ export function FeedScreen({ showBack = false }: { showBack?: boolean }) {
         ListEmptyComponent={
           <View style={styles.empty}>
             <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>
-              {filter === 'following'
-                ? 'Follow climbers or log a climb to fill your feed.'
-                : 'No logs match this filter yet.'}
+              {emptyMessage}
             </Text>
             <View style={styles.emptyActions}>
+              {filter !== 'following' ? (
+                <Chip
+                  testID="feed-reset-filter"
+                  label="Reset filter"
+                  selected={false}
+                  onPress={() => setFilter('following')}
+                />
+              ) : null}
               <InstrumentButton
                 testID="empty-find-climbers"
                 label="Find climbers"
@@ -114,7 +134,8 @@ export function FeedScreen({ showBack = false }: { showBack?: boolean }) {
           </View>
         }
         renderItem={renderItem}
-        contentContainerStyle={{ paddingBottom: insets.bottom + primitives.spacing.xl }}
+        contentContainerStyle={{ paddingBottom: bottomPadding }}
+        scrollIndicatorInsets={{ bottom: showBack ? insets.bottom : tabBarSpace(insets.bottom) }}
       />
     </View>
   );
@@ -162,6 +183,9 @@ const styles = StyleSheet.create({
     gap: primitives.spacing.md,
   },
   emptyActions: {
-    alignItems: 'flex-start',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: primitives.spacing.sm,
   },
 });

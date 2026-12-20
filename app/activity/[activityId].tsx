@@ -6,6 +6,8 @@ import { Image } from 'expo-image';
 import { Flame, Trash2 } from 'lucide-react-native';
 import { SAMPLE_PHOTO_SOURCES } from '../../src/data/mock-social';
 import { formatDuration, GYM_DISCIPLINE_LABEL, GYM_FOCUS_LABEL } from '../../src/lib/gym-sessions-db';
+import { deleteLine, deleteSession, restore, restoreSession, reviseLine, reviseVisit } from '../../src/lib/journal-edit';
+import type { ActivityVisibility, ReportReason } from '../../src/lib/social-types';
 import { TICK_STYLE_LABEL } from '../../src/lib/ticks';
 import { useAppState } from '../../src/state/AppState';
 import { useSocial } from '../../src/state/SocialState';
@@ -14,12 +16,22 @@ import { useTheme } from '../../src/theme/ThemeProvider';
 import { fonts, primitives, typography } from '../../src/theme/tokens';
 import { Confirm } from '../../src/components/logbook/formParts';
 import { GradeBadge } from '../../src/components/routes/GradeBadge';
+import { Chip } from '../../src/components/routes/Chip';
+import { VisibilityPicker } from '../../src/components/social/VisibilityPicker';
 import { formatDate } from '../../src/components/ticks/dates';
 import { UNDO_MS } from '../../src/components/ticks/undo';
 import { InstrumentButton } from '../../src/components/ui/Primitives';
 import { SheetHeader } from '../../src/components/ui/SheetHeader';
 
 const param = (v: string | string[] | undefined): string => (Array.isArray(v) ? v[0] ?? '' : v ?? '');
+
+const REPORT_REASONS: readonly { value: ReportReason; label: string }[] = [
+  { value: 'spam', label: 'Spam' },
+  { value: 'harassment', label: 'Harassment' },
+  { value: 'inappropriate', label: 'Inappropriate' },
+  { value: 'misleading', label: 'Misleading' },
+  { value: 'other', label: 'Other' },
+];
 
 export default function ActivityDetailScreen() {
   const { tokens, showToast } = useTheme();
@@ -28,13 +40,27 @@ export default function ActivityDetailScreen() {
   const { activityId } = useLocalSearchParams<{ activityId: string }>();
   const id = param(activityId);
 
-  const { deleteGymSession, restoreGymSession } = useAppState();
-  const { getActivity, getComments, toggleKudo, addComment, deleteComment, blockUser, reportContent } = useSocial();
+  const { journal, edit, updateGymSession, deleteGymSession, restoreGymSession } = useAppState();
+  const {
+    getActivity,
+    getComments,
+    toggleKudo,
+    addComment,
+    deleteComment,
+    blockUser,
+    reportContent,
+    getActivityPhotos,
+    setActivityPhotos,
+  } = useSocial();
 
   const activity = getActivity(id);
   const comments = getComments(id);
   const [draftComment, setDraftComment] = useState('');
   const [confirmBlock, setConfirmBlock] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [editingVisibility, setEditingVisibility] = useState(false);
+  const [reporting, setReporting] = useState(false);
+  const [reportReason, setReportReason] = useState<ReportReason>('inappropriate');
 
   if (!activity) {
     return (
@@ -64,28 +90,122 @@ export default function ActivityDetailScreen() {
     } else if (activity.kind === 'outdoor_send') {
       router.push({ pathname: '/entry/[entryId]', params: { entryId: activity.sourceId } });
     } else {
-      router.push({ pathname: '/entry/[entryId]', params: { entryId: activity.sourceId, kind: 'visit' } });
+      router.push({ pathname: '/entry/[entryId]', params: { entryId: activity.sourceId, type: 'visit' } });
     }
   };
 
-  const onDeleteOwnGym = async () => {
-    if (activity.kind !== 'gym_session' || !activity.sourceId) return;
-    const deleted = await deleteGymSession(activity.sourceId);
-    if (!deleted) return;
-    router.dismiss();
-    showToast(
-      {
-        message: `Deleted · ${deleted.gymName}`,
-        onUndo: async () => {
-          await restoreGymSession(deleted);
-        },
-      },
-      UNDO_MS,
-    );
+  const onChangeVisibility = async (nextVisibility: ActivityVisibility) => {
+    if (!activity.sourceId || nextVisibility === activity.visibility) {
+      setEditingVisibility(false);
+      return;
+    }
+    try {
+      if (activity.kind === 'gym_session') {
+        await updateGymSession(activity.sourceId, {
+          gymId: activity.placeId,
+          gymName: activity.placeName,
+          region: activity.region,
+          dateIso: activity.occurredOn,
+          durationMinutes: activity.durationMinutes ?? 60,
+          focus: activity.gymFocus ?? 'training',
+          disciplines: activity.gymDisciplines ?? [],
+          notes: activity.notes,
+          visibility: nextVisibility,
+        });
+      } else if (activity.kind === 'outdoor_session') {
+        const stored = journal.sessions.find((s) => s.id === activity.sourceId);
+        if (!stored) return;
+        await edit(
+          reviseVisit(stored.id, {
+            cragId: stored.cragId,
+            dateIso: stored.dateIso,
+            durationMinutes: stored.durationMinutes,
+            title: stored.title,
+            notes: stored.notes,
+            visibility: nextVisibility,
+          }),
+        );
+      } else {
+        const stored = journal.logs.find((l) => l.id === activity.sourceId);
+        if (!stored) return;
+        await edit(
+          reviseLine(stored.id, {
+            dateIso: stored.dateIso ?? activity.occurredOn,
+            outcome: stored.outcome,
+            tries: stored.tries,
+            sendStyle: stored.sendStyle,
+            pitchLabel: stored.pitchLabel,
+            stars: stored.stars,
+            perceivedGradeFr: stored.perceivedGradeFr,
+            notes: stored.notes,
+            visibility: nextVisibility,
+          }),
+        );
+      }
+      setEditingVisibility(false);
+      showToast({ message: `Visibility · ${nextVisibility}` });
+    } catch {
+      showToast({ message: 'Could not update visibility.' });
+    }
   };
 
-  const onReport = () => {
-    reportContent('activity', activity.id, 'inappropriate');
+  const onConfirmDelete = async () => {
+    if (!activity.sourceId) return;
+    setConfirmDelete(false);
+    try {
+      if (activity.kind === 'gym_session') {
+        const savedPhotos = getActivityPhotos(activity.sourceId);
+        const deleted = await deleteGymSession(activity.sourceId);
+        if (!deleted) return;
+        setActivityPhotos(activity.sourceId, [], 'gym_session');
+        router.dismiss();
+        showToast(
+          {
+            message: `Deleted · ${deleted.gymName}`,
+            onUndo: async () => {
+              await restoreGymSession(deleted);
+              setActivityPhotos(deleted.id, savedPhotos, 'gym_session');
+            },
+          },
+          UNDO_MS,
+        );
+      } else if (activity.kind === 'outdoor_session') {
+        const savedPhotos = getActivityPhotos(activity.sourceId);
+        const sourceId = activity.sourceId;
+        const change = await edit(deleteSession(sourceId));
+        setActivityPhotos(sourceId, [], 'outdoor_session');
+        router.dismiss();
+        showToast(
+          {
+            message: `Deleted · ${activity.placeName}`,
+            onUndo: async () => {
+              await edit(restoreSession(change));
+              setActivityPhotos(sourceId, savedPhotos, 'outdoor_session');
+            },
+          },
+          UNDO_MS,
+        );
+      } else {
+        const change = await edit(deleteLine(activity.sourceId));
+        router.dismiss();
+        showToast(
+          {
+            message: `Deleted · ${activity.sends?.[0]?.name ?? activity.placeName}`,
+            onUndo: async () => {
+              await edit(restore(change));
+            },
+          },
+          UNDO_MS,
+        );
+      }
+    } catch {
+      showToast({ message: 'Could not delete activity.' });
+    }
+  };
+
+  const onSubmitReport = () => {
+    reportContent('activity', activity.id, reportReason);
+    setReporting(false);
     showToast({ message: 'Report submitted.' });
   };
 
@@ -203,17 +323,76 @@ export default function ActivityDetailScreen() {
           {isOwner && activity.sourceId ? (
             <>
               <InstrumentButton testID="detail-edit-btn" label="Edit" compact onPress={onEditOwn} />
-              {activity.kind === 'gym_session' ? (
-                <InstrumentButton testID="detail-delete-btn" label="Delete" compact onPress={() => void onDeleteOwnGym()} />
-              ) : null}
+              <InstrumentButton
+                testID="detail-visibility-btn"
+                label={`Visibility · ${activity.visibility}`}
+                compact
+                active={editingVisibility}
+                onPress={() => setEditingVisibility((v) => !v)}
+              />
+              <InstrumentButton
+                testID="detail-delete-btn"
+                label="Delete"
+                compact
+                onPress={() => setConfirmDelete(true)}
+              />
             </>
           ) : (
             <>
-              <InstrumentButton testID="detail-report-btn" label="Report" compact onPress={onReport} />
+              <InstrumentButton
+                testID="detail-report-btn"
+                label="Report"
+                compact
+                active={reporting}
+                onPress={() => setReporting((r) => !r)}
+              />
               <InstrumentButton testID="detail-block-btn" label="Block" compact onPress={() => setConfirmBlock(true)} />
             </>
           )}
         </View>
+
+        {editingVisibility ? (
+          <View testID="visibility-panel" style={[styles.panel, shape.control, { borderColor: tokens.border.hairline }]}>
+            <VisibilityPicker value={activity.visibility} onChange={(v) => void onChangeVisibility(v)} />
+          </View>
+        ) : null}
+
+        {reporting ? (
+          <View testID="report-panel" style={[styles.panel, shape.control, { borderColor: tokens.border.hairline }]}>
+            <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>Reason for report</Text>
+            <View style={styles.reasonChips}>
+              {REPORT_REASONS.map((opt) => (
+                <Chip
+                  key={opt.value}
+                  testID={`report-reason-${opt.value}`}
+                  label={opt.label}
+                  selected={reportReason === opt.value}
+                  onPress={() => setReportReason(opt.value)}
+                />
+              ))}
+            </View>
+            <View style={styles.reasonActions}>
+              <InstrumentButton testID="report-cancel-btn" label="Cancel" compact onPress={() => setReporting(false)} />
+              <InstrumentButton testID="report-submit-btn" label="Submit report" compact onPress={onSubmitReport} />
+            </View>
+          </View>
+        ) : null}
+
+        {confirmDelete ? (
+          <Confirm
+            testID="delete-confirm"
+            question={`Delete this ${isIndoor ? 'gym session' : activity.kind === 'outdoor_session' ? 'session' : 'climb log'}?`}
+            detail={
+              activity.kind === 'outdoor_session'
+                ? 'Its logged climbs stay standalone on the same date.'
+                : 'You can undo right after deleting.'
+            }
+            keep="Cancel"
+            yes="Delete"
+            onKeep={() => setConfirmDelete(false)}
+            onYes={() => void onConfirmDelete()}
+          />
+        ) : null}
 
         {confirmBlock ? (
           <Confirm
@@ -239,10 +418,20 @@ export default function ActivityDetailScreen() {
             comments.map((c) => (
               <View key={c.id} style={[styles.commentRow, { borderBottomColor: tokens.border.hairline }]}>
                 <View style={styles.commentHeader}>
-                  <Text style={[typography.routeTitle, { color: tokens.text.primary }]}>
-                    {c.author.displayName}{' '}
-                    <Text style={[typography.specMono, { color: tokens.text.secondary }]}>@{c.author.handle}</Text>
-                  </Text>
+                  <Pressable
+                    testID={`comment-author-${c.id}`}
+                    accessibilityRole="button"
+                    accessibilityLabel={`View ${c.author.displayName}'s profile`}
+                    onPress={() => router.push({ pathname: '/climber/[handle]', params: { handle: c.author.handle } })}
+                    style={styles.commentAuthor}
+                  >
+                    <Text style={[typography.routeTitle, { color: tokens.text.primary }]}>
+                      {c.author.displayName}{' '}
+                      <Text style={[typography.specMono, { color: tokens.text.secondary }]}>
+                        @{c.author.handle} · {formatDate(c.createdAt.slice(0, 10))}
+                      </Text>
+                    </Text>
+                  </Pressable>
                   {c.author.isViewer ? (
                     <Pressable
                       testID={`delete-comment-${c.id}`}
@@ -349,6 +538,21 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: primitives.spacing.xs,
   },
+  panel: {
+    borderWidth: 1,
+    padding: primitives.spacing.sm,
+    gap: primitives.spacing.sm,
+  },
+  reasonChips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: primitives.spacing.xs,
+  },
+  reasonActions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: primitives.spacing.xs,
+  },
   commentsSection: {
     borderTopWidth: StyleSheet.hairlineWidth,
     paddingTop: primitives.spacing.md,
@@ -363,6 +567,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: primitives.spacing.xs,
+  },
+  commentAuthor: {
+    flex: 1,
   },
   composer: {
     flexDirection: 'row',

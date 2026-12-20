@@ -30,7 +30,7 @@ describe('ActivityDetailScreen', () => {
     expect(view.getByText('Strong send!')).toBeTruthy();
   });
 
-  it('allows reporting and blocking another climber', async () => {
+  it('allows reporting with a chosen reason and blocking another climber', async () => {
     const view = await render(
       <Harness>
         <ActivityDetailScreen />
@@ -38,11 +38,50 @@ describe('ActivityDetailScreen', () => {
     );
 
     await fireEvent.press(view.getByTestId('detail-report-btn'));
+    expect(view.getByTestId('report-panel')).toBeTruthy();
+    await fireEvent.press(view.getByTestId('report-reason-spam'));
+    await fireEvent.press(view.getByTestId('report-submit-btn'));
     expect(view.getByText('Report submitted.')).toBeTruthy();
 
     await fireEvent.press(view.getByTestId('detail-block-btn'));
     expect(view.getByTestId('block-confirm')).toBeTruthy();
     await fireEvent.press(view.getByTestId('block-confirm-yes'));
+    expect(mockRouter.dismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it('supports editing, changing visibility, and deleting own outdoor session with Undo', async () => {
+    const visit = {
+      id: 'sess-1',
+      cragId: 'cantabaco',
+      cragName: 'Cantabaco',
+      region: 'Central Visayas' as const,
+      dateIso: '2026-12-12',
+      title: 'Morning session',
+      notes: 'Good friction',
+      visibility: 'followers' as const,
+      createdAt: '2026-12-12T08:00:00.000Z',
+      updatedAt: '2026-12-12T08:00:00.000Z',
+    };
+    mockSearchParams.current = { activityId: 'local-session:sess-1' };
+    const view = await render(
+      <Harness initialJournal={{ sessions: [visit], climbs: [], logs: [], projectMarks: [] }}>
+        <ActivityDetailScreen />
+      </Harness>,
+    );
+
+    await fireEvent.press(view.getByTestId('detail-edit-btn'));
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: '/entry/[entryId]',
+      params: { entryId: 'sess-1', type: 'visit' },
+    });
+
+    await fireEvent.press(view.getByTestId('detail-visibility-btn'));
+    await fireEvent.press(view.getByTestId('visibility-private'));
+    expect(view.getByTestId('detail-visibility-btn')).toHaveTextContent('Visibility · private');
+
+    await fireEvent.press(view.getByTestId('detail-delete-btn'));
+    expect(view.getByTestId('delete-confirm')).toBeTruthy();
+    await fireEvent.press(view.getByTestId('delete-confirm-yes'));
     expect(mockRouter.dismiss).toHaveBeenCalledTimes(1);
   });
 });

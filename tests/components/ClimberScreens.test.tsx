@@ -68,6 +68,14 @@ describe('Climbers & Profile screens', () => {
 
     expect(view.getByTestId('profile-stats-strip')).toHaveTextContent('0 OUTDOOR · 1 INDOOR · 1 DAYS');
 
+    await fireEvent.press(view.getByTestId('view-activity'));
+    expect(view.getByTestId('activity-card-local-gym:gym-1')).toBeTruthy();
+    await fireEvent.press(view.getByTestId('profile-activity-filter-private'));
+    expect(view.queryByTestId('activity-card-local-gym:gym-1')).toBeNull();
+    expect(view.getByTestId('profile-activity-reset')).toBeTruthy();
+    await fireEvent.press(view.getByTestId('profile-activity-reset'));
+    expect(view.getByTestId('activity-card-local-gym:gym-1')).toBeTruthy();
+
     await fireEvent.press(view.getByTestId('view-gym'));
     expect(view.getByTestId('gym-session-row-gym-1')).toBeTruthy();
     expect(view.getByText('Rock On Boulder Gym')).toBeTruthy();
