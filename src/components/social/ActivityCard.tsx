@@ -3,12 +3,11 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Flame, MessageSquare } from 'lucide-react-native';
 import { SAMPLE_PHOTO_SOURCES } from '../../data/mock-social';
-import { formatDuration, GYM_DISCIPLINE_LABEL, GYM_FOCUS_LABEL } from '../../lib/gym-sessions-db';
 import type { FeedActivity } from '../../lib/social-types';
 import { TICK_STYLE_LABEL } from '../../lib/ticks';
 import { shape } from '../../theme/shape';
 import { useTheme } from '../../theme/ThemeProvider';
-import { primitives, typography } from '../../theme/tokens';
+import { fonts, primitives, typography } from '../../theme/tokens';
 import { GradeBadge } from '../routes/GradeBadge';
 import { formatDate } from '../ticks/dates';
 
@@ -36,12 +35,8 @@ export function ActivityCard({
   const visibleSends = sends.slice(0, 3);
   const extraSends = sends.length - visibleSends.length;
 
-  const metaParts = [
-    activity.placeName,
-    activity.region,
-    formatDate(activity.occurredOn),
-    activity.durationMinutes ? formatDuration(activity.durationMinutes) : undefined,
-  ].filter(Boolean);
+  const location = activity.placeName || activity.region;
+  const date = formatDate(activity.occurredOn).replace(/[A-Z]{3}/, (m) => m.slice(0, 1) + m.slice(1).toLowerCase());
 
   return (
     <Pressable
@@ -51,7 +46,7 @@ export function ActivityCard({
       style={({ pressed }) => [
         styles.card,
         {
-          backgroundColor: tokens.bg.surface,
+          backgroundColor: tokens.bg.canvas,
           borderBottomColor: tokens.border.hairline,
         },
         pressed && { backgroundColor: tokens.bg.surfaceRaised },
@@ -66,61 +61,26 @@ export function ActivityCard({
           style={styles.authorLeft}
         >
           <View style={[styles.avatar, { borderColor: tokens.border.strong, backgroundColor: tokens.bg.surfaceRaised }]}>
-            <Text style={[typography.microLabel, { color: tokens.text.primary }]}>
+            <Text style={[styles.meta, { color: tokens.text.primary }]}>
               {initials(activity.author.displayName)}
             </Text>
           </View>
           <View style={styles.authorNames}>
-            <Text style={[typography.routeTitle, { color: tokens.text.primary }]} numberOfLines={1}>
+            <Text style={[styles.title, { color: tokens.text.primary }]} numberOfLines={1}>
               {activity.author.displayName}
             </Text>
-            <Text style={[typography.specMono, { color: tokens.text.secondary }]} numberOfLines={1}>
-              @{activity.author.handle}
+            <Text style={[styles.meta, { color: tokens.text.secondary }]} numberOfLines={2}>
+              {[location, date].filter(Boolean).join(' · ')}
             </Text>
           </View>
         </Pressable>
-        <View style={styles.badges}>
-          {activity.author.isViewer ? (
-            <View style={[styles.tag, shape.tag, { borderColor: tokens.border.strong }]}>
-              <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>
-                {activity.visibility.toUpperCase()}
-              </Text>
-            </View>
-          ) : null}
-          <View
-            style={[
-              styles.tag,
-              shape.tag,
-              {
-                borderColor: isIndoor ? tokens.border.strong : tokens.accent.primary,
-              },
-            ]}
-          >
-            <Text
-              style={[
-                typography.microLabel,
-                { color: isIndoor ? tokens.text.secondary : tokens.accent.primary },
-              ]}
-            >
-              {isIndoor ? 'INDOOR' : 'OUTDOOR'}
-            </Text>
-          </View>
-          {isIndoor && activity.gymFocus ? (
-            <View style={[styles.tag, shape.tag, { borderColor: tokens.border.strong }]}>
-              <Text style={[typography.microLabel, { color: tokens.text.primary }]}>
-                {GYM_FOCUS_LABEL[activity.gymFocus].toUpperCase()}
-              </Text>
-            </View>
-          ) : null}
-        </View>
+        {activity.author.isViewer ? (
+          <Text style={[styles.meta, { color: tokens.text.secondary }]}>{activity.visibility}</Text>
+        ) : null}
       </View>
 
-      <Text style={[typography.specMono, { color: tokens.text.secondary }]}>
-        {metaParts.join(' · ')}
-      </Text>
-
       {activity.title ? (
-        <Text style={[typography.routeTitle, { color: tokens.text.primary }]}>{activity.title}</Text>
+        <Text style={[styles.title, { color: tokens.text.primary }]}>{activity.title}</Text>
       ) : null}
 
       {!isIndoor && visibleSends.length > 0 ? (
@@ -132,29 +92,23 @@ export function ActivityCard({
                 {s.name}
                 {s.pitchLabel ? ` (${s.pitchLabel})` : ''}
               </Text>
-              <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>
+              <Text style={[styles.meta, { color: tokens.text.secondary }]}>
                 {s.outcome === 'sent'
-                  ? (s.sendStyle ? TICK_STYLE_LABEL[s.sendStyle] : 'Sent').toUpperCase()
-                  : 'ATTEMPT'}
+                  ? (s.sendStyle ? TICK_STYLE_LABEL[s.sendStyle] : 'Sent')
+                  : 'Attempt'}
               </Text>
             </View>
           ))}
           {extraSends > 0 ? (
-            <Text style={[typography.specMono, { color: tokens.text.secondary }]}>
+            <Text style={[styles.meta, { color: tokens.text.secondary }]}>
               +{extraSends} more {extraSends === 1 ? 'climb' : 'climbs'}
             </Text>
           ) : null}
         </View>
       ) : null}
 
-      {isIndoor && activity.gymDisciplines?.length ? (
-        <Text style={[typography.specMono, { color: tokens.text.secondary }]}>
-          {activity.gymDisciplines.map((d) => GYM_DISCIPLINE_LABEL[d]).join(' · ')}
-        </Text>
-      ) : null}
-
       {activity.notes ? (
-        <Text style={[typography.bodyEditorial, { color: tokens.text.primary }]} numberOfLines={3}>
+        <Text style={[typography.bodyEditorial, { color: tokens.text.primary }]} numberOfLines={2}>
           {activity.notes}
         </Text>
       ) : null}
@@ -186,14 +140,14 @@ export function ActivityCard({
           style={styles.footerAction}
         >
           <Flame
-            size={16}
+            size={19}
             strokeWidth={1.6}
             color={activity.viewerHasKudoed ? tokens.accent.primary : tokens.text.secondary}
           />
           <Text
             testID={`kudo-count-${activity.id}`}
             style={[
-              typography.specMono,
+              styles.meta,
               { color: activity.viewerHasKudoed ? tokens.accent.primary : tokens.text.secondary },
             ]}
           >
@@ -208,8 +162,8 @@ export function ActivityCard({
           accessibilityLabel={`Comments, ${activity.commentsCount}`}
           style={styles.footerAction}
         >
-          <MessageSquare size={16} strokeWidth={1.6} color={tokens.text.secondary} />
-          <Text style={[typography.specMono, { color: tokens.text.secondary }]}>{activity.commentsCount}</Text>
+          <MessageSquare size={19} strokeWidth={1.6} color={tokens.text.secondary} />
+          <Text style={[styles.meta, { color: tokens.text.secondary }]}>{activity.commentsCount}</Text>
         </Pressable>
       </View>
     </Pressable>
@@ -218,10 +172,10 @@ export function ActivityCard({
 
 const styles = StyleSheet.create({
   card: {
-    paddingHorizontal: primitives.spacing.md,
+    paddingHorizontal: primitives.spacing.lg,
     paddingVertical: primitives.spacing.md,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    gap: primitives.spacing.xs,
+    gap: primitives.spacing.sm,
   },
   authorRow: {
     flexDirection: 'row',
@@ -248,16 +202,8 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
   },
-  badges: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  tag: {
-    borderWidth: 1,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-  },
+  title: { fontFamily: fonts.semiBold, fontSize: 16, lineHeight: 22 },
+  meta: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20 },
   sendsList: {
     gap: 6,
     paddingTop: 2,
@@ -271,7 +217,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   photoStrip: {
-    gap: primitives.spacing.xs,
+    gap: primitives.spacing.sm,
     paddingTop: 4,
   },
   photo: {
@@ -289,6 +235,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    minHeight: 32,
+    minWidth: 48,
+    minHeight: 48,
   },
 });
