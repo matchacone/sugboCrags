@@ -82,7 +82,7 @@ Detailed acceptance criteria, file lists, and verification steps live in [tasks/
 - [x] **Task 18:** Local SQLite v4 indoor gym sessions (`gym_sessions`), outdoor duration/visibility fields, and `SocialRepository` mock-data adapter (`src/data/mock-social.ts`) + unit tests
 - [x] **Task 19:** Separate logging UI — Log Type Chooser, Indoor Gym Session form, and Outdoor form duration/visibility/photos additions + component tests
 - [x] **Task 20:** Social Frontend MVP screens — Social Feed, Activity Detail & Comments, Personal Profile (evolving Logbook), Climber Profile, and Find Climbers + component tests in both themes & offline states
-- [ ] **Task 21:** Bottom Tab Bar Rework (`Feed · Explore · Routes · Profile`, Feed as initial tab) — scheduled when user is ready
+- [x] **Task 21:** Bottom Tab Bar Rework (`Feed · Explore · Routes · Profile`, `unstable_settings.initialRouteName = 'feed'`, `tabBarSpace()` preserved; device cold-start check pending)
 - [ ] **Task 22:** Live Backend & Store Compliance (Supabase Auth + Postgres migration from `docs/social-schema.md`, RLS, offline sync outbox, photo uploads, `docs/privacy-policy.md`, Play Data Safety / App Store Privacy Labels, account deletion, UGC moderation)
 
 ## Parallelization & Team Split (2 Contributors)

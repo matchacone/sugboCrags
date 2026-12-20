@@ -15,16 +15,15 @@
 
 ## 2. Navigation & Tab Phasing
 
-### Target 4-Tab Bottom Bar (Task 21 — scheduled when ready)
+### 4-Tab Bottom Bar (Live — Task 21)
 | Order | Tab Title | Screen | Role |
 |---|---|---|---|
-| 1 (Landing) | `Feed` | Social Feed | Followed climbers' outdoor & indoor logs, photos, kudos, comments |
-| 2 | `Explore` | PH Crags & Gyms Map/List | Existing `app/(tabs)/index.tsx` |
-| 3 | `Routes` | Cross-Crag Route Explorer | Existing `app/(tabs)/routes.tsx` |
-| 4 | `Profile` | Personal Profile & Logbook | Evolves `app/(tabs)/logbook.tsx` |
+| 1 (Landing) | `Feed` | Social Feed (`app/(tabs)/feed.tsx`) | Followed climbers' outdoor & indoor logs, photos, kudos, comments |
+| 2 | `Explore` | PH Crags & Gyms Map/List (`app/(tabs)/index.tsx`) | Offline Philippines explorer & Cebu flagship crags |
+| 3 | `Routes` | Cross-Crag Route Explorer (`app/(tabs)/routes.tsx`) | Search & filter all 250 routes |
+| 4 | `Profile` | Personal Profile & Logbook (`app/(tabs)/logbook.tsx`) | Unified Activity, Route ticks, My log, Gym, and Backup V4 |
 
-### Interim MVP Navigation (Before Tab-Bar Rework)
-Until the user is ready to switch the bottom tab bar, the existing 3-tab shell (`Crags · Routes · Logbook`) stays untouched. New social screens (`Feed`, `Gym Session`, `Activity Detail`, `Climber Profile`, `Find Climbers`) can be built as Expo Router routes and reached via header/Logbook links so they are testable without breaking existing navigation.
+`app/feed.tsx` stays as a compatibility route rendering `FeedScreen` with a back button if navigated to directly.
 
 ---
 
@@ -97,9 +96,11 @@ Extends existing `EntrySheetScreen` / `ClimbForm` / `VisitForm` non-destructivel
 - **Profile Header:** Avatar/initials, display name, `@handle`, home region / home gym, short bio, tappable `Followers` / `Following` counters, `Edit profile` button, and existing `Settings` button (`/settings`).
 - **Mono Summary Strip:** `OUTDOOR SENDS · INDOOR SESSIONS · CLIMBING DAYS · HARDEST` (strictly separating outdoor sends from indoor sessions).
 - **Segmented Sub-Views:**
-  1. **Activity** (default): Chronological list of the user's own past outdoor + indoor logs with filter chips (`All · Outdoor · Indoor · Private`) and year chips, plus `+ Log` / `New session` actions.
-  2. **Route Ticks**: Preserves existing `RouteTicksView` (Grade Pyramid, completed official routes, Projects, Partial sends — outdoor official routes only).
-- **Footer:** Preserves existing offline JSON **Export / Import** Backup controls.
+  1. **Route ticks** (default): Preserves existing `RouteTicksView` (Grade Pyramid, completed official routes, Projects, Partial sends — outdoor official routes only).
+  2. **Activity**: Chronological unified list of the user's own past outdoor + indoor logs with filter chips (`All · Outdoor · Indoor · Private`) and year chips, tapping any opens `/activity/[activityId]`.
+  3. **My log**: Preserves full outdoor search, crag/source/project filters, and annual/all-time statistics (`MyLogView`).
+  4. **Gym**: Dedicated indoor gym session list & focus filters (`GymSessionsView`).
+- **Footer:** Offline JSON **Export / Import** Backup V4 controls (exports outdoor journal + `gymSessions`; imports v1, v2, v3, and v4 without duplicates).
 
 ---
 
@@ -119,7 +120,7 @@ Extends existing `EntrySheetScreen` / `ClimbForm` / `VisitForm` non-destructivel
 
 - Mock climbers, follows, outdoor/indoor feed items, and comments live in `src/data/mock-social.ts` (never in `src/data/crags/*.json`, `gyms.json`, or `philippines.json`, so `npm run validate:data` remains strictly authoritative for real guidebook data).
 - Mock activities reference real Philippine crag IDs (`cantabaco`, `poog`, `danao`, `wawa-montalban`), real route IDs, and real gym IDs (`rock-on-boulder-gym`, `climb-central-manila`, etc.).
-- `SocialRepository` merges the viewer's real on-device SQLite outdoor & indoor logs with mock followed climbers' logs in memory for the MVP.
+- Local MVP persistence stores attached sample photos in SQLite `local_activity_photos` and viewer profile edits, follows, blocks, reports, kudos overrides, and local comments under the `preferences` key `social.mvp.state.v1` so changes survive app restarts with zero network calls.
 
 ---
 

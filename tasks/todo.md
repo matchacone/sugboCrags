@@ -358,66 +358,6 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 - [x] `npm run validate:data && npm run typecheck && npm run lint && npm run test`
 - [ ] Checked on a device or emulator
 
----
-
-## Phase 6: Social Logbook MVP (Frontend-First) & Backend Readiness
-
-### Task 17: Docs-First Scope Update, Advance Backend Schema & Frontend MVP Spec `[Branch: feat/social-logbook]`
-**Description:** Update project intent, spec, capability map, design plan, and agent rules for the all-Philippines guidebook + Strava-style social logbook direction; author advance Postgres/Supabase + SQLite v4 schema (`docs/social-schema.md`) and frontend MVP screen spec (`docs/social-frontend-spec.md`).
-
-**Acceptance criteria:**
-- [x] `docs/intent/sugbocrags.md`, `CAPABILITY-MAP.md`, `SPEC.md`, `CLAUDE.md`, `GEMINI.md`, `docs/design-plan.md`, `tasks/plan.md`, and `tasks/todo.md` updated cleanly
-- [x] `docs/social-schema.md` documents Postgres DDL, RLS policies, photo storage, SQLite v4 migration, and TypeScript `SocialRepository` contracts
-- [x] `docs/social-frontend-spec.md` documents Feed, Activity Detail & Comments, separate Indoor Gym vs. Outdoor logging, Personal Profile, Climber Profile, Find Climbers, and target `Feed · Explore · Routes · Profile` navigation
-
----
-
-### Task 18: Local SQLite v4 Indoor Gym Sessions & `SocialRepository` Mock Adapter
-**Description:** Implement additive SQLite v4 migration (`gym_sessions`, `sessions` duration/title/visibility, `climb_logs` visibility, `local_activity_photos`, `sync_outbox`), pure gym session CRUD (`src/lib/gym-sessions-db.ts`), isolated mock social fixtures (`src/data/mock-social.ts`), and `SocialRepository` adapter (`src/lib/social-repo.ts`) with unit tests.
-
-**Acceptance criteria:**
-- [x] Indoor `gym_sessions` persist offline in SQLite and never mix into outdoor `Route ticks`, crag progress, or the Grade Pyramid
-- [x] Existing Logbook v3 data and Backup V3 import/export continue working cleanly after v4 migration
-- [x] `SocialRepository` merges local SQLite outdoor & indoor logs with `mock-social.ts` fixtures cleanly
-
----
-
-### Task 19: Separate Logging UI (Log Type Chooser, Indoor Gym Form & Outdoor Updates)
-**Description:** Build `LogTypeChooserSheet.tsx` (Outdoor Crag vs. Indoor Gym), `app/entry/gym-session.tsx` (gym picker, date, duration, focus `Training / Hard climbing / Projecting`, disciplines, what-you-did notes, MVP photo slot, visibility), and extend outdoor `EntrySheetScreen` / `ClimbForm` / `VisitForm` with optional duration, photos, and visibility.
-
-**Acceptance criteria:**
-- [x] Indoor and outdoor logging are clearly separated; indoor sessions require gym, date, duration, and focus
-- [x] Saving either form works 100% offline with Undo toast support
-- [x] Component tests pass in both `canopy-dark` and `overcast-chalk` themes
-
----
-
-### Task 20: Social Frontend MVP Screens (Feed, Activity Detail, Profile, Climber Profile & Find Climbers)
-**Description:** Build `app/(tabs)/feed.tsx`, `app/activity/[activityId].tsx`, `app/climber/[handle].tsx`, `app/climbers.tsx`, and evolve `app/(tabs)/logbook.tsx` into the Personal Profile (`Activity` of outdoor + indoor logs, `Route Ticks` + Grade Pyramid, `Backup`, `Followers/Following`, `Edit profile`).
-
-**Acceptance criteria:**
-- [x] Feed renders outdoor and indoor cards with photos, kudos, comments, and `Following / All / Outdoor / Indoor` filters
-- [x] Activity Detail displays full sends/session details, photos, comments thread + composer, and `Report / Block` or `Edit / Delete` actions
-- [x] Personal Profile displays past outdoor & indoor logs alongside preserved Route Ticks & JSON Backup
-- [x] Component tests pass for Feed, Activity Detail, Profile, and offline/empty states
-
----
-
-### Task 21: Bottom Tab Bar Rework (`Feed · Explore · Routes · Profile`)
-**Description:** Switch the bottom tab bar in `app/(tabs)/_layout.tsx` to the target 4-tab layout (`Feed · Explore · Routes · Profile`, landing on `Feed`) when the user is ready.
-
-**Acceptance criteria:**
-- [ ] App opens on `Feed`; all 4 tabs (`Feed`, `Explore`, `Routes`, `Profile`) navigate cleanly with `tabBarSpace()` preserved
-
----
-
-### Task 22: Live Backend Wiring & Store Compliance Gates
-**Description:** Provision Supabase Auth & Postgres tables from `docs/social-schema.md`, enable RLS, wire `sync_outbox` + photo uploads, and complete Play Store / App Store UGC & privacy compliance (`docs/privacy-policy.md`, Data Safety, Privacy Labels, account deletion, report/block).
-
-**Acceptance criteria:**
-- [ ] Live auth, follows, feed, comments, photo uploads, and offline-to-online sync work end-to-end
-- [ ] `docs/privacy-policy.md`, store listings, account deletion, and UGC moderation pass Play Store & App Store requirements in both themes, including the Donate jump chip after opening a group
-
 **Dependencies:** Task 13, Task 15 (data layer)
 
 **Files likely touched:**
@@ -618,10 +558,11 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 ---
 
 ### Task 21: Bottom Tab Bar Rework (`Feed · Explore · Routes · Profile`)
-**Description:** Switch the bottom tab bar in `app/(tabs)/_layout.tsx` to the target 4-tab layout (`Feed · Explore · Routes · Profile`, landing on `Feed`) when the user is ready.
+**Description:** Switch the bottom tab bar in `app/(tabs)/_layout.tsx` to the target 4-tab layout (`Feed · Explore · Routes · Profile`, landing on `Feed`).
 
 **Acceptance criteria:**
-- [ ] App opens on `Feed`; all 4 tabs (`Feed`, `Explore`, `Routes`, `Profile`) navigate cleanly with `tabBarSpace()` preserved
+- [x] `app/(tabs)/feed.tsx` and `app/(tabs)/_layout.tsx` wired with 4 tabs (`Feed`, `Explore`, `Routes`, `Profile`), `unstable_settings.initialRouteName = 'feed'`, and `tabBarSpace()` preserved (`app/feed.tsx` kept as compatibility route)
+- [ ] Cold-start landing tab and social MVP screens verified on a real Android/iOS device or emulator
 
 ---
 

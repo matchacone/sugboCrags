@@ -20,8 +20,7 @@ Mode: native mobile (iPhone frame 390×844). Direction: `docs/design-system.md` 
 
 ## Navigation
 
-Target 4-tab layout: **Feed · Explore · Routes · Profile** (Feed first).
-*Note: The current 3-tab bottom bar (**Crags · Routes · Logbook**) remains active until the dedicated tab-bar rework task.*
+4-tab layout: **Feed · Explore · Routes · Profile** (Feed is the initial landing tab).
 Explore → Crag → Sector → Route sheet → Log sheet → back to Sector with ✓ and an Undo toast.
 
 ## Rules every screen follows
