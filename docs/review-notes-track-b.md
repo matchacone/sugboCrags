@@ -2,6 +2,21 @@
 
 From a review run on 2026-12-09 on the Android emulator (Pixel 8), in both dark and chalk themes. Track A items from the same review are already fixed on `main`.
 
+## Status on 2026-12-20 (`main` at `df3d6c5`)
+
+Checked against the code, not against a device. Nothing here is verified on an emulator or phone.
+
+| # | Item | Status | Evidence |
+|---|---|---|---|
+| 1 | Crags tab shows dev text | **Resolved** | No "NEXT UP" or "TASK 7" text remains in `app/` or `src/`. The map and list explorer is `app/(tabs)/explore.tsx`; the Crags tab is now Explore, and Feed is the landing tab. |
+| 2 | Token contrast: `text.muted` | **Open** | `src/theme/tokens.ts`: dark `#5C645E` on canvas `#0A0A0A` is 3.24:1; chalk `#6D7570` on canvas `#E8E6DF` is 3.80:1 (4.09:1 on `#F0EEE8`). The target is 4.5:1. |
+| 2 | Token contrast: `border.strong` | **Open** | Blended over the canvas, dark is about 1.61:1 and chalk about 1.76:1. The target is about 3:1. |
+| 3 | Chalk theme, on-poster buttons | **Partly resolved** | `InstrumentButton` has an `onDarkPoster` variant (`src/components/ui/Primitives.tsx`), used on the crag screen and `CragsListView`; `HomeModeToggle` has one too. Not checked on a device. |
+| 3 | Chalk theme, status bar over the poster | **Open (not verified)** | `ThemeProvider.tsx:128` sets the status bar from the theme only (`tokens.isDark ? 'light' : 'dark'`). No screen forces light icons over a poster. |
+| 4 | Route sheet links to its sector or topo | **Open** | `src/components/ticks/RouteSheet.tsx` shows the sector name and topo number but has no navigation to `/crag/[cragId]/[sectorId]`. The sector screen opens the route sheet, but not the other way round. |
+
+The sections below are the original review, kept for the record. The "Crags tab" items refer to what is now `app/(tabs)/explore.tsx`.
+
 ## Blocker
 
 1. **Crags tab shows dev text.** "NEXT UP · TASK 7: ..." is the whole tab body. Until the map lands, a plain crag list (name, region, season, route count → `/crag/[cragId]`) is enough to unblock release. File: `app/(tabs)/index.tsx`.
