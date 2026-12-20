@@ -10,6 +10,7 @@ import { useTheme } from '../src/theme/ThemeProvider';
 import { primitives, typography } from '../src/theme/tokens';
 import { SHEET_HEADER_HEIGHT, SheetHeader } from '../src/components/ui/SheetHeader';
 import { EmergencyContacts } from '../src/components/field/EmergencyContacts';
+import { BackupActions } from '../src/components/logbook/BackupActions';
 import { GradeConverter } from '../src/components/field/GradeConverter';
 import { TopAnchorDiagrams } from '../src/components/field/TopAnchorDiagrams';
 import { Body, LinkChip, Section, instagramUrl } from '../src/components/field/parts';
@@ -54,6 +55,10 @@ export default function SettingsScreen() {
       >
         <Section title="Preferences & Grades">
           <GradeConverter />
+        </Section>
+
+        <Section title="Logbook backup">
+          <BackupActions />
         </Section>
 
         <Section title="Account & Sync" note="Optional">

@@ -10,6 +10,7 @@ import { toJournal } from '../../src/lib/journal-convert';
 import { addLine, addVisit, type Command, type NewLine } from '../../src/lib/journal-edit';
 import { emptyJournal, upsert, without } from '../../src/lib/journal-merge';
 import { createLogEntry } from '../../src/lib/log-entries';
+import SettingsScreen from '../../app/settings';
 import LogbookScreen from '../../app/(tabs)/logbook';
 import { Harness, makeSpies, makeTick, type StoreSpies } from './harness';
 
@@ -32,14 +33,16 @@ const log = (journal: Journal, patch: Partial<NewLine>) =>
 
 type View = Awaited<ReturnType<typeof render>>;
 
-async function open(props: Omit<React.ComponentProps<typeof Harness>, 'children'> = {}, spies: StoreSpies = makeSpies()) {
+async function open(props: Omit<React.ComponentProps<typeof Harness>, 'children'> = {}, spies: StoreSpies = makeSpies(), settings = false) {
   const view = await render(
     <Harness spies={spies} {...props}>
       <LogbookScreen />
+      {settings ? <SettingsScreen /> : null}
     </Harness>,
   );
   return { ...view, spies, stored: (): Journal => spies.journal.mock.calls.at(-1)?.[0] };
 }
+const withSettings = (props: Parameters<typeof open>[0] = {}) => open(props, makeSpies(), true);
 const press = (view: View, testID: string) => fireEvent.press(view.getByTestId(testID));
 async function openLog(props: Parameters<typeof open>[0] = {}) {
   const view = await open(props);
@@ -128,13 +131,24 @@ describe('Route ticks', () => {
     expect(whole.getByTestId(`route-tick-${multi.id}`)).toBeTruthy();
   });
 
-  it('shows an empty state and does not export nothing', async () => {
-    const view = await open();
+  it('shows an empty state and prevents empty exports', async () => {
+    const view = await withSettings();
     expect(view.getByText('No ticks yet.')).toBeTruthy();
     await press(view, 'export');
     expect(exportBackup).not.toHaveBeenCalled();
     expect(view.getByText('Nothing to export yet.')).toBeTruthy();
   });
+});
+
+it('keeps empty profile views focused on logging', async () => {
+  const view = await open();
+  await press(view, 'view-activity');
+  expect(view.queryByTestId('profile-activity-filter-all')).toBeNull();
+  await press(view, 'view-gym');
+  expect(view.queryByTestId('gym-filter-all')).toBeNull();
+  expect(view.queryByTestId('open-log-chooser')).toBeNull();
+  await press(view, 'log-gym-session-btn');
+  expect(mockRouter.push).toHaveBeenCalledWith('/entry/gym-session');
 });
 
 describe('My log', () => {
@@ -147,12 +161,12 @@ describe('My log', () => {
     return journal;
   };
 
-  it('opens on Route ticks and switches both ways, with backup under both', async () => {
+  it('opens on Route ticks and switches both ways, with backup kept in Settings', async () => {
     const view = await open({ initialJournal: history() });
     expect(view.getByTestId('view-ticks').props.accessibilityState.selected).toBe(true);
-    expect(view.getByTestId('export')).toBeTruthy();
+    expect(view.queryByTestId('export')).toBeNull();
     await press(view, 'view-log');
-    expect(view.getByTestId('export')).toBeTruthy();
+    expect(view.queryByTestId('export')).toBeNull();
     await press(view, 'view-ticks');
     expect(view.getByTestId('logbook-totals')).toBeTruthy();
   });
@@ -301,7 +315,7 @@ describe('backup', () => {
     const another = createLogEntry({ kind: 'visit', cragId: 'poog', dateIso: '2026-12-08' });
     const incoming = toJournal({ ticks: [ticks[0]!, makeTick({ id: 'c', routeId: r2.id, style: 'flash' })], entries: [another] });
     (pickBackup as jest.Mock).mockResolvedValueOnce({ kind: 'ok', journal: incoming });
-    const view = await open({ initialTicks: ticks, initialEntries: [visit] });
+    const view = await withSettings({ initialTicks: ticks, initialEntries: [visit] });
 
     await press(view, 'export');
     expect(view.getByText('Backup ready to share: 2 ticks and 1 log entry.')).toBeTruthy();
@@ -313,13 +327,13 @@ describe('backup', () => {
   it('exports and reports a climb without any log lines or project marks', async () => {
     const recorded = log(emptyJournal(), { climb: { kind: 'custom', cragId: 'poog', name: 'Blue Arete' } });
     const journal = { ...recorded, logs: [] };
-    const source = await open({ initialJournal: journal });
+    const source = await withSettings({ initialJournal: journal });
     await press(source, 'export');
     expect(exportBackup).toHaveBeenCalledWith(journal, expect.any(String));
     expect(source.getByText('Backup ready to share: 1 climb without entries.')).toBeTruthy();
 
     (pickBackup as jest.Mock).mockResolvedValueOnce({ kind: 'ok', journal });
-    const destination = await open();
+    const destination = await withSettings();
     await press(destination, 'import');
     expect(destination.getByText('1 climb without entries added')).toBeTruthy();
     expect(destination.stored()).toEqual(journal);
@@ -332,7 +346,7 @@ describe('backup', () => {
     const journal = log(emptyJournal(), { climb: { kind: 'custom', cragId: 'poog', name: 'Blue Arete' } });
     const older = { ...journal, climbs: journal.climbs.map((c) => ({ ...c, name: 'Old name' })) };
     (pickBackup as jest.Mock).mockResolvedValueOnce({ kind: 'ok', journal: older });
-    const view = await open({ initialJournal: journal });
+    const view = await withSettings({ initialJournal: journal });
 
     await press(view, 'import');
     expect(view.getByText('Nothing added. 1 changed session or climb kept as on this phone.')).toBeTruthy();
@@ -343,14 +357,14 @@ describe('backup', () => {
     [new Error('native'), 'Export failed.'],
   ])('explains why an export failed (%s)', async (error, message) => {
     (exportBackup as jest.Mock).mockRejectedValueOnce(error);
-    const view = await open({ initialTicks: ticks });
+    const view = await withSettings({ initialTicks: ticks });
     await press(view, 'export');
     expect(view.getByText(message)).toBeTruthy();
     expect(view.queryByText(/ready to share/)).toBeNull();
   });
 
   it('writes no file when the database cannot be read', async () => {
-    const view = await open({ initialTicks: ticks });
+    const view = await withSettings({ initialTicks: ticks });
     view.spies.readBackup.mockImplementation(() => {
       throw new Error('read failed');
     });
@@ -361,7 +375,7 @@ describe('backup', () => {
 
   it('shows why a file is rejected, and that a failed import is safe to retry', async () => {
     (pickBackup as jest.Mock).mockResolvedValueOnce({ kind: 'error', message: 'Not a SugboCrags backup.' });
-    const view = await open();
+    const view = await withSettings();
     await press(view, 'import');
     expect(view.getByText('Not a SugboCrags backup.')).toBeTruthy();
 

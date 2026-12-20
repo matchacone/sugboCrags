@@ -17,10 +17,8 @@ type FocusFilter = 'all' | GymSessionFocus;
 
 export function GymSessionsView({
   header,
-  footer,
 }: {
   header: React.ReactElement;
-  footer: React.ReactElement;
 }) {
   const { tokens } = useTheme();
   const router = useRouter();
@@ -36,30 +34,32 @@ export function GymSessionsView({
   const listHeader = (
     <View>
       {header}
-      <View style={styles.controls}>
-        <PrimaryButton
-          testID="log-gym-session-btn"
-          label="Log gym session"
-          onPress={() => router.push('/entry/gym-session')}
-        />
-        <View style={styles.filters}>
-          <Chip
-            testID="gym-filter-all"
-            label="All"
-            selected={focusFilter === 'all'}
-            onPress={() => setFocusFilter('all')}
+      {gymSessions.length > 0 ? (
+        <View style={styles.controls}>
+          <PrimaryButton
+            testID="log-gym-session-btn"
+            label="Log gym session"
+            onPress={() => router.push('/entry/gym-session')}
           />
-          {GYM_FOCUS_OPTIONS.map((opt) => (
+          <View style={styles.filters}>
             <Chip
-              key={opt.value}
-              testID={`gym-filter-${opt.value}`}
-              label={opt.label}
-              selected={focusFilter === opt.value}
-              onPress={() => setFocusFilter(opt.value)}
+              testID="gym-filter-all"
+              label="All"
+              selected={focusFilter === 'all'}
+              onPress={() => setFocusFilter('all')}
             />
-          ))}
+            {GYM_FOCUS_OPTIONS.map((opt) => (
+              <Chip
+                key={opt.value}
+                testID={`gym-filter-${opt.value}`}
+                label={opt.label}
+                selected={focusFilter === opt.value}
+                onPress={() => setFocusFilter(opt.value)}
+              />
+            ))}
+          </View>
         </View>
-      </View>
+      ) : null}
     </View>
   );
 
@@ -84,7 +84,7 @@ export function GymSessionsView({
           </Text>
         </View>
       </View>
-      <Text style={[typography.specMono, { color: tokens.text.secondary }]}>
+      <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>
         {[
           formatDate(item.dateIso),
           formatDuration(item.durationMinutes),
@@ -107,14 +107,20 @@ export function GymSessionsView({
       data={filtered}
       keyExtractor={(item) => item.id}
       ListHeaderComponent={listHeader}
-      ListFooterComponent={footer}
       ListEmptyComponent={
         <View style={styles.empty}>
           <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>
             {gymSessions.length
               ? 'No gym sessions match that focus.'
-              : 'No indoor gym sessions logged yet. Gym sessions stay separate from outdoor routes.'}
+              : 'No gym sessions yet.'}
           </Text>
+          {!gymSessions.length ? (
+            <PrimaryButton
+              testID="log-gym-session-btn"
+              label="Log gym session"
+              onPress={() => router.push('/entry/gym-session')}
+            />
+          ) : null}
         </View>
       }
       renderItem={renderItem}
@@ -125,6 +131,7 @@ export function GymSessionsView({
 
 const styles = StyleSheet.create({
   controls: {
+    paddingTop: primitives.spacing.lg,
     paddingHorizontal: primitives.spacing.md,
     paddingBottom: primitives.spacing.sm,
     gap: primitives.spacing.sm,
@@ -155,6 +162,8 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   empty: {
-    padding: primitives.spacing.md,
+    padding: primitives.spacing.xxl,
+    gap: primitives.spacing.lg,
+    alignItems: 'center',
   },
 });

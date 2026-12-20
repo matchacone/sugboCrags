@@ -66,7 +66,7 @@ describe('Climbers & Profile screens', () => {
       </Harness>,
     );
 
-    expect(view.getByTestId('profile-stats-strip')).toHaveTextContent('0 OUTDOOR · 1 INDOOR · 1 DAYS');
+    expect(view.getByTestId('profile-stats-strip')).toHaveTextContent('1 indoor · 1 day');
 
     await fireEvent.press(view.getByTestId('view-activity'));
     expect(view.getByTestId('activity-card-local-gym:gym-1')).toBeTruthy();
@@ -85,6 +85,8 @@ describe('Climbers & Profile screens', () => {
     await fireEvent.press(view.getByTestId('save-profile-btn'));
     expect(view.getByText('Ace Climber')).toBeTruthy();
 
+    expect(view.queryByTestId('open-log-chooser')).toBeNull();
+    await fireEvent.press(view.getByTestId('view-ticks'));
     await fireEvent.press(view.getByTestId('open-log-chooser'));
     expect(mockRouter.push).toHaveBeenCalledWith('/entry/choose');
     await fireEvent.press(view.getByTestId('open-settings'));

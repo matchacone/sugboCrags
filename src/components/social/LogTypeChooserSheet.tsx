@@ -13,7 +13,7 @@ export function LogTypeChooserSheet({ onClose }: { onClose: () => void }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
-  const go = (pathname: '/entry/new' | '/entry/gym-session', params?: Record<string, string>) => {
+  const go = (pathname: '/entry/new' | '/entry/gym-session', params?: { kind: 'visit' | 'climb' }) => {
     router.replace({ pathname, params } as never);
   };
 
@@ -26,30 +26,22 @@ export function LogTypeChooserSheet({ onClose }: { onClose: () => void }) {
       >
         <View style={[styles.card, shape.card, { borderColor: tokens.border.strong, backgroundColor: tokens.bg.surfaceRaised }]}>
           <Text style={[typography.microLabel, { color: tokens.accent.primary }]}>OUTDOOR CRAG</Text>
-          <Text style={[typography.routeTitle, { color: tokens.text.primary }]}>Crag session or route send</Text>
-          <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>
-            Log which crag you went to, how long you climbed, and the routes or grades you sent or tried.
-          </Text>
           <View style={styles.actions}>
             <PrimaryButton
               testID="choose-outdoor-climb"
               label="Log a climb"
-              onPress={() => go('/entry/new', { type: 'climb' })}
+              onPress={() => go('/entry/new', { kind: 'climb' })}
             />
             <InstrumentButton
               testID="choose-outdoor-session"
               label="New outdoor session"
-              onPress={() => go('/entry/new', { type: 'visit' })}
+              onPress={() => go('/entry/new', { kind: 'visit' })}
             />
           </View>
         </View>
 
         <View style={[styles.card, shape.card, { borderColor: tokens.border.strong, backgroundColor: tokens.bg.surfaceRaised }]}>
           <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>INDOOR GYM</Text>
-          <Text style={[typography.routeTitle, { color: tokens.text.primary }]}>Indoor gym session</Text>
-          <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>
-            Logged separately from outdoor crags: pick your gym, duration, focus (Training, Hard climbing, or Projecting), and what you did.
-          </Text>
           <InstrumentButton
             testID="choose-indoor-gym"
             label="Log gym session"

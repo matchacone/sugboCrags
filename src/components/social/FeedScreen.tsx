@@ -7,10 +7,11 @@ import type { FeedActivity, FeedFilter } from '../../lib/social-types';
 import { useSocial } from '../../state/SocialState';
 import { tabBarSpace } from '../../theme/layout';
 import { useTheme } from '../../theme/ThemeProvider';
-import { primitives, typography } from '../../theme/tokens';
+import { fonts, primitives, typography } from '../../theme/tokens';
 import { Chip } from '../routes/Chip';
 import { BrandMark } from '../ui/BrandMark';
 import { InstrumentButton } from '../ui/Primitives';
+import { SectionTabs } from './SectionTabs';
 import { ActivityCard } from './ActivityCard';
 
 const FILTERS: readonly { value: FeedFilter; label: string }[] = [
@@ -58,7 +59,7 @@ export function FeedScreen({ showBack = false }: { showBack?: boolean }) {
             </Pressable>
           ) : null}
           <BrandMark size={24} />
-          <Text style={[typography.sectionHeader, { color: tokens.text.primary }]}>Feed</Text>
+          <Text style={[styles.title, { color: tokens.text.primary }]}>Feed</Text>
         </View>
         <View style={styles.actions}>
           <InstrumentButton
@@ -78,21 +79,8 @@ export function FeedScreen({ showBack = false }: { showBack?: boolean }) {
         </View>
       </View>
 
-      <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>
-        Offline — showing local & cached logs
-      </Text>
-
-      <View style={styles.filters}>
-        {FILTERS.map((f) => (
-          <Chip
-            key={f.value}
-            testID={`feed-filter-${f.value}`}
-            label={f.label}
-            selected={filter === f.value}
-            onPress={() => setFilter(f.value)}
-          />
-        ))}
-      </View>
+      <Text style={[styles.caption, { color: tokens.text.secondary }]}>Local logs and demo posts</Text>
+      <SectionTabs prefix="feed-filter" options={FILTERS} selected={filter} onSelect={setFilter} />
     </View>
   );
 
@@ -146,12 +134,11 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    paddingHorizontal: primitives.spacing.md,
     paddingTop: primitives.spacing.sm,
-    paddingBottom: primitives.spacing.sm,
     gap: primitives.spacing.sm,
   },
   topRow: {
+    paddingHorizontal: primitives.spacing.lg,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -163,8 +150,8 @@ const styles = StyleSheet.create({
     gap: primitives.spacing.xs,
   },
   backBtn: {
-    width: 32,
-    height: 32,
+    width: 48,
+    height: 48,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -173,11 +160,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: primitives.spacing.xs,
   },
-  filters: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: primitives.spacing.xs,
-  },
+  title: { fontFamily: fonts.semiBold, fontSize: 20 },
+  caption: { fontFamily: fonts.regular, fontSize: 14, paddingHorizontal: primitives.spacing.lg },
   empty: {
     padding: primitives.spacing.lg,
     gap: primitives.spacing.md,

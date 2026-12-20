@@ -21,10 +21,8 @@ const FILTERS: readonly { value: ActivityFilter; label: string }[] = [
 
 export function ProfileActivityView({
   header,
-  footer,
 }: {
   header: React.ReactElement;
-  footer: React.ReactElement;
 }) {
   const { tokens } = useTheme();
   const router = useRouter();
@@ -62,32 +60,34 @@ export function ProfileActivityView({
   const listHeader = (
     <View>
       {header}
-      <View style={styles.controls}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-          {FILTERS.map((f) => (
-            <Chip
-              key={f.value}
-              testID={`profile-activity-filter-${f.value}`}
-              label={f.label}
-              selected={filter === f.value}
-              onPress={() => setFilter(f.value)}
-            />
-          ))}
-        </ScrollView>
-        {years.length > 0 ? (
+      {ownActivities.length > 0 ? (
+        <View style={styles.controls}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-            {[undefined, ...years].map((y) => (
+            {FILTERS.map((f) => (
               <Chip
-                key={y ?? 'all'}
-                testID={`profile-activity-year-${y ?? 'all'}`}
-                label={y ?? 'All years'}
-                selected={activeYear === y}
-                onPress={() => setYear(y)}
+                key={f.value}
+                testID={`profile-activity-filter-${f.value}`}
+                label={f.label}
+                selected={filter === f.value}
+                onPress={() => setFilter(f.value)}
               />
             ))}
           </ScrollView>
-        ) : null}
-      </View>
+          {years.length > 1 || activeYear ? (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+              {[undefined, ...years].map((y) => (
+                <Chip
+                  key={y ?? 'all'}
+                  testID={`profile-activity-year-${y ?? 'all'}`}
+                  label={y ?? 'All years'}
+                  selected={activeYear === y}
+                  onPress={() => setYear(y)}
+                />
+              ))}
+            </ScrollView>
+          ) : null}
+        </View>
+      ) : null}
     </View>
   );
 
@@ -106,12 +106,11 @@ export function ProfileActivityView({
       data={filtered}
       keyExtractor={(item) => item.id}
       ListHeaderComponent={listHeader}
-      ListFooterComponent={footer}
       ListEmptyComponent={
         <View style={styles.empty}>
           <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>
             {ownActivities.length === 0
-              ? 'No outdoor or indoor logs yet. Tap Log to record a session.'
+              ? 'No activity yet. Tap + to log a session.'
               : 'No activities match this filter yet.'}
           </Text>
           {filter !== 'all' || activeYear ? (

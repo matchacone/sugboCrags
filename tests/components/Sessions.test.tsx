@@ -338,7 +338,7 @@ describe('My log', () => {
   function Screen() {
     const [filter, setFilter] = React.useState<LogFilter>(NO_FILTER);
     return (
-      <MyLogView header={<></>} footer={<></>} view="activity" onViewChange={() => {}} filter={filter} onFilterChange={setFilter} />
+      <MyLogView header={<></>} view="activity" onViewChange={() => {}} filter={filter} onFilterChange={setFilter} />
     );
   }
 

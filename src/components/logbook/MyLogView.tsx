@@ -112,14 +112,12 @@ function JournalStats({ stats, year }: { stats: LogStats; year?: string }) {
 /** The My log half of the Logbook tab: everything recorded, searched and filtered. */
 export function MyLogView({
   header,
-  footer,
   view,
   onViewChange,
   filter,
   onFilterChange,
 }: {
   header: React.ReactElement;
-  footer: React.ReactElement;
   view: LogView;
   onViewChange: (next: LogView) => void;
   filter: LogFilter;
@@ -345,7 +343,6 @@ export function MyLogView({
           )}
         </View>
       }
-      ListFooterComponent={footer}
     />
   );
 }

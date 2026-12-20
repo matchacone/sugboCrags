@@ -51,7 +51,7 @@ function groupByDate(sends: RouteTick[]): Item[] {
 }
 
 /** The official routes sent, derived from the journal (SPEC §5.8). */
-export function RouteTicksView({ header, footer }: { header: React.ReactElement; footer: React.ReactElement }) {
+export function RouteTicksView({ header }: { header: React.ReactElement }) {
   const { tokens, gradeSystem } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -281,7 +281,6 @@ export function RouteTicksView({ header, footer }: { header: React.ReactElement;
             </Pressable>
           ))}
 
-          {footer}
         </View>
       }
     />

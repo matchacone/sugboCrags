@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { ClimberProfile, ProfileStats } from '../../lib/social-types';
 import { useTheme } from '../../theme/ThemeProvider';
-import { primitives, typography } from '../../theme/tokens';
+import { fonts, primitives, typography } from '../../theme/tokens';
 import { InstrumentButton } from '../ui/Primitives';
 
 function initials(name: string): string {
@@ -29,36 +29,37 @@ export function ProfileHeader({
   const isViewer = !!profile.isViewer;
 
   const statItems = [
-    `${stats.outdoorSends} OUTDOOR`,
-    `${stats.indoorSessions} INDOOR`,
-    `${stats.climbingDays} DAYS`,
-    stats.hardestGradeFr ? `MAX ${stats.hardestGradeFr}` : null,
+    stats.outdoorSends ? `${stats.outdoorSends} outdoor` : null,
+    stats.indoorSessions ? `${stats.indoorSessions} indoor` : null,
+    stats.climbingDays ? `${stats.climbingDays} ${stats.climbingDays === 1 ? 'day' : 'days'}` : null,
+    stats.hardestGradeFr ? `Best ${stats.hardestGradeFr}` : null,
   ].filter(Boolean);
 
   return (
     <View style={[styles.root, { borderBottomColor: tokens.border.hairline }]}>
       <View style={styles.topRow}>
         <View style={[styles.avatar, { borderColor: tokens.border.strong, backgroundColor: tokens.bg.surfaceRaised }]}>
-          <Text style={[typography.sectionHeader, { color: tokens.text.primary }]}>
+          <Text style={[styles.name, { color: tokens.text.primary }]}>
             {initials(profile.displayName)}
           </Text>
         </View>
         <View style={styles.identity}>
-          <Text style={[typography.sectionHeader, { color: tokens.text.primary }]} numberOfLines={1}>
+          <Text style={[styles.name, { color: tokens.text.primary }]} numberOfLines={1}>
             {profile.displayName}
           </Text>
-          <Text style={[typography.specMono, { color: tokens.text.secondary }]} numberOfLines={1}>
+          <Text style={[styles.meta, { color: tokens.text.secondary }]} numberOfLines={1}>
             @{profile.handle}
             {profile.homeRegion ? ` · ${profile.homeRegion}` : ''}
           </Text>
           <Pressable
             testID="profile-follow-counts"
             onPress={onFollowCountsPress}
+            hitSlop={{ top: 10, bottom: 12 }}
             disabled={!onFollowCountsPress}
             accessibilityRole="button"
           >
-            <Text style={[typography.specMono, { color: tokens.text.secondary }]}>
-              {profile.followersCount} FOLLOWERS · {profile.followingCount} FOLLOWING
+            <Text style={[styles.meta, { color: tokens.text.secondary }]}>
+              {profile.followersCount} followers · {profile.followingCount} following
             </Text>
           </Pressable>
         </View>
@@ -75,17 +76,21 @@ export function ProfileHeader({
         <Text style={[typography.bodyEditorial, { color: tokens.text.primary }]}>{profile.bio}</Text>
       ) : null}
 
-      <Text testID="profile-stats-strip" style={[typography.specMono, { color: tokens.text.secondary }]}>
-        {statItems.join(' · ')}
-      </Text>
+      {statItems.length > 0 ? (
+        <Text testID="profile-stats-strip" style={[styles.meta, { color: tokens.text.secondary }]}>
+          {statItems.join(' · ')}
+        </Text>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  name: { fontFamily: fonts.semiBold, fontSize: 18 },
+  meta: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20 },
   root: {
-    paddingHorizontal: primitives.spacing.md,
-    paddingVertical: primitives.spacing.sm,
+    paddingHorizontal: primitives.spacing.lg,
+    paddingVertical: primitives.spacing.md,
     borderBottomWidth: StyleSheet.hairlineWidth,
     gap: primitives.spacing.xs,
   },
@@ -95,9 +100,9 @@ const styles = StyleSheet.create({
     gap: primitives.spacing.sm,
   },
   avatar: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 52,
+    height: 52,
+    borderRadius: 26,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
