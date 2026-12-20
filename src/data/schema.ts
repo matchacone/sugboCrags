@@ -525,3 +525,11 @@ export interface JournalBackup extends Journal {
   exportedAt: string;
   preferredGradeSystem: GradeSystem;
 }
+
+export interface FullBackup extends Journal {
+  schemaVersion: 4;
+  app: 'SugboCrags';
+  exportedAt: string;
+  preferredGradeSystem: GradeSystem;
+  gymSessions: GymSession[];
+}

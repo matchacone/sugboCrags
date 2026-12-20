@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useSQLiteContext } from 'expo-sqlite';
 import type { GymSession, GymSessionInput, Journal } from '../data/schema';
-import { importRecords, readRecords, type ImportResult } from '../lib/backup-db';
+import { importRecords, mergeGymSessions, readRecords, type ImportResult } from '../lib/backup-db';
 import * as gymSessionsDb from '../lib/gym-sessions-db';
 import { deriveRouteTicks, type RouteTicks } from '../lib/journal';
 import * as journalDb from '../lib/journal-db';
@@ -34,7 +34,7 @@ export interface AppState {
   /** The journal read from the database now, for Export. */
   readBackup: () => Promise<Journal>;
   /** Adds a parsed backup in one transaction; records already here are kept. */
-  importBackup: (journal: Journal) => Promise<ImportResult>;
+  importBackup: (journal: Journal, incomingGymSessions?: GymSession[]) => Promise<ImportResult>;
 }
 
 /** Exported so tests can provide a fake store without SQLite. */
@@ -117,12 +117,22 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         return change;
       },
       readBackup: () => readRecords(sqlite),
-      importBackup: async (incoming) => {
+      importBackup: async (incoming, incomingGymSessions = []) => {
         const { stored, ...result } = await importRecords(sqlite, incoming);
         setJournal(stored);
+        let addedGymSessions = 0;
+        let skippedGyms = 0;
+        if (incomingGymSessions.length > 0) {
+          const gymResult = await mergeGymSessions(sqlite, incomingGymSessions);
+          setGymSessions(gymResult.stored);
+          addedGymSessions = gymResult.added;
+          skippedGyms = gymResult.skipped;
+        }
         setReady(true);
         setLoadError(null);
-        return result;
+        return addedGymSessions || skippedGyms
+          ? { ...result, addedGymSessions, skipped: result.skipped + skippedGyms }
+          : result;
       },
     }),
     [ready, loadError, reloadAll, journal, routeTicks, gymSessions, sqlite],

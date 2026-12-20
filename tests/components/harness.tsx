@@ -133,14 +133,28 @@ export function Harness({
         return stored.current;
       },
       // tests/unit/backup-db.test.ts covers the real import.
-      importBackup: async (incoming) => {
+      importBackup: async (incoming, incomingGyms = []) => {
         spies?.importBackup(incoming);
         const merge = mergeJournals(stored.current, incoming);
         write(upsert(stored.current, merge.add));
         const skipped = countRecords(merge.skipped, stored.current);
+        let addedGymSessions = 0;
+        let skippedGyms = 0;
+        if (incomingGyms.length > 0) {
+          const existingIds = new Set(storedGyms.current.map((s) => s.id));
+          const fresh = incomingGyms.filter((s) => !existingIds.has(s.id));
+          addedGymSessions = fresh.length;
+          skippedGyms = incomingGyms.length - fresh.length;
+          if (fresh.length > 0) {
+            const nextGyms = [...fresh, ...storedGyms.current];
+            storedGyms.current = nextGyms;
+            setGymSessions(nextGyms);
+          }
+        }
         return {
           added: countRecords(merge.add, stored.current),
-          skipped: skipped.ticks + skipped.entries + skipped.standaloneClimbs,
+          addedGymSessions,
+          skipped: skipped.ticks + skipped.entries + skipped.standaloneClimbs + skippedGyms,
           renamed: merge.renamed,
           kept: merge.kept,
         };
