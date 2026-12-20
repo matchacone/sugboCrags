@@ -51,6 +51,22 @@ describe('Crags Home Screen (Map-First Philippines Explorer)', () => {
     expect(view.getByTestId('place-search-input').props.value).toBe('');
   });
 
+  it('browses regions, the list and search without a network request', async () => {
+    const fetchSpy = jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'));
+    try {
+      const view = await screen();
+      await fireEvent.press(view.getByTestId('map-region-ncr'));
+      await fireEvent.press(view.getByTestId('home-mode-list'));
+      expect(view.getByTestId('list-gym-climb-central-manila')).toBeTruthy();
+      await fireEvent.press(view.getByTestId('home-search'));
+      await fireEvent.changeText(view.getByTestId('place-search-input'), 'Luzon');
+      expect(view.getAllByTestId(/^result-crag-/).length).toBeGreaterThan(0);
+      expect(fetchSpy).not.toHaveBeenCalled();
+    } finally {
+      fetchSpy.mockRestore();
+    }
+  });
+
   it('keeps the map open when a region has no directory entries', async () => {
     const view = await screen();
     await fireEvent.press(view.getByTestId('map-region-ilocos'));
