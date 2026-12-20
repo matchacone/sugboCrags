@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { StyleSheet, View, Platform } from 'react-native';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -15,10 +15,11 @@ import {
   IBMPlexMono_500Medium,
   IBMPlexMono_600SemiBold,
 } from '@expo-google-fonts/ibm-plex-mono';
-import { SQLiteProvider } from 'expo-sqlite';
+import { SQLiteProvider, useSQLiteContext } from 'expo-sqlite';
 import { ThemeProvider, useTheme } from '../src/theme/ThemeProvider';
 import { AppStateProvider } from '../src/state/AppState';
 import { SocialProvider } from '../src/state/SocialState';
+import { createSQLiteSocialPersistence } from '../src/lib/social-db';
 import { DB_NAME } from '../src/lib/tick-db';
 import { DatabaseGate } from '../src/components/recovery/DatabaseGate';
 import { FullWindowOverlay } from 'react-native-screens';
@@ -78,6 +79,12 @@ function RootNavigator() {
   );
 }
 
+function SQLiteSocialProvider({ children }: { children: React.ReactNode }) {
+  const sqlite = useSQLiteContext();
+  const persistence = useMemo(() => createSQLiteSocialPersistence(sqlite), [sqlite]);
+  return <SocialProvider persistence={persistence}>{children}</SocialProvider>;
+}
+
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
     Inter_400Regular,
@@ -105,9 +112,9 @@ export default function RootLayout() {
           <SQLiteProvider databaseName={DB_NAME}>
             <DatabaseGate>
               <AppStateProvider>
-                <SocialProvider>
+                <SQLiteSocialProvider>
                   <RootNavigator />
-                </SocialProvider>
+                </SQLiteSocialProvider>
               </AppStateProvider>
             </DatabaseGate>
           </SQLiteProvider>

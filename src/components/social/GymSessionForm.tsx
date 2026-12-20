@@ -174,12 +174,12 @@ function FormView({
       };
       if (session) {
         const updated = await updateGymSession(session.id, payload);
-        setActivityPhotos(updated.id, form.photos);
+        setActivityPhotos(updated.id, form.photos, 'gym_session');
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
         showToast({ message: 'Gym session updated.' });
       } else {
         const created = await addGymSession(payload);
-        setActivityPhotos(created.id, form.photos);
+        setActivityPhotos(created.id, form.photos, 'gym_session');
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
         showToast(
           {
@@ -187,7 +187,7 @@ function FormView({
             onUndo: async () => {
               try {
                 await deleteGymSession(created.id);
-                setActivityPhotos(created.id, []);
+                setActivityPhotos(created.id, [], 'gym_session');
               } catch (e) {
                 showToast({ message: messageFor(e, 'Could not undo.') });
               }
@@ -205,7 +205,7 @@ function FormView({
     void sheet.write(async () => {
       const deleted = await deleteGymSession(session.id);
       if (!deleted) return;
-      setActivityPhotos(session.id, []);
+      setActivityPhotos(session.id, [], 'gym_session');
       void Haptics.selectionAsync().catch(() => {});
       showToast(
         {
@@ -213,7 +213,7 @@ function FormView({
           onUndo: async () => {
             try {
               await restoreGymSession(deleted);
-              setActivityPhotos(deleted.id, savedPhotos);
+              setActivityPhotos(deleted.id, savedPhotos, 'gym_session');
             } catch (e) {
               showToast({ message: messageFor(e, 'Could not undo.') });
             }

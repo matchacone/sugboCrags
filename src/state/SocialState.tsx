@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ALL_ROUTES } from '../data';
 import {
   INITIAL_VIEWER_PROFILE,
@@ -6,6 +6,7 @@ import {
   MOCK_COMMENTS,
   MOCK_FEED_ACTIVITIES,
 } from '../data/mock-social';
+import type { SocialPersistence, StoredReport, StoredSocialState } from '../lib/social-db';
 import {
   computeProfileStats,
   gymSessionsToActivities,
@@ -20,6 +21,7 @@ import type {
   ActivityPhoto,
   ClimberProfile,
   FeedActivity,
+  FeedActivityKind,
   FeedFilter,
   ProfileStats,
   ReportReason,
@@ -49,12 +51,18 @@ export interface SocialContextValue {
   blockUser: (climberId: string) => void;
   reportContent: (targetType: 'activity' | 'comment' | 'profile', targetId: string, reason: ReportReason) => void;
   getActivityPhotos: (targetId: string) => ActivityPhoto[];
-  setActivityPhotos: (targetId: string, photos: ActivityPhoto[]) => void;
+  setActivityPhotos: (targetId: string, photos: ActivityPhoto[], activityKind?: FeedActivityKind) => void;
 }
 
 export const SocialContext = createContext<SocialContextValue | null>(null);
 
-export function SocialProvider({ children }: { children: ReactNode }) {
+export function SocialProvider({
+  children,
+  persistence,
+}: {
+  children: ReactNode;
+  persistence?: SocialPersistence;
+}) {
   const { journal, gymSessions } = useAppState();
 
   const [viewerBase, setViewerBase] = useState<ClimberProfile>(INITIAL_VIEWER_PROFILE);
@@ -62,10 +70,51 @@ export function SocialProvider({ children }: { children: ReactNode }) {
     () => new Set(MOCK_CLIMBERS.filter((c) => c.isFollowedByViewer).map((c) => c.id)),
   );
   const [blockedIds, setBlockedIds] = useState<Set<string>>(() => new Set());
-  const [, setReports] = useState<{ targetType: string; targetId: string; reason: ReportReason; createdAt: string }[]>([]);
+  const [reports, setReports] = useState<StoredReport[]>([]);
   const [kudoOverrides, setKudoOverrides] = useState<Map<string, boolean>>(() => new Map());
   const [comments, setComments] = useState<ActivityComment[]>(() => [...MOCK_COMMENTS]);
   const [photosByTarget, setPhotosByTarget] = useState<Map<string, ActivityPhoto[]>>(() => new Map());
+  const hydrated = useRef(!persistence);
+
+  useEffect(() => {
+    if (!persistence) return;
+    let active = true;
+    void (async () => {
+      try {
+        const [saved, savedPhotos] = await Promise.all([persistence.loadState(), persistence.loadPhotos()]);
+        if (!active) return;
+        if (saved) {
+          if (saved.viewerBase) setViewerBase(saved.viewerBase);
+          if (Array.isArray(saved.followedIds)) setFollowedIds(new Set(saved.followedIds));
+          if (Array.isArray(saved.blockedIds)) setBlockedIds(new Set(saved.blockedIds));
+          if (Array.isArray(saved.reports)) setReports(saved.reports);
+          if (Array.isArray(saved.kudoOverrides)) setKudoOverrides(new Map(saved.kudoOverrides));
+          if (Array.isArray(saved.comments)) setComments(saved.comments);
+        }
+        if (savedPhotos.size > 0) setPhotosByTarget(savedPhotos);
+      } catch {
+        // Ignore read errors and fall back to defaults/mock fixtures.
+      } finally {
+        hydrated.current = true;
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [persistence]);
+
+  useEffect(() => {
+    if (!persistence || !hydrated.current) return;
+    const payload: StoredSocialState = {
+      viewerBase,
+      followedIds: [...followedIds],
+      blockedIds: [...blockedIds],
+      reports,
+      kudoOverrides: [...kudoOverrides.entries()],
+      comments,
+    };
+    void persistence.saveState(payload).catch(() => {});
+  }, [persistence, viewerBase, followedIds, blockedIds, reports, kudoOverrides, comments]);
 
   const viewer = useMemo<ClimberProfile>(
     () => ({ ...viewerBase, followingCount: followedIds.size }),
@@ -254,14 +303,21 @@ export function SocialProvider({ children }: { children: ReactNode }) {
     [photosByTarget],
   );
 
-  const setActivityPhotos = useCallback((targetId: string, photos: ActivityPhoto[]) => {
-    setPhotosByTarget((prev) => {
-      const next = new Map(prev);
-      if (photos.length === 0) next.delete(targetId);
-      else next.set(targetId, photos.slice(0, 5));
-      return next;
-    });
-  }, []);
+  const setActivityPhotos = useCallback(
+    (targetId: string, photos: ActivityPhoto[], activityKind: FeedActivityKind | 'unknown' = 'unknown') => {
+      const clipped = photos.slice(0, 5);
+      setPhotosByTarget((prev) => {
+        const next = new Map(prev);
+        if (clipped.length === 0) next.delete(targetId);
+        else next.set(targetId, clipped);
+        return next;
+      });
+      if (persistence) {
+        void persistence.savePhotos(targetId, activityKind, clipped).catch(() => {});
+      }
+    },
+    [persistence],
+  );
 
   const value = useMemo<SocialContextValue>(
     () => ({

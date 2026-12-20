@@ -188,7 +188,7 @@ function FormView({
     void sheet.write(async () => {
       const change = await edit(session ? reviseVisit(session.id, visitPayload) : addVisit(visitPayload));
       const savedId = session?.id ?? change.put.sessions[0]?.id;
-      if (savedId) setActivityPhotos(savedId, form.photos);
+      if (savedId) setActivityPhotos(savedId, form.photos, 'outdoor_session');
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       showToast({ message: session ? 'Session updated.' : thenAdd ? 'Session saved.' : 'Visit saved.' });
       if (session) {
