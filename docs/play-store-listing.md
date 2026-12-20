@@ -62,13 +62,23 @@ Cebu route data from the CRCC Cebu Mini Guidebook 2026 (Cebu Rock Climbing Commu
 
 ## Data safety
 
+> Use the **Local-only MVP** answers if shipping with `EXPO_PUBLIC_SUPABASE_URL` unset. Switch to the **Cloud Social Accounts** answers below as soon as live accounts are enabled.
+
+### Local-only MVP (no Supabase env configured)
 | Question | Answer |
 |---|---|
 | Does your app collect or share any required user data types? | **No** |
 | Is all user data encrypted in transit? | Not applicable (no data is transmitted) |
-| Do you provide a way for users to request data deletion? | Not applicable (no data collected; uninstall deletes local data) |
+| Do you provide a way for users to request data deletion? | Not applicable (uninstall deletes local data) |
 
-Result shown on Play: **"No data collected · No data shared"**.
+### Cloud Social Accounts (when Supabase is enabled)
+| Question | Answer |
+|---|---|
+| Does your app collect or share data? | **Collects** (no data shared with third parties, no ads/analytics) |
+| Data types collected | Personal info (email, display name, `@handle`, bio), User content (outdoor/indoor climbing logs, comments, kudos, optional photos when enabled), App activity (follows, blocks, content reports) |
+| Is all user data encrypted in transit? | **Yes** (HTTPS/TLS to Supabase) |
+| Account & data deletion | **Yes** — In-app **Settings → Account → Delete account** (plus web request URL matching Privacy Policy) |
+| UGC moderation (Report / Block) | **Yes** — Report with reason picker & Block user on Activity Detail and Climber Profile |
 
 ## App content
 
@@ -76,8 +86,8 @@ Result shown on Play: **"No data collected · No data shared"**.
 |---|---|
 | Privacy policy | URL above |
 | Ads | No ads |
-| App access | All functionality available without login |
-| Content rating (IARC) | Reference app, no violence, gambling, user content or purchases → expected **Everyone / PEGI 3** |
+| App access | Core guidebook & offline logging work without login; optional test account required once live auth is enabled |
+| Content rating (IARC) | User-generated content (when social accounts are enabled) + climbing reference → complete UGC questionnaire |
 | Target audience | 13+ (climbing is a risk sport; not designed for children) |
 | News app | No |
 | Government app | No |

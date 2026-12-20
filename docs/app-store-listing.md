@@ -35,11 +35,25 @@ Use the Play full description from `docs/play-store-listing.md` (same copy).
 
 ## App Privacy
 
-**Data Not Collected.** Answer "No, we do not collect data from this app."
+> Use **Data Not Collected** if shipping local-only (with `EXPO_PUBLIC_SUPABASE_URL` unset). Use **Data Linked to You** below once live accounts are enabled.
+
+| Category | Data Type | Purpose | Linked to User | Tracking |
+|---|---|---|---|---|
+| Contact Info | Email Address | App Functionality (Auth) | Yes | No |
+| Identifiers | User ID (`auth.users.id`) | App Functionality | Yes | No |
+| User Content | Photos or Videos (when uploads enabled), Other User Content (climbing logs, comments, bio) | App Functionality | Yes | No |
+| Diagnostics | None | — | — | — |
+
+## App Review Compliance Gates (Live Social Accounts)
+
+- **Sign in with Apple (Guideline 4.8):** Exempt — authentication uses Email + Password / Email Magic Link only (no third-party OAuth such as Google).
+- **Account Deletion (Guideline 5.1.1(v)):** In-app **Settings → Account → Delete account** invokes the `delete-account` Edge Function to permanently delete `auth.users` and cascade-remove all cloud data.
+- **UGC Moderation (Guideline 1.2):** Report content with reason picker (`content_reports`) and Block user (`user_blocks`) on Activity Detail and Climber Profile.
 
 ## Age rating
 
-All questions "None" / "No" → **4+**. (No user-generated content, web browsing, gambling or purchases.)
+- Local-only build: All questions "None" / "No" → **4+** (or 13+ guidance for outdoor climbing risk).
+- Live social accounts build: User-Generated Content enabled → complete App Store Connect UGC rating questionnaire.
 
 ## Export compliance
 

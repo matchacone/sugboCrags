@@ -570,5 +570,7 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 **Description:** Provision Supabase Auth & Postgres tables from `docs/social-schema.md`, enable RLS, wire `sync_outbox` + photo uploads, and complete Play Store / App Store UGC & privacy compliance (`docs/privacy-policy.md`, Data Safety, Privacy Labels, account deletion, report/block).
 
 **Acceptance criteria:**
-- [ ] Live auth, follows, feed, comments, photo uploads, and offline-to-online sync work end-to-end
-- [ ] `docs/privacy-policy.md`, store listings, account deletion, and UGC moderation pass Play Store & App Store requirements
+- [x] SQL migration (`supabase/migrations/20261220000000_social_schema.sql`), `delete-account` Edge Function, pinned `@supabase/supabase-js`, SQLite-backed auth client (`src/lib/supabase.ts`), `sync_outbox` flusher (`src/lib/social-sync.ts`), and `app/account.tsx` sheet wired (Email + Password / Magic Link, offline-safe when env unset)
+- [x] `docs/privacy-policy.md`, `docs/play-store-listing.md`, and `docs/app-store-listing.md` updated for both local-only and live social account builds (zero Android runtime permissions kept `[]`)
+- [x] Create `sugbocrags` Supabase project (`vtisgzgggplfofmrbqhp`, `ap-southeast-1`), apply `social_schema` migration (13 tables, 48 RLS policies, 4 storage policies, `activity-photos` private bucket, 0 security lints), and deploy `delete-account` Edge Function (`verify_jwt: true`)
+- [ ] Verify live sign-up / magic link / sync / `delete-account` end-to-end on a device or emulator; set support email & public Privacy Policy URL before store submission; evaluate live photo uploads separately

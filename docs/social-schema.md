@@ -423,6 +423,19 @@ export interface SocialRepository {
 Before enabling live accounts, cloud sync, or photo uploads in production builds:
 
 1. Update `docs/privacy-policy.md`, `docs/play-store-listing.md` (Google Play Data Safety), and `docs/app-store-listing.md` (App Store Privacy Labels).
-2. Implement in-app **Delete Account** flow (required by Apple App Store Guideline 5.1.1(v) and Google Play).
+2. Implement in-app **Delete Account** flow calling the `delete-account` Edge Function (required by Apple App Store Guideline 5.1.1(v) and Google Play). The Edge Function verifies the caller's JWT and deletes the user via the server-side admin client; `service_role` / `sb_secret_*` keys are never bundled in the app.
 3. Wire **Report** (`content_reports`) and **Block User** (`user_blocks`) actions in the UI and RLS policies (required by Apple App Store Guideline 1.2 for UGC).
-4. Evaluate system photo-picker permissions (`expo-image-picker` / `NSPhotoLibraryUsageDescription`) and update `.github/workflows/ci.yml` guardrails explicitly if Android permissions change.
+4. Keep `app.json` Android permissions empty `[]` during this phase; evaluate system photo-picker permissions (`expo-image-picker` / `NSPhotoLibraryUsageDescription`) and update `.github/workflows/ci.yml` guardrails explicitly when live photo uploads are enabled.
+
+---
+
+## 9. Supabase Environment & Live Deployment Contract
+
+- Client environment variables (safe for public Expo bundles when RLS is enabled on all tables):
+  - `EXPO_PUBLIC_SUPABASE_URL`
+  - `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (preferred over legacy `anon` key)
+- When either variable is unset, the app stays in 100% offline local + mock mode with zero network requests.
+- Auth methods: **Email + Password** and **Email Magic Link** (no third-party OAuth, keeping the App Store Sign-in-with-Apple exemption).
+- Local session storage reuses the existing SQLite `preferences` table (`auth.session.*` keys) to avoid extra native dependencies.
+- Database migration lives in `supabase/migrations/20261220000000_social_schema.sql`; server-side account deletion Edge Function lives in `supabase/functions/delete-account/index.ts`.
+- RLS helper functions (`private.is_blocked`, `private.is_accepted_follower`, `private.can_view_activity`) live in the non-exposed `private` schema with `SET search_path = ''`, explicit `auth.uid()` checks, and `REVOKE EXECUTE ... FROM PUBLIC, anon, authenticated`.
