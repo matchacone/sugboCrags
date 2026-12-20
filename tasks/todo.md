@@ -1,6 +1,14 @@
 # SugboCrags (Android / Expo) — Implementation Task List
 
-Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [docs/design-plan.md](../docs/design-plan.md).
+Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v3.0), and [docs/design-plan.md](../docs/design-plan.md).
+
+> **Reconciliation note, 2026-12-20 (against `main` at `df3d6c5`).** Several older tasks below describe screens that have since changed. They are kept as the record of what was built, and each is annotated where it no longer matches the app:
+> - The tab bar is now **Feed · Explore · Routes · Profile** (Task 21). The **Field** tab and `app/(tabs)/field.tsx` were removed in `a676b51`; its Emergency, Top Anchors, grade converter and Credits & Support sections now sit in the Settings & Safety sheet (`app/settings.tsx`).
+> - The app runs **database version 4** and writes **Backup V4** (reads versions 1–4). Tasks 4 and Logbook v3 describe earlier versions.
+> - The app lists **35 crags** (the 4 full Cebu crags plus 31 overview listings in `philippines.json`) and **37 gyms** (3 in `gyms.json` plus 34 in `philippines.json`), plus 5 guidebooks. `npm run validate:data` prints 31 crags, 34 gyms and 5 guidebooks for `philippines.json`, and "directory 35 crags".
+> - **Social features are a prototype** (Tasks 17–22). The Feed, climbers, follows, comments, kudos and photos are bundled sample data kept on the device. Live Supabase sign-in and account deletion exist, but nothing enqueues or reads social records, and photos are bundled samples. See SPEC §5.11. Ticked boxes in Tasks 18–22 describe screens and infrastructure that exist, not working social features.
+> - Boxes labelled "Checked on a device…" or similar track device evidence, and all of them are still open. Many older ticked criteria describe device behavior (haptics, the Android share sheet, `tel:` dialing, rendering). They were ticked on automated tests and have not been confirmed on a device.
+> - The 2026-12-20 test, typecheck and `validate:data` ticks below passed on `df3d6c5` with an uncommitted dependency bump in the working tree (`npx expo install --fix`: five Expo patch updates in `package.json` and `package-lock.json`). The same suites (58 suites, 785 tests) also passed on `2b880e0` before that bump.
 
 ## Ownership Split
 - **Shared Prerequisite:** Task 1 (Scaffold — merge to `main` first)
@@ -102,7 +110,7 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 ## Phase 2: Design System, Poster Visuals & Home/Crag Screens
 
 ### Task 5: Build Typed 3-Layer Black-Poster Tokens, Offline Fonts & 4-Tab Shell `[Owner: You · Track B]`
-**Description:** Implement `src/theme/tokens.ts` (`canopy-dark` neutral `#0A0A0A` black-poster + `#F26A1B` safety orange default, plus `overcast-chalk` `#E8E6DF` / `#A8440C` midday-sun light theme per `docs/design-system.md`), `ThemeProvider.tsx` (theme + global grade system persisted in SQLite + edge-to-edge Android `StatusBar`), bundled offline `Inter` (incl. `800ExtraBold`) & `IBM Plex Mono` fonts, shared UI primitives (`InstrumentButton`, `OfflinePill`, `UndoToast`), and the 4-tab matte bottom bar (`Crags · Routes · Logbook · Field`).
+**Description:** Implement `src/theme/tokens.ts` (`canopy-dark` neutral `#0A0A0A` black-poster + `#F26A1B` safety orange default, plus `overcast-chalk` `#E8E6DF` / `#A8440C` midday-sun light theme per `docs/design-system.md`), `ThemeProvider.tsx` (theme + global grade system persisted in SQLite + edge-to-edge Android `StatusBar`), bundled offline `Inter` (incl. `800ExtraBold`) & `IBM Plex Mono` fonts, shared UI primitives (`InstrumentButton`, `OfflinePill`, `UndoToast`), and the 4-tab matte bottom bar (`Crags · Routes · Logbook · Field` when built; replaced by `Feed · Explore · Routes · Profile` in Task 21).
 
 **Acceptance criteria:**
 - [x] Theme flips cleanly between `canopy-dark` and `overcast-chalk` including Android status/navigation bar icon contrast
@@ -183,7 +191,7 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 ---
 
 ## Checkpoint 2: Visual Identity & Navigation Verified
-- [ ] All unit & component tests pass; `npm run typecheck` clean
+- [x] All unit & component tests pass; `npm run typecheck` clean *(2026-12-20, `df3d6c5` plus the uncommitted dependency bump: 58 suites / 785 tests pass, typecheck exit 0)*
 - [ ] Home (incl. Philippines Region Switcher) & Crag Dossier verified in both `canopy-dark` and `overcast-chalk`
 
 ---
@@ -282,7 +290,8 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 
 ---
 
-### Task 13: Build Offline Field Screen (Emergency, Anchors, Grades, Logistics, Local Gyms, CRCC) `[Owner: Chrislyr · Track A]`
+### Task 13 (SUPERSEDED, not a live feature): Build Offline Field Screen (Emergency, Anchors, Grades, Logistics, Local Gyms, CRCC) `[Owner: Chrislyr · Track A]`
+> **Superseded 2026-12-20.** The boxes below record what was built at the time. They do not describe the current app. The Field tab, `app/(tabs)/field.tsx` and `tests/components/FieldScreen.test.tsx` were removed in `a676b51`. Emergency contacts, Top Anchors, the grade converter and Credits & Support (copyable donation details) now render in the Settings & Safety sheet (`app/settings.tsx`, covered by `tests/components/SettingsScreen.test.tsx`). Gyms are reached from Explore (map pins and list), search and the gym sheet (`app/gym.tsx`). The criteria below are the original record.
 **Description:** Build Screen 08 (**Field** — `app/(tabs)/field.tsx`) matching `docs/design-plan.md`: Emergency phone rows first (`tel:` tap to call for Brgy. Cantabaco, Toledo Gen Hospital, Day/Night ambulance, CRCC leads; blank Barangay slots clearly flagged `VERIFY LOCALLY`), followed by Top Anchor SVG diagrams (Maillon-and-Ring & Sling-and-Ring + Safety First, Crag Ethics with circled thin white line icons, Bad Bolt report), interactive AAJ Grade Converter, Getting There & Notable Places (with Google Maps links), **Local Gyms** (`src/data/gyms.json`: Rock On, Ape Bouldering, Habagat at Metrosports with `OPEN` / `COMING SOON` / `UNVERIFIED` status badges + Maps/Instagram/website links), and CRCC *Padayon* credits & one-tap `expo-clipboard` copyable donations (BPI / GCash / PayPal).
 
 **Acceptance criteria:**
@@ -325,7 +334,7 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 ---
 
 ## Checkpoint 4: Google Play & App Store Release Ready (Cebu Flagship + PH Directory)
-- [ ] All unit, component, and data validation suites pass
+- [x] All unit, component, and data validation suites pass *(2026-12-20, `df3d6c5` plus the uncommitted dependency bump: `validate:data` valid, 58 suites / 785 tests pass)*
 - [ ] Local Android build & iOS TestFlight build run 100% offline in Airplane Mode
 - [ ] Ready to run `eas build --platform all --profile production` for store upload
 
@@ -341,12 +350,13 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 **Acceptance criteria:**
 - [x] Docs updated first (`SPEC.md` §5.6, `docs/design-plan.md`) before schema or UI changes
 - [x] Data layer: every `philippines.json` region is a known `PhRegion`; `CRAG_DIRECTORY` lists all 31 overview + 4 Cebu crags by island group; `ph-map.json` has real outlines *(Track A)*
-- [ ] All 23+ crags in `philippines.json` and 4 Cebu crags are browsable by island group / region offline *(Track B UI)*
-- [ ] `npm run validate:data && npm run typecheck && npm run lint && npm run test` pass
+- [ ] All 31 overview crags in `philippines.json` and the 4 Cebu crags are browsable by island group / region offline *(Track B UI; map and list views exist and have component tests in `tests/components/CragsHomeScreen.test.tsx`, but this is not checked on a device)*
+- [x] `npm run validate:data && npm run typecheck && npm run lint && npm run test` pass *(2026-12-20, `df3d6c5` plus the uncommitted dependency bump)*
 
 ---
 
 ### FLD-07: Nationwide Gyms on the Field Screen `[Branch: bazer]`
+> **Superseded 2026-12-20, open question.** The Field screen no longer exists. The grouped component (`NationwideGyms`, `src/components/field/NationwideGyms.tsx`) is still exported and tested, but no screen renders it; only `ALL_GYMS` and `DirectoryGymCard` are used, by `app/gym.tsx`. Decide whether to surface the grouped directory somewhere (for example in Explore) or retire the component.
 **Description:** The Field screen's Gyms section is one directory of every gym in `GYMS` (`gyms.json`, Cebu) and `PHILIPPINES.gyms` (`philippines.json`), grouped `Luzon · Visayas · Mindanao`, with groups closed by default. Cebu gyms sit in Visayas (Central Visayas). Each gym shows its existing status (`Open` / `Coming soon` / `Unverified`), disciplines, location, city, region, links and sources, plus source confidence where recorded (Cebu entries have none). The section shows the older of the two last-checked dates. Both datasets are unchanged.
 
 **Acceptance criteria:**
@@ -547,6 +557,7 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 ---
 
 ### Task 20: Social Frontend MVP Screens (Feed, Activity Detail, Profile, Climber Profile & Find Climbers)
+> **Status 2026-12-20:** the screens exist and are tested, but they run on bundled sample data (`src/data/mock-social.ts`) plus the user's own local logs. Following, kudos, comments and photos are saved only on the device and are not shared with anyone. The boxes below describe the screens, not live social features.
 **Description:** Build `app/(tabs)/feed.tsx`, `app/activity/[activityId].tsx`, `app/climber/[handle].tsx`, `app/climbers.tsx`, and evolve `app/(tabs)/logbook.tsx` into the Personal Profile (`Activity` of outdoor + indoor logs, `Route Ticks` + Grade Pyramid, `Backup`, `Followers/Following`, `Edit profile`).
 
 **Acceptance criteria:**
@@ -570,7 +581,11 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v2.0), and [doc
 **Description:** Provision Supabase Auth & Postgres tables from `docs/social-schema.md`, enable RLS, wire `sync_outbox` + photo uploads, and complete Play Store / App Store UGC & privacy compliance (`docs/privacy-policy.md`, Data Safety, Privacy Labels, account deletion, report/block).
 
 **Acceptance criteria:**
-- [x] SQL migration (`supabase/migrations/20261220000000_social_schema.sql`), `delete-account` Edge Function, pinned `@supabase/supabase-js`, SQLite-backed auth client (`src/lib/supabase.ts`), `sync_outbox` flusher (`src/lib/social-sync.ts`), and `app/account.tsx` sheet wired (Email + Password / Magic Link, offline-safe when env unset)
+- [x] SQL migration (`supabase/migrations/20261220000000_social_schema.sql`), `delete-account` Edge Function, pinned `@supabase/supabase-js`, SQLite-backed auth client (`src/lib/supabase.ts`), `sync_outbox` flusher (`src/lib/social-sync.ts`), and `app/account.tsx` sheet wired (Email + Password / Magic Link, offline-safe when env unset) *(2026-12-20: sign-in, sign-out and delete-account work against Supabase; the flusher and "Sync now" button exist, but nothing calls `enqueueOutbox` and nothing reads records back)*
 - [x] `docs/privacy-policy.md`, `docs/play-store-listing.md`, and `docs/app-store-listing.md` updated for both local-only and live social account builds (zero Android runtime permissions kept `[]`)
 - [x] Create `sugbocrags` Supabase project (`vtisgzgggplfofmrbqhp`, `ap-southeast-1`), apply `social_schema` migration (13 tables, 48 RLS policies, 4 storage policies, `activity-photos` private bucket, 0 security lints), and deploy `delete-account` Edge Function (`verify_jwt: true`)
 - [ ] Verify live sign-up / magic link / sync / `delete-account` end-to-end on a device or emulator; set support email & public Privacy Policy URL before store submission; evaluate live photo uploads separately
+- [ ] Enqueue local social actions into `sync_outbox` and retrieve remote records (follows, feed, comments, kudos). Today nothing enqueues and nothing is read from Supabase. *(Added 2026-12-20 from the docs review.)*
+- [ ] Real photo picker and upload. Today only bundled sample photos exist. *(Added 2026-12-20.)*
+- [ ] Product decision before any public release: the Feed shows invented climbers, comments and photos. Hide the social tabs, label the content as sample data, or wire real data. *(Added 2026-12-20; not decided.)*
+- [ ] Team confirms the points marked TODO or "confirm" in `docs/privacy-policy.md`, `docs/play-store-listing.md` and `docs/app-store-listing.md`. *(Added 2026-12-20.)*

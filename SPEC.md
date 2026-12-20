@@ -19,8 +19,8 @@ Before scaffolding begins, verify these assumptions:
 1. **Native Mobile (React Native + Expo), Android and iOS:** One React Native + Expo (TypeScript) codebase ships to both Google Play and the Apple App Store. Package/bundle ID `com.sugbocrags.app` on both. Both platforms are v1 release targets; Android remains the primary test device because it is the most common phone at Cebu crags.
 2. **Android Minimum & Target SDK:** `minSdkVersion: 24` (Android 7.0+, covers >98% of active Android devices in the Philippines), `targetSdkVersion: 35` / `compileSdkVersion: 36` (Play Store compliant with `edgeToEdgeEnabled: true`).
 3. **iOS Minimum & Devices:** iOS 16.4+ (Expo SDK 58 minimum), iPhone only (`supportsTablet: false`), portrait only. iOS builds run on EAS cloud Macs, so no local Mac is required; testing via TestFlight or an EAS development build.
-4. **Offline-First Core + Planned Cloud Social Backend:** Guidebook data, SVG topos, and personal outdoor/indoor logging stay 100% offline-first in on-device `expo-sqlite` (`sugbocrags.db`). User accounts, follows, social feed, comments, and photo sync will use a hosted backend (`docs/social-schema.md`). During the frontend-first MVP, social UI runs on local + mock social fixtures with zero network calls; `docs/privacy-policy.md`, Google Play Data Safety, and App Store Privacy Labels remain accurate for local-only builds and must be updated before shipping live accounts.
-5. **Minimal Permissions:** No GPS/location, contacts, or `CALL_PHONE` permissions required on either platform, and `app.json` Android permissions remain empty `[]` during the frontend-first MVP. Emergency phone numbers open the system dialer (`Linking.openURL('tel:...')`), GPS pins open the platform maps app (`geo:` on Android, `https://maps.apple.com/?q=...` on iOS, Google Maps URL as fallback), and JSON backup uses each platform's native Share Sheet and file picker (`expo-sharing` / `expo-document-picker`). System photo picker permissions will be evaluated only when live photo uploads are wired.
+4. **Offline-First Core + Prototype Cloud Layer:** Guidebook data, SVG topos, and personal outdoor/indoor logging stay 100% offline-first in on-device `expo-sqlite` (`sugbocrags.db`). With the Supabase environment variables unset the app makes no network calls. With them set, live email sign-in (password or magic link), sign-out and account deletion work, and that is all that reaches the backend today (§5.11). Feed, climbers, follows, comments, kudos and photos are local/mock sample data, and the sync outbox does not yet enqueue or retrieve social records. Following, sharing, photo uploads and sync are planned (`docs/social-schema.md`) and must not be described as working. `docs/privacy-policy.md`, Google Play Data Safety, and App Store Privacy Labels must be re-checked before shipping live social features.
+5. **Minimal Permissions:** No GPS/location, contacts, or `CALL_PHONE` permissions required on either platform, and `app.json` Android permissions remain empty `[]` until live photo uploads are implemented. Emergency phone numbers open the system dialer (`Linking.openURL('tel:...')`), GPS pins open the platform maps app (`geo:` on Android, `https://maps.apple.com/?q=...` on iOS, Google Maps URL as fallback), and JSON backup uses each platform's native Share Sheet and file picker (`expo-sharing` / `expo-document-picker`). System photo picker permissions will be evaluated only when live photo uploads are wired.
 6. **Typed Theme Tokens (`src/theme/tokens.ts`):** Use strict TypeScript three-layer theme tokens + React Native `StyleSheet` so the Ape Bouldering black-poster + safety-orange tokens plug directly into both native Views and `react-native-svg` props with zero Metro/Tailwind-v4 fragility.
 7. **Data Source Precedence:** `CRCC_Cebu_Miniguidebook_2026.pdf` is authoritative for Cantabaco, Poog, and Mansorela; the official Danao Routes Google Sheet is authoritative for Danao Crag; `gyms.json` and `philippines.json` follow source-backed directory rules; optional `scripts/sync-thecrag.ts` performs non-destructive official API metadata enrichment only.
 
@@ -36,7 +36,7 @@ Build **SugboCrags**, a free, non-commercial, offline-first Android and iOS clim
   - **Mansorela** (Sitio Mapa, Brgy. Tagbao) — Main Wall (right-to-left numbering `20 ← 1`), **20 route lines (31 pitches, incl. 8-pitch *Kalandrakas*)**, grades `6b+`–`8a+` + open projects *(CRCC 2026)*.
   - **Danao Crag** (Brgys. Togonon & Ibo, Danao City) — 11 sectors (Lower/Upper Monkey Wall, Fury Road Wall, Lower/Upper Tookay, Pocket Wall, Tago Tower, Dihedral Wall, Cito's Garden, Sikwate Tower, Crystal Wall), **102 route lines (103 pitches, incl. 2-pitch *The King of Danao* and *Quixotic* `8c`)**, star ratings, lengths, 70m/80m rope warnings, descriptions, equippers & first ascents *(Official Danao Routes Sheet + CRCC 2026 transit + `danaoclimbing.org` access advisory)*.
 - **All Other Philippine Crags (`src/data/philippines.json` → `src/data/crags/<crag-id>.json`):**
-  - 23+ crags, 26+ gyms, and 5+ guidebooks outside Cebu across Luzon, Visayas, and Mindanao (each with public sources and confidence level), mapped onto the offline Philippines SVG (`src/data/ph-map.json`) and accessed via the region switcher on the Crags Home screen.
+  - 31 crags, 34 gyms, and 5 guidebooks outside the full Cebu datasets (`philippines.json`) across Luzon, Visayas, and Mindanao (each with public sources and confidence level; counting the 4 full Cebu crags and the 3 Cebu gyms in `gyms.json`, the app lists **35 crags and 37 gyms**), mapped onto the offline Philippines SVG (`src/data/ph-map.json`) and accessed via the region switcher on the Crags Home screen.
   - **Graduation Model:** Any regional crag starts as a source-backed overview entry in `philippines.json` (`dataCompleteness: 'overview-plus-sync-ready'`) and graduates to a full `src/data/crags/<crag-id>.json` dataset (`full-guidebook` or `full-sheet`) with sectors, routes, access/emergency info, and optional SVG topos once verified public/author-approved data is curated — automatically appearing in Crags Home, Routes Explorer, Logbook, and offline maps without architectural changes.
 - **Indoor Gyms (`src/data/gyms.json` + nationwide gyms in `philippines.json`):** Cebu climbing gyms (**Rock On Boulder Gym**, **Ape Bouldering Gym** *coming soon*, **Habagat Sports Climbing Gym** at Metrosports) plus regional Philippine gyms, each with a status badge and public sources. No hours or prices (they go stale); link out to the gym instead.
 - **Editorial Visual Atmosphere:** Dark, desaturated jungle-foliage and limestone-texture WebP images bundled directly inside the app (`assets/images/hero-cebu.webp`, `cantabaco.webp`, `poog.webp`, `mansorela.webp`, `danao.webp`, `< 700 KB` combined for v1, extensible per region) used as poster backgrounds matching the **Ape Bouldering Instagram** direction (`docs/design-system.md`).
@@ -122,20 +122,28 @@ eas update --branch production --message "data: ..."
 sugboCrags/
 ├── CRCC_Cebu_Miniguidebook_2026.pdf   # Reference source (excluded from app bundle via metro/.easignore)
 ├── CAPABILITY-MAP.md                  # Module boundary & build-order index
-├── SPEC.md                            # This technical specification (v2.0)
+├── SPEC.md                            # This technical specification (v3.0)
 ├── app.json                           # Expo manifest for Android + iOS (com.sugbocrags.app on both)
 ├── eas.json                           # EAS Build/Submit profiles (development, preview APK/iOS internal, production AAB/iOS)
 ├── .easignore                         # Excludes PDF, docs/, tests/, scratch from cloud builds
 ├── docs/
 │   ├── intent/sugbocrags.md           # Confirmed Statement of Intent
 │   ├── design-system.md               # Three-layer RN tokens & Ape black-poster aesthetic spec
-│   ├── design-plan.md                 # Figma & 8-screen mobile flow spec
-│   ├── privacy-policy.md              # Zero-collection privacy policy for Google Play Console and App Store Connect
+│   ├── design-plan.md                 # Figma & mobile screen flow spec
+│   ├── social-schema.md               # Postgres/Supabase DDL, RLS, photo storage, SQLite v4, repository contracts
+│   ├── social-frontend-spec.md        # Feed, Activity Detail, Profile, Climber Profile, Find Climbers, logging UI
+│   ├── review-notes-track-b.md        # UI/UX review notes and their status
+│   ├── upgrade-test/                  # Seeds and procedure for testing a v1/v2 upgrade on a device
+│   ├── privacy-policy.md              # Privacy policy: local-only use and optional cloud accounts (Play Console, App Store Connect)
 │   ├── play-store-listing.md          # Play Store title, descriptions, Data Safety & screenshot checklist
 │   └── app-store-listing.md           # App Store name, subtitle, keywords, privacy label, review notes & screenshot checklist
 ├── tasks/
 │   ├── plan.md                        # Implementation plan
-│   └── todo.md                        # 14 vertical tasks + checkpoints
+│   └── todo.md                        # Task list, acceptance criteria, checkpoints and device-check status
+├── supabase/
+│   ├── migrations/                    # Social schema and hardening (Postgres, RLS, storage policies)
+│   └── functions/delete-account/      # Edge Function: permanent account deletion
+├── .agents/                           # SessionStart hook: injects git state, open tasks and the file tree
 ├── scripts/
 │   ├── build-ph-map.ts                # Builds offline 18-region Philippines SVG paths (PSA/PSGC + OpenStreetMap ODbL roads) in src/data/ph-map.json
 │   ├── validate-data.ts               # Schema, duplicate ID, grade-index, gyms/PH & topo validator
@@ -143,18 +151,29 @@ sugboCrags/
 ├── assets/
 │   ├── icons/                         # iOS 1024×1024 app icon, Android adaptive foreground/monochrome, splash icon (#0A0A0A)
 │   └── images/                        # 5 dark desaturated jungle/limestone WebP poster headers (<700 KB)
-├── app/                               # Expo Router file-based screens (8 screens from design-plan.md)
-│   ├── _layout.tsx                    # Root providers (Theme, Preferences, SQLite, GestureHandler, Toast)
+├── app/                               # Expo Router file-based screens
+│   ├── _layout.tsx                    # Root providers (Theme, SQLite, GestureHandler, Toast), database gate, sheet options
 │   ├── (tabs)/
-│   │   ├── _layout.tsx                # 3-tab matte bottom bar (Crags · Routes · Logbook)
-│   │   ├── index.tsx                  # 01 Crags (Home): Map-first PH regional explorer + Map/List toggle
-│   │   ├── routes.tsx                 # 06 Routes: cross-crag search & filter chips across 250 routes
-│   │   └── logbook.tsx                # 07 Logbook: mono totals, grade pyramid, ticks, Export/Import
-│   ├── settings.tsx                   # Settings & Safety formSheet: Theme, Grade system & converter, Emergency, Anchors, CRCC
+│   │   ├── _layout.tsx                # 4-tab floating glass bar (Feed · Explore · Routes · Profile); Feed is the landing tab
+│   │   ├── index.tsx                  # Feed: outdoor and indoor activity cards, filters
+│   │   ├── explore.tsx                # Explore: map-first PH regional explorer, Map/List toggle, search across crags, gyms and routes
+│   │   ├── routes.tsx                 # Routes: cross-crag search & filter chips across 250 routes
+│   │   └── logbook.tsx                # Profile: Activity, Route ticks, My log, indoor sessions, backup, entry to Settings
+│   ├── feed.tsx                       # Compatibility route to the Feed
+│   ├── activity/[activityId].tsx      # Activity detail, comments, edit/delete or report/block
+│   ├── climber/[handle].tsx           # Climber profile and follow
+│   ├── climbers.tsx                   # Find climbers
+│   ├── entry/                         # Log type chooser (choose), outdoor entry (new, [entryId]), indoor gym session (gym-session)
+│   ├── log/[routeId].tsx              # Log sheet for a guidebook route
+│   ├── route/[routeId].tsx            # Route sheet (~70%)
+│   ├── history.tsx                    # Climb history sheet
+│   ├── gym.tsx                        # Offline gym details sheet
+│   ├── account.tsx                    # Account & Sync sheet (optional; needs Supabase env vars)
+│   ├── settings.tsx                   # Settings & Safety: theme, grade system & converter, account entry, Emergency, Top Anchors, Credits & Support
 │   └── crag/
-│       ├── [cragId].tsx               # 02 Crag: poster, spec strip, season ticks, grade chart, sectors
+│       ├── [cragId].tsx               # Crag dossier: poster, spec strip, season ticks, grade chart, sectors
 │       └── [cragId]/
-│           └── [sectorId].tsx         # 03 Sector: crumb + offline pill, dot-grid SVG topo + route rows
+│           └── [sectorId].tsx         # Sector: crumb + offline pill, dot-grid SVG topo + route rows
 ├── src/
 │   ├── theme/
 │   │   ├── tokens.ts                  # Primitive → Semantic → Component tokens (canopyDark & overcastChalk)
@@ -188,32 +207,41 @@ sugboCrags/
 │   │   ├── filters.ts                 # Pure cross-crag route search & multi-filter engine
 │   │   ├── seasonality.ts             # 10°N tropical shade & prime-month calculator
 │   │   ├── ph-regions.ts              # Pure PH region grouping, pin de-overlapping & map camera math
-│   │   ├── tick-db.ts                 # expo-sqlite schema, migrations & tick CRUD
+│   │   ├── tick-db.ts                 # expo-sqlite schema and migrations (DATABASE_VERSION = 4), preferences
 │   │   ├── log-db.ts                  # log_entries SQL (visits & personal climbs)
 │   │   ├── journal.ts                 # Derived route ticks, partial sends and pyramid (§5.8)
 │   │   ├── journal-convert.ts         # Ticks and log entries to journal records
-│   │   ├── journal-db.ts              # Version 3 tables and journal writes
+│   │   ├── journal-db.ts              # Journal tables (version 3, extended in version 4) and journal writes
 │   │   ├── journal-merge.ts           # Adds records without overwriting any (§5.8)
 │   │   ├── journal-adapter.ts         # Ticks and log entries as read from the journal
 │   │   ├── journal-format.ts          # Validation of journal records in backups
 │   │   ├── recovery.ts                # Reads version 2 tables after a failed upgrade
-│   │   ├── journal-stats.ts           # My log statistics
-│   │   ├── backup-format.ts           # Backup file versions 1 and 2: build & validate
-│   │   └── backup-db.ts               # One-transaction backup import
-│   ├── hooks/
-│   │   ├── useTicks.ts
-│   │   └── usePreferences.ts
+│   │   ├── journal-stats.ts           # My log statistics (all-time and by year)
+│   │   ├── journal-edit.ts            # Commands: log, revise, delete, restore, match and unmatch climbs
+│   │   ├── backup-format.ts           # Backup file versions 1 to 4: build (writes 4) & validate
+│   │   ├── backup-db.ts               # One-transaction backup import (journal + gym sessions)
+│   │   ├── backup.ts                  # Share sheet export and document-picker import
+│   │   ├── gym-sessions-db.ts         # Indoor gym session SQL (database version 4)
+│   │   ├── social-db.ts / social-repo.ts / social-types.ts   # Local social store, photos and repository
+│   │   ├── social-sync.ts             # Offline sync outbox flusher (needs a signed-in Supabase client)
+│   │   └── supabase.ts                # Supabase client factory; returns null when env vars are unset
+│   ├── state/
+│   │   ├── AppState.tsx               # Journal, derived ticks, preferences, backup
+│   │   └── SocialState.tsx            # Feed, profile, follows, photos and sync state
 │   └── components/
-│       ├── ui/                        # PosterHeader, SpecStrip, GradePill, InstrumentButton, OfflinePill, UndoToast
-│       ├── map/                       # PhilippinesMapCanvas, RegionPinPanel, CragsListView, CebuIslandMap, ApproachSketch
+│       ├── ui/                        # PosterHeader, BrandMark, Glass, SheetHeader, SearchField, primitives (buttons, pills, toast)
+│       ├── crags/                     # CragCard
+│       ├── map/                       # PhilippinesMapCanvas, RegionPinPanel, CragsListView, PlaceSearch, MapMarkers, ApproachSketch, gym details button
 │       ├── topo/                      # SectorTopoCanvas (dot-grid + pinch/pan zoom + safety-orange active line)
-│       ├── routes/                    # RouteRow, RouteFilterBar, GradeDistributionChart
-│       ├── ticks/                     # RouteSheet (~70%), LogSheet, GradePyramid, BackupModal
-│       ├── philippines/               # PhilippinesOverviewModal (crags, gyms, guidebooks outside Cebu)
-│       └── field/                     # EmergencyList, TopAnchorDiagrams, GradeConverter, GymsList, CrccSupport
+│       ├── routes/                    # RouteListRow, RouteFilterBar and sheet, GradeDistributionChart, GradeBadge
+│       ├── ticks/                     # RouteSheet (~70%), GradePyramid, Stars, Undo helpers
+│       ├── logbook/                   # ClimbForm, VisitForm, MarkForm, ClimbHistory, MyLogView, RouteTicksView, RoutePicker, CragPicker, MatchControls
+│       ├── social/                    # FeedScreen, ActivityCard, GymSessionForm, LogTypeChooserSheet, profile views, VisibilityPicker
+│       ├── recovery/                  # DatabaseGate, RecoveryScreen
+│       └── field/                     # EmergencyContacts, TopAnchorDiagrams, GradeConverter (Settings sheet); GymsList, NationwideGyms, DirectoryGymCard (gym sheet; the grouped NationwideGyms list is not rendered by any screen)
 └── tests/
-    ├── unit/                          # data.test.ts, grades.test.ts, filters.test.ts, tick-db.test.ts
-    └── components/                    # SectorTopoCanvas.test.tsx, RouteFilterBar.test.tsx, FieldScreen.test.tsx
+    ├── unit/                          # Jest: data, grades, filters, search, journal, migration, backup, gym sessions, social
+    └── components/                    # Jest + Testing Library: screens, forms, topo, theme, social
 ```
 
 ---
@@ -231,6 +259,8 @@ Full guidebook cards and map previews open /crag/[cragId]. The poster, season, h
 - Supports dual-panel switching (`Lower` / `Upper` on Cantabaco Areas 1–2; `Left` / `Main` on Poog Area 1) and a full-screen expand modal.
 
 ### 5.2 On-Device SQLite Ticklist, Undo Toast & Android JSON Backup (`src/lib/tick-db.ts`)
+> **Historical (database versions 1 and 2, backup versions 1 and 2).** The app now runs **database version 4** (`DATABASE_VERSION` in `src/lib/tick-db.ts`) and writes **Backup V4**, which reads backup versions 1 to 4. The current journal is §5.8; indoor gym sessions and Backup V4 are §5.11. The `ticks` and `log_entries` tables below are only read by the upgrade and its recovery screen. Backup export and import use the same Share Sheet and file picker described here.
+
 - Uses `expo-sqlite` (`sugbocrags.db`) with schema migrations (`PRAGMA user_version`):
   - `ticks` table (`id TEXT PRIMARY KEY`, `route_id TEXT`, `pitch_label TEXT`, `style TEXT`, `date_iso TEXT`, `stars INTEGER`, `perceived_grade_fr TEXT`, `beta_notes TEXT`, `created_at TEXT`, `updated_at TEXT`).
   - `preferences` key-value table (`theme`, `grade_system`).
@@ -252,14 +282,14 @@ Full guidebook cards and map previews open /crag/[cragId]. The poster, season, h
 - **Edge-to-Edge UI:** `edgeToEdgeEnabled: true` in `app.json` + `react-native-safe-area-context` + `expo-status-bar` adapting light/dark system icons seamlessly between `canopy-dark` and `overcast-chalk`.
 - **Adaptive Icon & Splash:** Near-black `#0A0A0A` canvas with crisp white/safety-orange minimalist climbing mark (plus Android 13+ Material You monochrome foreground).
 - **Lean APK/AAB Size:** Exclude `CRCC_Cebu_Miniguidebook_2026.pdf` (27.8 MB) via `.easignore` and Metro blocklist; keep 5 WebP poster photos `< 700 KB` total.
-- **Google Play Privacy & Data Safety:** Documented in `docs/privacy-policy.md` and `docs/play-store-listing.md` — zero network tracking, zero ads, zero personal data collected.
+- **Google Play Privacy & Data Safety:** Documented in `docs/privacy-policy.md` and `docs/play-store-listing.md`. A build with the Supabase environment variables unset makes no network calls, shows no ads and collects no personal data ("Local-only MVP" answers). A build with them set contacts Supabase for sign-in, sign-out and account deletion. What reaches the server today is the account email, Supabase-managed credentials and a placeholder profile (§5.11), not logs, comments, kudos or photos. The items the team still has to confirm are listed in `docs/privacy-policy.md` and `docs/play-store-listing.md`.
 
 ### 5.4 iOS App Store Compliance
 - **Bundle ID:** `com.sugbocrags.app`; `supportsTablet: false`; portrait only; `ITSAppUsesNonExemptEncryption: false` in `app.json` (skips the export-compliance prompt).
-- **Privacy:** App Store privacy label "Data Not Collected"; Expo generates the required privacy manifest (`PrivacyInfo.xcprivacy`) for the SDK APIs used. No `NS*UsageDescription` strings, because no protected APIs (location, camera, contacts, photos) are used.
+- **Privacy:** App Store privacy label "Data Not Collected" for a local-only build. A build with Supabase configured collects the account email and a user ID, linked to the user and used only for authentication (`docs/app-store-listing.md`); Expo generates the required privacy manifest (`PrivacyInfo.xcprivacy`) for the SDK APIs used. No `NS*UsageDescription` strings, because no protected APIs (location, camera, contacts, photos) are used.
 - **App Icon & Launch Screen:** 1024×1024 icon (no transparency), `#0A0A0A` splash; status bar light/dark follows `canopy-dark` / `overcast-chalk`.
 - **Native Feel:** Safe areas and the home indicator respected; swipe-back on stacks; sheets dismiss with a downward swipe; Dynamic Type up to 1.3× without clipping.
-- **Review Readiness:** Full Cebu data at launch (no "coming soon" shells), support URL and privacy policy URL, review notes explaining the app works fully offline with no login.
+- **Review Readiness:** Full Cebu data at launch (no "coming soon" shells), support URL and privacy policy URL, review notes explaining that the guidebook and personal log work fully offline (a local-only build needs no login; a build with Supabase configured should say that sign-in is optional and that following, sharing and sync are not available yet).
 - **Accounts:** Apple Developer Program ($99/yr) for App Store Connect and TestFlight, alongside the Google Play developer account ($25 once). EAS manages iOS certificates and provisioning profiles.
 
 ### 5.5 Official theCrag API Sync Script (`scripts/sync-thecrag.ts`)
@@ -291,7 +321,7 @@ Full guidebook cards and map previews open /crag/[cragId]. The poster, season, h
 - **Replaced:** since database version 3, ticks and log entries live in one journal (§5.8). This table is kept for one release and only read by the upgrade and its recovery screen.
 
 ### 5.8 Logbook v3: One Journal, Derived Ticks
-**Status:** approved design. Implemented: database version 3, the migration, Backup V3, the Route ticks and My log screens, the climb and visit forms, climb history, deletion with Undo, the Partial sends group, sessions, project statistics and guidebook matching. This section replaces the separation between ticks and log entries described in §5.2 and §5.7.
+**Status:** approved design. Implemented: database version 3 (the app is now at version 4, §5.11), the migration, Backup V3 (the app now writes Backup V4, §5.11), the Route ticks and My log screens, the climb and visit forms, climb history, deletion with Undo, the Partial sends group, sessions, project statistics and guidebook matching. This section replaces the separation between ticks and log entries described in §5.2 and §5.7.
 
 **Principle:** My log is the only record of climbing activity. Route ticks is computed from it. A climb is never recorded twice.
 
@@ -425,7 +455,7 @@ Nothing is merged by name and no session is invented. Version 1 databases pass t
 
 **Failed upgrade:** a recovery screen reads the old tables directly, offers **Retry** and **Export backup** (version 2), and writes nothing by itself. A record that would not import again is still exported, with a warning.
 
-**Backups:** export writes version 3 (`sessions`, `climbs`, `logs`, `projectMarks`). Backup includes standalone climbs with no logs or project marks, even when those are the only records. Report these separately from ticks and log entries. Versions 1 and 2 import through the migration's converter, so repeating an import adds nothing. The whole file is validated before anything is written; a broken reference or a crag mismatch rejects it.
+**Backups:** this section describes Backup V3 (`sessions`, `climbs`, `logs`, `projectMarks`); export now writes version 4, which adds `gymSessions` (§5.11). Backup includes standalone climbs with no logs or project marks, even when those are the only records. Report these separately from ticks and log entries. Versions 1 and 2 import through the migration's converter, so repeating an import adds nothing. The whole file is validated before anything is written; a broken reference or a crag mismatch rejects it.
 
 **Import and ID collisions:** nothing on the device is ever overwritten: the device wins its ID. An exact duplicate (every field equal, timestamps as instants) is skipped.
 
@@ -469,6 +499,17 @@ One exception: a route's climb (`route:<route_id>`) holds nothing the user enter
   - Indoor gym sessions are stored separately from outdoor `sessions` / `climbs` / `climb_logs` and **never** appear in outdoor `Route ticks`, crag/sector progress, or the outdoor Grade Pyramid.
 - **Non-Destructive Outdoor Extensions:**
   - Outdoor `sessions` gain optional `durationMinutes`, optional `title`, and `visibility` (`'public' | 'followers' | 'private'`); standalone `climb_logs` gain `visibility`; both support optional attached `photos` persisted in `local_activity_photos`. All Logbook v3 (§5.8) rules, permanent route IDs (§5.9), and Backup V1/V2/V3 imports remain intact. Backup V4 adds `gymSessions` alongside `sessions`, `climbs`, `logs`, and `projectMarks`.
+- **Database version 4 (`src/lib/tick-db.ts`):** additive. The journal tables gain `duration_minutes`, `title` and `visibility` on `sessions` and `visibility` on `climb_logs`. New tables: `gym_sessions`, `local_activity_photos` and `sync_outbox`. `migrateDbIfNeeded` runs every pending step and sets `user_version = 4` in one transaction. A fresh install and a database at version 1 or 2 create the journal tables from `JOURNAL_SCHEMA`, which already contains the version 4 columns, so there is no separate version 3 stage and no `ALTER`; version 1 and 2 records are copied into that journal first (§5.8). Only a database already at exactly version 3 runs the `ALTER TABLE` statements. Every path then creates the three new tables.
+- **Backup V4 (`src/lib/backup-format.ts`, `src/lib/backup-db.ts`, `src/lib/backup.ts`):** export writes `schemaVersion: 4` with `sessions`, `climbs`, `logs`, `projectMarks` and `gymSessions`. Import accepts versions 1 to 4 and rejects a higher version with "This backup is from a newer app version." The journal records and the gym sessions are added in one transaction, all or nothing (`importFullBackup`). For gym sessions, a record already on the device wins on an ID match and the incoming one is counted as skipped. Journal records follow §5.8: identical records are skipped, and a different record under a taken ID is renamed and reported.
+  - **Size check:** `pickBackup` refuses a file larger than 25 MB only when the file picker reports a size. If it reports none, the file is read and validated like any other; it is not rejected on size.
+  - **Not in a backup:** the attached sample-photo references (`local_activity_photos`); the local social state kept under `social.mvp.state.v1` in `preferences` (viewer profile edits, follows, blocks, reports, kudos overrides and comments); the sync outbox; and the Supabase session. Restoring on another device brings back the journal and gym sessions but none of these.
+- **What is live and what is prototype (`main` at `df3d6c5`):**
+  - **Live Supabase authentication and account deletion** (`src/lib/supabase.ts`, `app/account.tsx`, `supabase/functions/delete-account`). The client exists only when `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are set; otherwise the app makes no network calls and the sheet says "Offline-only build". Sign-up and sign-in (email and password, or magic link), sign-out and Delete account (calls the `delete-account` Edge Function) all contact Supabase. The session is kept in the local `preferences` table. At sign-up a database trigger creates a placeholder `profiles` row (generated handle `climber_…`, display name "Climber", grade system FR); the app does not read or edit it.
+  - **Local/mock only.** Feed, climbers, follows, comments, kudos, reports, blocks and viewer-profile edits are bundled sample data (`src/data/mock-social.ts`) merged with the user's own local logs. Changes are kept on the device (`preferences` key `social.mvp.state.v1`) and are never sent anywhere. Attached photos are bundled sample images. There is no image picker and no upload.
+  - **Infrastructure present, not connected.** The `sync_outbox` table and `src/lib/social-sync.ts` (enqueue, count, retry, flush) are built and unit-tested, but nothing in the app calls `enqueueOutbox`, so the queue stays empty and "Sync now" has nothing to send. Nothing reads records back from Supabase. The server schema is in `supabase/migrations/` and `docs/social-schema.md`.
+  - **Not working, and not to be described as working:** following other climbers, sharing activity, kudos or comments between users, photo upload, and cross-device sync. Live sign-up, sign-in and account deletion have not been verified end to end on a device (`tasks/todo.md`, Task 22).
+  - **Release risk, a separate product decision:** the Feed shows invented climbers, comments and photos. Before any public release the team must decide whether to hide the social tabs, label the content as sample data, or wire real data. This document does not decide that.
+- **Navigation:** the tab bar is Feed · Explore · Routes · Profile, and Feed is the landing tab. The Field tab was removed; Emergency, Top Anchors, the grade converter and Credits & Support are in the Settings & Safety sheet (`app/settings.tsx`), opened from Profile.
 - **Advance Schema & Frontend MVP Spec:**
   - Full Postgres/Supabase DDL, Row-Level Security policies, photo storage layout, planned SQLite v4 migration, and TypeScript repository contracts are documented in [docs/social-schema.md](docs/social-schema.md).
   - The frontend MVP screen specs, navigation phasing, and local/mock data adapter are documented in [docs/social-frontend-spec.md](docs/social-frontend-spec.md).
@@ -537,7 +578,7 @@ export function RouteRow({ route, onPress }: { route: Route; onPress: () => void
 - **Ask first:**
   - Adding any native Expo plugin, Android permission, or iOS `NS*UsageDescription` / entitlement to `app.json` (including photo-picker permissions when live photo uploads are wired).
   - Modifying the canonical `Route` / `Crag` / `TickEntry` schemas after v1 launch.
-  - Provisioning live backend credentials/auth, crash reporters, or external network calls (update `docs/privacy-policy.md`, store disclosures, account deletion, and UGC moderation first).
+  - Connecting social data to the backend (enqueuing or reading social records), live photo uploads, crash reporters, or any new external network calls (update `docs/privacy-policy.md`, store disclosures, account deletion, and UGC moderation first). Supabase sign-in and account deletion already exist (§5.11).
 - **Never do:**
   - Commit keystores (`*.jks`, `*.keystore`), Google Play service account keys, Apple certificates/keys (`*.p8`, `*.p12`, `*.mobileprovision`), or `THECRAG_API_KEY`.
   - Bundle `CRCC_Cebu_Miniguidebook_2026.pdf` (27.8 MB) into Android `.apk` / `.aab` or iOS `.ipa` assets.
@@ -550,6 +591,6 @@ export function RouteRow({ route, onPress }: { route: Route; onPress: () => void
 
 1. **100% Offline Cold Start on Android and iOS:** With Airplane Mode enabled from fresh launch, users can browse all 4 Cebu crags (250 routes / 279 pitches), pinch-zoom all 12 CRCC dot-grid SVG topos, inspect all 11 Danao walls with descriptions & rope warnings, view 5 dark poster WebP photos, switch regions to view `philippines.json`, browse Local Gyms (`gyms.json`), convert grades, dial emergency contacts, and log/undo/export/import ticks in SQLite with zero errors.
 2. **Play Store Release Readiness:** Valid `app.json` (`com.sugbocrags.app`, adaptive icon, `edgeToEdgeEnabled: true`), `eas.json` (`preview` APK + `production` signed AAB), clean `npx expo-doctor`, zero invasive permissions, and complete `docs/privacy-policy.md` + `docs/play-store-listing.md`.
-3. **App Store Release Readiness:** `app.json` iOS block (`com.sugbocrags.app`, `supportsTablet: false`, `ITSAppUsesNonExemptEncryption: false`, 1024 icon), `eas.json` iOS preview + production profiles, a TestFlight build verified on a real iPhone, "Data Not Collected" privacy label, and complete `docs/app-store-listing.md`.
+3. **App Store Release Readiness:** `app.json` iOS block (`com.sugbocrags.app`, `supportsTablet: false`, `ITSAppUsesNonExemptEncryption: false`, 1024 icon), `eas.json` iOS preview + production profiles, a TestFlight build verified on a real iPhone, the privacy label that matches the build ("Data Not Collected" local-only, "Data Linked to You" with accounts), and complete `docs/app-store-listing.md`.
 4. **Data Fidelity:** 100% of CRCC 2026, Danao official sheet, `gyms.json`, and `philippines.json` entries pass `npm run validate:data` with 0 errors.
 5. **Visual Craft:** Cohesively executes the **Ape Bouldering black-poster + safety-orange** + **basement.studio / Anduril** specification (`docs/design-system.md` & `docs/design-plan.md`) in both `canopy-dark` and `overcast-chalk` daylight modes.

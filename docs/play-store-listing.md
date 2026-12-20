@@ -9,6 +9,8 @@ Package: `com.sugbocrags.app` · Build: `eas build -p android --profile producti
 - [ ] Support email set in `docs/privacy-policy.md` and Play Console
 - [ ] Privacy policy hosted at a public URL (e.g. GitHub Pages for `docs/privacy-policy.md`)
 - [ ] New personal developer accounts: closed test with 12+ testers for 14 days before production access
+- [ ] Product decision before any public release: the Feed and climber screens show invented sample climbers, comments and photos (SPEC §5.11). Decide whether to hide them, label them, or wire real data
+- [ ] Team confirms the Data Safety answers below, especially the items marked "confirm"
 
 ## Store listing
 
@@ -35,22 +37,33 @@ GUIDEBOOK (CEBU FLAGSHIP + EXPANDING NATIONWIDE)
 • Season and shade notes for each crag
 
 LOGBOOK
-• Log onsight, flash, redpoint, pinkpoint, top rope or project
-• Grade pyramid and progress per sector
-• Export and import your ticks as a file
+• Log outdoor climbs and sessions: official guidebook routes or your own climbs, with tries, onsight, flash, redpoint, pinkpoint, top rope, partial sends and projects
+• Track project progress, annual and all-time stats, and the grade pyramid
+• Log indoor gym sessions separately from outdoor climbing
+• Export and import your whole log as a backup file
 
-FIELD
-• Emergency and barangay contacts for each crag
-• Anchor setup guidance and bad-bolt reporting
-• Local and nationwide Philippine climbing gyms
+SAFETY
+• Emergency contacts, anchor setup guidance and crag ethics, in Settings & Safety
+• Local and nationwide Philippine climbing gyms, with offline details
 
 ALL ACROSS THE PHILIPPINES
-• Source-backed directory of 23+ crags, 26+ gyms and 5+ guidebooks across Luzon, Visayas and Mindanao, expanding with full route datasets over time
+• Source-backed directory of 35 crags (full route guides for 4 in Cebu, sourced listings for 31 more) and 37 gyms, plus 5 guidebooks, across Luzon, Visayas and Mindanao, expanding with full route datasets over time
+• One search across crags, gyms, routes and your climbs
 
-Everything works offline. No account. No ads. No data collected.
+[USE ONE CLOSING LINE]
+Local-only build (EXPO_PUBLIC_SUPABASE_URL unset): Everything works offline. No account. No ads. No data collected.
+Build with Supabase configured: The guidebook and your personal log work fully offline, and no account is needed. You can optionally sign in with your email; for now only the account itself is stored online, not your climbs. No ads.
 
-Cebu route data from the CRCC Cebu Mini Guidebook 2026 (Cebu Rock Climbing Community) and the Danao Climbing route sheet. SugboCrags is non-commercial. Support local route development from the Field tab.
+Cebu route data from the CRCC Cebu Mini Guidebook 2026 (Cebu Rock Climbing Community) and the Danao Climbing route sheet. SugboCrags is non-commercial. Support local route development from Settings & Safety → Credits & Support.
 ```
+
+### Copy rules for social features
+
+The Feed, climber profiles, follows, comments, kudos and photos currently run on bundled sample data held on the device. Nothing is shared between users, no photos are uploaded, and nothing syncs between devices (SPEC §5.11). Until that changes:
+
+- Do not put following, sharing, photo uploads, community or sync in the title, descriptions, screenshots or release notes.
+- Do not use Feed screenshots; they show invented climbers.
+- Planned and not available: following climbers, sharing activity, comments and kudos between users, photo uploads, and sync across devices. Add them to the copy only when they work.
 
 ## Graphics
 
@@ -58,11 +71,11 @@ Cebu route data from the CRCC Cebu Mini Guidebook 2026 (Cebu Rock Climbing Commu
 |---|---|---|
 | App icon | 512×512 PNG, 32-bit | Done: `assets/store/play-icon-512.png` |
 | Feature graphic | 1024×500 PNG/JPG | Done: `assets/store/feature-graphic.png` |
-| Phone screenshots | 2–8, 9:16, min 1080px short side | TODO: Crags, Sector topo, Route sheet, Logbook, Field |
+| Phone screenshots | 2–8, 9:16, min 1080px short side | TODO: Explore map, Sector topo, Route sheet, Profile / My log, Settings & Safety (not the Feed, which shows sample data) |
 
 ## Data safety
 
-> Use the **Local-only MVP** answers if shipping with `EXPO_PUBLIC_SUPABASE_URL` unset. Switch to the **Cloud Social Accounts** answers below as soon as live accounts are enabled.
+> Use the **Local-only MVP** answers if shipping with `EXPO_PUBLIC_SUPABASE_URL` unset. Use the **Build with Supabase configured** answers if it is set. Do not use the planned social answers until social sync exists.
 
 ### Local-only MVP (no Supabase env configured)
 | Question | Answer |
@@ -71,14 +84,21 @@ Cebu route data from the CRCC Cebu Mini Guidebook 2026 (Cebu Rock Climbing Commu
 | Is all user data encrypted in transit? | Not applicable (no data is transmitted) |
 | Do you provide a way for users to request data deletion? | Not applicable (uninstall deletes local data) |
 
-### Cloud Social Accounts (when Supabase is enabled)
+### Build with Supabase configured (sign-in only; no social data leaves the device)
+Reflects what reaches the server today (SPEC §5.11, `docs/privacy-policy.md`). The team must confirm each row before filling in the Play Console.
+
 | Question | Answer |
 |---|---|
-| Does your app collect or share data? | **Collects** (no data shared with third parties, no ads/analytics) |
-| Data types collected | Personal info (email, display name, `@handle`, bio), User content (outdoor/indoor climbing logs, comments, kudos, optional photos when enabled), App activity (follows, blocks, content reports) |
-| Is all user data encrypted in transit? | **Yes** (HTTPS/TLS to Supabase) |
-| Account & data deletion | **Yes** — In-app **Settings → Account → Delete account** (plus web request URL matching Privacy Policy) |
-| UGC moderation (Report / Block) | **Yes** — Report with reason picker & Block user on Activity Detail and Climber Profile |
+| Does your app collect or share data? | **Collects**, shares nothing with third parties. No ads, no analytics |
+| Data types collected | Personal info: email address. Personal info: user IDs (the account ID and the generated placeholder handle). Both are for account management and app functionality |
+| Data types **not** collected today | User content (climbing logs, comments, photos), app activity (follows, kudos, blocks, reports), location, contacts |
+| Is collection optional? | Yes. Sign-in is optional and the app works without it |
+| Is all user data encrypted in transit? | Yes, Supabase is reached over HTTPS (confirm) |
+| Account & data deletion | In-app: **Profile → Settings → Account & Sync → Delete account**. A web link for deletion requests may be required (confirm against Play's account deletion requirements) |
+| Server logs | Confirm whether Supabase keeps access logs such as IP addresses, and whether that changes the answers |
+
+### Planned: when social sync ships (do not select yet)
+User content (logs, comments, photos), app activity (follows, kudos, blocks, reports) and profile fields would be collected. Re-do this form, the privacy policy and the IARC questionnaire first.
 
 ## App content
 
@@ -86,8 +106,8 @@ Cebu route data from the CRCC Cebu Mini Guidebook 2026 (Cebu Rock Climbing Commu
 |---|---|
 | Privacy policy | URL above |
 | Ads | No ads |
-| App access | Core guidebook & offline logging work without login; optional test account required once live auth is enabled |
-| Content rating (IARC) | User-generated content (when social accounts are enabled) + climbing reference → complete UGC questionnaire |
+| App access | Core guidebook & offline logging work without login; sign-in is optional. Provide a test account only if reviewers should test sign-in |
+| Content rating (IARC) | No user-generated content is shared between users today. Revisit the UGC questions when sharing ships. The Report / Block buttons act on local sample content only, and no server-side moderation is connected |
 | Target audience | 13+ (climbing is a risk sport; not designed for children) |
 | News app | No |
 | Government app | No |
@@ -96,7 +116,7 @@ Cebu route data from the CRCC Cebu Mini Guidebook 2026 (Cebu Rock Climbing Commu
 
 ## Permissions
 
-The manifest requests none at runtime. `app.json` blocks `RECORD_AUDIO`, `SYSTEM_ALERT_WINDOW`, `READ/WRITE_EXTERNAL_STORAGE`. `INTERNET` may be added by Expo libraries; the app makes no network requests itself.
+The manifest requests none at runtime. `app.json` blocks `RECORD_AUDIO`, `SYSTEM_ALERT_WINDOW`, `READ/WRITE_EXTERNAL_STORAGE`. `INTERNET` may be added by Expo libraries. A local-only build makes no network requests. A build with Supabase configured contacts that project for sign-in, sign-out and account deletion.
 
 ## Release checklist
 

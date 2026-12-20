@@ -1,6 +1,6 @@
 # Social Logbook & Backend Schema (Advance Specification)
 
-**Status:** Advance Schema (Frontend-First MVP)  
+**Status:** Advance Schema (Frontend-First MVP). The schema is applied to the Supabase project, but the app does not use it for social data yet: only Auth and `delete-account` are called, and the sync outbox is never filled (SPEC §5.11).  
 **Related Docs:** [docs/intent/sugbocrags.md](intent/sugbocrags.md) · [SPEC.md](../SPEC.md) · [docs/social-frontend-spec.md](social-frontend-spec.md)
 
 This document defines the relational backend schema, Row-Level Security (RLS) rules, photo storage layout, planned local SQLite v4 migration, and TypeScript repository contracts for SugboCrags' Strava-style social layer. It is authored **ahead of live backend wiring** so the frontend MVP (`docs/social-frontend-spec.md`) builds against exact, production-shaped contracts using local SQLite + mock social data.

@@ -26,7 +26,7 @@ Bundle ID: `com.sugbocrags.app` · Build: `eas build -p ios --profile production
 ### Promotional text (170)
 
 ```
-Offline Philippine climbing guide & logbook. Full Cebu routes, grades, draws, topos, nationwide crags and your ticks. No signal, no account.
+Offline Philippine climbing guide & logbook. Full Cebu routes, grades, draws, topos, nationwide crags and your logs. Works with no signal. No account needed.
 ```
 
 ### Description
@@ -35,25 +35,27 @@ Use the Play full description from `docs/play-store-listing.md` (same copy).
 
 ## App Privacy
 
-> Use **Data Not Collected** if shipping local-only (with `EXPO_PUBLIC_SUPABASE_URL` unset). Use **Data Linked to You** below once live accounts are enabled.
+> Use **Data Not Collected** if shipping local-only (with `EXPO_PUBLIC_SUPABASE_URL` unset). Use the table below if it is set. Do not declare user content until social sync exists, then redo this section. The team must confirm each row before filling in App Store Connect.
 
 | Category | Data Type | Purpose | Linked to User | Tracking |
 |---|---|---|---|---|
-| Contact Info | Email Address | App Functionality (Auth) | Yes | No |
-| Identifiers | User ID (`auth.users.id`) | App Functionality | Yes | No |
-| User Content | Photos or Videos (when uploads enabled), Other User Content (climbing logs, comments, bio) | App Functionality | Yes | No |
+| Contact Info | Email Address | App Functionality (account sign-in) | Yes | No |
+| Identifiers | User ID (`auth.users.id`, plus a generated placeholder handle) | App Functionality | Yes | No |
+| User Content | None today. Logs, comments and photos stay on the device | — | — | — |
 | Diagnostics | None | — | — | — |
 
-## App Review Compliance Gates (Live Social Accounts)
+Confirm whether Supabase server or access logs (for example IP addresses) change these answers.
 
-- **Sign in with Apple (Guideline 4.8):** Exempt — authentication uses Email + Password / Email Magic Link only (no third-party OAuth such as Google).
-- **Account Deletion (Guideline 5.1.1(v)):** In-app **Settings → Account → Delete account** invokes the `delete-account` Edge Function to permanently delete `auth.users` and cascade-remove all cloud data.
-- **UGC Moderation (Guideline 1.2):** Report content with reason picker (`content_reports`) and Block user (`user_blocks`) on Activity Detail and Climber Profile.
+## App Review Compliance Gates (Accounts and Social)
+
+- **Sign in with Apple (Guideline 4.8):** Exempt — authentication uses Email + Password / Email Magic Link only (no third-party OAuth such as Google). Confirm with the team before submission.
+- **Account Deletion (Guideline 5.1.1(v)):** In-app **Profile → Settings → Account & Sync → Delete account** invokes the `delete-account` Edge Function to permanently delete the `auth.users` record and cascade-remove the server-side rows (including the placeholder profile). Not yet verified end to end on a device.
+- **UGC Moderation (Guideline 1.2):** Report and Block buttons exist on Activity Detail and Climber Profile, but they act on local sample content only. No server-side moderation is connected. Decide how Guideline 1.2 applies before release, given the Feed shows invented sample content (SPEC §5.11).
 
 ## Age rating
 
 - Local-only build: All questions "None" / "No" → **4+** (or 13+ guidance for outdoor climbing risk).
-- Live social accounts build: User-Generated Content enabled → complete App Store Connect UGC rating questionnaire.
+- Build with Supabase configured: no user content is shared between users today. Revisit the UGC questions when sharing ships.
 
 ## Export compliance
 
@@ -66,16 +68,18 @@ Use the Play full description from `docs/play-store-listing.md` (same copy).
 | iPhone 6.9" | 1320×2868 | Yes |
 | iPhone 6.5" | 1284×2778 | Only if 6.9" is missing |
 
-Suggested set: Crags, Sector topo, Route sheet, Logbook pyramid, Field.
+Suggested set: Explore map, Sector topo, Route sheet, Profile / My log, Settings & Safety. Do not use the Feed, which shows invented sample climbers.
 
 ## Review notes
 
 ```
-SugboCrags is a fully offline climbing guidebook and logbook for Cebu, Philippines.
-No login or account is needed; every feature is available on first launch.
-All data is bundled in the app. Ticks are stored only on the device.
-Route data is used with permission from the Cebu Rock Climbing Community (CRCC).
-Donation details in the Field tab are informational text only; the app takes no payments.
+SugboCrags is an offline-first climbing guidebook and logbook for the Philippines, with full route guides for Cebu.
+No login or account is needed; every guidebook and logging feature is available on first launch, and logs are stored only on the device.
+Local-only build: the app makes no network requests.
+Build with Supabase configured: optional email sign-in (Profile → Settings → Account & Sync) contacts our backend. Only the account is stored online; following, sharing and sync are not available yet. The Feed and climber screens show sample content. Provide a test account here only if reviewers should test sign-in.
+All guidebook data is bundled in the app.
+Route data is from the CRCC Cebu Mini Guidebook 2026 (Cebu Rock Climbing Community) and the Danao Climbing route sheet. TODO: add a permission statement only once CRCC's written permission is obtained.
+Donation details in Settings & Safety → Credits & Support are informational text only; the app takes no payments.
 ```
 
 ## Release checklist
