@@ -14,6 +14,12 @@ test('Kalipay is the 3-pitch line in Cantabaco Area 2', () => {
   expect(r?.pitches?.map((p) => p.gradeFr)).toEqual(['5a', '5c', '6c+', '6b+']);
 });
 
+test('every Danao route whose beta requires a rope length carries a rope warning', () => {
+  const required = ALL_ROUTES.filter((r) => r.cragId === 'danao' && /\b\d{2}\s?m rope required/i.test(r.description ?? ''));
+  expect(required.length).toBeGreaterThan(0);
+  for (const route of required) expect(route.ropeWarning).toBeTruthy();
+});
+
 test('route ids are unique', () => {
   expect(new Set(ALL_ROUTES.map((r) => r.id)).size).toBe(ALL_ROUTES.length);
 });

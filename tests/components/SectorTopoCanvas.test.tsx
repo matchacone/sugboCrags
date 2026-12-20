@@ -1,5 +1,6 @@
 import { mockSearchParams } from './mocks';
 import React from 'react';
+import { ScrollView, processColor } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
 import * as Haptics from 'expo-haptics';
 import SectorScreen from '../../app/crag/[cragId]/[sectorId]';
@@ -40,6 +41,24 @@ it('selects a line, marks the matching row and allows unambiguous number selecti
   expect(view.getByTestId('sector-route-' + route.id).props.accessibilityState.selected).toBe(false);
 });
 
+it('highlights the tapped line in safety orange, dims the others to 0.16 and scrolls to its row', async () => {
+  const scrollTo = jest.spyOn(ScrollView.prototype, 'scrollTo').mockImplementation(() => {});
+  try {
+    const view = await open('cantabaco-area-5');
+    const route = getSector('cantabaco-area-5')!.routes[0]!;
+    await fireEvent(view.getByTestId('sector-route-' + route.id), 'layout', { nativeEvent: { layout: { x: 0, y: 640, width: 320, height: 90 } } });
+    const stroke = (id: string) => view.getByTestId(id).props.stroke.payload >>> 0;
+    const paint = (color: string) => (processColor(color) as number) >>> 0;
+    expect(stroke('topo-line-1')).toBe(paint('rgba(226, 225, 218, 0.48)'));
+    await fireEvent.press(view.getByTestId('topo-hit-1'));
+    expect(stroke('topo-line-1')).toBe(paint('#F26A1B'));
+    expect(stroke('topo-line-2')).toBe(paint('rgba(226, 225, 218, 0.16)'));
+    expect(scrollTo).toHaveBeenCalledWith({ y: 640, animated: true });
+  } finally {
+    scrollTo.mockRestore();
+  }
+});
+
 it.each(['cantabaco-area-1', 'cantabaco-area-2', 'poog-area-1'])('switches panels on %s', async (id) => {
   const view = await open(id);
   for (const p of panelsFor(getSector(id)!)) {
@@ -62,6 +81,11 @@ it('flags the unresolved Area 5 extension without suggesting an upper path', asy
   const view = await open('cantabaco-area-5');
   await fireEvent.press(view.getByTestId('topo-number-19'));
   expect(view.getByText(/upper branch/i)).toBeTruthy();
+});
+
+it('labels Mansorela as 20 ← 1 on its single panel', async () => {
+  const view = await open('mansorela-main-wall');
+  expect(view.getByText('20 ← 1')).toBeTruthy();
 });
 
 it('keeps Danao text-only', async () => {

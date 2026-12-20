@@ -229,9 +229,13 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v3.0), and [doc
 
 **Verification:**
 - [x] Tests pass: `npx jest tests/components/SectorTopoCanvas.test.tsx`
+  - Automated evidence 2026-12-20 (not device evidence): a tapped line turns safety orange, the others take the `0.16` dim colour and the page scrolls to the matching row (`SectorTopoCanvas.test.tsx`). Mansorela shows `20 ← 1`. Every Danao route with a `ropeWarning` shows a `Rope` tag in the sector manifest, and only those routes do (`SectorScreen.test.tsx`). The "Sector → route sheet → log → Sent → Undo" path is covered in `CragScreen.test.tsx`.
+  - Corrected 2026-12-20: Danao #20 *Fun Country* states "70m rope required" in its own beta but had no `ropeWarning`; it now has the same text as its siblings, and `tests/unit/data.test.ts` checks every Danao route that states a required rope length. The sector row now shows the `Rope` tag used by `RouteListRow` and the route sheet; before, it showed plain text. `RouteRow.tsx`, named under "Files likely touched", was never created; the sector row is `SectorRouteRow` in `app/crag/[cragId]/[sectorId].tsx`.
 
 - [ ] Check pinch, pan, line selection and modal dismissal on Android and iOS.
+  - iPhone evidence 2026-12-20 (Expo Go 58, dev server; not a standalone build): pinch, pan, double-tap, line selection, number chips, modal expand/close and the Danao `Rope` tag on #20 reported passing by the owner. **Android is not checked**, so this box stays open.
 - [ ] Confirm the upper branch of Cantabaco Area 5 route 19 with the authors. Its current trace covers the shared lower section only.
+  - Question for the authors: on CRCC 2026 p. 13 (Area 5), route 19 *Juicy Extension* (7b) shares its lower section with 18 *Juicy* (7a). Above the last anchor of 18, which line does 19 follow, and which anchor does it finish at? The app draws 19 on top of 18's trace and flags it "Partial trace only". No code depends on the answer. Until it arrives the trace must not be extended.
 
 **Dependencies:** Task 8, Task 9
 
