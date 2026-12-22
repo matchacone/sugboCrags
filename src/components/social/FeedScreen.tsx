@@ -1,11 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChevronLeft, Plus, Users } from 'lucide-react-native';
 import type { FeedActivity, FeedFilter } from '../../lib/social-types';
 import { useSocial } from '../../state/SocialState';
-import { tabBarSpace } from '../../theme/layout';
+import { TAB_BAR_MARGIN, tabBarSpace } from '../../theme/layout';
+import { shape } from '../../theme/shape';
 import { useTheme } from '../../theme/ThemeProvider';
 import { fonts, primitives, typography } from '../../theme/tokens';
 import { Chip } from '../routes/Chip';
@@ -19,6 +21,8 @@ const FILTERS: readonly { value: FeedFilter; label: string }[] = [
   { value: 'following', label: 'Following' },
 ];
 
+const FAB_CLEARANCE = 64;
+
 export function FeedScreen({ showBack = false }: { showBack?: boolean }) {
   const { scrollRate, tokens } = useTheme();
   const router = useRouter();
@@ -28,9 +32,9 @@ export function FeedScreen({ showBack = false }: { showBack?: boolean }) {
 
   const items = useMemo(() => getFeed(filter), [getFeed, filter]);
 
-  const bottomPadding = showBack
-    ? insets.bottom + primitives.spacing.xl
-    : tabBarSpace(insets.bottom) + primitives.spacing.xl;
+  const fabBottom =
+    (showBack ? Math.max(insets.bottom, 12) : tabBarSpace(insets.bottom)) + primitives.spacing.md;
+  const bottomPadding = fabBottom + FAB_CLEARANCE;
 
   const emptyMessage =
     filter === 'following'
@@ -62,13 +66,6 @@ export function FeedScreen({ showBack = false }: { showBack?: boolean }) {
             compact
             icon={<Users size={13} strokeWidth={1.6} color={tokens.text.secondary} />}
             onPress={() => router.push('/climbers')}
-          />
-          <InstrumentButton
-            testID="open-log-chooser"
-            label="Log"
-            compact
-            icon={<Plus size={13} strokeWidth={1.8} color={tokens.accent.primary} />}
-            onPress={() => router.push('/entry/choose')}
           />
         </View>
       </View>
@@ -120,6 +117,26 @@ export function FeedScreen({ showBack = false }: { showBack?: boolean }) {
         contentContainerStyle={{ paddingBottom: bottomPadding }}
         scrollIndicatorInsets={{ bottom: showBack ? insets.bottom : tabBarSpace(insets.bottom) }}
       />
+      <Pressable
+        testID="open-log-chooser"
+        accessibilityRole="button"
+        accessibilityLabel="Log"
+        onPress={() => {
+          void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+          router.push('/entry/choose');
+        }}
+        style={({ pressed }) => [
+          styles.logFab,
+          {
+            bottom: fabBottom,
+            backgroundColor: tokens.accent.primary,
+            opacity: pressed ? 0.88 : 1,
+          },
+        ]}
+      >
+        <Plus size={18} strokeWidth={2.2} color={tokens.accent.onPrimary} />
+        <Text style={[styles.logFabLabel, { color: tokens.accent.onPrimary }]}>Log</Text>
+      </Pressable>
     </View>
   );
 }
@@ -166,5 +183,21 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     alignItems: 'center',
     gap: primitives.spacing.sm,
+  },
+  logFab: {
+    position: 'absolute',
+    right: TAB_BAR_MARGIN,
+    minHeight: 48,
+    paddingHorizontal: 18,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    ...shape.pill,
+  },
+  logFabLabel: {
+    fontFamily: fonts.semiBold,
+    fontSize: 15,
+    lineHeight: 20,
   },
 });
