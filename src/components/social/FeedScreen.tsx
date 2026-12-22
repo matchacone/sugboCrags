@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
   brandGroup: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: primitives.spacing.xs,
+    gap: primitives.spacing.md,
   },
   backBtn: {
     width: 48,
