@@ -29,8 +29,8 @@
 
 ## 3. Screen A — Social Feed (`Feed`)
 
-- **Header:** `BrandMark` on left; Find Climbers icon button (`/climbers`) and compact `+ Log` `InstrumentButton` (opens Log Type Chooser) on right.
-- **Filter Chips:** `Following` (default) · `All` · `Outdoor` · `Indoor`.
+- **Header:** `BrandMark` and `Feed` title (with breathing room between mark and title) on left; Find Climbers icon button (`/climbers`) on right. Floating `+ Log` pill button sits bottom-right directly above the bottom tab bar (opens Log Type Chooser).
+- **Filter Tabs:** `All` (default) · `Following`.
 - **Outdoor Activity Card:**
   - Author row: avatar/initials circle, display name, `@handle` (tapping opens `/climber/[handle]`), `OUTDOOR` micro-label, and visibility badge on viewer's own posts.
   - Location & time line: `{cragName} · {region} · {dateIso}` + optional `{duration}` (e.g., `2h 15m`).
@@ -44,8 +44,8 @@
   - Optional discipline chips (`Bouldering`, `Top rope`, `Lead`).
   - "What they did" notes snippet + optional photo strip + Kudos & Comment footer.
 - **Empty & Offline States:**
-  - `Following` with 0 followed climbers: clean empty state with **Find climbers** primary/outline button.
-  - Filtered empty state: `"No outdoor/indoor logs yet"` with reset chip.
+  - `Following` with 0 followed climbers: clean empty state with **Show all** reset chip and **Find climbers** outline button.
+  - `All` with 0 logs: clean empty state (`"No logs yet."`) with **Find climbers** outline button.
   - Offline banner: subtle mono notice when offline (`"Offline — showing local & cached logs"`).
 
 ---
