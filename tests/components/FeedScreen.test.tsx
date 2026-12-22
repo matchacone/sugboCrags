@@ -26,36 +26,34 @@ describe('FeedScreen', () => {
     jest.clearAllMocks();
   });
 
-  it('renders outdoor & indoor activities, filters cleanly, and toggles kudos', async () => {
+  it('renders All and Following tabs in order, filters cleanly, and toggles kudos', async () => {
     const view = await render(
       <Harness initialGymSessions={[viewerGym]}>
         <FeedScreen showBack />
       </Harness>,
     );
 
-    // Following tab shows followed climbers + viewer's own gym session.
+    // Only All and Following tabs exist, in that order.
+    const tabs = view.getAllByRole('tab');
+    expect(tabs.map((t) => t.props.testID)).toEqual(['feed-filter-all', 'feed-filter-following']);
+    expect(view.queryByTestId('feed-filter-outdoor')).toBeNull();
+    expect(view.queryByTestId('feed-filter-indoor')).toBeNull();
+
+    // All tab (default) shows followed, unfollowed, and viewer's own gym session.
     expect(view.getByTestId('activity-card-mock-act-1')).toBeTruthy();
     expect(view.getByTestId('activity-card-local-gym:viewer-gym-1')).toBeTruthy();
-    expect(view.queryByTestId('activity-card-mock-act-4')).toBeNull(); // unfollowed Bea
+    expect(view.getByTestId('activity-card-mock-act-4')).toBeTruthy(); // unfollowed Bea
 
     // Toggle kudo on Mika's post.
     expect(view.getByTestId('kudo-count-mock-act-1')).toHaveTextContent('11');
     await fireEvent.press(view.getByTestId('kudo-btn-mock-act-1'));
     expect(view.getByTestId('kudo-count-mock-act-1')).toHaveTextContent('12');
 
-    // Filter to All reveals Bea's post.
-    await fireEvent.press(view.getByTestId('feed-filter-all'));
-    expect(view.getByTestId('activity-card-mock-act-4')).toBeTruthy();
-
-    // Filter to Indoor hides outdoor posts.
-    await fireEvent.press(view.getByTestId('feed-filter-indoor'));
-    expect(view.queryByTestId('activity-card-mock-act-1')).toBeNull();
-    expect(view.getByTestId('activity-card-mock-act-2')).toBeTruthy();
-
-    // Filter to Outdoor hides indoor posts.
-    await fireEvent.press(view.getByTestId('feed-filter-outdoor'));
+    // Filter to Following hides unfollowed Bea's post while keeping followed & viewer logs.
+    await fireEvent.press(view.getByTestId('feed-filter-following'));
     expect(view.getByTestId('activity-card-mock-act-1')).toBeTruthy();
-    expect(view.queryByTestId('activity-card-mock-act-2')).toBeNull();
+    expect(view.getByTestId('activity-card-local-gym:viewer-gym-1')).toBeTruthy();
+    expect(view.queryByTestId('activity-card-mock-act-4')).toBeNull();
   });
 
   it('navigates to Activity Detail, Climber Profile, Find Climbers, and Log Chooser', async () => {

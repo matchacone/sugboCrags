@@ -10,8 +10,16 @@ export function SectionTabs<T extends string>({ prefix, options, selected, onSel
   onSelect: (value: T) => void;
 }) {
   const { tokens } = useTheme();
+  const equalWidth = options.length <= 2;
   return (
-    <View accessibilityRole="tablist" style={[styles.row, { borderBottomColor: tokens.border.hairline }]}>
+    <View
+      accessibilityRole="tablist"
+      style={[
+        styles.row,
+        equalWidth && styles.rowEqual,
+        { borderBottomColor: tokens.border.hairline },
+      ]}
+    >
       {options.map(({ value, label }) => {
         const active = value === selected;
         return (
@@ -23,6 +31,7 @@ export function SectionTabs<T extends string>({ prefix, options, selected, onSel
             onPress={() => onSelect(value)}
             style={({ pressed }) => [
               styles.tab,
+              equalWidth && styles.tabEqual,
               { borderBottomColor: active ? tokens.accent.primary : 'transparent', opacity: pressed ? 0.6 : 1 },
             ]}
           >
@@ -36,6 +45,8 @@ export function SectionTabs<T extends string>({ prefix, options, selected, onSel
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', paddingHorizontal: primitives.spacing.md, borderBottomWidth: StyleSheet.hairlineWidth },
+  rowEqual: { flexWrap: 'nowrap', paddingHorizontal: 0 },
   tab: { minWidth: 48, minHeight: 48, paddingHorizontal: 6, justifyContent: 'center', alignItems: 'center', borderBottomWidth: 2 },
+  tabEqual: { flex: 1 },
   label: { fontFamily: fonts.medium, fontSize: 14 },
 });

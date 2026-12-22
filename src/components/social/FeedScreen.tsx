@@ -15,10 +15,8 @@ import { SectionTabs } from './SectionTabs';
 import { ActivityCard } from './ActivityCard';
 
 const FILTERS: readonly { value: FeedFilter; label: string }[] = [
-  { value: 'following', label: 'Following' },
   { value: 'all', label: 'All' },
-  { value: 'outdoor', label: 'Outdoor' },
-  { value: 'indoor', label: 'Indoor' },
+  { value: 'following', label: 'Following' },
 ];
 
 export function FeedScreen({ showBack = false }: { showBack?: boolean }) {
@@ -26,7 +24,7 @@ export function FeedScreen({ showBack = false }: { showBack?: boolean }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { getFeed, toggleKudo } = useSocial();
-  const [filter, setFilter] = useState<FeedFilter>('following');
+  const [filter, setFilter] = useState<FeedFilter>('all');
 
   const items = useMemo(() => getFeed(filter), [getFeed, filter]);
 
@@ -37,11 +35,7 @@ export function FeedScreen({ showBack = false }: { showBack?: boolean }) {
   const emptyMessage =
     filter === 'following'
       ? 'Follow climbers or log a climb to fill your feed.'
-      : filter === 'outdoor'
-        ? 'No outdoor logs yet.'
-        : filter === 'indoor'
-          ? 'No indoor logs yet.'
-          : 'No logs match this filter yet.';
+      : 'No logs yet.';
 
   const header = (
     <View style={styles.header}>
@@ -106,12 +100,12 @@ export function FeedScreen({ showBack = false }: { showBack?: boolean }) {
               {emptyMessage}
             </Text>
             <View style={styles.emptyActions}>
-              {filter !== 'following' ? (
+              {filter !== 'all' ? (
                 <Chip
                   testID="feed-reset-filter"
-                  label="Reset filter"
+                  label="Show all"
                   selected={false}
-                  onPress={() => setFilter('following')}
+                  onPress={() => setFilter('all')}
                 />
               ) : null}
               <InstrumentButton
