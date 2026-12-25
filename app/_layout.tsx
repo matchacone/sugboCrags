@@ -29,7 +29,7 @@ import { radius } from '../src/theme/shape';
 void SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function RootNavigator() {
-  const { tokens } = useTheme();
+  const { colorScheme } = useTheme();
 
   // One detent per sheet: the sheet is laid out at its largest detent, so a second,
   // taller detent would push the pinned bottom button off-screen at the smaller one.
@@ -38,15 +38,15 @@ function RootNavigator() {
     sheetAllowedDetents: [detent],
     sheetGrabberVisible: true,
     sheetCornerRadius: radius.sheet,
-    contentStyle: { backgroundColor: tokens.bg.surface },
+    contentStyle: { backgroundColor: colorScheme.surfaceContainerLow },
   });
 
   return (
-    <View style={[styles.container, { backgroundColor: tokens.bg.canvas }]}>
+    <View style={[styles.container, { backgroundColor: colorScheme.surface }]}>
       <Stack
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: tokens.bg.canvas },
+          contentStyle: { backgroundColor: colorScheme.surface },
           animation: 'slide_from_right',
         }}
       >

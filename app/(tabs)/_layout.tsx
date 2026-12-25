@@ -1,54 +1,74 @@
 import React from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Mountain, Rss, Search, User } from 'lucide-react-native';
 import { useTheme } from '../../src/theme/ThemeProvider';
-import { fonts } from '../../src/theme/tokens';
-import { TAB_BAR_HEIGHT, TAB_BAR_MARGIN, tabBarBottom } from '../../src/theme/layout';
-import { shape } from '../../src/theme/shape';
-import { GlassSurface } from '../../src/components/ui/Glass';
+import { m3Typography, primitives } from '../../src/theme/tokens';
+import { TAB_BAR_HEIGHT, tabBarBottom } from '../../src/theme/layout';
+import { m3Shape } from '../../src/theme/shape';
 
 export const unstable_settings = {
   anchor: 'index',
 };
 
-/** Glass pill behind the tab items. */
-const renderTabBarBackground = () => <GlassSurface style={[StyleSheet.absoluteFill, shape.pill]} />;
+function NavPillIcon({
+  focused,
+  children,
+}: {
+  focused: boolean;
+  children: React.ReactNode;
+}) {
+  const { colorScheme } = useTheme();
+  return (
+    <View
+      style={[
+        styles.indicator,
+        focused && { backgroundColor: colorScheme.primaryContainer },
+      ]}
+    >
+      {children}
+    </View>
+  );
+}
 
+/**
+ * Material Design 3 edge-to-edge NavigationBar with 64x32dp active indicator pills,
+ * tonal surfaceContainer background, outlineVariant hairline, and safe-area insets.
+ */
 export default function TabsLayout() {
-  const { tokens } = useTheme();
+  const { colorScheme } = useTheme();
   const insets = useSafeAreaInsets();
+  const bottomInset = tabBarBottom(insets.bottom);
 
   return (
     <Tabs
       backBehavior="initialRoute"
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: tokens.accent.primary,
-        tabBarInactiveTintColor: tokens.text.secondary,
-        // Floating glass pill: screens run under it and pad their own scroll content (tabBarSpace).
-        tabBarBackground: renderTabBarBackground,
+        tabBarActiveTintColor: colorScheme.onSurface,
+        tabBarInactiveTintColor: colorScheme.onSurfaceVariant,
         tabBarStyle: {
           position: 'absolute',
-          start: TAB_BAR_MARGIN,
-          end: TAB_BAR_MARGIN,
-          bottom: tabBarBottom(insets.bottom),
-          height: TAB_BAR_HEIGHT,
-          paddingTop: 2,
-          paddingBottom: 12,
-          paddingHorizontal: 4,
-          borderTopWidth: 0,
-          backgroundColor: 'transparent',
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: TAB_BAR_HEIGHT + bottomInset,
+          paddingTop: primitives.spacing.sm,
+          paddingBottom: bottomInset,
+          paddingHorizontal: primitives.spacing.sm,
+          backgroundColor: colorScheme.surfaceContainer,
+          borderTopWidth: 1,
+          borderTopColor: colorScheme.outlineVariant,
           elevation: 0,
-          ...shape.pill,
+        },
+        tabBarItemStyle: {
+          minHeight: 56,
+          paddingVertical: 2,
         },
         tabBarLabelStyle: {
-          fontFamily: fonts.semiBold,
-          fontSize: 11,
-          letterSpacing: 0.7,
-          textTransform: 'uppercase',
-          marginTop: 2,
+          ...m3Typography.labelMedium,
+          marginTop: 4,
         },
       }}
     >
@@ -56,8 +76,15 @@ export default function TabsLayout() {
         name="index"
         options={{
           title: 'Feed',
-          tabBarIcon: ({ color }) => (
-            <Rss size={20} strokeWidth={1.5} color={color} />
+          tabBarAccessibilityLabel: 'Feed tab',
+          tabBarIcon: ({ focused }) => (
+            <NavPillIcon focused={focused}>
+              <Rss
+                size={20}
+                strokeWidth={focused ? 2.1 : 1.75}
+                color={focused ? colorScheme.onPrimaryContainer : colorScheme.onSurfaceVariant}
+              />
+            </NavPillIcon>
           ),
         }}
       />
@@ -65,8 +92,15 @@ export default function TabsLayout() {
         name="explore"
         options={{
           title: 'Explore',
-          tabBarIcon: ({ color }) => (
-            <Mountain size={20} strokeWidth={1.5} color={color} />
+          tabBarAccessibilityLabel: 'Explore tab',
+          tabBarIcon: ({ focused }) => (
+            <NavPillIcon focused={focused}>
+              <Mountain
+                size={20}
+                strokeWidth={focused ? 2.1 : 1.75}
+                color={focused ? colorScheme.onPrimaryContainer : colorScheme.onSurfaceVariant}
+              />
+            </NavPillIcon>
           ),
         }}
       />
@@ -74,8 +108,15 @@ export default function TabsLayout() {
         name="routes"
         options={{
           title: 'Routes',
-          tabBarIcon: ({ color }) => (
-            <Search size={20} strokeWidth={1.5} color={color} />
+          tabBarAccessibilityLabel: 'Routes tab',
+          tabBarIcon: ({ focused }) => (
+            <NavPillIcon focused={focused}>
+              <Search
+                size={20}
+                strokeWidth={focused ? 2.1 : 1.75}
+                color={focused ? colorScheme.onPrimaryContainer : colorScheme.onSurfaceVariant}
+              />
+            </NavPillIcon>
           ),
         }}
       />
@@ -83,11 +124,28 @@ export default function TabsLayout() {
         name="logbook"
         options={{
           title: 'Profile',
-          tabBarIcon: ({ color }) => (
-            <User size={20} strokeWidth={1.5} color={color} />
+          tabBarAccessibilityLabel: 'Profile tab',
+          tabBarIcon: ({ focused }) => (
+            <NavPillIcon focused={focused}>
+              <User
+                size={20}
+                strokeWidth={focused ? 2.1 : 1.75}
+                color={focused ? colorScheme.onPrimaryContainer : colorScheme.onSurfaceVariant}
+              />
+            </NavPillIcon>
           ),
         }}
       />
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  indicator: {
+    width: 64,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...m3Shape.full,
+  },
+});
