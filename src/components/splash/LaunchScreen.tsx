@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
@@ -41,9 +41,10 @@ const RESCUE_MS = 6000;
  * mount without stuttering the line.
  */
 export function LaunchScreen({ onSettled }: { onSettled: () => void }) {
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const reduced = useReducedMotion();
   const [done, setDone] = useState(false);
+  const hidSplashRef = useRef(false);
   const grow = useSharedValue(reduced ? 1 : 0);
   const route = useSharedValue(reduced ? 1 : 0);
   const anchor = useSharedValue(reduced ? 1 : 0);
@@ -51,28 +52,48 @@ export function LaunchScreen({ onSettled }: { onSettled: () => void }) {
   const cover = useSharedValue(1);
 
   useEffect(() => {
+    let active = true;
+    let didSettle = false;
     let fade: ReturnType<typeof setTimeout> | undefined;
+    const settleOnce = () => {
+      if (!active || didSettle) return;
+      didSettle = true;
+      onSettled();
+    };
     const finish = () => {
+      if (!active) return;
       clearTimeout(rescue);
       setDone(true);
     };
     const settled = () => {
-      onSettled();
+      if (!active) return;
+      settleOnce();
       // A JS timer, so a slow mount holds the fade back instead of skipping it.
       fade = setTimeout(() => {
+        if (!active) return;
         cover.set(
-          withTiming(0, { duration: FADE_MS, reduceMotion: ReduceMotion.Never }, () => {
-            runOnJS(finish)();
+          withTiming(0, { duration: FADE_MS, reduceMotion: ReduceMotion.Never }, (finished) => {
+            if (finished) runOnJS(finish)();
           }),
         );
       }, HOLD_MS);
     };
     const rescue = setTimeout(() => {
-      onSettled();
+      if (!active) return;
+      settleOnce();
       setDone(true);
     }, RESCUE_MS);
     // Let the first frame reach the screen before anything moves.
     const start = setTimeout(() => {
+      if (!active) return;
+      if (reduced) {
+        grow.set(1);
+        route.set(1);
+        caption.set(1);
+        anchor.set(1);
+        settled();
+        return;
+      }
       const out = Easing.bezier(0.2, 0.8, 0.2, 1);
       const inOut = Easing.bezier(0.45, 0, 0.2, 1);
       grow.set(withTiming(1, { duration: GROW_MS, easing: inOut }));
@@ -81,21 +102,26 @@ export function LaunchScreen({ onSettled }: { onSettled: () => void }) {
       anchor.set(
         withDelay(
           DRAW_MS - 120,
-          withTiming(1, { duration: 300, easing: out }, () => {
-            runOnJS(settled)();
+          withTiming(1, { duration: 300, easing: out }, (finished) => {
+            if (finished) runOnJS(settled)();
           }),
         ),
       );
     }, SETTLE_MS);
     return () => {
+      active = false;
       clearTimeout(start);
       clearTimeout(fade);
       clearTimeout(rescue);
     };
-  }, [anchor, caption, cover, grow, onSettled, route]);
+  }, [anchor, caption, cover, grow, onSettled, reduced, route]);
 
-  // Points per logo unit.
-  const unit = (MARK_HEIGHT / 500) * (width / 390);
+  // Points per logo unit (clamped so 0-width initial frames and wide/short screens never break).
+  const safeWidth = Math.min(Math.max(width || 390, 320), 430);
+  const maxMarkHeight =
+    height > 0 ? Math.max(NATIVE_MARK_HEIGHT, height - CAPTION_GAP - CAPTION_HEIGHT - 120) : MARK_HEIGHT;
+  const markHeight = Math.min(MARK_HEIGHT * (safeWidth / 390), maxMarkHeight);
+  const unit = markHeight / 500;
   const box = { width: 476 * unit, height: 500 * unit };
   const nativeScale = NATIVE_MARK_HEIGHT / box.height;
   // The caption pushes the mark above centre; the native splash shows it dead centre.
@@ -131,7 +157,11 @@ export function LaunchScreen({ onSettled }: { onSettled: () => void }) {
       accessibilityRole="image"
       accessibilityLabel="SugboCrags"
       needsOffscreenAlphaCompositing
-      onLayout={() => void SplashScreen.hideAsync().catch(() => {})}
+      onLayout={() => {
+        if (hidSplashRef.current) return;
+        hidSplashRef.current = true;
+        void SplashScreen.hideAsync().catch(() => {});
+      }}
       style={[StyleSheet.absoluteFill, styles.canvas, coverStyle]}
     >
       <StatusBar style="light" />

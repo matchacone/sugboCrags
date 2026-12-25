@@ -87,7 +87,7 @@ jest.mock('react-native-reanimated', () => {
     }),
     withSpring: (val: number) => val,
     withDelay: (_ms: number, val: number) => val,
-    useReducedMotion: () => false,
+    useReducedMotion: jest.fn(() => false),
     ReduceMotion: { Never: 'never' },
     runOnJS: <T extends (...args: never[]) => unknown>(fn: T) => fn,
     Easing: { out: (fn: unknown) => fn, cubic: (t: number) => t, bezier: () => (t: number) => t },
