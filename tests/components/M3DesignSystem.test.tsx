@@ -17,7 +17,13 @@ import {
   TopAppBar,
 } from '../../src/components/ui/M3';
 
-jest.mock('expo-status-bar', () => ({ StatusBar: () => null }));
+let lastStatusBarStyle: string | undefined;
+jest.mock('expo-status-bar', () => ({
+  StatusBar: ({ style }: { style?: string }) => {
+    lastStatusBarStyle = style;
+    return null;
+  },
+}));
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 24, bottom: 16, left: 0, right: 0 }),
 }));
@@ -179,5 +185,58 @@ describe('Material Design 3 UI primitives', () => {
 
     expect(calls).toEqual(['filled', 'outlined', 'icon', 'fab', 'empty', 'retry']);
     expect(view.getByTestId('surface-lowest')).toHaveTextContent('#F6F4EE');
+  });
+
+  it('ref-counts light status bar retainers across overlapping posters in light mode', async () => {
+    const releases: (() => void)[] = [];
+    function StatusBarProbe() {
+      const { setThemeName, retainLightStatusBar } = useTheme();
+      return (
+        <>
+          <FilledButton
+            testID="set-light"
+            label="Light"
+            onPress={() => setThemeName('overcast-chalk')}
+          />
+          <FilledButton
+            testID="retain-sb"
+            label="Retain"
+            onPress={() => {
+              releases.push(retainLightStatusBar());
+            }}
+          />
+          <FilledButton
+            testID="release-sb"
+            label="Release"
+            onPress={() => {
+              releases.shift()?.();
+            }}
+          />
+        </>
+      );
+    }
+
+    const view = await render(
+      <ThemeProvider>
+        <StatusBarProbe />
+      </ThemeProvider>,
+    );
+
+    expect(lastStatusBarStyle).toBe('light');
+    await fireEvent.press(view.getByTestId('set-light'));
+    expect(lastStatusBarStyle).toBe('dark');
+
+    // Two overlapping dark posters retain light status bar.
+    await fireEvent.press(view.getByTestId('retain-sb'));
+    await fireEvent.press(view.getByTestId('retain-sb'));
+    expect(lastStatusBarStyle).toBe('light');
+
+    // First poster blurs/releases -> status bar stays light for the second poster.
+    await fireEvent.press(view.getByTestId('release-sb'));
+    expect(lastStatusBarStyle).toBe('light');
+
+    // Second poster releases -> status bar cleanly restores to dark for overcast-chalk.
+    await fireEvent.press(view.getByTestId('release-sb'));
+    expect(lastStatusBarStyle).toBe('dark');
   });
 });

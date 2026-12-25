@@ -70,6 +70,8 @@ interface ThemeContextValue {
   toast: ToastPayload | null;
   showToast: (payload: Omit<ToastPayload, 'id'>, durationMs?: number) => void;
   dismissToast: () => void;
+  /** Keep status bar icons light over dark poster photography; returns an idempotent release fn. */
+  retainLightStatusBar: () => () => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -78,6 +80,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [themeName, setThemeNameState] = useState<ThemeName>(loadThemeName);
   const [gradeSystem, setGradeSystemState] = useState<GradeSystem>(loadGradeSystem);
   const [toast, setToast] = useState<ToastPayload | null>(null);
+  const [lightStatusBarCount, setLightStatusBarCount] = useState(0);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const toastCounterRef = useRef(0);
 
@@ -139,6 +142,16 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     [],
   );
 
+  const retainLightStatusBar = useCallback(() => {
+    setLightStatusBarCount((c) => c + 1);
+    let released = false;
+    return () => {
+      if (released) return;
+      released = true;
+      setLightStatusBarCount((c) => Math.max(0, c - 1));
+    };
+  }, []);
+
   const value = useMemo<ThemeContextValue>(
     () => ({
       themeName,
@@ -154,6 +167,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       toast,
       showToast,
       dismissToast,
+      retainLightStatusBar,
     }),
     [
       themeName,
@@ -166,12 +180,13 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       toast,
       showToast,
       dismissToast,
+      retainLightStatusBar,
     ],
   );
 
   return (
     <ThemeContext.Provider value={value}>
-      <StatusBar style={tokens.isDark ? 'light' : 'dark'} />
+      <StatusBar style={tokens.isDark || lightStatusBarCount > 0 ? 'light' : 'dark'} />
       {children}
     </ThemeContext.Provider>
   );

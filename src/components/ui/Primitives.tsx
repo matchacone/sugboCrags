@@ -14,6 +14,7 @@ import { useTheme } from '../../theme/ThemeProvider';
 import { m3Typography, primitives, typography } from '../../theme/tokens';
 import { tabBarSpace, TOUCH_TARGET_MIN } from '../../theme/layout';
 import { m3Shape, shape } from '../../theme/shape';
+import { FilledButton } from './M3';
 
 /**
  * Full-width 52dp M3 FilledButton primary CTA (Cebu safety-orange primary fill).
@@ -33,34 +34,15 @@ export function PrimaryButton({
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }) {
-  const { colorScheme } = useTheme();
-
-  const handlePress = () => {
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-    onPress();
-  };
-
   return (
-    <Pressable
-      testID={testID}
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? label}
-      accessibilityState={{ disabled }}
+    <FilledButton
+      label={label}
+      onPress={onPress}
       disabled={disabled}
-      onPress={handlePress}
-      style={({ pressed }) => [
-        styles.primaryButton,
-        {
-          backgroundColor: colorScheme.primary,
-          opacity: disabled ? 0.38 : pressed ? 0.88 : 1,
-        },
-        style,
-      ]}
-    >
-      <Text style={[m3Typography.labelLarge, styles.primaryButtonLabel, { color: colorScheme.onPrimary }]}>
-        {label}
-      </Text>
-    </Pressable>
+      accessibilityLabel={accessibilityLabel}
+      style={style}
+      testID={testID}
+    />
   );
 }
 
@@ -268,16 +250,6 @@ export function UndoToast() {
 }
 
 const styles = StyleSheet.create({
-  primaryButton: {
-    minHeight: 52,
-    ...m3Shape.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: primitives.spacing.xl,
-  },
-  primaryButtonLabel: {
-    letterSpacing: 0.4,
-  },
   instrumentButton: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -2,7 +2,6 @@ import React, { useCallback } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Image, type ImageSource } from 'expo-image';
 import { useFocusEffect } from 'expo-router';
-import { setStatusBarStyle } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../theme/ThemeProvider';
 import { m3Typography, primitives, typography } from '../../theme/tokens';
@@ -64,14 +63,11 @@ export function PosterHeader({
   minHeight = 248,
 }: PosterHeaderProps) {
   const insets = useSafeAreaInsets();
-  const { colorScheme, tokens } = useTheme();
+  const { colorScheme, retainLightStatusBar } = useTheme();
 
-  // Keep status bar legible over dark photography only while this screen is focused.
+  // Ref-counted light status bar over dark photography so overlapping PosterHeaders never race on blur.
   useFocusEffect(
-    useCallback(() => {
-      setStatusBarStyle('light');
-      return () => setStatusBarStyle(tokens.isDark ? 'light' : 'dark');
-    }, [tokens.isDark]),
+    useCallback(() => retainLightStatusBar(), [retainLightStatusBar]),
   );
 
   return (
