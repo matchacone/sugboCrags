@@ -1,6 +1,6 @@
 import { mockRouter, mockSearchParams } from './mocks';
 import React from 'react';
-import { fireEvent, render } from '@testing-library/react-native';
+import { fireEvent, render, within } from '@testing-library/react-native';
 import LogbookScreen from '../../app/(tabs)/logbook';
 import ClimberProfileScreen from '../../app/climber/[handle]';
 import ClimbersDirectoryScreen from '../../app/climbers';
@@ -77,8 +77,7 @@ describe('Climbers & Profile screens', () => {
     expect(view.getByTestId('activity-card-local-gym:gym-1')).toBeTruthy();
 
     await fireEvent.press(view.getByTestId('view-gym'));
-    expect(view.getByTestId('gym-session-row-gym-1')).toBeTruthy();
-    expect(view.getByText('Rock On Boulder Gym')).toBeTruthy();
+    expect(within(view.getByTestId('gym-session-row-gym-1')).getByText('Rock On Boulder Gym')).toBeTruthy();
 
     await fireEvent.press(view.getByTestId('edit-profile-btn'));
     await fireEvent.changeText(view.getByTestId('edit-profile-name'), 'Ace Climber');
@@ -91,5 +90,52 @@ describe('Climbers & Profile screens', () => {
     expect(mockRouter.push).toHaveBeenCalledWith('/entry/choose');
     await fireEvent.press(view.getByTestId('open-settings'));
     expect(mockRouter.push).toHaveBeenCalledWith('/settings');
+  });
+
+  it('edits home region, home gym, and home crag using searchable pickers', async () => {
+    const view = await render(
+      <Harness>
+        <LogbookScreen />
+      </Harness>,
+    );
+
+    expect(view.getByTestId('profile-home-places')).toHaveTextContent('Rock On Boulder Gym');
+
+    await fireEvent.press(view.getByTestId('edit-profile-btn'));
+
+    // Home region opens a searchable picker instead of rendering all chips inline
+    expect(view.queryByTestId('pick-region-Davao Region')).toBeNull();
+    await fireEvent.press(view.getByTestId('edit-profile-region'));
+    await fireEvent.changeText(view.getByTestId('region-search'), 'davao');
+    expect(view.getByTestId('pick-region-Davao Region')).toBeTruthy();
+    expect(view.queryByTestId('pick-region-NCR')).toBeNull();
+    await fireEvent.press(view.getByTestId('pick-region-Davao Region'));
+    expect(view.getByTestId('edit-profile-region-value')).toHaveTextContent('Davao Region');
+
+    // Home gym picker hides custom-gym input for profile catalog IDs
+    await fireEvent.press(view.getByTestId('edit-profile-gym'));
+    expect(view.queryByTestId('custom-gym-input')).toBeNull();
+    await fireEvent.changeText(view.getByTestId('gym-search'), 'climb central');
+    await fireEvent.press(view.getByTestId('pick-gym-climb-central-manila'));
+    expect(view.getByTestId('edit-profile-gym-value')).toHaveTextContent('Climb Central Manila');
+
+    // Home crag picker selects a catalog crag
+    await fireEvent.press(view.getByTestId('edit-profile-crag'));
+    await fireEvent.changeText(view.getByTestId('crag-search'), 'cantabaco');
+    await fireEvent.press(view.getByTestId('pick-cantabaco'));
+    expect(view.getByTestId('edit-profile-crag-value')).toHaveTextContent('Cantabaco');
+
+    await fireEvent.press(view.getByTestId('save-profile-btn'));
+    expect(view.getByText('@you · Davao Region')).toBeTruthy();
+    expect(view.getByTestId('profile-home-places')).toHaveTextContent('Climb Central Manila · Cantabaco');
+
+    // Clearing removes home places cleanly
+    await fireEvent.press(view.getByTestId('edit-profile-btn'));
+    await fireEvent.press(view.getByTestId('edit-profile-gym'));
+    await fireEvent.press(view.getByTestId('clear-gym-btn'));
+    await fireEvent.press(view.getByTestId('edit-profile-crag'));
+    await fireEvent.press(view.getByTestId('clear-crag-btn'));
+    await fireEvent.press(view.getByTestId('save-profile-btn'));
+    expect(view.queryByTestId('profile-home-places')).toBeNull();
   });
 });
