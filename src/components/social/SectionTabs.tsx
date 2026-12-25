@@ -1,15 +1,17 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../../theme/ThemeProvider';
-import { fonts, primitives } from '../../theme/tokens';
+import { m3Typography, primitives } from '../../theme/tokens';
+import { TOUCH_TARGET_MIN } from '../../theme/layout';
 
+/** Material Design 3 Primary TabRow with rounded 3dp active indicator bar. */
 export function SectionTabs<T extends string>({ prefix, options, selected, onSelect }: {
   prefix: string;
   options: readonly { value: T; label: string }[];
   selected: T;
   onSelect: (value: T) => void;
 }) {
-  const { tokens } = useTheme();
+  const { colorScheme } = useTheme();
   const equalWidth = options.length <= 2;
   return (
     <View
@@ -17,7 +19,10 @@ export function SectionTabs<T extends string>({ prefix, options, selected, onSel
       style={[
         styles.row,
         equalWidth && styles.rowEqual,
-        { borderBottomColor: tokens.border.hairline },
+        {
+          backgroundColor: colorScheme.surface,
+          borderBottomColor: colorScheme.outlineVariant,
+        },
       ]}
     >
       {options.map(({ value, label }) => {
@@ -32,10 +37,20 @@ export function SectionTabs<T extends string>({ prefix, options, selected, onSel
             style={({ pressed }) => [
               styles.tab,
               equalWidth && styles.tabEqual,
-              { borderBottomColor: active ? tokens.accent.primary : 'transparent', opacity: pressed ? 0.6 : 1 },
+              pressed && { backgroundColor: colorScheme.surfaceContainerHigh },
             ]}
           >
-            <Text style={[styles.label, { color: active ? tokens.text.primary : tokens.text.secondary }]}>{label}</Text>
+            <Text
+              style={[
+                m3Typography.labelLarge,
+                { color: active ? colorScheme.primary : colorScheme.onSurfaceVariant },
+              ]}
+            >
+              {label}
+            </Text>
+            {active ? (
+              <View style={[styles.indicator, { backgroundColor: colorScheme.primary }]} />
+            ) : null}
           </Pressable>
         );
       })}
@@ -44,9 +59,35 @@ export function SectionTabs<T extends string>({ prefix, options, selected, onSel
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', paddingHorizontal: primitives.spacing.md, borderBottomWidth: StyleSheet.hairlineWidth },
-  rowEqual: { flexWrap: 'nowrap', paddingHorizontal: 0 },
-  tab: { minWidth: 48, minHeight: 48, paddingHorizontal: 6, justifyContent: 'center', alignItems: 'center', borderBottomWidth: 2 },
-  tabEqual: { flex: 1 },
-  label: { fontFamily: fonts.medium, fontSize: 14 },
+  row: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    paddingHorizontal: primitives.spacing.md,
+    borderBottomWidth: 1,
+  },
+  rowEqual: {
+    flexWrap: 'nowrap',
+    paddingHorizontal: 0,
+  },
+  tab: {
+    minWidth: TOUCH_TARGET_MIN,
+    minHeight: TOUCH_TARGET_MIN,
+    paddingHorizontal: primitives.spacing.sm,
+    justifyContent: 'center',
+    alignItems: 'center',
+    position: 'relative',
+  },
+  tabEqual: {
+    flex: 1,
+  },
+  indicator: {
+    position: 'absolute',
+    bottom: 0,
+    left: primitives.spacing.sm,
+    right: primitives.spacing.sm,
+    height: 3,
+    borderTopLeftRadius: 3,
+    borderTopRightRadius: 3,
+  },
 });

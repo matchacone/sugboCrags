@@ -1,21 +1,23 @@
 import React, { useMemo, useState } from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { UserX } from 'lucide-react-native';
 import { Confirm } from '../../src/components/logbook/formParts';
 import { ActivityCard } from '../../src/components/social/ActivityCard';
 import { EditProfileModal } from '../../src/components/social/EditProfileModal';
 import { ProfileHeader } from '../../src/components/social/ProfileHeader';
+import { StateView } from '../../src/components/ui/M3';
 import { InstrumentButton } from '../../src/components/ui/Primitives';
 import { SHEET_HEADER_HEIGHT, SheetHeader } from '../../src/components/ui/SheetHeader';
 import { useSocial } from '../../src/state/SocialState';
 import { useTheme } from '../../src/theme/ThemeProvider';
-import { primitives, typography } from '../../src/theme/tokens';
+import { primitives } from '../../src/theme/tokens';
 
 const param = (v: string | string[] | undefined): string => (Array.isArray(v) ? v[0] ?? '' : v ?? '');
 
 export default function ClimberProfileScreen() {
-  const { scrollRate, tokens, showToast } = useTheme();
+  const { scrollRate, colorScheme, showToast } = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { handle } = useLocalSearchParams<{ handle: string }>();
@@ -37,12 +39,15 @@ export default function ClimberProfileScreen() {
 
   if (!profile) {
     return (
-      <View style={[styles.screen, { backgroundColor: tokens.bg.canvas }]}>
+      <View style={[styles.screen, { backgroundColor: colorScheme.surfaceContainerLow }]}>
         <SheetHeader label="Climber" onClose={() => router.dismiss()} />
         <View style={[styles.empty, { paddingTop: SHEET_HEADER_HEIGHT + primitives.spacing.lg }]}>
-          <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>
-            Climber not found.
-          </Text>
+          <StateView
+            variant="empty"
+            icon={<UserX size={22} strokeWidth={1.75} color={colorScheme.onSurfaceVariant} />}
+            title="Climber not found."
+            description="This profile may have been blocked or does not exist."
+          />
         </View>
       </View>
     );
@@ -64,7 +69,7 @@ export default function ClimberProfileScreen() {
         onActionPress={() => (profile.isViewer ? setEditingProfile(true) : toggleFollow(profile.id))}
       />
       {!profile.isViewer ? (
-        <View style={[styles.moderationRow, { borderBottomColor: tokens.border.hairline }]}>
+        <View style={[styles.moderationRow, { borderBottomColor: colorScheme.outlineVariant }]}>
           <InstrumentButton
             testID="climber-report-btn"
             label="Report"
@@ -104,7 +109,7 @@ export default function ClimberProfileScreen() {
   );
 
   return (
-    <View style={[styles.screen, { backgroundColor: tokens.bg.canvas }]}>
+    <View style={[styles.screen, { backgroundColor: colorScheme.surfaceContainerLow }]}>
       <SheetHeader label={`@${profile.handle}`} onClose={() => router.dismiss()} />
       <FlatList
         decelerationRate={scrollRate}
@@ -113,9 +118,11 @@ export default function ClimberProfileScreen() {
         ListHeaderComponent={header}
         ListEmptyComponent={
           <View style={styles.empty}>
-            <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>
-              No visible logs yet.
-            </Text>
+            <StateView
+              variant="empty"
+              title="No visible logs yet."
+              description="Public and follower-only sessions will appear here."
+            />
           </View>
         }
         renderItem={({ item }) => (
@@ -128,7 +135,7 @@ export default function ClimberProfileScreen() {
         )}
         scrollIndicatorInsets={{ top: SHEET_HEADER_HEIGHT }}
         contentContainerStyle={{
-          paddingTop: SHEET_HEADER_HEIGHT + primitives.spacing.xs,
+          paddingTop: SHEET_HEADER_HEIGHT + primitives.spacing.sm,
           paddingBottom: insets.bottom + primitives.spacing.xl,
         }}
       />
@@ -150,16 +157,15 @@ const styles = StyleSheet.create({
   },
   moderationRow: {
     flexDirection: 'row',
-    gap: primitives.spacing.xs,
-    paddingHorizontal: primitives.spacing.md,
+    gap: primitives.spacing.sm,
+    paddingHorizontal: primitives.spacing.lg,
     paddingVertical: primitives.spacing.sm,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   confirmWrap: {
-    padding: primitives.spacing.md,
+    padding: primitives.spacing.lg,
   },
   empty: {
     padding: primitives.spacing.lg,
-    alignItems: 'center',
   },
 });

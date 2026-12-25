@@ -2,15 +2,17 @@ import React, { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Building2 } from 'lucide-react-native';
 import { formatDuration, GYM_DISCIPLINE_LABEL, GYM_FOCUS_LABEL, GYM_FOCUS_OPTIONS } from '../../lib/gym-sessions-db';
 import type { GymSession, GymSessionFocus } from '../../lib/social-types';
 import { useAppState } from '../../state/AppState';
 import { tabBarSpace } from '../../theme/layout';
-import { shape } from '../../theme/shape';
+import { m3Shape, shape } from '../../theme/shape';
 import { useTheme } from '../../theme/ThemeProvider';
-import { primitives, typography } from '../../theme/tokens';
+import { m3Typography, primitives } from '../../theme/tokens';
 import { Chip } from '../routes/Chip';
 import { formatDate } from '../ticks/dates';
+import { StateView } from '../ui/M3';
 import { PrimaryButton } from '../ui/Primitives';
 
 type FocusFilter = 'all' | GymSessionFocus;
@@ -20,7 +22,7 @@ export function GymSessionsView({
 }: {
   header: React.ReactElement;
 }) {
-  const { scrollRate, tokens } = useTheme();
+  const { scrollRate, colorScheme } = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { gymSessions } = useAppState();
@@ -68,23 +70,37 @@ export function GymSessionsView({
       testID={`gym-session-row-${item.id}`}
       onPress={() => router.push({ pathname: '/entry/gym-session', params: { sessionId: item.id } })}
       accessibilityRole="button"
+      accessibilityLabel={`${item.gymName}, ${GYM_FOCUS_LABEL[item.focus]}, ${formatDate(item.dateIso)}`}
       style={({ pressed }) => [
         styles.row,
-        { borderBottomColor: tokens.border.hairline },
-        pressed && { backgroundColor: tokens.bg.surfaceRaised },
+        {
+          backgroundColor: pressed
+            ? colorScheme.surfaceContainerHigh
+            : colorScheme.surfaceContainerLow,
+          borderColor: colorScheme.outlineVariant,
+        },
       ]}
     >
       <View style={styles.rowTop}>
-        <Text style={[typography.routeTitle, styles.gymName, { color: tokens.text.primary }]} numberOfLines={1}>
+        <Text style={[m3Typography.titleMedium, styles.gymName, { color: colorScheme.onSurface }]} numberOfLines={1}>
           {item.gymName}
         </Text>
-        <View style={[styles.tag, shape.tag, { borderColor: tokens.border.strong }]}>
-          <Text style={[typography.microLabel, { color: tokens.text.primary }]}>
-            {GYM_FOCUS_LABEL[item.focus].toUpperCase()}
+        <View
+          style={[
+            styles.tag,
+            shape.tag,
+            {
+              backgroundColor: colorScheme.secondaryContainer,
+              borderColor: colorScheme.outlineVariant,
+            },
+          ]}
+        >
+          <Text style={[m3Typography.labelSmall, { color: colorScheme.onSecondaryContainer }]}>
+            {GYM_FOCUS_LABEL[item.focus]}
           </Text>
         </View>
       </View>
-      <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>
+      <Text style={[m3Typography.bodySmall, { color: colorScheme.onSurfaceVariant }]}>
         {[
           formatDate(item.dateIso),
           formatDuration(item.durationMinutes),
@@ -95,7 +111,7 @@ export function GymSessionsView({
           .join(' · ')}
       </Text>
       {item.notes ? (
-        <Text style={[typography.bodyEditorial, { color: tokens.text.primary }]} numberOfLines={2}>
+        <Text style={[m3Typography.bodyMedium, { color: colorScheme.onSurface }]} numberOfLines={2}>
           {item.notes}
         </Text>
       ) : null}
@@ -110,22 +126,23 @@ export function GymSessionsView({
       ListHeaderComponent={listHeader}
       ListEmptyComponent={
         <View style={styles.empty}>
-          <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>
-            {gymSessions.length
-              ? 'No gym sessions match that focus.'
-              : 'No gym sessions yet.'}
-          </Text>
-          {!gymSessions.length ? (
-            <PrimaryButton
-              testID="log-gym-session-btn"
-              label="Log gym session"
-              onPress={() => router.push('/entry/gym-session')}
-            />
-          ) : null}
+          <StateView
+            variant="empty"
+            icon={<Building2 size={22} strokeWidth={1.75} color={colorScheme.onSurfaceVariant} />}
+            title={gymSessions.length ? 'No matching sessions' : 'No gym sessions yet.'}
+            description={
+              gymSessions.length
+                ? 'No gym sessions match that focus.'
+                : 'Track your indoor bouldering, lead, or training sessions.'
+            }
+            actionLabel={!gymSessions.length ? 'Log gym session' : undefined}
+            onAction={!gymSessions.length ? () => router.push('/entry/gym-session') : undefined}
+            actionTestID={!gymSessions.length ? 'log-gym-session-btn' : undefined}
+          />
         </View>
       }
       renderItem={renderItem}
-      contentContainerStyle={{ paddingBottom: tabBarSpace(insets.bottom) }}
+      contentContainerStyle={{ paddingBottom: tabBarSpace(insets.bottom) + primitives.spacing.lg }}
     />
   );
 }
@@ -133,20 +150,22 @@ export function GymSessionsView({
 const styles = StyleSheet.create({
   controls: {
     paddingTop: primitives.spacing.lg,
-    paddingHorizontal: primitives.spacing.md,
-    paddingBottom: primitives.spacing.sm,
-    gap: primitives.spacing.sm,
+    paddingHorizontal: primitives.spacing.lg,
+    paddingBottom: primitives.spacing.md,
+    gap: primitives.spacing.md,
   },
   filters: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: primitives.spacing.xs,
+    gap: primitives.spacing.sm,
   },
   row: {
-    paddingHorizontal: primitives.spacing.md,
-    paddingVertical: primitives.spacing.md,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    gap: 4,
+    marginHorizontal: primitives.spacing.lg,
+    marginVertical: primitives.spacing.xs + 2,
+    padding: primitives.spacing.lg,
+    borderWidth: 1,
+    ...m3Shape.large,
+    gap: primitives.spacing.xs,
   },
   rowTop: {
     flexDirection: 'row',
@@ -159,12 +178,10 @@ const styles = StyleSheet.create({
   },
   tag: {
     borderWidth: 1,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
+    paddingHorizontal: primitives.spacing.sm,
+    paddingVertical: 3,
   },
   empty: {
-    padding: primitives.spacing.xxl,
-    gap: primitives.spacing.lg,
-    alignItems: 'center',
+    padding: primitives.spacing.lg,
   },
 });

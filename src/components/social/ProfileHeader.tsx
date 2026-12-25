@@ -3,7 +3,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { getCragName, getGymName } from '../../lib/places';
 import type { ClimberProfile, ProfileStats } from '../../lib/social-types';
 import { useTheme } from '../../theme/ThemeProvider';
-import { fonts, primitives, typography } from '../../theme/tokens';
+import { m3Typography, primitives } from '../../theme/tokens';
+import { m3Shape } from '../../theme/shape';
 import { InstrumentButton } from '../ui/Primitives';
 
 function initials(name: string): string {
@@ -26,7 +27,7 @@ export function ProfileHeader({
   onFollowCountsPress?: () => void;
   compact?: boolean;
 }) {
-  const { tokens } = useTheme();
+  const { colorScheme } = useTheme();
   const isViewer = !!profile.isViewer;
 
   const homeItems = [
@@ -42,18 +43,34 @@ export function ProfileHeader({
   ].filter(Boolean);
 
   return (
-    <View style={[styles.root, { borderBottomColor: tokens.border.hairline }]}>
+    <View
+      style={[
+        styles.root,
+        {
+          backgroundColor: colorScheme.surfaceContainerLow,
+          borderColor: colorScheme.outlineVariant,
+        },
+      ]}
+    >
       <View style={styles.topRow}>
-        <View style={[styles.avatar, { borderColor: tokens.border.strong, backgroundColor: tokens.bg.surfaceRaised }]}>
-          <Text style={[styles.name, { color: tokens.text.primary }]}>
+        <View
+          style={[
+            styles.avatar,
+            {
+              borderColor: colorScheme.outlineVariant,
+              backgroundColor: colorScheme.primaryContainer,
+            },
+          ]}
+        >
+          <Text style={[m3Typography.titleMedium, { color: colorScheme.onPrimaryContainer }]}>
             {initials(profile.displayName)}
           </Text>
         </View>
         <View style={styles.identity}>
-          <Text style={[styles.name, { color: tokens.text.primary }]} numberOfLines={1}>
+          <Text style={[m3Typography.titleLarge, { color: colorScheme.onSurface }]} numberOfLines={1}>
             {profile.displayName}
           </Text>
-          <Text style={[styles.meta, { color: tokens.text.secondary }]} numberOfLines={1}>
+          <Text style={[m3Typography.bodySmall, { color: colorScheme.onSurfaceVariant }]} numberOfLines={1}>
             @{profile.handle}
             {profile.homeRegion ? ` · ${profile.homeRegion}` : ''}
           </Text>
@@ -63,8 +80,9 @@ export function ProfileHeader({
             hitSlop={{ top: 10, bottom: 12 }}
             disabled={!onFollowCountsPress}
             accessibilityRole="button"
+            accessibilityLabel={`${profile.followersCount} followers, ${profile.followingCount} following`}
           >
-            <Text style={[styles.meta, { color: tokens.text.secondary }]}>
+            <Text style={[m3Typography.labelMedium, { color: colorScheme.onSurfaceVariant }]}>
               {profile.followersCount} followers · {profile.followingCount} following
             </Text>
           </Pressable>
@@ -79,42 +97,59 @@ export function ProfileHeader({
       </View>
 
       {!compact && profile.bio ? (
-        <Text style={[typography.bodyEditorial, { color: tokens.text.primary }]}>{profile.bio}</Text>
+        <Text style={[m3Typography.bodyMedium, { color: colorScheme.onSurface }]}>{profile.bio}</Text>
       ) : null}
 
       {homeItems.length > 0 ? (
-        <Text testID="profile-home-places" style={[styles.meta, { color: tokens.text.secondary }]} numberOfLines={1}>
+        <Text
+          testID="profile-home-places"
+          style={[m3Typography.bodySmall, { color: colorScheme.onSurfaceVariant }]}
+          numberOfLines={1}
+        >
           {homeItems.join(' · ')}
         </Text>
       ) : null}
 
       {statItems.length > 0 ? (
-        <Text testID="profile-stats-strip" style={[styles.meta, { color: tokens.text.secondary }]}>
-          {statItems.join(' · ')}
-        </Text>
+        <View
+          style={[
+            styles.statsStrip,
+            {
+              backgroundColor: colorScheme.surfaceContainer,
+              borderColor: colorScheme.outlineVariant,
+            },
+          ]}
+        >
+          <Text
+            testID="profile-stats-strip"
+            style={[m3Typography.labelMedium, { color: colorScheme.onSurfaceVariant }]}
+          >
+            {statItems.join(' · ')}
+          </Text>
+        </View>
       ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  name: { fontFamily: fonts.semiBold, fontSize: 18 },
-  meta: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20 },
   root: {
-    paddingHorizontal: primitives.spacing.lg,
-    paddingVertical: primitives.spacing.md,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    gap: primitives.spacing.xs,
+    marginHorizontal: primitives.spacing.lg,
+    marginVertical: primitives.spacing.sm,
+    padding: primitives.spacing.lg,
+    borderWidth: 1,
+    ...m3Shape.large,
+    gap: primitives.spacing.sm,
   },
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: primitives.spacing.sm,
+    gap: primitives.spacing.md,
   },
   avatar: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    width: 56,
+    height: 56,
+    ...m3Shape.full,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -123,5 +158,12 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     gap: 2,
+  },
+  statsStrip: {
+    marginTop: primitives.spacing.xs,
+    paddingHorizontal: primitives.spacing.md,
+    paddingVertical: primitives.spacing.sm,
+    borderWidth: 1,
+    ...m3Shape.medium,
   },
 });

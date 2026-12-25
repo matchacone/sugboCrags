@@ -1,13 +1,15 @@
 import React, { useMemo, useState } from 'react';
-import { FlatList, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FlatList, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Activity } from 'lucide-react-native';
 import type { FeedActivity } from '../../lib/social-types';
 import { useSocial } from '../../state/SocialState';
 import { tabBarSpace } from '../../theme/layout';
 import { useTheme } from '../../theme/ThemeProvider';
-import { primitives, typography } from '../../theme/tokens';
+import { primitives } from '../../theme/tokens';
 import { Chip } from '../routes/Chip';
+import { StateView } from '../ui/M3';
 import { ActivityCard } from './ActivityCard';
 
 type ActivityFilter = 'all' | 'outdoor' | 'indoor' | 'private';
@@ -24,7 +26,7 @@ export function ProfileActivityView({
 }: {
   header: React.ReactElement;
 }) {
-  const { scrollRate, tokens } = useTheme();
+  const { scrollRate, colorScheme } = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { viewer, activities, toggleKudo } = useSocial();
@@ -100,6 +102,8 @@ export function ProfileActivityView({
     />
   );
 
+  const hasFilter = filter !== 'all' || Boolean(activeYear);
+
   return (
     <FlatList
       decelerationRate={scrollRate}
@@ -109,22 +113,26 @@ export function ProfileActivityView({
       ListHeaderComponent={listHeader}
       ListEmptyComponent={
         <View style={styles.empty}>
-          <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>
-            {ownActivities.length === 0
-              ? 'No activity yet. Tap + to log a session.'
-              : 'No activities match this filter yet.'}
-          </Text>
-          {filter !== 'all' || activeYear ? (
-            <Chip
-              testID="profile-activity-reset"
-              label="Reset filters"
-              selected={false}
-              onPress={() => {
-                setFilter('all');
-                setYear(undefined);
-              }}
-            />
-          ) : null}
+          <StateView
+            variant="empty"
+            icon={<Activity size={22} strokeWidth={1.75} color={colorScheme.onSurfaceVariant} />}
+            title={ownActivities.length === 0 ? 'No activity yet' : 'No matching activities'}
+            description={
+              ownActivities.length === 0
+                ? 'No activity yet. Tap + to log a session.'
+                : 'No activities match this filter yet.'
+            }
+            actionLabel={hasFilter ? 'Reset filters' : undefined}
+            onAction={
+              hasFilter
+                ? () => {
+                    setFilter('all');
+                    setYear(undefined);
+                  }
+                : undefined
+            }
+            actionTestID={hasFilter ? 'profile-activity-reset' : undefined}
+          />
         </View>
       }
       renderItem={renderItem}
@@ -136,17 +144,15 @@ export function ProfileActivityView({
 
 const styles = StyleSheet.create({
   controls: {
-    paddingTop: primitives.spacing.sm,
-    paddingBottom: primitives.spacing.xs,
-    gap: primitives.spacing.xs,
+    paddingTop: primitives.spacing.md,
+    paddingBottom: primitives.spacing.sm,
+    gap: primitives.spacing.sm,
   },
   chips: {
     paddingHorizontal: primitives.spacing.lg,
-    gap: primitives.spacing.xs,
+    gap: primitives.spacing.sm,
   },
   empty: {
     padding: primitives.spacing.lg,
-    gap: primitives.spacing.sm,
-    alignItems: 'flex-start',
   },
 });

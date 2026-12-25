@@ -5,9 +5,10 @@ import { Flame, MessageSquare } from 'lucide-react-native';
 import { SAMPLE_PHOTO_SOURCES } from '../../data/mock-social';
 import type { FeedActivity } from '../../lib/social-types';
 import { TICK_STYLE_LABEL } from '../../lib/ticks';
-import { shape } from '../../theme/shape';
+import { m3Shape } from '../../theme/shape';
 import { useTheme } from '../../theme/ThemeProvider';
-import { fonts, primitives, typography } from '../../theme/tokens';
+import { m3Typography, primitives } from '../../theme/tokens';
+import { TOUCH_TARGET_MIN } from '../../theme/layout';
 import { GradeBadge } from '../routes/GradeBadge';
 import { formatDate } from '../ticks/dates';
 
@@ -18,6 +19,11 @@ function initials(name: string): string {
   return `${parts[0]![0]}${parts[parts.length - 1]![0]}`.toUpperCase();
 }
 
+function formatVisibility(visibility: FeedActivity['visibility']): string {
+  return visibility.charAt(0).toUpperCase() + visibility.slice(1);
+}
+
+/** Material Design 3 ElevatedCard representing a climbing activity in the feed. */
 export function ActivityCard({
   activity,
   onPress,
@@ -29,7 +35,7 @@ export function ActivityCard({
   onAuthorPress: () => void;
   onKudoPress: () => void;
 }) {
-  const { tokens } = useTheme();
+  const { colorScheme } = useTheme();
   const isIndoor = activity.kind === 'gym_session';
   const sends = activity.sends ?? [];
   const visibleSends = sends.slice(0, 3);
@@ -43,13 +49,15 @@ export function ActivityCard({
       testID={`activity-card-${activity.id}`}
       onPress={onPress}
       accessibilityRole="button"
+      accessibilityLabel={`${activity.author.displayName}, ${activity.title ?? location ?? 'climbing activity'}`}
       style={({ pressed }) => [
         styles.card,
         {
-          backgroundColor: tokens.bg.canvas,
-          borderBottomColor: tokens.border.hairline,
+          backgroundColor: pressed
+            ? colorScheme.surfaceContainerHigh
+            : colorScheme.surfaceContainerLow,
+          borderColor: colorScheme.outlineVariant,
         },
-        pressed && { backgroundColor: tokens.bg.surfaceRaised },
       ]}
     >
       <View style={styles.authorRow}>
@@ -60,39 +68,67 @@ export function ActivityCard({
           accessibilityLabel={`View ${activity.author.displayName}'s profile`}
           style={styles.authorLeft}
         >
-          <View style={[styles.avatar, { borderColor: tokens.border.strong, backgroundColor: tokens.bg.surfaceRaised }]}>
-            <Text style={[styles.meta, { color: tokens.text.primary }]}>
+          <View
+            style={[
+              styles.avatar,
+              {
+                backgroundColor: colorScheme.primaryContainer,
+                borderColor: colorScheme.outlineVariant,
+              },
+            ]}
+          >
+            <Text style={[m3Typography.labelMedium, { color: colorScheme.onPrimaryContainer }]}>
               {initials(activity.author.displayName)}
             </Text>
           </View>
           <View style={styles.authorNames}>
-            <Text style={[styles.title, { color: tokens.text.primary }]} numberOfLines={1}>
+            <Text style={[m3Typography.titleMedium, { color: colorScheme.onSurface }]} numberOfLines={1}>
               {activity.author.displayName}
             </Text>
-            <Text style={[styles.meta, { color: tokens.text.secondary }]} numberOfLines={2}>
+            <Text style={[m3Typography.bodySmall, { color: colorScheme.onSurfaceVariant }]} numberOfLines={2}>
               {[location, date].filter(Boolean).join(' · ')}
             </Text>
           </View>
         </Pressable>
         {activity.author.isViewer ? (
-          <Text style={[styles.meta, { color: tokens.text.secondary }]}>{activity.visibility}</Text>
+          <View
+            style={[
+              styles.visibilityBadge,
+              {
+                backgroundColor: colorScheme.surfaceContainerHigh,
+                borderColor: colorScheme.outlineVariant,
+              },
+            ]}
+          >
+            <Text style={[m3Typography.labelSmall, { color: colorScheme.onSurfaceVariant }]}>
+              {formatVisibility(activity.visibility)}
+            </Text>
+          </View>
         ) : null}
       </View>
 
       {activity.title ? (
-        <Text style={[styles.title, { color: tokens.text.primary }]}>{activity.title}</Text>
+        <Text style={[m3Typography.titleMedium, { color: colorScheme.onSurface }]}>{activity.title}</Text>
       ) : null}
 
       {!isIndoor && visibleSends.length > 0 ? (
-        <View style={styles.sendsList}>
+        <View
+          style={[
+            styles.sendsList,
+            {
+              backgroundColor: colorScheme.surfaceContainer,
+              borderColor: colorScheme.outlineVariant,
+            },
+          ]}
+        >
           {visibleSends.map((s, idx) => (
             <View key={`${s.routeId ?? s.name}-${idx}`} style={styles.sendRow}>
               <GradeBadge gradeFr={s.gradeText ?? '-'} />
-              <Text style={[typography.bodyEditorial, styles.sendName, { color: tokens.text.primary }]} numberOfLines={1}>
+              <Text style={[m3Typography.bodyMedium, styles.sendName, { color: colorScheme.onSurface }]} numberOfLines={1}>
                 {s.name}
                 {s.pitchLabel ? ` (${s.pitchLabel})` : ''}
               </Text>
-              <Text style={[styles.meta, { color: tokens.text.secondary }]}>
+              <Text style={[m3Typography.labelSmall, { color: colorScheme.onSurfaceVariant }]}>
                 {s.outcome === 'sent'
                   ? (s.sendStyle ? TICK_STYLE_LABEL[s.sendStyle] : 'Sent')
                   : 'Attempt'}
@@ -100,7 +136,7 @@ export function ActivityCard({
             </View>
           ))}
           {extraSends > 0 ? (
-            <Text style={[styles.meta, { color: tokens.text.secondary }]}>
+            <Text style={[m3Typography.bodySmall, { color: colorScheme.onSurfaceVariant }]}>
               +{extraSends} more {extraSends === 1 ? 'climb' : 'climbs'}
             </Text>
           ) : null}
@@ -108,7 +144,7 @@ export function ActivityCard({
       ) : null}
 
       {activity.notes ? (
-        <Text style={[typography.bodyEditorial, { color: tokens.text.primary }]} numberOfLines={2}>
+        <Text style={[m3Typography.bodyMedium, { color: colorScheme.onSurface }]} numberOfLines={2}>
           {activity.notes}
         </Text>
       ) : null}
@@ -122,7 +158,7 @@ export function ActivityCard({
               <Image
                 key={photo.id}
                 source={source}
-                style={[styles.photo, shape.card, { borderColor: tokens.border.hairline }]}
+                style={[styles.photo, m3Shape.medium, { borderColor: colorScheme.outlineVariant }]}
                 contentFit="cover"
               />
             );
@@ -130,25 +166,34 @@ export function ActivityCard({
         </ScrollView>
       ) : null}
 
-      <View style={styles.footer}>
+      <View style={[styles.footer, { borderTopColor: colorScheme.outlineVariant }]}>
         <Pressable
           testID={`kudo-btn-${activity.id}`}
           onPress={onKudoPress}
           accessibilityRole="button"
           accessibilityLabel={`Kudos, ${activity.kudosCount}`}
           accessibilityState={{ selected: activity.viewerHasKudoed }}
-          style={styles.footerAction}
+          style={({ pressed }) => [
+            styles.footerAction,
+            {
+              backgroundColor: activity.viewerHasKudoed
+                ? colorScheme.primaryContainer
+                : pressed
+                  ? colorScheme.surfaceContainerHigh
+                  : 'transparent',
+            },
+          ]}
         >
           <Flame
-            size={19}
-            strokeWidth={1.6}
-            color={activity.viewerHasKudoed ? tokens.accent.primary : tokens.text.secondary}
+            size={18}
+            strokeWidth={1.8}
+            color={activity.viewerHasKudoed ? colorScheme.onPrimaryContainer : colorScheme.onSurfaceVariant}
           />
           <Text
             testID={`kudo-count-${activity.id}`}
             style={[
-              styles.meta,
-              { color: activity.viewerHasKudoed ? tokens.accent.primary : tokens.text.secondary },
+              m3Typography.labelMedium,
+              { color: activity.viewerHasKudoed ? colorScheme.onPrimaryContainer : colorScheme.onSurfaceVariant },
             ]}
           >
             {activity.kudosCount}
@@ -160,10 +205,15 @@ export function ActivityCard({
           onPress={onPress}
           accessibilityRole="button"
           accessibilityLabel={`Comments, ${activity.commentsCount}`}
-          style={styles.footerAction}
+          style={({ pressed }) => [
+            styles.footerAction,
+            pressed && { backgroundColor: colorScheme.surfaceContainerHigh },
+          ]}
         >
-          <MessageSquare size={19} strokeWidth={1.6} color={tokens.text.secondary} />
-          <Text style={[styles.meta, { color: tokens.text.secondary }]}>{activity.commentsCount}</Text>
+          <MessageSquare size={18} strokeWidth={1.8} color={colorScheme.onSurfaceVariant} />
+          <Text style={[m3Typography.labelMedium, { color: colorScheme.onSurfaceVariant }]}>
+            {activity.commentsCount}
+          </Text>
         </Pressable>
       </View>
     </Pressable>
@@ -172,10 +222,12 @@ export function ActivityCard({
 
 const styles = StyleSheet.create({
   card: {
-    paddingHorizontal: primitives.spacing.lg,
-    paddingVertical: primitives.spacing.md,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    gap: primitives.spacing.sm,
+    marginHorizontal: primitives.spacing.lg,
+    marginVertical: primitives.spacing.sm - 2,
+    padding: primitives.spacing.lg,
+    borderWidth: 1,
+    ...m3Shape.large,
+    gap: primitives.spacing.md,
   },
   authorRow: {
     flexDirection: 'row',
@@ -186,14 +238,15 @@ const styles = StyleSheet.create({
   authorLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: primitives.spacing.sm,
+    gap: primitives.spacing.md,
     flex: 1,
     minWidth: 0,
+    minHeight: TOUCH_TARGET_MIN,
   },
   avatar: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 40,
+    height: 40,
+    ...m3Shape.full,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -201,12 +254,19 @@ const styles = StyleSheet.create({
   authorNames: {
     flex: 1,
     minWidth: 0,
+    gap: 2,
   },
-  title: { fontFamily: fonts.semiBold, fontSize: 16, lineHeight: 22 },
-  meta: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20 },
+  visibilityBadge: {
+    borderWidth: 1,
+    ...m3Shape.small,
+    paddingHorizontal: primitives.spacing.sm,
+    paddingVertical: 3,
+  },
   sendsList: {
-    gap: 6,
-    paddingTop: 2,
+    gap: primitives.spacing.sm,
+    padding: primitives.spacing.md,
+    borderWidth: 1,
+    ...m3Shape.medium,
   },
   sendRow: {
     flexDirection: 'row',
@@ -218,24 +278,27 @@ const styles = StyleSheet.create({
   },
   photoStrip: {
     gap: primitives.spacing.sm,
-    paddingTop: 4,
   },
   photo: {
-    width: 160,
-    height: 104,
+    width: 176,
+    height: 112,
     borderWidth: 1,
   },
   footer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: primitives.spacing.lg,
-    paddingTop: primitives.spacing.xs,
+    gap: primitives.spacing.sm,
+    paddingTop: primitives.spacing.sm,
+    borderTopWidth: StyleSheet.hairlineWidth,
   },
   footerAction: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 6,
-    minWidth: 48,
-    minHeight: 48,
+    minWidth: 64,
+    minHeight: TOUCH_TARGET_MIN,
+    paddingHorizontal: primitives.spacing.md,
+    ...m3Shape.full,
   },
 });

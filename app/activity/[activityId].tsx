@@ -11,7 +11,7 @@ import type { ActivityVisibility, ReportReason } from '../../src/lib/social-type
 import { TICK_STYLE_LABEL } from '../../src/lib/ticks';
 import { useAppState } from '../../src/state/AppState';
 import { useSocial } from '../../src/state/SocialState';
-import { shape } from '../../src/theme/shape';
+import { m3Shape, shape } from '../../src/theme/shape';
 import { useTheme } from '../../src/theme/ThemeProvider';
 import { fonts, primitives, typography } from '../../src/theme/tokens';
 import { Confirm } from '../../src/components/logbook/formParts';
@@ -21,6 +21,7 @@ import { VisibilityPicker } from '../../src/components/social/VisibilityPicker';
 import { formatDate } from '../../src/components/ticks/dates';
 import { UNDO_MS } from '../../src/components/ticks/undo';
 import { InstrumentButton } from '../../src/components/ui/Primitives';
+import { StateView } from '../../src/components/ui/M3';
 import { SHEET_HEADER_HEIGHT, SheetHeader } from '../../src/components/ui/SheetHeader';
 
 const param = (v: string | string[] | undefined): string => (Array.isArray(v) ? v[0] ?? '' : v ?? '');
@@ -66,10 +67,12 @@ export default function ActivityDetailScreen() {
     return (
       <View style={[styles.screen, { backgroundColor: tokens.bg.surface }]}>
         <SheetHeader label="Activity" onClose={() => router.dismiss()} />
-        <View style={styles.empty}>
-          <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>
-            This activity is no longer available.
-          </Text>
+        <View style={[styles.empty, { paddingTop: SHEET_HEADER_HEIGHT + primitives.spacing.lg }]}>
+          <StateView
+            variant="empty"
+            title="This activity is no longer available."
+            description="It may have been deleted or hidden."
+          />
         </View>
       </View>
     );
@@ -473,15 +476,19 @@ export default function ActivityDetailScreen() {
       >
         <TextInput
           testID="comment-input"
+          accessibilityLabel="Add a comment"
           value={draftComment}
           onChangeText={setDraftComment}
           placeholder="Add a comment..."
           placeholderTextColor={tokens.text.secondary}
+          underlineColorAndroid="transparent"
+          cursorColor={tokens.accent.primary}
+          selectionColor={tokens.accent.primary}
           style={[
             styles.input,
-            shape.control,
+            m3Shape.full,
             {
-              borderColor: tokens.border.strong,
+              borderColor: tokens.border.hairline,
               color: tokens.text.primary,
               backgroundColor: tokens.bg.surfaceRaised,
             },
@@ -595,9 +602,9 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    minHeight: 42,
+    minHeight: 48,
     borderWidth: 1,
-    paddingHorizontal: primitives.spacing.sm,
+    paddingHorizontal: primitives.spacing.lg,
     fontFamily: fonts.regular,
     fontSize: 15,
   },
