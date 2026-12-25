@@ -691,7 +691,7 @@ function FormView({
 
 const styles = StyleSheet.create({
   routeName: { fontFamily: fonts.semiBold, fontSize: 20, lineHeight: 26 },
-  ratings: { flexDirection: 'row', flexWrap: 'wrap', minHeight: 48, alignItems: 'center', justifyContent: 'space-between', gap: primitives.spacing.sm },
+  ratings: { marginTop: primitives.spacing.lg, flexDirection: 'row', flexWrap: 'wrap', minHeight: 48, alignItems: 'center', justifyContent: 'space-between', gap: primitives.spacing.sm },
   sheet: { flex: 1 },
   missing: { padding: primitives.spacing.xl, paddingTop: SHEET_HEADER_HEIGHT + primitives.spacing.xl },
   // The glass header floats over the top of the scroll area.

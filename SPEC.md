@@ -152,7 +152,7 @@ sugboCrags/
 │   ├── icons/                         # iOS 1024×1024 app icon, Android adaptive foreground/monochrome, splash icon (#0A0A0A)
 │   └── images/                        # 5 dark desaturated jungle/limestone WebP poster headers (<700 KB)
 ├── app/                               # Expo Router file-based screens
-│   ├── _layout.tsx                    # Root providers (Theme, SQLite, GestureHandler, Toast), database gate, sheet options
+│   ├── _layout.tsx                    # Root providers (Theme, SQLite, GestureHandler, Toast), database gate, sheet options (Android sheets need sheetShouldOverflowTopInset or they can open invisibly)
 │   ├── (tabs)/
 │   │   ├── _layout.tsx                # 4-tab floating glass bar (Feed · Explore · Routes · Profile); Feed is the landing tab
 │   │   ├── index.tsx                  # Feed: outdoor and indoor activity cards, filters
