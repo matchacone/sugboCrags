@@ -7,7 +7,7 @@ const param = (v: string | string[] | undefined): string | undefined => (Array.i
 export default function GymSessionEntryScreen() {
   const router = useRouter();
   const navigation = useNavigation();
-  const { sessionId } = useLocalSearchParams<{ sessionId?: string }>();
+  const { sessionId, gymId } = useLocalSearchParams<{ sessionId?: string; gymId?: string }>();
 
   const onDirtyChange = useCallback(
     (dirty: boolean) => navigation.setOptions({ gestureEnabled: !dirty }),
@@ -17,6 +17,7 @@ export default function GymSessionEntryScreen() {
   return (
     <GymSessionForm
       sessionId={param(sessionId)}
+      initialGymId={param(gymId)}
       onClose={() => router.dismiss()}
       onDirtyChange={onDirtyChange}
     />

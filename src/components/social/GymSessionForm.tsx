@@ -15,6 +15,7 @@ import { useAppState } from '../../state/AppState';
 import { useSocial } from '../../state/SocialState';
 import { useTheme } from '../../theme/ThemeProvider';
 import { primitives, typography } from '../../theme/tokens';
+import { ALL_GYMS } from '../field/NationwideGyms';
 import { DateField } from '../logbook/DateField';
 import { ChipWrap, Confirm, Field, Input, PickerField } from '../logbook/formParts';
 import { messageFor, useFormSheet } from '../logbook/sheetHooks';
@@ -30,6 +31,7 @@ const DURATION_PRESETS = [45, 60, 90, 120, 180] as const;
 
 interface Props {
   sessionId?: string;
+  initialGymId?: string;
   onClose: () => void;
   onDirtyChange?: (dirty: boolean) => void;
 }
@@ -59,7 +61,7 @@ export function GymSessionForm(props: Props) {
   if (!props.sessionId || session) {
     return (
       <FormView
-        key={session ? `${session.id}:${session.updatedAt}` : 'new'}
+        key={session ? `${session.id}:${session.updatedAt}` : props.initialGymId ? `new:${props.initialGymId}` : 'new'}
         {...props}
         session={session}
       />
@@ -80,6 +82,7 @@ export function GymSessionForm(props: Props) {
 
 function FormView({
   session,
+  initialGymId,
   onClose,
   onDirtyChange,
 }: Props & { session?: GymSession }) {
@@ -89,32 +92,44 @@ function FormView({
   const { getActivityPhotos, setActivityPhotos } = useSocial();
   const today = todayIso();
 
-  const [initial] = useState<Values>(() =>
-    session
-      ? {
-          gymId: session.gymId,
-          gymName: session.gymName,
-          city: session.city,
-          region: session.region,
-          dateIso: session.dateIso,
-          durationText: String(session.durationMinutes),
-          focus: session.focus,
-          disciplines: session.disciplines,
-          notes: session.notes ?? '',
-          visibility: session.visibility,
-          photos: getActivityPhotos(session.id),
-        }
-      : {
-          gymName: '',
-          dateIso: today,
-          durationText: '90',
-          focus: 'training',
-          disciplines: [],
-          notes: '',
-          visibility: 'followers',
-          photos: [],
-        },
-  );
+  const [initial] = useState<Values>(() => {
+    if (session) {
+      return {
+        gymId: session.gymId,
+        gymName: session.gymName,
+        city: session.city,
+        region: session.region,
+        dateIso: session.dateIso,
+        durationText: String(session.durationMinutes),
+        focus: session.focus,
+        disciplines: session.disciplines,
+        notes: session.notes ?? '',
+        visibility: session.visibility,
+        photos: getActivityPhotos(session.id),
+      };
+    }
+    const presetGym = initialGymId ? ALL_GYMS.find((g) => g.id === initialGymId) : undefined;
+    return {
+      ...(presetGym
+        ? {
+            gymId: presetGym.id,
+            gymName: presetGym.name,
+            city: presetGym.city,
+            region: presetGym.region,
+            disciplines: [...presetGym.disciplines],
+          }
+        : {
+            gymName: '',
+            disciplines: [],
+          }),
+      dateIso: today,
+      durationText: '90',
+      focus: 'training',
+      notes: '',
+      visibility: 'followers',
+      photos: [],
+    };
+  });
 
   const [form, setForm] = useState<Values>(initial);
   const [picking, setPicking] = useState(false);
@@ -124,7 +139,11 @@ function FormView({
   const dirty = JSON.stringify(form) !== JSON.stringify(initial);
 
   const sheet = useFormSheet({
-    draftKey: session ? `gym:${session.id}:${session.updatedAt}` : 'gym:new',
+    draftKey: session
+      ? `gym:${session.id}:${session.updatedAt}`
+      : initialGymId
+        ? `gym:new:${initialGymId}`
+        : 'gym:new',
     form,
     dirty,
     inStep: picking,
