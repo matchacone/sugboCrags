@@ -11,7 +11,14 @@ import { AccessibilityInfo, Platform } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import type { GradeSystem } from '../data/schema';
-import { themes, type ThemeName, type ThemeTokens } from './tokens';
+import {
+  m3Typography,
+  themes,
+  type M3ColorScheme,
+  type ThemeName,
+  type ThemeTokens,
+} from './tokens';
+import { m3Shape } from './shape';
 import { loadGradeSystem, loadThemeName, saveGradeSystem, saveThemeName } from './persist';
 
 export interface ToastPayload {
@@ -50,6 +57,12 @@ interface ThemeContextValue {
   scrollRate: number | 'normal';
   themeName: ThemeName;
   tokens: ThemeTokens;
+  /** Material Design 3 ColorScheme (equivalent to MaterialTheme.colorScheme). */
+  colorScheme: M3ColorScheme;
+  /** Material Design 3 Typography scale (equivalent to MaterialTheme.typography). */
+  m3Type: typeof m3Typography;
+  /** Material Design 3 Shape scale (equivalent to MaterialTheme.shapes). */
+  shapes: typeof m3Shape;
   setThemeName: (name: ThemeName) => void;
   toggleTheme: () => void;
   gradeSystem: GradeSystem;
@@ -131,6 +144,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       themeName,
       scrollRate,
       tokens,
+      colorScheme: tokens.m3,
+      m3Type: m3Typography,
+      shapes: m3Shape,
       setThemeName,
       toggleTheme,
       gradeSystem,

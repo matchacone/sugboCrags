@@ -1,16 +1,19 @@
 import { Platform } from 'react-native';
 
-/** Height of the floating tab bar pill. Shared by the tab layout, the screens and the toast. */
-export const TAB_BAR_HEIGHT = 60;
-/** Gap between the tab bar pill and the screen's side edges. */
-export const TAB_BAR_MARGIN = 16;
+/** Minimum interactive touch target enforced by Material Design 3 & Android accessibility. */
+export const TOUCH_TARGET_MIN = 48;
 
-/** Distance from the screen bottom to the tab bar pill. iOS lets it sit a little into the home-indicator zone. */
+/** Content height of the edge-to-edge Material Design 3 NavigationBar (above bottom system inset). */
+export const TAB_BAR_HEIGHT = 72;
+/** Side margin preserved for legacy callers; edge-to-edge M3 NavigationBar spans full width. */
+export const TAB_BAR_MARGIN = 0;
+
+/** Extra bottom clearance below the M3 NavigationBar (system gesture bar / home indicator). */
 export function tabBarBottom(insetBottom: number): number {
-  return Platform.OS === 'ios' ? Math.max(insetBottom - 12, 12) : Math.max(insetBottom, 12);
+  return Platform.OS === 'ios' ? Math.max(insetBottom, 12) : Math.max(insetBottom, 8);
 }
 
-/** Bottom padding for content that scrolls under the tab bar, so the last row clears it. */
+/** Bottom padding for content that scrolls above the M3 NavigationBar, so the last row clears it. */
 export function tabBarSpace(insetBottom: number): number {
   return tabBarBottom(insetBottom) + TAB_BAR_HEIGHT;
 }
