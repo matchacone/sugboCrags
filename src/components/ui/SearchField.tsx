@@ -2,10 +2,14 @@ import React from 'react';
 import { Pressable, StyleSheet, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
 import { Search, X } from 'lucide-react-native';
 import { useTheme } from '../../theme/ThemeProvider';
-import { concentric, radius, shape } from '../../theme/shape';
-import { fonts, primitives } from '../../theme/tokens';
+import { m3Shape } from '../../theme/shape';
+import { m3Typography, primitives } from '../../theme/tokens';
+import { TOUCH_TARGET_MIN } from '../../theme/layout';
 
-/** The search box used everywhere: icon, text and a clear button. */
+/**
+ * Material Design 3 SearchBar: pill container on surfaceContainerHigh,
+ * 48dp height, and a full 48x48dp clear button.
+ */
 export function SearchField({
   testID,
   label,
@@ -25,26 +29,35 @@ export function SearchField({
   clearTestID?: string;
   style?: StyleProp<ViewStyle>;
 } & Pick<TextInputProps, 'autoFocus' | 'onSubmitEditing'>) {
-  const { tokens } = useTheme();
+  const { colorScheme } = useTheme();
   return (
     // The border sits on a wrapper: a bordered TextInput keeps Android's focus underline.
-    <View style={[styles.box, { borderColor: tokens.border.strong, backgroundColor: tokens.bg.surface }, style]}>
-      <Search size={16} strokeWidth={1.5} color={tokens.text.secondary} />
+    <View
+      style={[
+        styles.box,
+        {
+          borderColor: colorScheme.outlineVariant,
+          backgroundColor: colorScheme.surfaceContainerHigh,
+        },
+        style,
+      ]}
+    >
+      <Search size={18} strokeWidth={1.75} color={colorScheme.onSurfaceVariant} />
       <TextInput
         {...input}
         testID={testID}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor={tokens.text.secondary}
+        placeholderTextColor={colorScheme.onSurfaceVariant}
         underlineColorAndroid="transparent"
-        cursorColor={tokens.accent.primary}
-        selectionColor={tokens.accent.primary}
+        cursorColor={colorScheme.primary}
+        selectionColor={colorScheme.primary}
         accessibilityLabel={label}
         autoCapitalize="none"
         autoCorrect={false}
         returnKeyType="search"
-        style={[styles.input, { color: tokens.text.primary }]}
+        style={[m3Typography.bodyLarge, styles.input, { color: colorScheme.onSurface }]}
       />
       {value ? (
         <Pressable
@@ -52,9 +65,12 @@ export function SearchField({
           onPress={() => onChangeText('')}
           accessibilityRole="button"
           accessibilityLabel="Clear search"
-          style={({ pressed }) => [styles.clear, pressed && { backgroundColor: tokens.bg.surfaceRaised }]}
+          style={({ pressed }) => [
+            styles.clear,
+            pressed && { backgroundColor: colorScheme.surfaceContainerHighest },
+          ]}
         >
-          <X size={18} strokeWidth={1.5} color={tokens.text.secondary} />
+          <X size={18} strokeWidth={1.75} color={colorScheme.onSurfaceVariant} />
         </Pressable>
       ) : null}
     </View>
@@ -63,15 +79,25 @@ export function SearchField({
 
 const styles = StyleSheet.create({
   box: {
-    height: 48,
+    minHeight: TOUCH_TARGET_MIN,
     flexDirection: 'row',
     alignItems: 'center',
     gap: primitives.spacing.sm,
     borderWidth: 1,
-    ...shape.control,
-    paddingLeft: primitives.spacing.md,
+    ...m3Shape.full,
+    paddingLeft: primitives.spacing.lg,
+    paddingRight: primitives.spacing.xs,
   },
-  input: { flex: 1, height: 48, fontFamily: fonts.regular, fontSize: 15, padding: 0 },
-  // Inside the 1px border of the box.
-  clear: { width: 46, height: 46, alignItems: 'center', justifyContent: 'center', ...concentric(radius.control, 1) },
+  input: {
+    flex: 1,
+    minHeight: TOUCH_TARGET_MIN,
+    padding: 0,
+  },
+  clear: {
+    width: TOUCH_TARGET_MIN,
+    height: TOUCH_TARGET_MIN,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...m3Shape.full,
+  },
 });

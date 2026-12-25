@@ -11,28 +11,29 @@ import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WifiOff } from 'lucide-react-native';
 import { useTheme } from '../../theme/ThemeProvider';
-import { primitives, typography } from '../../theme/tokens';
-import { tabBarSpace } from '../../theme/layout';
-import { concentric, radius, shape } from '../../theme/shape';
-import { GlassSurface } from './Glass';
+import { m3Typography, primitives, typography } from '../../theme/tokens';
+import { tabBarSpace, TOUCH_TARGET_MIN } from '../../theme/layout';
+import { m3Shape, shape } from '../../theme/shape';
 
 /**
- * Full-width 52pt safety-orange primary CTA (single orange focal point per screen).
+ * Full-width 52dp M3 FilledButton primary CTA (Cebu safety-orange primary fill).
  */
 export function PrimaryButton({
   label,
   onPress,
   disabled = false,
+  accessibilityLabel,
   style,
   testID,
 }: {
   label: string;
   onPress: () => void;
   disabled?: boolean;
+  accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }) {
-  const { tokens } = useTheme();
+  const { colorScheme } = useTheme();
 
   const handlePress = () => {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
@@ -43,19 +44,20 @@ export function PrimaryButton({
     <Pressable
       testID={testID}
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={handlePress}
       style={({ pressed }) => [
         styles.primaryButton,
         {
-          backgroundColor: tokens.accent.primary,
-          opacity: disabled ? 0.45 : pressed ? 0.88 : 1,
+          backgroundColor: colorScheme.primary,
+          opacity: disabled ? 0.38 : pressed ? 0.88 : 1,
         },
         style,
       ]}
     >
-      <Text style={[styles.primaryButtonLabel, { color: tokens.accent.onPrimary }]}>
+      <Text style={[m3Typography.labelLarge, styles.primaryButtonLabel, { color: colorScheme.onPrimary }]}>
         {label}
       </Text>
     </Pressable>
@@ -63,7 +65,8 @@ export function PrimaryButton({
 }
 
 /**
- * Secondary outline "instrument label" action (1px border, control radius, micro caps).
+ * Secondary M3 Outlined / Tonal action button.
+ * Always meets >= 48dp minimum touch target (via minHeight or hitSlop on compact).
  */
 export function InstrumentButton({
   label,
@@ -73,6 +76,7 @@ export function InstrumentButton({
   icon,
   compact = false,
   onDarkPoster = false,
+  accessibilityLabel,
   style,
   testID,
 }: {
@@ -83,39 +87,42 @@ export function InstrumentButton({
   icon?: React.ReactNode;
   compact?: boolean;
   onDarkPoster?: boolean;
+  accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }) {
-  const { tokens } = useTheme();
-  const posterBorder = active
-    ? primitives.chalk[100]
-    : 'rgba(242, 242, 240, 0.34)';
-  const posterFg = active ? primitives.chalk[100] : primitives.chalk[200];
+  const { colorScheme } = useTheme();
+  const posterBorder = active ? colorScheme.onPoster : colorScheme.posterOutline;
+  const posterFg = active ? colorScheme.onPoster : colorScheme.onPosterVariant;
 
   return (
     <Pressable
       testID={testID}
       disabled={disabled}
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ selected: active, disabled }}
       onPress={onPress}
-      hitSlop={compact ? 8 : 0}
+      hitSlop={compact ? { top: 6, bottom: 6, left: 6, right: 6 } : undefined}
       style={({ pressed }) => [
         styles.instrumentButton,
         compact ? styles.instrumentCompact : styles.instrumentStandard,
-        disabled && { opacity: 0.45 },
+        disabled && { opacity: 0.38 },
         onDarkPoster
           ? {
               backgroundColor:
                 pressed || active
-                  ? 'rgba(242, 242, 240, 0.14)'
-                  : 'rgba(10, 10, 10, 0.55)',
+                  ? colorScheme.posterSurfaceActive
+                  : colorScheme.posterSurface,
               borderColor: posterBorder,
             }
           : {
-              backgroundColor:
-                pressed || active ? tokens.bg.surfaceRaised : 'transparent',
-              borderColor: active ? tokens.text.primary : tokens.border.strong,
+              backgroundColor: active
+                ? colorScheme.primaryContainer
+                : pressed
+                  ? colorScheme.surfaceContainerHigh
+                  : colorScheme.surfaceContainerLow,
+              borderColor: active ? colorScheme.primary : colorScheme.outlineVariant,
             },
         style,
       ]}
@@ -123,13 +130,13 @@ export function InstrumentButton({
       {icon ? <View style={styles.iconSlot}>{icon}</View> : null}
       <Text
         style={[
-          typography.microLabel,
+          m3Typography.labelMedium,
           {
             color: onDarkPoster
               ? posterFg
               : active
-                ? tokens.text.primary
-                : tokens.text.secondary,
+                ? colorScheme.onPrimaryContainer
+                : colorScheme.onSurface,
           },
         ]}
         numberOfLines={1}
@@ -141,32 +148,33 @@ export function InstrumentButton({
 }
 
 /**
- * Compact hairline badge indicating on-device offline data readiness.
+ * Compact M3 status chip indicating on-device offline data readiness.
  */
 export function OfflinePill({
   label = 'SAVED OFFLINE',
   onDarkPoster = false,
+  style,
 }: {
   label?: string;
   onDarkPoster?: boolean;
+  style?: StyleProp<ViewStyle>;
 }) {
-  const { tokens } = useTheme();
-  const fg = onDarkPoster ? primitives.chalk[100] : tokens.text.secondary;
-  const border = onDarkPoster
-    ? 'rgba(242, 242, 240, 0.28)'
-    : tokens.border.strong;
-  const bg = onDarkPoster ? 'rgba(10, 10, 10, 0.55)' : tokens.bg.surface;
+  const { colorScheme } = useTheme();
+  const fg = onDarkPoster ? colorScheme.onPoster : colorScheme.onSurfaceVariant;
+  const border = onDarkPoster ? colorScheme.posterOutline : colorScheme.outlineVariant;
+  const bg = onDarkPoster ? colorScheme.posterSurface : colorScheme.surfaceContainerHigh;
 
   return (
     <View
       style={[
         styles.offlinePill,
         { borderColor: border, backgroundColor: bg },
+        style,
       ]}
       accessibilityLabel={label}
     >
-      <WifiOff size={11} strokeWidth={1.6} color={fg} />
-      <Text style={[typography.microLabel, styles.offlineText, { color: fg }]}>
+      <WifiOff size={12} strokeWidth={1.75} color={fg} />
+      <Text style={[m3Typography.labelSmall, styles.offlineText, { color: fg }]}>
         {label}
       </Text>
     </View>
@@ -174,7 +182,7 @@ export function OfflinePill({
 }
 
 /**
- * Single-line uppercase monospace spec strip (Anduril / basement.studio rhythm).
+ * Single-line tabular monospace spec strip.
  */
 export function SpecStrip({
   items,
@@ -185,8 +193,8 @@ export function SpecStrip({
   onDarkPoster?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
-  const { tokens } = useTheme();
-  const color = onDarkPoster ? primitives.chalk[200] : tokens.text.secondary;
+  const { colorScheme } = useTheme();
+  const color = onDarkPoster ? colorScheme.onPosterVariant : colorScheme.onSurfaceVariant;
 
   return (
     <View style={style}>
@@ -201,10 +209,11 @@ export function SpecStrip({
 }
 
 /**
- * Global Undo toast: a glass card floating above the tab bar.
+ * Global Material Design 3 Snackbar (inverseSurface / inverseOnSurface / inversePrimary).
+ * Floats cleanly above the M3 NavigationBar.
  */
 export function UndoToast() {
-  const { tokens, toast, dismissToast } = useTheme();
+  const { colorScheme, toast, dismissToast } = useTheme();
   const insets = useSafeAreaInsets();
 
   if (!toast) {
@@ -226,9 +235,17 @@ export function UndoToast() {
       style={[styles.toastWrapper, { bottom: tabBarSpace(insets.bottom) + primitives.spacing.md }]}
       accessibilityLiveRegion="polite"
     >
-      <GlassSurface style={styles.toastCard}>
+      <View
+        style={[
+          styles.snackbar,
+          {
+            backgroundColor: colorScheme.inverseSurface,
+            borderColor: colorScheme.outlineVariant,
+          },
+        ]}
+      >
         <Text
-          style={[typography.routeTitle, styles.toastMessage, { color: tokens.text.primary }]}
+          style={[m3Typography.bodyMedium, styles.toastMessage, { color: colorScheme.inverseOnSurface }]}
           numberOfLines={2}
         >
           {toast.message}
@@ -237,51 +254,47 @@ export function UndoToast() {
           <Pressable
             onPress={handleUndo}
             accessibilityRole="button"
-            hitSlop={8}
-            style={({ pressed }) => [styles.toastUndoBtn, pressed && { backgroundColor: tokens.bg.interactive }]}
+            accessibilityLabel={toast.undoLabel ?? 'Undo'}
+            style={({ pressed }) => [styles.toastUndoBtn, pressed && { opacity: 0.72 }]}
           >
-            <Text style={[typography.microLabel, { color: tokens.accent.primary }]}>
+            <Text style={[m3Typography.labelLarge, { color: colorScheme.inversePrimary }]}>
               {toast.undoLabel ?? 'UNDO'}
             </Text>
           </Pressable>
         ) : null}
-      </GlassSurface>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   primaryButton: {
-    height: 52,
-    ...shape.control,
+    minHeight: 52,
+    ...m3Shape.full,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: primitives.spacing.lg,
+    paddingHorizontal: primitives.spacing.xl,
   },
   primaryButtonLabel: {
-    fontFamily: typography.displayHero.fontFamily,
-    fontSize: 13,
-    lineHeight: 16,
-    letterSpacing: 1.1,
-    textTransform: 'uppercase',
+    letterSpacing: 0.4,
   },
   instrumentButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    ...shape.control,
+    ...m3Shape.full,
   },
   instrumentStandard: {
-    minHeight: 48,
-    paddingHorizontal: primitives.spacing.md,
+    minHeight: TOUCH_TARGET_MIN,
+    paddingHorizontal: primitives.spacing.lg,
   },
   instrumentCompact: {
-    minHeight: 34,
-    paddingHorizontal: 10,
+    minHeight: 40,
+    paddingHorizontal: primitives.spacing.md,
   },
   iconSlot: {
-    marginRight: 6,
+    marginRight: primitives.spacing.xs + 2,
   },
   offlinePill: {
     flexDirection: 'row',
@@ -289,13 +302,14 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     borderWidth: 1,
     ...shape.tag,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    gap: 6,
+    paddingHorizontal: primitives.spacing.sm,
+    paddingVertical: primitives.spacing.xs,
+    gap: primitives.spacing.xs + 2,
   },
   offlineText: {
     fontSize: 10,
     lineHeight: 12,
+    letterSpacing: 0.6,
   },
   specText: {
     letterSpacing: 0.4,
@@ -306,25 +320,26 @@ const styles = StyleSheet.create({
     right: primitives.spacing.lg,
     zIndex: 50,
   },
-  toastCard: {
+  snackbar: {
+    minHeight: TOUCH_TARGET_MIN + 4,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    ...shape.card,
+    borderWidth: 1,
+    ...m3Shape.medium,
     paddingLeft: primitives.spacing.lg,
-    paddingRight: primitives.spacing.sm,
-    paddingVertical: 14,
-    gap: primitives.spacing.md,
+    paddingRight: primitives.spacing.xs,
+    paddingVertical: primitives.spacing.xs,
+    gap: primitives.spacing.sm,
   },
   toastMessage: {
     flex: 1,
-    fontSize: 14,
   },
   toastUndoBtn: {
-    minHeight: 36,
-    minWidth: 48,
-    paddingHorizontal: primitives.spacing.sm,
-    ...concentric(radius.card, primitives.spacing.sm),
+    minHeight: TOUCH_TARGET_MIN,
+    minWidth: TOUCH_TARGET_MIN,
+    paddingHorizontal: primitives.spacing.md,
+    ...m3Shape.small,
     alignItems: 'center',
     justifyContent: 'center',
   },
