@@ -93,7 +93,7 @@ Extends existing `EntrySheetScreen` / `ClimbForm` / `VisitForm` non-destructivel
 
 ## 6. Screen D — Personal Profile (`Profile`, evolving `Logbook`)
 
-- **Profile Header:** Avatar/initials, display name, `@handle`, home region / home gym, short bio, tappable `Followers` / `Following` counters, `Edit profile` button, and existing `Settings` button (`/settings`).
+- **Profile Header:** Avatar/initials, display name, `@handle`, home region, optional home gym / home crag, short bio, tappable `Followers` / `Following` counters, `Edit` button (opens Edit Profile modal with searchable region dropdown/picker, plus catalog home gym and home crag pickers), and existing `Settings` button (`/settings`).
 - **Mono Summary Strip:** `OUTDOOR SENDS · INDOOR SESSIONS · CLIMBING DAYS · HARDEST` (strictly separating outdoor sends from indoor sessions).
 - **Segmented Sub-Views:**
   1. **Route ticks** (default): Preserves existing `RouteTicksView` (Grade Pyramid, completed official routes, Projects, Partial sends — outdoor official routes only).
