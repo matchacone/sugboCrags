@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { StyleSheet, View, Platform } from 'react-native';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -23,6 +23,7 @@ import { createSQLiteSocialPersistence } from '../src/lib/social-db';
 import { DB_NAME } from '../src/lib/tick-db';
 import { DatabaseGate } from '../src/components/recovery/DatabaseGate';
 import { FullWindowOverlay } from 'react-native-screens';
+import { LaunchScreen } from '../src/components/splash/LaunchScreen';
 import { UndoToast } from '../src/components/ui/Primitives';
 import { radius } from '../src/theme/shape';
 
@@ -99,11 +100,9 @@ export default function RootLayout() {
     IBMPlexMono_600SemiBold,
   });
 
-  useEffect(() => {
-    if (fontsLoaded || fontError) {
-      void SplashScreen.hideAsync().catch(() => {});
-    }
-  }, [fontsLoaded, fontError]);
+  // The app mounts behind the launch screen once its line is drawn, so loading cannot stutter it.
+  const [launched, setLaunched] = useState(false);
+  const onLaunchSettled = useCallback(() => setLaunched(true), []);
 
   if (!fontsLoaded && !fontError) {
     return null;
@@ -113,15 +112,18 @@ export default function RootLayout() {
     <GestureHandlerRootView style={styles.container}>
       <SafeAreaProvider>
         <ThemeProvider>
-          <SQLiteProvider databaseName={DB_NAME}>
-            <DatabaseGate>
-              <AppStateProvider>
-                <SQLiteSocialProvider>
-                  <RootNavigator />
-                </SQLiteSocialProvider>
-              </AppStateProvider>
-            </DatabaseGate>
-          </SQLiteProvider>
+          {launched ? (
+            <SQLiteProvider databaseName={DB_NAME}>
+              <DatabaseGate>
+                <AppStateProvider>
+                  <SQLiteSocialProvider>
+                    <RootNavigator />
+                  </SQLiteSocialProvider>
+                </AppStateProvider>
+              </DatabaseGate>
+            </SQLiteProvider>
+          ) : null}
+          <LaunchScreen onSettled={onLaunchSettled} />
         </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
