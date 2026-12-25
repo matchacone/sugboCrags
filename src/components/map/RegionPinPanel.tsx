@@ -24,7 +24,7 @@ import {
 import { useTheme } from '../../theme/ThemeProvider';
 import { tabBarSpace } from '../../theme/layout';
 import { shape } from '../../theme/shape';
-import { primitives, typography } from '../../theme/tokens';
+import { m3Typography, primitives, typography } from '../../theme/tokens';
 import { Chip } from '../routes/Chip';
 import { GYM_STATUS_LABEL, gymStatusColor } from '../field/GymsList';
 import { LinkChip, instagramUrl, isHttpUrl, mapsUrl, urlHost } from '../field/parts';
@@ -50,7 +50,7 @@ export function RegionPinPanel({
   onBrowseRoutes,
   onLayout,
 }: RegionPinPanelProps) {
-  const { tokens, gradeSystem } = useTheme();
+  const { colorScheme, gradeSystem } = useTheme();
   const insets = useSafeAreaInsets();
   const filteredPins = useMemo(
     () => filterRegionPins(summary.pins, pinFilter),
@@ -78,42 +78,43 @@ export function RegionPinPanel({
         shape.card,
         {
           bottom: tabBarSpace(insets.bottom) + primitives.spacing.sm,
-          backgroundColor: tokens.bg.surface,
-          borderColor: tokens.border.strong,
+          backgroundColor: colorScheme.surfaceContainer,
+          borderColor: colorScheme.outlineVariant,
         },
       ]}
     >
       {/* Header row */}
-      <View style={[styles.headerRow, { borderBottomColor: tokens.border.hairline }]}>
+      <View style={[styles.headerRow, { borderBottomColor: colorScheme.outlineVariant }]}>
         <Pressable
           testID="map-zoom-out"
           accessibilityRole="button"
           accessibilityLabel="Zoom out to all Philippine regions"
           onPress={onZoomOut}
-          hitSlop={8}
+          hitSlop={6}
           style={({ pressed }) => [
             styles.backBtn,
-            shape.control,
+            shape.pill,
             {
-              borderColor: tokens.border.strong,
-              backgroundColor: pressed ? tokens.bg.surfaceRaised : 'transparent',
+              borderColor: colorScheme.outline,
+              backgroundColor: pressed ? colorScheme.surfaceContainerHigh : colorScheme.surfaceContainerLow,
             },
           ]}
         >
-          <ChevronLeft size={14} strokeWidth={1.75} color={tokens.text.primary} />
-          <Text style={[typography.microLabel, { color: tokens.text.primary }]}>
+          <ChevronLeft size={16} strokeWidth={1.8} color={colorScheme.onSurface} />
+          <Text style={[typography.microLabel, { color: colorScheme.onSurface }]}>
             ALL PH
           </Text>
         </Pressable>
 
         <View style={styles.headerText}>
           <Text
-            style={[typography.microLabel, { color: tokens.text.primary }]}
+            style={[typography.microLabel, styles.regionName, { color: colorScheme.onSurface }]}
             numberOfLines={1}
+            ellipsizeMode="tail"
           >
             {summary.region.name}
           </Text>
-          <Text style={[typography.specMono, { color: tokens.text.secondary }]}>
+          <Text style={[typography.specMono, styles.regionCounts, { color: colorScheme.onSurfaceVariant }]}>
             {countsLabel}
           </Text>
         </View>
@@ -183,22 +184,22 @@ export function RegionPinPanel({
               onPress={() => onSelectPin(pin)}
               style={[
                 styles.stripChip,
-                shape.control,
+                shape.chip,
                 {
-                  borderColor: isSelected ? tokens.text.primary : tokens.border.strong,
-                  backgroundColor: isSelected ? tokens.bg.surfaceRaised : 'transparent',
+                  borderColor: isSelected ? colorScheme.primary : colorScheme.outlineVariant,
+                  backgroundColor: isSelected ? colorScheme.primaryContainer : colorScheme.surfaceContainerLow,
                 },
               ]}
             >
               <Icon
-                size={12}
-                strokeWidth={1.6}
-                color={isSelected ? tokens.text.primary : tokens.text.secondary}
+                size={13}
+                strokeWidth={1.8}
+                color={isSelected ? colorScheme.onPrimaryContainer : colorScheme.onSurfaceVariant}
               />
               <Text
                 style={[
                   typography.microLabel,
-                  { color: isSelected ? tokens.text.primary : tokens.text.secondary },
+                  { color: isSelected ? colorScheme.onPrimaryContainer : colorScheme.onSurfaceVariant },
                 ]}
                 numberOfLines={1}
               >
@@ -275,15 +276,14 @@ function FullCragPreview({
           onPress={() => router.push({ pathname: '/crag/[cragId]', params: { cragId: crag.id } })}
           style={({ pressed }) => [
             styles.browseBtn,
-            shape.control,
             {
               backgroundColor: tokens.accent.primary,
               opacity: pressed ? 0.88 : 1,
             },
           ]}
         >
-          <Text style={[typography.microLabel, { color: tokens.accent.onPrimary }]}>
-            OPEN GUIDE
+          <Text style={[m3Typography.labelLarge, { color: tokens.accent.onPrimary }]}>
+            Open guide
           </Text>
         </Pressable>
 
@@ -438,18 +438,26 @@ const styles = StyleSheet.create({
   backBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 2,
-    minHeight: 36,
+    gap: 4,
+    minHeight: 40,
     borderWidth: 1,
-    paddingHorizontal: 8,
-    paddingVertical: 6,
+    paddingHorizontal: primitives.spacing.md,
+    paddingVertical: primitives.spacing.xs,
   },
   headerText: {
     flex: 1,
+    minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: primitives.spacing.sm,
+  },
+  regionName: {
+    flex: 1,
+    flexShrink: 1,
+  },
+  regionCounts: {
+    flexShrink: 0,
   },
   filterRow: {
     flexDirection: 'row',
@@ -484,12 +492,13 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   browseBtn: {
-    minWidth: 102,
+    minWidth: 112,
     flex: 1,
     minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: primitives.spacing.md,
+    paddingHorizontal: primitives.spacing.lg,
+    ...shape.pill,
   },
   linksRow: {
     flexDirection: 'row',
@@ -504,10 +513,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    minHeight: 36,
+    minHeight: 40,
     borderWidth: 1,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
+    paddingHorizontal: primitives.spacing.md,
+    paddingVertical: primitives.spacing.sm,
     maxWidth: 180,
   },
 });

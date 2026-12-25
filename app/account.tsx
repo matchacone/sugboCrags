@@ -1,5 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AppState as RNAppState, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  AppState as RNAppState,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+} from 'react-native';
 import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
@@ -16,16 +24,17 @@ import {
   isSupabaseConfigured,
   MAGIC_LINK_REDIRECT_URL,
 } from '../src/lib/supabase';
-import { shape } from '../src/theme/shape';
+import { m3Shape } from '../src/theme/shape';
 import { useTheme } from '../src/theme/ThemeProvider';
-import { fonts, primitives, typography } from '../src/theme/tokens';
+import { m3Typography, primitives, typography } from '../src/theme/tokens';
 import { Confirm } from '../src/components/logbook/formParts';
+import { ElevatedCard } from '../src/components/ui/M3';
 import { InstrumentButton, PrimaryButton } from '../src/components/ui/Primitives';
 import { SHEET_HEADER_HEIGHT, SheetHeader } from '../src/components/ui/SheetHeader';
 
 /** Form sheet (see app/_layout.tsx). Open with /account. */
 export default function AccountScreen() {
-  const { tokens, showToast } = useTheme();
+  const { colorScheme, showToast } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const sqlite = useSQLiteContext();
@@ -232,34 +241,44 @@ export default function AccountScreen() {
   };
 
   return (
-    <View style={[styles.sheet, { backgroundColor: tokens.bg.surface }]}>
+    <KeyboardAvoidingView
+      style={[styles.sheet, { backgroundColor: colorScheme.surfaceContainerLow }]}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
       <SheetHeader label="Account & Sync" onClose={() => router.dismiss()} />
       <ScrollView
         scrollIndicatorInsets={{ top: SHEET_HEADER_HEIGHT }}
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={[
           styles.content,
           {
-            paddingTop: SHEET_HEADER_HEIGHT + primitives.spacing.md,
+            paddingTop: SHEET_HEADER_HEIGHT + primitives.spacing.lg,
             paddingBottom: Math.max(insets.bottom, primitives.spacing.xl) + primitives.spacing.lg,
           },
         ]}
       >
         {!configured ? (
-          <View style={styles.block}>
-            <Text style={[typography.sectionHeader, { color: tokens.text.primary }]}>Offline-only build</Text>
-            <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>
+          <ElevatedCard style={[styles.block, { backgroundColor: colorScheme.surfaceContainer }]}>
+            <Text style={[m3Typography.titleLarge, { color: colorScheme.onSurface }]}>
+              Offline-only build
+            </Text>
+            <Text style={[m3Typography.bodyMedium, { color: colorScheme.onSurfaceVariant }]}>
               Cloud accounts and sync are not configured in this build. Your guidebook, topos, and outdoor/indoor logs stay 100% offline on this device.
             </Text>
-            <Text style={[typography.specMono, { color: tokens.text.secondary }]}>
+            <Text style={[typography.specMono, { color: colorScheme.onSurfaceVariant }]}>
               Pending outbox items: {pendingCount}
               {failedCount ? ` · ${failedCount} failed` : ''}
             </Text>
-          </View>
+          </ElevatedCard>
         ) : signedInEmail ? (
-          <View style={styles.block}>
-            <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>Signed in as</Text>
-            <Text style={[typography.sectionHeader, { color: tokens.text.primary }]}>{signedInEmail}</Text>
-            <Text style={[typography.specMono, { color: tokens.text.secondary }]}>
+          <ElevatedCard style={[styles.block, { backgroundColor: colorScheme.surfaceContainer }]}>
+            <Text style={[m3Typography.labelMedium, { color: colorScheme.onSurfaceVariant }]}>
+              Signed in as
+            </Text>
+            <Text style={[m3Typography.titleLarge, { color: colorScheme.onSurface }]}>
+              {signedInEmail}
+            </Text>
+            <Text style={[typography.specMono, { color: colorScheme.onSurfaceVariant }]}>
               Pending sync items: {pendingCount}
               {failedCount ? ` · ${failedCount} failed` : ''}
             </Text>
@@ -300,38 +319,56 @@ export default function AccountScreen() {
                 onYes={() => void onConfirmDelete()}
               />
             ) : null}
-          </View>
+          </ElevatedCard>
         ) : (
-          <View style={styles.block}>
-            <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>
+          <ElevatedCard style={[styles.block, { backgroundColor: colorScheme.surfaceContainer }]}>
+            <Text style={[m3Typography.bodyMedium, { color: colorScheme.onSurfaceVariant }]}>
               Optional account for following climbers, kudos, comments, and backup sync. The guidebook and personal logging always work offline without signing in.
             </Text>
             <TextInput
               testID="account-email-input"
+              accessibilityLabel="Email address"
               value={email}
               onChangeText={setEmail}
               placeholder="Email address"
-              placeholderTextColor={tokens.text.secondary}
+              placeholderTextColor={colorScheme.onSurfaceVariant}
               autoCapitalize="none"
               keyboardType="email-address"
+              underlineColorAndroid="transparent"
+              cursorColor={colorScheme.primary}
+              selectionColor={colorScheme.primary}
               style={[
+                m3Typography.bodyLarge,
                 styles.input,
-                shape.control,
-                { borderColor: tokens.border.strong, color: tokens.text.primary, backgroundColor: tokens.bg.surfaceRaised },
+                m3Shape.medium,
+                {
+                  borderColor: colorScheme.outlineVariant,
+                  color: colorScheme.onSurface,
+                  backgroundColor: colorScheme.surfaceContainerHigh,
+                },
               ]}
             />
             <TextInput
               testID="account-password-input"
+              accessibilityLabel="Password"
               value={password}
               onChangeText={setPassword}
               placeholder="Password (8+ characters for sign up)"
-              placeholderTextColor={tokens.text.secondary}
+              placeholderTextColor={colorScheme.onSurfaceVariant}
               secureTextEntry
               autoCapitalize="none"
+              underlineColorAndroid="transparent"
+              cursorColor={colorScheme.primary}
+              selectionColor={colorScheme.primary}
               style={[
+                m3Typography.bodyLarge,
                 styles.input,
-                shape.control,
-                { borderColor: tokens.border.strong, color: tokens.text.primary, backgroundColor: tokens.bg.surfaceRaised },
+                m3Shape.medium,
+                {
+                  borderColor: colorScheme.outlineVariant,
+                  color: colorScheme.onSurface,
+                  backgroundColor: colorScheme.surfaceContainerHigh,
+                },
               ]}
             />
             <PrimaryButton
@@ -352,10 +389,10 @@ export default function AccountScreen() {
               disabled={busy}
               onPress={() => void onMagicLink()}
             />
-          </View>
+          </ElevatedCard>
         )}
       </ScrollView>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -366,8 +403,6 @@ const styles = StyleSheet.create({
   input: {
     minHeight: 48,
     borderWidth: 1,
-    paddingHorizontal: primitives.spacing.md,
-    fontFamily: fonts.regular,
-    fontSize: 15,
+    paddingHorizontal: primitives.spacing.lg,
   },
 });

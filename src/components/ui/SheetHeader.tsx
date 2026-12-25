@@ -2,18 +2,17 @@ import React from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { X } from 'lucide-react-native';
 import { useTheme } from '../../theme/ThemeProvider';
-import { primitives, typography } from '../../theme/tokens';
-import { concentric, radius, shape } from '../../theme/shape';
+import { m3Typography, primitives } from '../../theme/tokens';
+import { m3Shape } from '../../theme/shape';
+import { TOUCH_TARGET_MIN } from '../../theme/layout';
 import { GlassSurface } from './Glass';
 
-/** Height of the header. Scroll content under it starts with this much top padding. */
-export const SHEET_HEADER_HEIGHT = 60;
+/** Height of the M3 ModalBottomSheet header. Scroll content under it starts with this much top padding. */
+export const SHEET_HEADER_HEIGHT = 64;
 
 /**
- * Top of a bottom sheet: handle bar, a short label and a 48dp close button.
- * It floats over the sheet as glass, so the sheet's scroll content runs under it:
- * pad that content by SHEET_HEADER_HEIGHT. Pass `glass={false}` when the sheet itself is glass.
- * iOS form sheets draw their own grabber, so the handle is Android-only.
+ * Top of a Material Design 3 ModalBottomSheet: 32x4dp drag handle, titleMedium heading,
+ * optional trailing action, and a 48x48dp circular close IconButton.
  */
 export function SheetHeader({
   label,
@@ -31,13 +30,22 @@ export function SheetHeader({
   showHandle?: boolean;
   glass?: boolean;
 }) {
-  const { tokens } = useTheme();
+  const { colorScheme } = useTheme();
 
   const body = (
     <>
-      {showHandle ? <View testID="sheet-handle" style={[styles.handle, { backgroundColor: tokens.text.muted }]} /> : null}
+      {showHandle ? (
+        <View
+          testID="sheet-handle"
+          style={[styles.handle, { backgroundColor: colorScheme.outline }]}
+        />
+      ) : null}
       <View style={styles.row}>
-        <Text style={[typography.microLabel, styles.label, { color: tokens.text.secondary }]} numberOfLines={1}>
+        <Text
+          style={[m3Typography.titleMedium, styles.label, { color: colorScheme.onSurface }]}
+          numberOfLines={1}
+          accessibilityRole="header"
+        >
           {label}
         </Text>
         {action}
@@ -46,9 +54,12 @@ export function SheetHeader({
           onPress={onClose}
           accessibilityRole="button"
           accessibilityLabel={closeLabel}
-          style={({ pressed }) => [styles.close, pressed && { backgroundColor: tokens.bg.surfaceRaised }]}
+          style={({ pressed }) => [
+            styles.close,
+            pressed && { backgroundColor: colorScheme.surfaceContainerHigh },
+          ]}
         >
-          <X size={22} strokeWidth={1.5} color={tokens.text.primary} />
+          <X size={20} strokeWidth={1.75} color={colorScheme.onSurface} />
         </Pressable>
       </View>
     </>
@@ -59,17 +70,43 @@ export function SheetHeader({
       {body}
     </GlassSurface>
   ) : (
-    <View style={styles.wrap}>{body}</View>
+    <View
+      style={[
+        styles.wrap,
+        {
+          borderBottomWidth: 1,
+          borderBottomColor: colorScheme.outlineVariant,
+        },
+      ]}
+    >
+      {body}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { height: SHEET_HEADER_HEIGHT, paddingTop: primitives.spacing.sm, justifyContent: 'flex-end' },
-  // Same top corners as the sheet it sits on.
-  floating: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 1, ...shape.sheetTop },
-  handle: { alignSelf: 'center', width: 36, height: 4, ...shape.hairline },
+  wrap: {
+    height: SHEET_HEADER_HEIGHT,
+    paddingTop: primitives.spacing.sm,
+    justifyContent: 'flex-end',
+  },
+  floating: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 1,
+    ...m3Shape.extraLargeTop,
+  },
+  handle: {
+    alignSelf: 'center',
+    width: 32,
+    height: 4,
+    ...m3Shape.full,
+    opacity: 0.6,
+  },
   row: {
-    minHeight: 48,
+    minHeight: TOUCH_TARGET_MIN,
     flexDirection: 'row',
     alignItems: 'center',
     gap: primitives.spacing.sm,
@@ -78,11 +115,10 @@ const styles = StyleSheet.create({
   },
   label: { flex: 1 },
   close: {
-    width: 48,
-    height: 48,
+    width: TOUCH_TARGET_MIN,
+    height: TOUCH_TARGET_MIN,
     alignItems: 'center',
     justifyContent: 'center',
-    // 4pt in from the sheet's corner: a full circle on a 48pt button.
-    ...concentric(radius.sheet, primitives.spacing.xs),
+    ...m3Shape.full,
   },
 });

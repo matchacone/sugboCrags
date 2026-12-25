@@ -11,7 +11,14 @@ import { AccessibilityInfo, Platform } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import type { GradeSystem } from '../data/schema';
-import { themes, type ThemeName, type ThemeTokens } from './tokens';
+import {
+  m3Typography,
+  themes,
+  type M3ColorScheme,
+  type ThemeName,
+  type ThemeTokens,
+} from './tokens';
+import { m3Shape } from './shape';
 import { loadGradeSystem, loadThemeName, saveGradeSystem, saveThemeName } from './persist';
 
 export interface ToastPayload {
@@ -50,6 +57,12 @@ interface ThemeContextValue {
   scrollRate: number | 'normal';
   themeName: ThemeName;
   tokens: ThemeTokens;
+  /** Material Design 3 ColorScheme (equivalent to MaterialTheme.colorScheme). */
+  colorScheme: M3ColorScheme;
+  /** Material Design 3 Typography scale (equivalent to MaterialTheme.typography). */
+  m3Type: typeof m3Typography;
+  /** Material Design 3 Shape scale (equivalent to MaterialTheme.shapes). */
+  shapes: typeof m3Shape;
   setThemeName: (name: ThemeName) => void;
   toggleTheme: () => void;
   gradeSystem: GradeSystem;
@@ -57,6 +70,8 @@ interface ThemeContextValue {
   toast: ToastPayload | null;
   showToast: (payload: Omit<ToastPayload, 'id'>, durationMs?: number) => void;
   dismissToast: () => void;
+  /** Keep status bar icons light over dark poster photography; returns an idempotent release fn. */
+  retainLightStatusBar: () => () => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -65,6 +80,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [themeName, setThemeNameState] = useState<ThemeName>(loadThemeName);
   const [gradeSystem, setGradeSystemState] = useState<GradeSystem>(loadGradeSystem);
   const [toast, setToast] = useState<ToastPayload | null>(null);
+  const [lightStatusBarCount, setLightStatusBarCount] = useState(0);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const toastCounterRef = useRef(0);
 
@@ -126,11 +142,24 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     [],
   );
 
+  const retainLightStatusBar = useCallback(() => {
+    setLightStatusBarCount((c) => c + 1);
+    let released = false;
+    return () => {
+      if (released) return;
+      released = true;
+      setLightStatusBarCount((c) => Math.max(0, c - 1));
+    };
+  }, []);
+
   const value = useMemo<ThemeContextValue>(
     () => ({
       themeName,
       scrollRate,
       tokens,
+      colorScheme: tokens.m3,
+      m3Type: m3Typography,
+      shapes: m3Shape,
       setThemeName,
       toggleTheme,
       gradeSystem,
@@ -138,6 +167,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       toast,
       showToast,
       dismissToast,
+      retainLightStatusBar,
     }),
     [
       themeName,
@@ -150,12 +180,13 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       toast,
       showToast,
       dismissToast,
+      retainLightStatusBar,
     ],
   );
 
   return (
     <ThemeContext.Provider value={value}>
-      <StatusBar style={tokens.isDark ? 'light' : 'dark'} />
+      <StatusBar style={tokens.isDark || lightStatusBarCount > 0 ? 'light' : 'dark'} />
       {children}
     </ThemeContext.Provider>
   );

@@ -6,13 +6,12 @@ import { MapPin as MapPinIcon } from 'lucide-react-native';
 import type { MapPin, RegionSummary } from '../../lib/ph-regions';
 import { useTheme } from '../../theme/ThemeProvider';
 import { tabBarSpace } from '../../theme/layout';
-import { shape } from '../../theme/shape';
-import { primitives, typography } from '../../theme/tokens';
+import { m3Shape } from '../../theme/shape';
+import { m3Typography, primitives, typography } from '../../theme/tokens';
 import { CragCard } from '../crags/CragCard';
 import { GYM_STATUS_LABEL, gymStatusColor } from '../field/GymsList';
 import { LinkChip, instagramUrl, isHttpUrl, mapsUrl, urlHost } from '../field/parts';
 import { BrandMark } from '../ui/BrandMark';
-import { GlassSurface } from '../ui/Glass';
 import { PosterHeader } from '../ui/PosterHeader';
 import { InstrumentButton, PrimaryButton } from '../ui/Primitives';
 import { HomeModeToggle, type HomeViewMode } from './HomeModeToggle';
@@ -31,7 +30,7 @@ export function CragsListView({
   onSearch,
   onOpenCrag,
 }: CragsListViewProps) {
-  const { scrollRate, tokens } = useTheme();
+  const { scrollRate, tokens, colorScheme } = useTheme();
   const insets = useSafeAreaInsets();
   const bottomSpace = tabBarSpace(insets.bottom);
 
@@ -213,9 +212,8 @@ export function CragsListView({
               {overviewCragPins.length > 0 ? (
                 <View
                   style={[
-                    styles.table,
+                    styles.cardList,
                     fullCragPins.length > 0 && styles.tableAfterCards,
-                    { borderBottomColor: tokens.border.hairline },
                   ]}
                 >
                   {overviewCragPins.map((pin) => {
@@ -237,8 +235,8 @@ export function CragsListView({
                         style={[
                           styles.itemRow,
                           {
-                            borderTopColor: tokens.border.hairline,
-                            backgroundColor: tokens.bg.surface,
+                            borderColor: colorScheme.outlineVariant,
+                            backgroundColor: colorScheme.surfaceContainerLow,
                           },
                         ]}
                       >
@@ -302,7 +300,7 @@ export function CragsListView({
                 </Text>
               </View>
 
-              <View style={[styles.table, { borderBottomColor: tokens.border.hairline }]}>
+              <View style={styles.cardList}>
                 {gymPins.map((pin) => {
                   const gym = pin.gym!;
                   const statusColor = gymStatusColor(gym.status, tokens);
@@ -317,8 +315,8 @@ export function CragsListView({
                       style={[
                         styles.itemRow,
                         {
-                          borderTopColor: tokens.border.hairline,
-                          backgroundColor: tokens.bg.surface,
+                          borderColor: colorScheme.outlineVariant,
+                          backgroundColor: colorScheme.surfaceContainerLow,
                         },
                       ]}
                     >
@@ -375,7 +373,7 @@ export function CragsListView({
         </ScrollView>
       )}
 
-      {/* Pinned floating top bar matching Map mode */}
+      {/* Pinned floating M3 top bar matching Map mode */}
       <View
         pointerEvents="box-none"
         style={[
@@ -383,14 +381,21 @@ export function CragsListView({
           { top: insets.top + primitives.spacing.sm },
         ]}
       >
-        <GlassSurface style={[shape.control, styles.brandBadge]}>
+        <View
+          style={[
+            m3Shape.full,
+            styles.brandBadge,
+            {
+              backgroundColor: colorScheme.surfaceContainerHigh,
+              borderColor: colorScheme.outlineVariant,
+            },
+          ]}
+        >
           <BrandMark size={26} />
-        </GlassSurface>
+        </View>
         <View style={styles.topActions}>
           <HomeSearchButton onPress={onSearch} />
-          <GlassSurface style={shape.control}>
-            <HomeModeToggle mode="list" onChange={onChangeMode} borderless />
-          </GlassSurface>
+          <HomeModeToggle mode="list" onChange={onChangeMode} />
         </View>
       </View>
     </View>
@@ -416,7 +421,9 @@ const styles = StyleSheet.create({
     gap: primitives.spacing.sm,
   },
   brandBadge: {
-    padding: 5,
+    width: 48,
+    height: 48,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -444,6 +451,7 @@ const styles = StyleSheet.create({
     marginBottom: primitives.spacing.xs,
   },
   emptyTitle: {
+    ...m3Typography.headlineSmall,
     textAlign: 'center',
   },
   emptyBody: {
@@ -493,8 +501,9 @@ const styles = StyleSheet.create({
     marginTop: primitives.spacing.md,
   },
   itemRow: {
-    borderTopWidth: 1,
-    padding: primitives.spacing.md,
+    borderWidth: 1,
+    ...m3Shape.large,
+    padding: primitives.spacing.lg,
     gap: primitives.spacing.xs,
   },
   itemBadgeRow: {

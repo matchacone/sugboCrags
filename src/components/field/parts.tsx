@@ -3,8 +3,9 @@ import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react
 import * as Linking from 'expo-linking';
 import { ChevronDown, ChevronUp, ExternalLink } from 'lucide-react-native';
 import { useTheme } from '../../theme/ThemeProvider';
-import { primitives, typography } from '../../theme/tokens';
-import { shape } from '../../theme/shape';
+import { m3Typography, primitives } from '../../theme/tokens';
+import { m3Shape } from '../../theme/shape';
+import { TOUCH_TARGET_MIN } from '../../theme/layout';
 
 /** Open a tel:, mailto: or https: link in the system handler. Returns false if nothing could open it. */
 export async function openLink(url: string): Promise<boolean> {
@@ -22,9 +23,8 @@ export const mapsUrl = (query: string) => `https://www.google.com/maps/search/?a
 export const instagramUrl = (handle: string) => `https://www.instagram.com/${handle.replace(/^@/, '')}/`;
 
 /**
- * Titled block on the Field screen. `collapsible` sections start closed behind a tappable header
+ * Titled M3 section block. `collapsible` sections start closed behind a 48dp tappable header
  * unless `defaultOpen` is set.
- * `onLayout` reports where the section sits so the screen can scroll to it.
  */
 export function Section({
   title,
@@ -43,14 +43,14 @@ export function Section({
   onLayout?: (e: LayoutChangeEvent) => void;
   testID?: string;
 }) {
-  const { tokens } = useTheme();
+  const { colorScheme } = useTheme();
   const [open, setOpen] = useState(!collapsible || defaultOpen);
   const Chevron = open ? ChevronUp : ChevronDown;
 
   const heading = (
     <Text
       accessibilityRole={collapsible ? undefined : 'header'}
-      style={[typography.sectionHeader, styles.sectionTitle, { color: tokens.text.primary }]}
+      style={[m3Typography.titleLarge, styles.sectionTitle, { color: colorScheme.onSurface }]}
     >
       {title}
     </Text>
@@ -69,17 +69,25 @@ export function Section({
             styles.sectionHead,
             styles.sectionToggle,
             !open && styles.sectionClosed,
-            pressed && { backgroundColor: tokens.bg.surfaceRaised },
+            pressed && { backgroundColor: colorScheme.surfaceContainerHigh },
           ]}
         >
           {heading}
-          {note ? <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>{note}</Text> : null}
-          <Chevron size={20} strokeWidth={1.5} color={tokens.text.secondary} />
+          {note ? (
+            <Text style={[m3Typography.labelMedium, { color: colorScheme.onSurfaceVariant }]}>
+              {note}
+            </Text>
+          ) : null}
+          <Chevron size={20} strokeWidth={1.75} color={colorScheme.onSurfaceVariant} />
         </Pressable>
       ) : (
         <View style={styles.sectionHead}>
           {heading}
-          {note ? <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>{note}</Text> : null}
+          {note ? (
+            <Text style={[m3Typography.labelMedium, { color: colorScheme.onSurfaceVariant }]}>
+              {note}
+            </Text>
+          ) : null}
         </View>
       )}
       {open ? children : null}
@@ -88,17 +96,23 @@ export function Section({
 }
 
 export function Body({ children, muted = false }: { children: React.ReactNode; muted?: boolean }) {
-  const { tokens } = useTheme();
+  const { colorScheme } = useTheme();
   return (
-    <Text style={[typography.bodyEditorial, styles.body, { color: muted ? tokens.text.secondary : tokens.text.primary }]}>
+    <Text
+      style={[
+        m3Typography.bodyMedium,
+        styles.body,
+        { color: muted ? colorScheme.onSurfaceVariant : colorScheme.onSurface },
+      ]}
+    >
       {children}
     </Text>
   );
 }
 
-/** Small outlined link that leaves the app (needs signal). */
+/** M3 AssistChip link that leaves the app (needs signal). 40dp + 4dp vertical hitSlop = 48dp target. */
 export function LinkChip({ label, url, accessibilityLabel }: { label: string; url: string; accessibilityLabel?: string }) {
-  const { tokens, showToast } = useTheme();
+  const { colorScheme, showToast } = useTheme();
   return (
     <Pressable
       onPress={async () => {
@@ -109,13 +123,18 @@ export function LinkChip({ label, url, accessibilityLabel }: { label: string; ur
       accessibilityLabel={accessibilityLabel ?? label}
       style={({ pressed }) => [
         styles.link,
-        { borderColor: tokens.border.strong, backgroundColor: pressed ? tokens.bg.surfaceRaised : 'transparent' },
+        {
+          borderColor: colorScheme.outlineVariant,
+          backgroundColor: pressed
+            ? colorScheme.surfaceContainerHighest
+            : colorScheme.surfaceContainerHigh,
+        },
       ]}
     >
-      <Text style={[typography.microLabel, { color: tokens.text.secondary }]} numberOfLines={1}>
+      <Text style={[m3Typography.labelMedium, { color: colorScheme.onSurface }]} numberOfLines={1}>
         {label}
       </Text>
-      <ExternalLink size={12} strokeWidth={1.5} color={tokens.text.secondary} />
+      <ExternalLink size={13} strokeWidth={1.75} color={colorScheme.onSurfaceVariant} />
     </Pressable>
   );
 }
@@ -123,18 +142,18 @@ export function LinkChip({ label, url, accessibilityLabel }: { label: string; ur
 const LINK_SLOP = { top: 4, bottom: 4 };
 
 const styles = StyleSheet.create({
-  section: { marginTop: primitives.spacing.xxl + primitives.spacing.sm },
+  section: { marginTop: primitives.spacing.xl },
   sectionHead: {
     flexDirection: 'row',
-    alignItems: 'flex-end',
+    alignItems: 'center',
     justifyContent: 'space-between',
     gap: primitives.spacing.md,
     paddingHorizontal: primitives.spacing.lg,
     marginBottom: primitives.spacing.md,
   },
-  sectionToggle: { minHeight: 48, alignItems: 'center' },
+  sectionToggle: { minHeight: TOUCH_TARGET_MIN, alignItems: 'center' },
   sectionClosed: { marginBottom: 0 },
-  sectionTitle: { flex: 1, paddingTop: 2 },
+  sectionTitle: { flex: 1 },
   body: { paddingHorizontal: primitives.spacing.lg },
   link: {
     minHeight: 40,
@@ -142,7 +161,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     borderWidth: 1,
-    ...shape.control,
+    ...m3Shape.full,
     paddingHorizontal: primitives.spacing.md,
   },
 });

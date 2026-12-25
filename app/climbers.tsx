@@ -2,16 +2,18 @@ import React, { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Users } from 'lucide-react-native';
+import { StateView } from '../src/components/ui/M3';
 import { InstrumentButton } from '../src/components/ui/Primitives';
 import { SearchField } from '../src/components/ui/SearchField';
 import { SHEET_HEADER_HEIGHT, SheetHeader } from '../src/components/ui/SheetHeader';
 import type { ClimberProfile } from '../src/lib/social-types';
 import { useSocial } from '../src/state/SocialState';
 import { useTheme } from '../src/theme/ThemeProvider';
-import { primitives, typography } from '../src/theme/tokens';
+import { m3Typography, primitives } from '../src/theme/tokens';
 
 export default function ClimbersDirectoryScreen() {
-  const { scrollRate, tokens } = useTheme();
+  const { scrollRate, colorScheme } = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { searchClimbers, toggleFollow } = useSocial();
@@ -24,15 +26,18 @@ export default function ClimbersDirectoryScreen() {
       testID={`climber-row-${item.handle}`}
       onPress={() => router.push({ pathname: '/climber/[handle]', params: { handle: item.handle } })}
       accessibilityRole="button"
+      accessibilityLabel={`${item.displayName}, @${item.handle}`}
       style={({ pressed }) => [
         styles.row,
-        { borderBottomColor: tokens.border.hairline },
-        pressed && { backgroundColor: tokens.bg.surfaceRaised },
+        { borderBottomColor: colorScheme.outlineVariant },
+        pressed && { backgroundColor: colorScheme.surfaceContainerHigh },
       ]}
     >
       <View style={styles.info}>
-        <Text style={[typography.routeTitle, { color: tokens.text.primary }]}>{item.displayName}</Text>
-        <Text style={[typography.specMono, { color: tokens.text.secondary }]}>
+        <Text style={[m3Typography.titleMedium, { color: colorScheme.onSurface }]}>
+          {item.displayName}
+        </Text>
+        <Text style={[m3Typography.bodySmall, { color: colorScheme.onSurfaceVariant }]}>
           @{item.handle}
           {item.homeRegion ? ` · ${item.homeRegion}` : ''}
         </Text>
@@ -48,7 +53,7 @@ export default function ClimbersDirectoryScreen() {
   );
 
   return (
-    <View style={[styles.screen, { backgroundColor: tokens.bg.canvas }]}>
+    <View style={[styles.screen, { backgroundColor: colorScheme.surfaceContainerLow }]}>
       <SheetHeader label="Climbers" onClose={() => router.dismiss()} />
       <View style={styles.searchWrap}>
         <SearchField
@@ -64,11 +69,15 @@ export default function ClimbersDirectoryScreen() {
         data={results}
         keyExtractor={(item) => item.id}
         renderItem={renderItem}
+        keyboardShouldPersistTaps="handled"
         ListEmptyComponent={
           <View style={styles.empty}>
-            <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>
-              {`No climbers match "${query}".`}
-            </Text>
+            <StateView
+              variant="empty"
+              icon={<Users size={22} strokeWidth={1.75} color={colorScheme.onSurfaceVariant} />}
+              title="No matching climbers"
+              description={`No climbers match "${query}".`}
+            />
           </View>
         }
         contentContainerStyle={{ paddingBottom: insets.bottom + primitives.spacing.xl }}
@@ -82,16 +91,17 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   searchWrap: {
-    paddingTop: SHEET_HEADER_HEIGHT + primitives.spacing.sm,
-    paddingHorizontal: primitives.spacing.md,
+    paddingTop: SHEET_HEADER_HEIGHT + primitives.spacing.md,
+    paddingHorizontal: primitives.spacing.lg,
     paddingBottom: primitives.spacing.sm,
   },
   row: {
+    minHeight: 68,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: primitives.spacing.sm,
-    paddingHorizontal: primitives.spacing.md,
+    gap: primitives.spacing.md,
+    paddingHorizontal: primitives.spacing.lg,
     paddingVertical: primitives.spacing.md,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },

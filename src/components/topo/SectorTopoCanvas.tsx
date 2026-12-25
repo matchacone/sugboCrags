@@ -281,8 +281,8 @@ export function SectorTopoCanvas({ sector, selected, onSelect, onLocate }: Props
         )}
         <InstrumentButton compact label={expanded ? 'Close' : 'Expand'} testID="topo-expand" onPress={() => setExpanded(!expanded)} />
       </View>
-      <Plot key={panel.panel} expanded={expanded} panel={panel} selected={active?.topoNumber} pick={(n) => pick(n, true)} />
-      <RouteNumbers key={panel.panel} routes={routes} active={active} pick={pick} />
+      <Plot key={`plot-${panel.panel}`} expanded={expanded} panel={panel} selected={active?.topoNumber} pick={(n) => pick(n, true)} />
+      <RouteNumbers key={`numbers-${panel.panel}`} routes={routes} active={active} pick={pick} />
       {active && panel.notes?.[active.topoNumber] ? (
         <Text accessibilityLiveRegion="polite" style={[typography.bodyEditorial, { color: tokens.accent.alert, paddingHorizontal: primitives.spacing.lg }]}>
           {panel.notes[active.topoNumber]}

@@ -2,14 +2,15 @@ import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { shape } from '../../theme/shape';
+import { Building2, Mountain } from 'lucide-react-native';
 import { useTheme } from '../../theme/ThemeProvider';
-import { primitives, typography } from '../../theme/tokens';
-import { InstrumentButton, PrimaryButton } from '../ui/Primitives';
+import { m3Typography, primitives } from '../../theme/tokens';
+import { ElevatedCard, FilledTonalButton } from '../ui/M3';
+import { PrimaryButton } from '../ui/Primitives';
 import { SHEET_HEADER_HEIGHT, SheetHeader } from '../ui/SheetHeader';
 
 export function LogTypeChooserSheet({ onClose }: { onClose: () => void }) {
-  const { tokens } = useTheme();
+  const { colorScheme } = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
@@ -18,36 +19,48 @@ export function LogTypeChooserSheet({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <View style={styles.sheet}>
+    <View style={[styles.sheet, { backgroundColor: colorScheme.surfaceContainerLow }]}>
       <SheetHeader label="Log climbing" onClose={onClose} />
       <ScrollView
         scrollIndicatorInsets={{ top: SHEET_HEADER_HEIGHT }}
-        contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + primitives.spacing.lg }]}
+        contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + primitives.spacing.xl }]}
       >
-        <View style={[styles.card, shape.card, { borderColor: tokens.border.strong, backgroundColor: tokens.bg.surfaceRaised }]}>
-          <Text style={[typography.microLabel, { color: tokens.accent.primary }]}>OUTDOOR CRAG</Text>
+        <ElevatedCard style={[styles.card, { backgroundColor: colorScheme.surfaceContainer }]}>
+          <View style={styles.cardHeader}>
+            <Mountain size={18} strokeWidth={1.8} color={colorScheme.primary} />
+            <Text style={[m3Typography.titleSmall, { color: colorScheme.primary }]}>
+              Outdoor crag
+            </Text>
+          </View>
           <View style={styles.actions}>
             <PrimaryButton
               testID="choose-outdoor-climb"
               label="Log a climb"
               onPress={() => go('/entry/new', { kind: 'climb' })}
             />
-            <InstrumentButton
+            <FilledTonalButton
               testID="choose-outdoor-session"
               label="New outdoor session"
+              tone="surface"
               onPress={() => go('/entry/new', { kind: 'visit' })}
             />
           </View>
-        </View>
+        </ElevatedCard>
 
-        <View style={[styles.card, shape.card, { borderColor: tokens.border.strong, backgroundColor: tokens.bg.surfaceRaised }]}>
-          <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>INDOOR GYM</Text>
-          <InstrumentButton
+        <ElevatedCard style={[styles.card, { backgroundColor: colorScheme.surfaceContainer }]}>
+          <View style={styles.cardHeader}>
+            <Building2 size={18} strokeWidth={1.8} color={colorScheme.secondary} />
+            <Text style={[m3Typography.titleSmall, { color: colorScheme.onSurface }]}>
+              Indoor gym
+            </Text>
+          </View>
+          <FilledTonalButton
             testID="choose-indoor-gym"
             label="Log gym session"
+            tone="secondary"
             onPress={() => go('/entry/gym-session')}
           />
-        </View>
+        </ElevatedCard>
       </ScrollView>
     </View>
   );
@@ -58,17 +71,19 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   body: {
-    padding: primitives.spacing.md,
-    paddingTop: SHEET_HEADER_HEIGHT + primitives.spacing.md,
-    gap: primitives.spacing.md,
+    padding: primitives.spacing.lg,
+    paddingTop: SHEET_HEADER_HEIGHT + primitives.spacing.lg,
+    gap: primitives.spacing.lg,
   },
   card: {
-    borderWidth: 1,
-    padding: primitives.spacing.md,
+    gap: primitives.spacing.md,
+  },
+  cardHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: primitives.spacing.sm,
   },
   actions: {
-    gap: primitives.spacing.xs,
-    paddingTop: primitives.spacing.xs,
+    gap: primitives.spacing.sm,
   },
 });

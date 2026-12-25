@@ -1,10 +1,14 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Check } from 'lucide-react-native';
 import { useTheme } from '../../theme/ThemeProvider';
-import { primitives, typography } from '../../theme/tokens';
-import { shape } from '../../theme/shape';
+import { m3Typography, primitives } from '../../theme/tokens';
+import { m3Shape, shape } from '../../theme/shape';
 
-/** Toggle chip in the instrument-label style. 40pt tall plus hit slop for a 48pt target. */
+/**
+ * Material Design 3 FilterChip.
+ * 40dp visual height + 4dp vertical hitSlop guarantees a 48dp minimum touch target.
+ */
 export function Chip({
   label,
   selected,
@@ -17,14 +21,14 @@ export function Chip({
   label: string;
   selected: boolean;
   onPress: () => void;
-  /** Small colour square, e.g. the grade band colour. Never the only cue. */
+  /** Small colour dot, e.g. the grade band colour. Never the only cue. */
   swatch?: string;
   accessibilityLabel?: string;
   testID?: string;
-  /** Grades are case-sensitive (6a ≠ 6A): don't uppercase them. */
+  /** Preserved for callers; M3 FilterChips keep natural casing by default. */
   keepCase?: boolean;
 }) {
-  const { tokens } = useTheme();
+  const { colorScheme } = useTheme();
 
   return (
     <Pressable
@@ -37,17 +41,25 @@ export function Chip({
       style={({ pressed }) => [
         styles.chip,
         {
-          borderColor: selected ? tokens.text.primary : tokens.border.strong,
-          backgroundColor: selected || pressed ? tokens.bg.surfaceRaised : 'transparent',
+          borderColor: selected ? colorScheme.primary : colorScheme.outlineVariant,
+          backgroundColor: selected
+            ? colorScheme.primaryContainer
+            : pressed
+              ? colorScheme.surfaceContainerHigh
+              : colorScheme.surfaceContainerLow,
         },
       ]}
     >
-      {swatch ? <View style={[styles.swatch, { backgroundColor: swatch }]} /> : null}
+      {swatch ? (
+        <View style={[styles.swatch, { backgroundColor: swatch }]} />
+      ) : selected ? (
+        <Check size={14} strokeWidth={2.2} color={colorScheme.onPrimaryContainer} />
+      ) : null}
       <Text
         style={[
-          typography.microLabel,
+          m3Typography.labelMedium,
           keepCase && styles.keepCase,
-          { color: selected ? tokens.text.primary : tokens.text.secondary },
+          { color: selected ? colorScheme.onPrimaryContainer : colorScheme.onSurfaceVariant },
         ]}
         numberOfLines={1}
       >
@@ -63,14 +75,14 @@ const styles = StyleSheet.create({
   keepCase: { textTransform: 'none' },
   chip: {
     minHeight: 40,
-    minWidth: 44,
+    minWidth: 48,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
     borderWidth: 1,
-    ...shape.control,
+    ...m3Shape.small,
     paddingHorizontal: primitives.spacing.md,
   },
-  swatch: { width: 8, height: 8, ...shape.hairline },
+  swatch: { width: 8, height: 8, ...shape.pill },
 });

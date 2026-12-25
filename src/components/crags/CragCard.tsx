@@ -7,8 +7,8 @@ import type { Crag } from '../../data/schema';
 import { formatGrade } from '../../lib/grades';
 import { bestMonthsLabel, getSeasonStatus } from '../../lib/seasonality';
 import { useTheme } from '../../theme/ThemeProvider';
-import { primitives, typography } from '../../theme/tokens';
-import { shape } from '../../theme/shape';
+import { m3Typography, primitives, typography } from '../../theme/tokens';
+import { m3Shape, shape } from '../../theme/shape';
 import { POSTER_IMAGES, posterKeyForCrag } from '../ui/PosterHeader';
 
 export function CragCard({
@@ -18,7 +18,7 @@ export function CragCard({
   crag: Crag;
   onPress: () => void;
 }) {
-  const { gradeSystem } = useTheme();
+  const { colorScheme, gradeSystem } = useTheme();
   const currentMonth = new Date().getMonth() + 1;
   const season = getSeasonStatus(crag, currentMonth);
   const seasonWindow = bestMonthsLabel(crag.bestMonths).toUpperCase();
@@ -49,7 +49,11 @@ export function CragCard({
       onPress={handlePress}
       style={({ pressed }) => [
         styles.card,
-        { opacity: pressed ? 0.9 : 1 },
+        {
+          backgroundColor: primitives.basalt[950],
+          borderColor: colorScheme.posterOutlineSubtle,
+          opacity: pressed ? 0.9 : 1,
+        },
       ]}
     >
       <Image
@@ -59,12 +63,21 @@ export function CragCard({
         transition={0}
         cachePolicy="memory-disk"
       />
-      <View style={[StyleSheet.absoluteFill, styles.scrimTop]} pointerEvents="none" />
-      <View style={styles.scrimBottom} pointerEvents="none" />
+      <View
+        style={[StyleSheet.absoluteFill, { backgroundColor: colorScheme.scrimTop }]}
+        pointerEvents="none"
+      />
+      <View
+        style={[styles.scrimBottom, { backgroundColor: colorScheme.scrimBottom }]}
+        pointerEvents="none"
+      />
 
       <View style={styles.content}>
         <View style={styles.topRow}>
-          <Text style={[typography.microLabel, styles.location]} numberOfLines={1}>
+          <Text
+            style={[m3Typography.labelSmall, styles.location, { color: colorScheme.onPosterVariant }]}
+            numberOfLines={1}
+          >
             {crag.municipality} · {crag.region}
           </Text>
           <View style={styles.topRight}>
@@ -72,22 +85,23 @@ export function CragCard({
               style={[
                 styles.seasonTag,
                 {
+                  backgroundColor: colorScheme.posterSurface,
                   borderColor:
                     season === 'prime'
                       ? primitives.earth.ochre400
-                      : 'rgba(242, 242, 240, 0.24)',
+                      : colorScheme.posterOutline,
                 },
               ]}
             >
               <Text
                 style={[
-                  typography.microLabel,
+                  m3Typography.labelSmall,
                   styles.seasonText,
                   {
                     color:
                       season === 'prime'
                         ? primitives.earth.ochre400
-                        : primitives.chalk[200],
+                        : colorScheme.onPosterVariant,
                   },
                 ]}
               >
@@ -95,31 +109,48 @@ export function CragCard({
               </Text>
             </View>
             <ChevronRight
-              size={16}
-              strokeWidth={1.6}
-              color={primitives.chalk[200]}
+              size={18}
+              strokeWidth={1.75}
+              color={colorScheme.onPosterVariant}
             />
           </View>
         </View>
 
         <View style={styles.middleBlock}>
-          <Text style={[typography.sectionHeader, styles.name]} numberOfLines={1}>
+          <Text
+            style={[m3Typography.headlineMedium, { color: colorScheme.onPoster }]}
+            numberOfLines={1}
+          >
             {crag.name}
           </Text>
-          <Text style={[typography.bodyEditorial, styles.summary]} numberOfLines={2}>
+          <Text
+            style={[m3Typography.bodyMedium, { color: colorScheme.onPosterVariant }]}
+            numberOfLines={2}
+          >
             {crag.summary}
           </Text>
         </View>
 
-        <View style={styles.bottomRow}>
+        <View style={[styles.bottomRow, { borderTopColor: colorScheme.posterOutlineSubtle }]}>
           <Text
-            style={[typography.specMono, styles.specs]}
+            style={[typography.specMono, styles.specs, { color: colorScheme.onPosterVariant }]}
             numberOfLines={1}
           >
             {specs}
           </Text>
-          <View style={styles.gradePill}>
-            <Text style={[typography.gradeMono, styles.gradeText]} numberOfLines={1}>
+          <View
+            style={[
+              styles.gradePill,
+              {
+                borderColor: colorScheme.posterOutline,
+                backgroundColor: colorScheme.posterBadgeSurface,
+              },
+            ]}
+          >
+            <Text
+              style={[typography.gradeMono, styles.gradeText, { color: colorScheme.onPoster }]}
+              numberOfLines={1}
+            >
               {minGrade}–{maxGrade}
             </Text>
           </View>
@@ -131,15 +162,10 @@ export function CragCard({
 
 const styles = StyleSheet.create({
   card: {
-    minHeight: 184,
-    backgroundColor: primitives.basalt[950],
+    minHeight: 192,
     borderWidth: 1,
-    borderColor: 'rgba(242, 242, 240, 0.16)',
-    ...shape.card,
+    ...m3Shape.large,
     overflow: 'hidden',
-  },
-  scrimTop: {
-    backgroundColor: 'rgba(10, 10, 10, 0.42)',
   },
   scrimBottom: {
     position: 'absolute',
@@ -147,7 +173,6 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     height: '72%',
-    backgroundColor: 'rgba(10, 10, 10, 0.62)',
   },
   content: {
     flex: 1,
@@ -163,36 +188,26 @@ const styles = StyleSheet.create({
   },
   location: {
     flex: 1,
-    color: primitives.chalk[200],
+    textTransform: 'uppercase',
+    letterSpacing: 0.6,
   },
   topRight: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: primitives.spacing.xs + 2,
   },
   seasonTag: {
     borderWidth: 1,
     ...shape.tag,
-    paddingHorizontal: 7,
+    paddingHorizontal: primitives.spacing.sm,
     paddingVertical: 3,
-    backgroundColor: 'rgba(10, 10, 10, 0.52)',
   },
   seasonText: {
     fontSize: 10,
     lineHeight: 12,
   },
   middleBlock: {
-    gap: 4,
-  },
-  name: {
-    color: primitives.chalk[100],
-    fontSize: 24,
-    lineHeight: 26,
-  },
-  summary: {
-    color: primitives.chalk[200],
-    fontSize: 13,
-    lineHeight: 18,
+    gap: primitives.spacing.xs,
   },
   bottomRow: {
     flexDirection: 'row',
@@ -201,24 +216,19 @@ const styles = StyleSheet.create({
     gap: primitives.spacing.sm,
     paddingTop: primitives.spacing.sm,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(242, 242, 240, 0.14)',
   },
   specs: {
     flex: 1,
-    color: primitives.chalk[200],
     fontSize: 11,
     lineHeight: 15,
   },
   gradePill: {
     borderWidth: 1,
-    borderColor: 'rgba(242, 242, 240, 0.32)',
     ...shape.tag,
-    paddingHorizontal: 8,
+    paddingHorizontal: primitives.spacing.sm,
     paddingVertical: 3,
-    backgroundColor: 'rgba(10, 10, 10, 0.58)',
   },
   gradeText: {
-    color: primitives.chalk[100],
     fontSize: 12,
     lineHeight: 15,
   },

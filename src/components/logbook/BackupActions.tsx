@@ -90,6 +90,6 @@ export function BackupActions() {
 }
 
 const styles = StyleSheet.create({
-  actions: { flexDirection: 'row', gap: primitives.spacing.md },
+  actions: { flexDirection: 'row', gap: primitives.spacing.md, paddingHorizontal: primitives.spacing.lg },
   action: { flex: 1 },
 });

@@ -8,13 +8,14 @@ import { GradeBadge } from '../../../src/components/routes/GradeBadge';
 import { routeSpecs, type RouteTickState } from '../../../src/components/routes/RouteListRow';
 import { StarRow } from '../../../src/components/ticks/Stars';
 import { OfflinePill } from '../../../src/components/ui/Primitives';
-import { shape } from '../../../src/theme/shape';
+import { StateView } from '../../../src/components/ui/M3';
+import { m3Shape, shape } from '../../../src/theme/shape';
 import { getCrag } from '../../../src/data';
 import type { Route } from '../../../src/data/schema';
 import { formatGrade } from '../../../src/lib/grades';
 import { useAppState } from '../../../src/state/AppState';
 import { useTheme } from '../../../src/theme/ThemeProvider';
-import { primitives, typography } from '../../../src/theme/tokens';
+import { m3Typography, primitives, typography } from '../../../src/theme/tokens';
 
 function SectorRouteRow({
   route,
@@ -99,7 +100,7 @@ function SectorRouteRow({
 export default function SectorScreen() {
   const { cragId, sectorId } = useLocalSearchParams<{ cragId?: string; sectorId?: string }>();
   const router = useRouter();
-  const { scrollRate, tokens } = useTheme();
+  const { scrollRate, tokens, colorScheme } = useTheme();
   const { sent, projects } = useAppState();
   const insets = useSafeAreaInsets();
   const crag = cragId ? getCrag(cragId) : undefined;
@@ -147,7 +148,7 @@ export default function SectorScreen() {
           <ArrowLeft size={18} color={tokens.text.primary} />
           <Text style={[typography.microLabel, styles.backText, { color: tokens.text.primary }]}>{backLabel}</Text>
         </Pressable>
-        {sector ? <OfflinePill /> : null}
+        {sector ? <OfflinePill style={styles.offlinePill} /> : null}
       </View>
       <ScrollView decelerationRate={scrollRate} ref={scroll} contentContainerStyle={{ paddingBottom: insets.bottom + primitives.spacing.lg }}>
         {sector ? (
@@ -204,23 +205,33 @@ export default function SectorScreen() {
           </>
         ) : (
           <View style={styles.header}>
-            <Text accessibilityRole="header" style={[typography.sectionHeader, { color: tokens.text.primary }]}>
-              Sector unavailable
-            </Text>
-            <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>
-              This sector could not be found in the offline guide.
-            </Text>
+            <StateView
+              variant="empty"
+              title="Sector unavailable"
+              description="This sector could not be found in the offline guide."
+            />
           </View>
         )}
       </ScrollView>
       {showReturn && selected ? (
-        <Pressable accessibilityRole="button" accessibilityLabel="Return to topo" testID="topo-return"
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Return to topo"
+          testID="topo-return"
           onPress={() => {
             setShowReturn(false);
             scroll.current?.scrollTo({ y: topoY.current, animated: true });
           }}
-          style={{ padding: primitives.spacing.lg, paddingBottom: insets.bottom + primitives.spacing.md, backgroundColor: tokens.bg.surface }}>
-          <Text style={[typography.routeTitle, { color: tokens.topo.lineActive }]}>
+          style={{
+            paddingHorizontal: primitives.spacing.lg,
+            paddingTop: primitives.spacing.md,
+            paddingBottom: insets.bottom + primitives.spacing.md,
+            backgroundColor: colorScheme.primaryContainer,
+            borderTopWidth: 1,
+            borderTopColor: colorScheme.outlineVariant,
+          }}
+        >
+          <Text style={[m3Typography.titleSmall, { color: colorScheme.onPrimaryContainer }]}>
             ↑ Topo · {selected.topoNumber} · {selected.name}
           </Text>
         </Pressable>
@@ -232,7 +243,7 @@ export default function SectorScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   toolbar: {
-    minHeight: 48,
+    minHeight: 56,
     paddingHorizontal: primitives.spacing.lg,
     flexDirection: 'row',
     alignItems: 'center',
@@ -241,7 +252,8 @@ const styles = StyleSheet.create({
     columnGap: primitives.spacing.sm,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  back: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: primitives.spacing.sm },
+  back: { minHeight: 48, paddingHorizontal: primitives.spacing.xs, ...m3Shape.full, flexDirection: 'row', alignItems: 'center', gap: primitives.spacing.sm },
+  offlinePill: { alignSelf: 'center' },
   backText: { flexShrink: 1 },
   header: { gap: primitives.spacing.sm, padding: primitives.spacing.lg },
   specs: { textTransform: 'uppercase' },

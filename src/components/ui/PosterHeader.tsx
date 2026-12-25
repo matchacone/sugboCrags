@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Image, type ImageSource } from 'expo-image';
+import { useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { primitives, typography } from '../../theme/tokens';
+import { useTheme } from '../../theme/ThemeProvider';
+import { m3Typography, primitives, typography } from '../../theme/tokens';
 import { SpecStrip } from './Primitives';
 
 export type PosterImageKey =
@@ -35,7 +37,7 @@ export function posterKeyForCrag(cragId: string): PosterImageKey {
 export interface PosterHeaderProps {
   imageKey: PosterImageKey;
   kicker?: string;
-  /** Primary uppercase headline line (rendered in headline white) */
+  /** Primary headline line (rendered in tokenized onPoster white) */
   title: string;
   /** Optional second line or accented word rendered in safety orange */
   accentLine?: string;
@@ -58,12 +60,27 @@ export function PosterHeader({
   topLeft,
   topRight,
   children,
-  minHeight = 250,
+  minHeight = 248,
 }: PosterHeaderProps) {
   const insets = useSafeAreaInsets();
+  const { colorScheme, retainLightStatusBar } = useTheme();
+
+  // Ref-counted light status bar over dark photography so overlapping PosterHeaders never race on blur.
+  useFocusEffect(
+    useCallback(() => retainLightStatusBar(), [retainLightStatusBar]),
+  );
 
   return (
-    <View style={[styles.container, { minHeight: minHeight + insets.top }]}>
+    <View
+      style={[
+        styles.container,
+        {
+          minHeight: minHeight + insets.top,
+          backgroundColor: primitives.basalt[950],
+          borderBottomColor: colorScheme.outlineVariant,
+        },
+      ]}
+    >
       <Image
         source={POSTER_IMAGES[imageKey]}
         style={StyleSheet.absoluteFill}
@@ -71,9 +88,15 @@ export function PosterHeader({
         transition={0}
         cachePolicy="memory-disk"
       />
-      {/* Matte dark scrim for guaranteed WCAG AA legibility over foliage/rock */}
-      <View style={[StyleSheet.absoluteFill, styles.scrimBase]} pointerEvents="none" />
-      <View style={styles.scrimBottom} pointerEvents="none" />
+      {/* Tokenized dark scrims for guaranteed WCAG AA legibility over foliage/rock */}
+      <View
+        style={[StyleSheet.absoluteFill, { backgroundColor: colorScheme.scrimTop }]}
+        pointerEvents="none"
+      />
+      <View
+        style={[styles.scrimBottom, { backgroundColor: colorScheme.scrimBottom }]}
+        pointerEvents="none"
+      />
 
       <View style={[styles.inner, { paddingTop: insets.top + primitives.spacing.md }]}>
         {topLeft || topRight ? (
@@ -85,14 +108,19 @@ export function PosterHeader({
 
         <View style={styles.headlineBlock}>
           {kicker ? (
-            <Text style={[typography.microLabel, styles.kicker]}>{kicker}</Text>
+            <Text style={[m3Typography.labelSmall, styles.kicker, { color: colorScheme.onPosterVariant }]}>
+              {kicker}
+            </Text>
           ) : null}
-          <Text style={[typography.displayHero, styles.title]}>
+          <Text
+            style={[typography.displayHero, { color: colorScheme.onPoster }]}
+            accessibilityRole="header"
+          >
             {title}
             {accentLine ? (
               <>
                 {'\n'}
-                <Text style={styles.accent}>{accentLine}</Text>
+                <Text style={{ color: primitives.signal[500] }}>{accentLine}</Text>
               </>
             ) : null}
           </Text>
@@ -109,21 +137,15 @@ export function PosterHeader({
 const styles = StyleSheet.create({
   container: {
     width: '100%',
-    backgroundColor: primitives.basalt[950],
     overflow: 'hidden',
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(226, 225, 218, 0.12)',
-  },
-  scrimBase: {
-    backgroundColor: 'rgba(10, 10, 10, 0.42)',
   },
   scrimBottom: {
     position: 'absolute',
     left: 0,
     right: 0,
     bottom: 0,
-    height: '62%',
-    backgroundColor: 'rgba(10, 10, 10, 0.56)',
+    height: '64%',
   },
   inner: {
     flex: 1,
@@ -151,14 +173,9 @@ const styles = StyleSheet.create({
     marginTop: primitives.spacing.xl,
   },
   kicker: {
-    color: primitives.chalk[200],
+    textTransform: 'uppercase',
+    letterSpacing: 0.8,
     marginBottom: primitives.spacing.xs,
-  },
-  title: {
-    color: primitives.chalk[100],
-  },
-  accent: {
-    color: primitives.signal[500],
   },
   spec: {
     marginTop: primitives.spacing.md,

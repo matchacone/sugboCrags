@@ -3,35 +3,40 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 import { useRouter } from 'expo-router';
 import type { Gym } from '../../data/schema';
 import { useTheme } from '../../theme/ThemeProvider';
-import { shape } from '../../theme/shape';
-import { primitives, typography } from '../../theme/tokens';
+import { m3Shape } from '../../theme/shape';
+import { m3Typography, primitives } from '../../theme/tokens';
+import { TOUCH_TARGET_MIN } from '../../theme/layout';
 
+/** M3 OutlinedButton (48dp touch target) opening the offline gym details sheet. */
 export function GymDetailsButton({ gym }: { gym: Gym }) {
   const router = useRouter();
-  const { tokens } = useTheme();
+  const { colorScheme } = useTheme();
   return (
     <Pressable
       testID={`gym-info-${gym.id}`}
       accessibilityRole="button"
       accessibilityLabel={`Details for ${gym.name}`}
       onPress={() => router.push({ pathname: '/gym', params: { gymId: gym.id } })}
-      hitSlop={4}
       style={({ pressed }) => [
         styles.button,
-        { borderColor: tokens.border.strong, backgroundColor: pressed ? tokens.bg.surfaceRaised : 'transparent' },
+        {
+          borderColor: colorScheme.outline,
+          backgroundColor: pressed ? colorScheme.surfaceContainerHigh : colorScheme.surfaceContainerLow,
+        },
       ]}
     >
-      <Text style={[typography.microLabel, { color: tokens.text.primary }]}>Details</Text>
+      <Text style={[m3Typography.labelMedium, { color: colorScheme.onSurface }]}>Details</Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   button: {
-    ...shape.control,
-    minHeight: 40,
+    ...m3Shape.full,
+    minHeight: TOUCH_TARGET_MIN,
     borderWidth: 1,
     justifyContent: 'center',
-    paddingHorizontal: primitives.spacing.md,
+    alignItems: 'center',
+    paddingHorizontal: primitives.spacing.lg,
   },
 });

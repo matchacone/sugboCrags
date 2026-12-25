@@ -1,17 +1,16 @@
 import React, { useMemo, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ChevronLeft, Plus, Users } from 'lucide-react-native';
+import { ChevronLeft, Plus, Rss, Users } from 'lucide-react-native';
 import type { FeedActivity, FeedFilter } from '../../lib/social-types';
 import { useSocial } from '../../state/SocialState';
-import { TAB_BAR_MARGIN, tabBarSpace } from '../../theme/layout';
-import { shape } from '../../theme/shape';
+import { tabBarSpace } from '../../theme/layout';
 import { useTheme } from '../../theme/ThemeProvider';
-import { fonts, primitives, typography } from '../../theme/tokens';
+import { m3Typography, primitives } from '../../theme/tokens';
 import { Chip } from '../routes/Chip';
 import { BrandMark } from '../ui/BrandMark';
+import { IconButton, M3Fab, StateView } from '../ui/M3';
 import { InstrumentButton } from '../ui/Primitives';
 import { SectionTabs } from './SectionTabs';
 import { ActivityCard } from './ActivityCard';
@@ -21,10 +20,10 @@ const FILTERS: readonly { value: FeedFilter; label: string }[] = [
   { value: 'following', label: 'Following' },
 ];
 
-const FAB_CLEARANCE = 64;
+const FAB_CLEARANCE = 76;
 
 export function FeedScreen({ showBack = false }: { showBack?: boolean }) {
-  const { scrollRate, tokens } = useTheme();
+  const { scrollRate, colorScheme } = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { getFeed, toggleKudo } = useSocial();
@@ -33,7 +32,7 @@ export function FeedScreen({ showBack = false }: { showBack?: boolean }) {
   const items = useMemo(() => getFeed(filter), [getFeed, filter]);
 
   const fabBottom =
-    (showBack ? Math.max(insets.bottom, 12) : tabBarSpace(insets.bottom)) + primitives.spacing.md;
+    (showBack ? Math.max(insets.bottom, 16) : tabBarSpace(insets.bottom)) + primitives.spacing.lg;
   const bottomPadding = fabBottom + FAB_CLEARANCE;
 
   const emptyMessage =
@@ -46,31 +45,35 @@ export function FeedScreen({ showBack = false }: { showBack?: boolean }) {
       <View style={styles.topRow}>
         <View style={styles.brandGroup}>
           {showBack ? (
-            <Pressable
+            <IconButton
               testID="feed-back"
               onPress={() => router.back()}
-              accessibilityRole="button"
               accessibilityLabel="Back"
-              style={styles.backBtn}
-            >
-              <ChevronLeft size={20} strokeWidth={1.8} color={tokens.text.primary} />
-            </Pressable>
+              icon={<ChevronLeft size={22} strokeWidth={1.8} color={colorScheme.onSurface} />}
+            />
           ) : null}
-          <BrandMark size={24} />
-          <Text style={[styles.title, { color: tokens.text.primary }]}>Feed</Text>
+          <BrandMark size={26} />
+          <Text
+            style={[m3Typography.titleLarge, { color: colorScheme.onSurface }]}
+            accessibilityRole="header"
+          >
+            Feed
+          </Text>
         </View>
         <View style={styles.actions}>
           <InstrumentButton
             testID="open-climbers"
             label="Climbers"
             compact
-            icon={<Users size={13} strokeWidth={1.6} color={tokens.text.secondary} />}
+            icon={<Users size={14} strokeWidth={1.75} color={colorScheme.onSurfaceVariant} />}
             onPress={() => router.push('/climbers')}
           />
         </View>
       </View>
 
-      <Text style={[styles.caption, { color: tokens.text.secondary }]}>Local logs and demo posts</Text>
+      <Text style={[m3Typography.bodySmall, styles.caption, { color: colorScheme.onSurfaceVariant }]}>
+        Local logs and demo posts
+      </Text>
       <SectionTabs prefix="feed-filter" options={FILTERS} selected={filter} onSelect={setFilter} />
     </View>
   );
@@ -85,7 +88,7 @@ export function FeedScreen({ showBack = false }: { showBack?: boolean }) {
   );
 
   return (
-    <View style={[styles.screen, { backgroundColor: tokens.bg.canvas, paddingTop: insets.top }]}>
+    <View style={[styles.screen, { backgroundColor: colorScheme.surface, paddingTop: insets.top }]}>
       <FlatList
         decelerationRate={scrollRate}
         data={items}
@@ -93,9 +96,12 @@ export function FeedScreen({ showBack = false }: { showBack?: boolean }) {
         ListHeaderComponent={header}
         ListEmptyComponent={
           <View style={styles.empty}>
-            <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>
-              {emptyMessage}
-            </Text>
+            <StateView
+              variant="empty"
+              icon={<Rss size={22} strokeWidth={1.75} color={colorScheme.onSurfaceVariant} />}
+              title={filter === 'following' ? 'Your following feed is quiet' : 'No activity yet'}
+              description={emptyMessage}
+            />
             <View style={styles.emptyActions}>
               {filter !== 'all' ? (
                 <Chip
@@ -117,26 +123,14 @@ export function FeedScreen({ showBack = false }: { showBack?: boolean }) {
         contentContainerStyle={{ paddingBottom: bottomPadding }}
         scrollIndicatorInsets={{ bottom: showBack ? insets.bottom : tabBarSpace(insets.bottom) }}
       />
-      <Pressable
+      <M3Fab
         testID="open-log-chooser"
-        accessibilityRole="button"
+        label="Log"
         accessibilityLabel="Log"
-        onPress={() => {
-          void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-          router.push('/entry/choose');
-        }}
-        style={({ pressed }) => [
-          styles.logFab,
-          {
-            bottom: fabBottom,
-            backgroundColor: tokens.accent.primary,
-            opacity: pressed ? 0.88 : 1,
-          },
-        ]}
-      >
-        <Plus size={18} strokeWidth={2.2} color={tokens.accent.onPrimary} />
-        <Text style={[styles.logFabLabel, { color: tokens.accent.onPrimary }]}>Log</Text>
-      </Pressable>
+        icon={<Plus size={20} strokeWidth={2.2} color={colorScheme.onPrimary} />}
+        onPress={() => router.push('/entry/choose')}
+        style={[styles.logFab, { bottom: fabBottom }]}
+      />
     </View>
   );
 }
@@ -147,9 +141,11 @@ const styles = StyleSheet.create({
   },
   header: {
     paddingTop: primitives.spacing.sm,
+    paddingBottom: primitives.spacing.xs,
     gap: primitives.spacing.sm,
   },
   topRow: {
+    minHeight: 48,
     paddingHorizontal: primitives.spacing.lg,
     flexDirection: 'row',
     alignItems: 'center',
@@ -161,19 +157,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: primitives.spacing.md,
   },
-  backBtn: {
-    width: 48,
-    height: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   actions: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: primitives.spacing.xs,
   },
-  title: { fontFamily: fonts.semiBold, fontSize: 20 },
-  caption: { fontFamily: fonts.regular, fontSize: 14, paddingHorizontal: primitives.spacing.lg },
+  caption: {
+    paddingHorizontal: primitives.spacing.lg,
+  },
   empty: {
     padding: primitives.spacing.lg,
     gap: primitives.spacing.md,
@@ -182,22 +173,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: primitives.spacing.sm,
   },
   logFab: {
     position: 'absolute',
-    right: TAB_BAR_MARGIN,
-    minHeight: 48,
-    paddingHorizontal: 18,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    ...shape.pill,
-  },
-  logFabLabel: {
-    fontFamily: fonts.semiBold,
-    fontSize: 15,
-    lineHeight: 20,
+    right: primitives.spacing.lg,
   },
 });
