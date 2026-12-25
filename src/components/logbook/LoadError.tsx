@@ -1,20 +1,28 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useAppState } from '../../state/AppState';
-import { useTheme } from '../../theme/ThemeProvider';
-import { primitives, typography } from '../../theme/tokens';
-import { InstrumentButton } from '../ui/Primitives';
+import { primitives } from '../../theme/tokens';
+import { StateView } from '../ui/M3';
 
 /** A failed read of the logbook, with Retry. Never shown as an empty list. */
 export function LoadError({ message }: { message: string }) {
-  const { tokens } = useTheme();
   const { reloadAll } = useAppState();
   return (
     <View testID="load-error" accessibilityLiveRegion="polite" style={styles.wrap}>
-      <Text style={[typography.bodyEditorial, { color: tokens.accent.alert }]}>{message}</Text>
-      <InstrumentButton testID="load-retry" label="Retry" onPress={() => void reloadAll()} />
+      <StateView
+        variant="error"
+        title="Could not load logbook"
+        description={message}
+        actionLabel="Retry"
+        onAction={() => void reloadAll()}
+        actionTestID="load-retry"
+      />
     </View>
   );
 }
 
-const styles = StyleSheet.create({ wrap: { gap: primitives.spacing.md, alignItems: 'flex-start' } });
+const styles = StyleSheet.create({
+  wrap: {
+    paddingVertical: primitives.spacing.sm,
+  },
+});

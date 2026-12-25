@@ -3,12 +3,13 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { isRealDate } from '../../lib/dates';
 import { useTheme } from '../../theme/ThemeProvider';
-import { concentric, radius, shape } from '../../theme/shape';
-import { primitives, typography } from '../../theme/tokens';
+import { m3Shape } from '../../theme/shape';
+import { m3Typography, primitives, typography } from '../../theme/tokens';
+import { TOUCH_TARGET_MIN } from '../../theme/layout';
 import { shiftIso } from '../ticks/dates';
 import { typeDate } from './formState';
 
-/** A typed YYYY-MM-DD date with previous and next day buttons. */
+/** A typed YYYY-MM-DD date with 48dp previous and next day IconButtons. */
 export function DateField({
   value,
   today,
@@ -20,7 +21,7 @@ export function DateField({
   onChange: (next: string) => void;
   error?: string;
 }) {
-  const { tokens } = useTheme();
+  const { colorScheme } = useTheme();
   const real = isRealDate(value);
   const step = (days: number, testID: string, label: string, disabled: boolean, Icon: typeof ChevronLeft) => (
     <Pressable
@@ -33,34 +34,42 @@ export function DateField({
       style={({ pressed }) => [
         styles.button,
         disabled && styles.dim,
-        pressed && { backgroundColor: tokens.bg.surfaceRaised },
+        pressed && { backgroundColor: colorScheme.surfaceContainerHighest },
       ]}
     >
-      <Icon size={20} strokeWidth={1.5} color={tokens.text.primary} />
+      <Icon size={20} strokeWidth={1.75} color={colorScheme.onSurface} />
     </Pressable>
   );
 
   return (
     <View style={styles.wrap}>
-      <View style={[styles.row, { borderColor: error ? tokens.accent.alert : tokens.border.strong }]}>
+      <View
+        style={[
+          styles.row,
+          {
+            backgroundColor: colorScheme.surfaceContainerHigh,
+            borderColor: error ? colorScheme.error : colorScheme.outlineVariant,
+          },
+        ]}
+      >
         {step(-1, 'date-prev', 'Previous day', !real, ChevronLeft)}
         <TextInput
           testID="date-input"
           value={value}
           onChangeText={(text) => onChange(typeDate(text))}
           placeholder="YYYY-MM-DD"
-          placeholderTextColor={tokens.text.secondary}
+          placeholderTextColor={colorScheme.onSurfaceVariant}
           keyboardType="number-pad"
           underlineColorAndroid="transparent"
-          cursorColor={tokens.accent.primary}
-          selectionColor={tokens.accent.primary}
+          cursorColor={colorScheme.primary}
+          selectionColor={colorScheme.primary}
           accessibilityLabel="Date, year month day"
-          style={[typography.gradeMono, styles.input, { color: tokens.text.primary }]}
+          style={[typography.gradeMono, styles.input, { color: colorScheme.onSurface }]}
         />
         {step(1, 'date-next', 'Next day', !real || value >= today, ChevronRight)}
       </View>
       {error ? (
-        <Text testID="date-error" style={[typography.specMono, { color: tokens.accent.alert }]}>
+        <Text testID="date-error" style={[m3Typography.bodySmall, { color: colorScheme.error }]}>
           {error}
         </Text>
       ) : null}
@@ -69,10 +78,26 @@ export function DateField({
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: primitives.spacing.sm },
-  row: { height: 48, flexDirection: 'row', alignItems: 'center', borderWidth: 1, ...shape.control },
-  // Inside the 1px border of the row.
-  button: { width: 56, height: 46, alignItems: 'center', justifyContent: 'center', ...concentric(radius.control, 1) },
-  dim: { opacity: 0.3 },
-  input: { flex: 1, height: 46, textAlign: 'center', padding: 0 },
+  wrap: { gap: primitives.spacing.xs },
+  row: {
+    minHeight: TOUCH_TARGET_MIN + 2,
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    ...m3Shape.medium,
+    overflow: 'hidden',
+  },
+  button: {
+    width: 52,
+    height: TOUCH_TARGET_MIN,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dim: { opacity: 0.35 },
+  input: {
+    flex: 1,
+    minHeight: TOUCH_TARGET_MIN,
+    textAlign: 'center',
+    padding: 0,
+  },
 });

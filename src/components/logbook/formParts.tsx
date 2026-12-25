@@ -2,8 +2,9 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { ChevronRight } from 'lucide-react-native';
 import { useTheme } from '../../theme/ThemeProvider';
-import { shape } from '../../theme/shape';
-import { fonts, primitives, typography } from '../../theme/tokens';
+import { m3Shape } from '../../theme/shape';
+import { m3Typography, primitives } from '../../theme/tokens';
+import { TOUCH_TARGET_MIN } from '../../theme/layout';
 import { InstrumentButton } from '../ui/Primitives';
 
 export function Field({ label, error, errorId, children }: {
@@ -12,13 +13,13 @@ export function Field({ label, error, errorId, children }: {
   errorId?: string;
   children: React.ReactNode;
 }) {
-  const { tokens } = useTheme();
+  const { colorScheme } = useTheme();
   return (
     <View style={styles.field}>
-      <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>{label}</Text>
+      <Text style={[m3Typography.labelMedium, { color: colorScheme.onSurfaceVariant }]}>{label}</Text>
       {children}
       {error ? (
-        <Text testID={errorId} style={[typography.specMono, { color: tokens.accent.alert }]}>
+        <Text testID={errorId} style={[m3Typography.bodySmall, { color: colorScheme.error }]}>
           {error}
         </Text>
       ) : null}
@@ -29,19 +30,27 @@ export function Field({ label, error, errorId, children }: {
 export const ChipWrap = ({ children }: { children: React.ReactNode }) => <View style={styles.chips}>{children}</View>;
 
 export function Input({ label, multiline, ...props }: TextInputProps & { label: string }) {
-  const { tokens } = useTheme();
+  const { colorScheme } = useTheme();
   return (
     // The border sits on a wrapper: a bordered TextInput keeps Android's focus underline.
-    <View style={[styles.box, { borderColor: tokens.border.strong }]}>
+    <View
+      style={[
+        styles.box,
+        {
+          borderColor: colorScheme.outlineVariant,
+          backgroundColor: colorScheme.surfaceContainerHigh,
+        },
+      ]}
+    >
       <TextInput
         {...props}
         multiline={multiline}
         accessibilityLabel={label}
-        placeholderTextColor={tokens.text.secondary}
+        placeholderTextColor={colorScheme.onSurfaceVariant}
         underlineColorAndroid="transparent"
-        cursorColor={tokens.accent.primary}
-        selectionColor={tokens.accent.primary}
-        style={[styles.input, multiline && styles.multiline, { color: tokens.text.primary }]}
+        cursorColor={colorScheme.primary}
+        selectionColor={colorScheme.primary}
+        style={[m3Typography.bodyLarge, styles.input, multiline && styles.multiline, { color: colorScheme.onSurface }]}
       />
     </View>
   );
@@ -56,7 +65,7 @@ export function PickerField({ testID, value, placeholder, label, onPress, invali
   onPress: () => void;
   invalid?: boolean;
 }) {
-  const { tokens } = useTheme();
+  const { colorScheme } = useTheme();
   return (
     <Pressable
       testID={testID}
@@ -66,17 +75,25 @@ export function PickerField({ testID, value, placeholder, label, onPress, invali
       style={({ pressed }) => [
         styles.box,
         styles.pickRow,
-        { borderColor: invalid ? tokens.accent.alert : tokens.border.strong },
-        pressed && { backgroundColor: tokens.bg.surfaceRaised },
+        {
+          borderColor: invalid ? colorScheme.error : colorScheme.outlineVariant,
+          backgroundColor: pressed
+            ? colorScheme.surfaceContainerHighest
+            : colorScheme.surfaceContainerHigh,
+        },
       ]}
     >
       <Text
         testID={`${testID}-value`}
-        style={[typography.routeTitle, styles.pickText, { color: value ? tokens.text.primary : tokens.text.secondary }]}
+        style={[
+          m3Typography.bodyLarge,
+          styles.pickText,
+          { color: value ? colorScheme.onSurface : colorScheme.onSurfaceVariant },
+        ]}
       >
         {value ?? placeholder}
       </Text>
-      <ChevronRight size={18} strokeWidth={1.5} color={tokens.text.secondary} />
+      <ChevronRight size={18} strokeWidth={1.75} color={colorScheme.onSurfaceVariant} />
     </Pressable>
   );
 }
@@ -90,11 +107,21 @@ export function Confirm({ question, detail, keep, yes, onKeep, onYes, testID = '
   onYes: () => void;
   testID?: string;
 }) {
-  const { tokens } = useTheme();
+  const { colorScheme } = useTheme();
   return (
-    <View testID={testID} accessibilityLiveRegion="polite" style={styles.confirm}>
-      <Text style={[typography.routeTitle, { color: tokens.text.primary }]}>{question}</Text>
-      {detail ? <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>{detail}</Text> : null}
+    <View
+      testID={testID}
+      accessibilityLiveRegion="polite"
+      style={[
+        styles.confirm,
+        {
+          backgroundColor: colorScheme.surfaceContainer,
+          borderColor: colorScheme.outlineVariant,
+        },
+      ]}
+    >
+      <Text style={[m3Typography.titleMedium, { color: colorScheme.onSurface }]}>{question}</Text>
+      {detail ? <Text style={[m3Typography.bodyMedium, { color: colorScheme.onSurfaceVariant }]}>{detail}</Text> : null}
       <View style={styles.confirmButtons}>
         <InstrumentButton testID={`${testID}-keep`} label={keep} onPress={onKeep} style={styles.confirmButton} />
         <InstrumentButton testID={`${testID}-yes`} label={yes} onPress={onYes} style={styles.confirmButton} />
@@ -104,20 +131,25 @@ export function Confirm({ question, detail, keep, yes, onKeep, onYes, testID = '
 }
 
 const styles = StyleSheet.create({
-  field: { marginTop: primitives.spacing.xl, gap: primitives.spacing.sm },
+  field: { marginTop: primitives.spacing.lg, gap: primitives.spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: primitives.spacing.sm, rowGap: primitives.spacing.md },
-  box: { borderWidth: 1, ...shape.control },
-  input: { minHeight: 46, paddingHorizontal: primitives.spacing.md, fontFamily: fonts.regular, fontSize: 15 },
-  multiline: { minHeight: 88, paddingVertical: primitives.spacing.md, lineHeight: 21 },
+  box: { borderWidth: 1, ...m3Shape.medium },
+  input: { minHeight: TOUCH_TARGET_MIN, paddingHorizontal: primitives.spacing.lg },
+  multiline: { minHeight: 96, paddingVertical: primitives.spacing.md },
   pickRow: {
-    minHeight: 48,
+    minHeight: TOUCH_TARGET_MIN,
     flexDirection: 'row',
     alignItems: 'center',
     gap: primitives.spacing.sm,
-    paddingHorizontal: primitives.spacing.md,
+    paddingHorizontal: primitives.spacing.lg,
   },
   pickText: { flex: 1 },
-  confirm: { gap: primitives.spacing.md },
+  confirm: {
+    gap: primitives.spacing.md,
+    padding: primitives.spacing.lg,
+    borderWidth: 1,
+    ...m3Shape.large,
+  },
   confirmButtons: { flexDirection: 'row', gap: primitives.spacing.md },
   confirmButton: { flex: 1 },
 });
