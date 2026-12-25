@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { InstrumentButton } from '../ui/Primitives';
+import { CragDetailsButton } from './CragDetailsButton';
 import { GymDetailsButton } from './GymDetailsButton';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Building2, ChevronLeft, Mountain } from 'lucide-react-native';
@@ -354,6 +355,7 @@ function OverviewCragPreview({
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.linksRow}
       >
+        <CragDetailsButton crag={crag} />
         <LinkChip label="Maps" url={mapsUrl(`${crag.name} ${crag.province} Philippines`)} />
         {httpSources.map((src) => (
           <LinkChip key={src} label={urlHost(src)} url={src} />

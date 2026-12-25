@@ -1,6 +1,7 @@
 import React, { useCallback, useDeferredValue, useMemo, useState } from 'react';
 import { BackHandler, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
+import { CragDetailsButton } from './CragDetailsButton';
 import { GymDetailsButton } from './GymDetailsButton';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChevronRight, X } from 'lucide-react-native';
@@ -123,7 +124,14 @@ export function PlaceSearch({
     );
     if (pin) {
       return (
-        <View key={key} style={[styles.result, { borderBottomColor: tokens.border.hairline }, place.gym && styles.gymResult]}>
+        <View
+          key={key}
+          style={[
+            styles.result,
+            { borderBottomColor: tokens.border.hairline },
+            (place.gym || place.crag) && styles.gymResult,
+          ]}
+        >
           <Pressable
             testID={`result-${key}`}
             onPress={() => onOpenPin(pin)}
@@ -139,6 +147,7 @@ export function PlaceSearch({
             <ChevronRight size={18} strokeWidth={1.5} color={tokens.text.secondary} />
           </Pressable>
           {place.gym ? <GymDetailsButton gym={place.gym} /> : null}
+          {place.crag ? <CragDetailsButton crag={place.crag} /> : null}
         </View>
       );
     }
@@ -153,6 +162,7 @@ export function PlaceSearch({
         ) : null}
         <View style={styles.links}>
           {place.gym ? <GymDetailsButton gym={place.gym} /> : null}
+          {place.crag ? <CragDetailsButton crag={place.crag} /> : null}
           {placeLinks(place).map((link) => (
             <LinkChip key={link.url} label={link.label} url={link.url} accessibilityLabel={`${link.label}, ${place.name}`} />
           ))}
