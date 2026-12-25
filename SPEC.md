@@ -215,7 +215,7 @@ sugboCrags/
 │   │   ├── journal-merge.ts           # Adds records without overwriting any (§5.8)
 │   │   ├── journal-adapter.ts         # Ticks and log entries as read from the journal
 │   │   ├── journal-format.ts          # Validation of journal records in backups
-│   │   ├── recovery.ts                # Reads version 2 tables after a failed upgrade
+│   │   ├── recovery.ts                # Reads the journal or old tables after a failed upgrade
 │   │   ├── journal-stats.ts           # My log statistics (all-time and by year)
 │   │   ├── journal-edit.ts            # Commands: log, revise, delete, restore, match and unmatch climbs
 │   │   ├── backup-format.ts           # Backup file versions 1 to 4: build (writes 4) & validate
@@ -453,7 +453,7 @@ Nothing is merged by name and no session is invented. Version 1 databases pass t
 
 **Project information:** the only stored project state is a tick with style `project`, and every one becomes a project mark. No mark is created from anything else. Marks the earlier app deleted (it removed them when a send was logged, and on request) were not kept anywhere and cannot be recovered, so completed projects from before version 3 are not counted.
 
-**Failed upgrade:** a recovery screen reads the old tables directly, offers **Retry** and **Export backup** (version 2), and writes nothing by itself. A record that would not import again is still exported, with a warning.
+**Failed upgrade:** a recovery screen offers **Retry** and **Export backup**, and writes nothing by itself. From database version 3 it exports the journal as a version 3 backup, because the old tables are out of date by then. Before version 3 it exports the old tables as a version 2 backup. A record that would not import again is still exported, with a warning.
 
 **Backups:** this section describes Backup V3 (`sessions`, `climbs`, `logs`, `projectMarks`); export now writes version 4, which adds `gymSessions` (§5.11). Backup includes standalone climbs with no logs or project marks, even when those are the only records. Report these separately from ticks and log entries. Versions 1 and 2 import through the migration's converter, so repeating an import adds nothing. The whole file is validated before anything is written; a broken reference or a crag mismatch rejects it.
 

@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSQLiteContext } from 'expo-sqlite';
 import { exportRecoveryBackup } from '../../lib/backup';
-import { readLegacyRecords } from '../../lib/recovery';
+import { readRecoveryData } from '../../lib/recovery';
 import { useTheme } from '../../theme/ThemeProvider';
 import { primitives, typography } from '../../theme/tokens';
 import { InstrumentButton, PrimaryButton } from '../ui/Primitives';
@@ -39,10 +39,14 @@ export function RecoveryScreen({ onRetry }: { onRetry: () => Promise<void> }) {
   const onExport = () =>
     run(async () => {
       try {
-        const records = await readLegacyRecords(db);
-        if (!records.ticks.length && !records.entries.length) return 'There is nothing to export.';
-        const { counts, problem } = await exportRecoveryBackup(records, gradeSystem);
-        const summary = `${plural(counts.ticks, 'tick', 'ticks')} and ${plural(counts.entries, 'log entry', 'log entries')}`;
+        const data = await readRecoveryData(db);
+        const stored = Object.values(data.kind === 'journal' ? data.journal : data.records);
+        if (stored.every((list) => list.length === 0)) return 'There is nothing to export.';
+        const { counts, problem } = await exportRecoveryBackup(data, gradeSystem);
+        const saved = counts.standaloneClimbs
+          ? `, plus ${plural(counts.standaloneClimbs, 'saved climb', 'saved climbs')}`
+          : '';
+        const summary = `${plural(counts.ticks, 'tick', 'ticks')} and ${plural(counts.entries, 'log entry', 'log entries')}${saved}`;
         return problem
           ? `Backup ready to share: ${summary}. It may not import as it is: ${problem}`
           : `Backup ready to share: ${summary}.`;
