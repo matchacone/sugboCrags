@@ -1,16 +1,16 @@
 import React, { useCallback, useDeferredValue, useMemo, useRef, useState } from 'react';
-import { FlatList, StyleSheet, Text, View, type LayoutChangeEvent, type ListRenderItem } from 'react-native';
+import { FlatList, StyleSheet, View, type LayoutChangeEvent, type ListRenderItem } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SearchX } from 'lucide-react-native';
 import { ALL_ROUTES, ALL_SECTORS, CRAGS } from '../../src/data';
 import type { Route } from '../../src/data/schema';
 import { findRoutes, ROUTES_BY_GRADE, type RouteFilter } from '../../src/lib/filters';
 import { useAppState } from '../../src/state/AppState';
 import { useTheme } from '../../src/theme/ThemeProvider';
-import { fonts, primitives, typography } from '../../src/theme/tokens';
+import { primitives } from '../../src/theme/tokens';
 import { tabBarSpace } from '../../src/theme/layout';
-import { InstrumentButton } from '../../src/components/ui/Primitives';
-import { GlassSurface } from '../../src/components/ui/Glass';
+import { StateView, TopAppBar } from '../../src/components/ui/M3';
 import { RouteFilterBar } from '../../src/components/routes/RouteFilterBar';
 import { RouteListRow } from '../../src/components/routes/RouteListRow';
 import { activeFilterCount, filterFromParams } from '../../src/components/routes/filterState';
@@ -19,12 +19,12 @@ const CRAG_NAMES = new Map(CRAGS.map((c) => [c.id, c.name]));
 const SECTOR_NAMES = new Map(ALL_SECTORS.map((s) => [s.id, s.name]));
 
 /** Filter bar height before its first layout: search, chips and count rows. */
-const FILTER_BAR_ESTIMATE = 170;
+const FILTER_BAR_ESTIMATE = 172;
 
 const keyExtractor = (r: Route) => r.id;
 
 export default function RoutesScreen() {
-  const { scrollRate, tokens } = useTheme();
+  const { scrollRate, colorScheme } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { sent, projects } = useAppState();
@@ -68,7 +68,6 @@ export default function RoutesScreen() {
     [router],
   );
 
-  // The glass filter bar floats over the top of the list; the list starts below it and scrolls under.
   const [barHeight, setBarHeight] = useState(FILTER_BAR_ESTIMATE);
   const onBarLayout = useCallback((e: LayoutChangeEvent) => setBarHeight(Math.round(e.nativeEvent.layout.height)), []);
   const bottomSpace = tabBarSpace(insets.bottom);
@@ -93,10 +92,8 @@ export default function RoutesScreen() {
   );
 
   return (
-    <View style={[styles.screen, { backgroundColor: tokens.bg.canvas, paddingTop: insets.top }]}>
-      <View style={styles.headerTop}>
-        <Text style={[styles.title, { color: tokens.text.primary }]}>Routes</Text>
-      </View>
+    <View style={[styles.screen, { backgroundColor: colorScheme.surface }]}>
+      <TopAppBar title="Routes" />
       <View style={styles.body}>
         <FlatList
           decelerationRate={scrollRate}
@@ -110,19 +107,34 @@ export default function RoutesScreen() {
           keyboardDismissMode="on-drag"
           ListEmptyComponent={
             <View style={styles.empty}>
-              <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>
-                {hidden ? `No routes match with these filters. ${hidden} without them.` : 'No routes match.'}
-              </Text>
-              {hidden ? (
-                <InstrumentButton testID="search-without-filters" label="Clear filters" onPress={() => applyFilter({ query: shown.query })} />
-              ) : null}
+              <StateView
+                variant="empty"
+                icon={<SearchX size={22} strokeWidth={1.75} color={colorScheme.onSurfaceVariant} />}
+                title={hidden ? 'No routes match with these filters' : 'No routes match'}
+                description={
+                  hidden
+                    ? `${hidden} ${hidden === 1 ? 'route matches' : 'routes match'} "${shown.query?.trim()}" without active filters.`
+                    : 'Try another grade band, crag, or route name.'
+                }
+                actionLabel={hidden ? 'Clear filters' : undefined}
+                onAction={hidden ? () => applyFilter({ query: shown.query }) : undefined}
+                actionTestID={hidden ? 'search-without-filters' : undefined}
+              />
             </View>
           }
           contentContainerStyle={{ paddingTop: barHeight, paddingBottom: bottomSpace + primitives.spacing.lg }}
           scrollIndicatorInsets={{ top: barHeight, bottom: bottomSpace }}
         />
-        {/* Pinned glass: search, grade chips and the count stay put while rows pass under. */}
-        <GlassSurface edge="both" style={styles.bar} onLayout={onBarLayout}>
+        <View
+          style={[
+            styles.bar,
+            {
+              backgroundColor: colorScheme.surfaceContainer,
+              borderBottomColor: colorScheme.outlineVariant,
+            },
+          ]}
+          onLayout={onBarLayout}
+        >
           <RouteFilterBar
             filter={filter}
             onChange={applyFilter}
@@ -130,7 +142,7 @@ export default function RoutesScreen() {
             totalCount={ALL_ROUTES.length}
             similar={similar && results.length > 0}
           />
-        </GlassSurface>
+        </View>
       </View>
     </View>
   );
@@ -138,9 +150,17 @@ export default function RoutesScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  headerTop: { paddingHorizontal: primitives.spacing.lg, paddingTop: primitives.spacing.sm },
-  title: { fontFamily: fonts.semiBold, fontSize: 22, lineHeight: 30 },
   body: { flex: 1 },
-  bar: { position: 'absolute', top: 0, left: 0, right: 0, paddingBottom: 4 },
-  empty: { paddingHorizontal: primitives.spacing.lg, paddingTop: primitives.spacing.lg, gap: primitives.spacing.md },
+  bar: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    borderBottomWidth: 1,
+    paddingBottom: primitives.spacing.xs,
+  },
+  empty: {
+    paddingHorizontal: primitives.spacing.lg,
+    paddingTop: primitives.spacing.xl,
+  },
 });

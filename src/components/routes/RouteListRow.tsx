@@ -3,8 +3,9 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Check, Circle } from 'lucide-react-native';
 import type { Route } from '../../data/schema';
 import { useTheme } from '../../theme/ThemeProvider';
-import { primitives, typography } from '../../theme/tokens';
-import { shape } from '../../theme/shape';
+import { m3Typography, primitives } from '../../theme/tokens';
+import { m3Shape, shape } from '../../theme/shape';
+import { TOUCH_TARGET_MIN } from '../../theme/layout';
 import { GradeBadge } from './GradeBadge';
 
 export type RouteTickState = 'sent' | 'project' | 'none';
@@ -18,7 +19,7 @@ export function routeSpecs(r: Route): string[] {
   ].filter(Boolean);
 }
 
-/** Hairline route row for island-wide lists: grade, name, place and spec, rope tag, tick mark. */
+/** M3 ListItem row for island-wide route lists: grade badge, title, metadata, rope tag, tick state, quick Log action. */
 export const RouteListRow = memo(function RouteListRow({
   route,
   place,
@@ -33,13 +34,13 @@ export const RouteListRow = memo(function RouteListRow({
   onPress: (routeId: string) => void;
   onLog?: (routeId: string) => void;
 }) {
-  const { tokens } = useTheme();
+  const { colorScheme, tokens } = useTheme();
   const meta = [place, ...routeSpecs(route)].filter(Boolean).join(' · ');
   const tickLabel = tickState === 'sent' ? ', sent' : tickState === 'project' ? ', project' : '';
   const ropeLabel = route.ropeWarning ? ', rope warning' : '';
 
   return (
-    <View style={[styles.container, { borderBottomColor: tokens.border.hairline }]}>
+    <View style={[styles.container, { borderBottomColor: colorScheme.outlineVariant }]}>
       <Pressable
         testID={`route-row-${route.id}`}
         onPress={() => onPress(route.id)}
@@ -47,27 +48,38 @@ export const RouteListRow = memo(function RouteListRow({
         accessibilityLabel={`${route.name}, ${route.gradeFr}, ${place}${ropeLabel}${tickLabel}`}
         style={({ pressed }) => [
           styles.row,
-          { backgroundColor: pressed ? tokens.bg.surfaceRaised : 'transparent' },
+          { backgroundColor: pressed ? colorScheme.surfaceContainerHigh : 'transparent' },
         ]}
       >
         <GradeBadge gradeFr={route.gradeFr} />
         <View style={styles.body}>
           <View style={styles.titleRow}>
-            <Text style={[typography.routeTitle, styles.name, { color: tokens.text.primary }]} numberOfLines={2}>
+            <Text style={[m3Typography.titleMedium, styles.name, { color: colorScheme.onSurface }]} numberOfLines={2}>
               {route.name}
             </Text>
             {route.ropeWarning ? (
-              <View testID={`rope-tag-${route.id}`} style={[styles.rope, { borderColor: tokens.accent.alert }]}>
-                <Text style={[typography.microLabel, styles.ropeText, { color: tokens.accent.alert }]}>Rope</Text>
+              <View
+                testID={`rope-tag-${route.id}`}
+                style={[
+                  styles.rope,
+                  {
+                    backgroundColor: colorScheme.errorContainer,
+                    borderColor: colorScheme.error,
+                  },
+                ]}
+              >
+                <Text style={[m3Typography.labelSmall, styles.ropeText, { color: colorScheme.onErrorContainer }]}>
+                  Rope
+                </Text>
               </View>
             ) : null}
           </View>
-          <Text style={[typography.bodyEditorial, styles.meta, { color: tokens.text.secondary }]} numberOfLines={2}>
+          <Text style={[m3Typography.bodySmall, { color: colorScheme.onSurfaceVariant }]} numberOfLines={2}>
             {meta}
           </Text>
         </View>
-        {tickState === 'sent' ? <Check size={18} strokeWidth={2} color={tokens.accent.sent} /> : null}
-        {tickState === 'project' ? <Circle size={16} strokeWidth={2} color={tokens.accent.season} /> : null}
+        {tickState === 'sent' ? <Check size={18} strokeWidth={2.1} color={tokens.accent.sent} /> : null}
+        {tickState === 'project' ? <Circle size={16} strokeWidth={2.1} color={tokens.accent.season} /> : null}
       </Pressable>
       {onLog ? (
         <Pressable
@@ -75,9 +87,17 @@ export const RouteListRow = memo(function RouteListRow({
           accessibilityLabel={`Log ${route.name}, ${place}`}
           accessibilityRole="button"
           onPress={() => onLog(route.id)}
-          style={({ pressed }) => [styles.log, pressed && { backgroundColor: tokens.bg.surfaceRaised }]}
+          style={({ pressed }) => [
+            styles.log,
+            {
+              backgroundColor: pressed
+                ? colorScheme.primaryContainer
+                : colorScheme.surfaceContainerLow,
+              borderColor: colorScheme.outlineVariant,
+            },
+          ]}
         >
-          <Text style={[typography.routeTitle, { color: tokens.accent.primary }]}>Log</Text>
+          <Text style={[m3Typography.labelLarge, { color: colorScheme.primary }]}>Log</Text>
         </Pressable>
       ) : null}
     </View>
@@ -85,27 +105,39 @@ export const RouteListRow = memo(function RouteListRow({
 });
 
 const styles = StyleSheet.create({
-  container: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: StyleSheet.hairlineWidth, paddingRight: primitives.spacing.sm },
-  log: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
+  container: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingRight: primitives.spacing.md,
+  },
+  log: {
+    minWidth: 56,
+    minHeight: TOUCH_TARGET_MIN,
+    paddingHorizontal: primitives.spacing.md,
+    borderWidth: 1,
+    ...m3Shape.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   row: {
     flex: 1,
-    minHeight: 68,
-    paddingVertical: primitives.spacing.sm,
+    minHeight: 72,
+    paddingVertical: primitives.spacing.md,
     flexDirection: 'row',
     alignItems: 'center',
     gap: primitives.spacing.md,
     paddingLeft: primitives.spacing.lg,
-    paddingRight: primitives.spacing.xs,
+    paddingRight: primitives.spacing.sm,
   },
   body: { flex: 1, gap: 2 },
-  titleRow: { flexDirection: 'row', alignItems: 'center', gap: primitives.spacing.xs },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: primitives.spacing.sm },
   name: { flexShrink: 1 },
-  meta: { fontSize: 13, lineHeight: 18 },
   rope: {
     borderWidth: 1,
     ...shape.tag,
     paddingHorizontal: 6,
-    paddingVertical: 3,
+    paddingVertical: 2,
   },
   ropeText: { fontSize: 10, lineHeight: 12 },
 });
