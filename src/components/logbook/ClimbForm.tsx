@@ -137,6 +137,7 @@ function FormView({
   const [submitted, setSubmitted] = useState(false);
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const noteFocused = useRef(false);
+  const noteY = useRef(0);
   const set = (patch: Partial<Form>) => setForm((prev) => ({ ...prev, ...patch }));
 
   const dirty = JSON.stringify(form) !== JSON.stringify(initial);
@@ -152,9 +153,12 @@ function FormView({
   });
   const { asking, setAsking, keyboardHeight } = sheet;
 
-  // The notes are last: scroll to them once the keyboard's height has been added below.
+  // Fields follow the note, so scroll to the note itself: just below the floating header.
+  const showNote = () =>
+    scrollRef.current?.scrollTo({ y: Math.max(0, noteY.current - SHEET_HEADER_HEIGHT), animated: true });
+  // Wait until the keyboard's height has been added below, so there is room to scroll.
   useEffect(() => {
-    if (keyboardHeight > 0 && noteFocused.current) scrollRef.current?.scrollToEnd({ animated: true });
+    if (keyboardHeight > 0 && noteFocused.current) showNote();
   }, [keyboardHeight]);
 
   const { target } = form;
@@ -601,25 +605,32 @@ function FormView({
           </>
         ) : null}
 
-        <Field label="Note">
-          {/* No length limit: an imported note must never be cut short. */}
-          <Input
-            testID="log-notes"
-            label="Note"
-            value={form.notes}
-            onChangeText={(notes) => set({ notes })}
-            placeholder="Beta, conditions, partner"
-            multiline
-            textAlignVertical="top"
-            onFocus={() => {
-              noteFocused.current = true;
-              if (keyboardHeight > 0) scrollRef.current?.scrollToEnd({ animated: true });
-            }}
-            onBlur={() => {
-              noteFocused.current = false;
-            }}
-          />
-        </Field>
+        <View
+          testID="note-field"
+          onLayout={(e) => {
+            noteY.current = e.nativeEvent.layout.y;
+          }}
+        >
+          <Field label="Note">
+            {/* No length limit: an imported note must never be cut short. */}
+            <Input
+              testID="log-notes"
+              label="Note"
+              value={form.notes}
+              onChangeText={(notes) => set({ notes })}
+              placeholder="Beta, conditions, partner"
+              multiline
+              textAlignVertical="top"
+              onFocus={() => {
+                noteFocused.current = true;
+                if (keyboardHeight > 0) showNote();
+              }}
+              onBlur={() => {
+                noteFocused.current = false;
+              }}
+            />
+          </Field>
+        </View>
 
         {!inSession ? (
           <Field label="Visibility">
