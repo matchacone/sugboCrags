@@ -2,28 +2,40 @@ import React from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import { Search } from 'lucide-react-native';
 import { useTheme } from '../../theme/ThemeProvider';
-import { shape } from '../../theme/shape';
-import { GlassSurface } from '../ui/Glass';
+import { m3Shape } from '../../theme/shape';
+import { TOUCH_TARGET_MIN } from '../../theme/layout';
 
-/** Opens PlaceSearch. Sits beside the Map / List switch and matches its height. */
+/** M3 tonal 48x48dp IconButton that opens PlaceSearch. */
 export function HomeSearchButton({ onPress }: { onPress: () => void }) {
-  const { tokens } = useTheme();
+  const { colorScheme } = useTheme();
   return (
-    <GlassSurface style={shape.control}>
-      <Pressable
-        testID="home-search"
-        onPress={onPress}
-        hitSlop={6}
-        accessibilityRole="button"
-        accessibilityLabel="Search crags, gyms and routes"
-        style={styles.button}
-      >
-        <Search size={16} strokeWidth={1.6} color={tokens.text.primary} />
-      </Pressable>
-    </GlassSurface>
+    <Pressable
+      testID="home-search"
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel="Search crags, gyms and routes"
+      style={({ pressed }) => [
+        styles.button,
+        {
+          backgroundColor: pressed
+            ? colorScheme.surfaceContainerHighest
+            : colorScheme.surfaceContainerHigh,
+          borderColor: colorScheme.outlineVariant,
+        },
+      ]}
+    >
+      <Search size={18} strokeWidth={1.8} color={colorScheme.onSurface} />
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  button: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center' },
+  button: {
+    width: TOUCH_TARGET_MIN,
+    height: TOUCH_TARGET_MIN,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    ...m3Shape.full,
+  },
 });

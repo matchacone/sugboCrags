@@ -19,10 +19,9 @@ import {
 import { PHILIPPINES } from '../../src/data';
 import { useTheme } from '../../src/theme/ThemeProvider';
 import { tabBarSpace } from '../../src/theme/layout';
-import { shape } from '../../src/theme/shape';
-import { primitives, typography } from '../../src/theme/tokens';
+import { m3Shape } from '../../src/theme/shape';
+import { m3Typography, primitives, typography } from '../../src/theme/tokens';
 import { BrandMark } from '../../src/components/ui/BrandMark';
-import { GlassSurface } from '../../src/components/ui/Glass';
 import {
   PhilippinesMapCanvas,
   type CameraFocusRequest,
@@ -44,7 +43,7 @@ const listedRegions = new Set<string>([...PHILIPPINES.crags, ...PHILIPPINES.gyms
 const QUICK_CHIP_HIT_SLOP = { top: 6, bottom: 6 };
 
 export default function CragsScreen() {
-  const { tokens, showToast } = useTheme();
+  const { colorScheme, showToast } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
 
@@ -207,7 +206,7 @@ export default function CragsScreen() {
     : bottomSpace + 96;
 
   return (
-    <View style={[styles.screen, { backgroundColor: tokens.bg.canvas }]}>
+    <View style={[styles.screen, { backgroundColor: colorScheme.surface }]}>
       <PhilippinesMapCanvas
         summaries={summaries}
         allPins={allPins}
@@ -222,7 +221,7 @@ export default function CragsScreen() {
         onSelectPin={handleSelectPin}
       />
 
-      {/* Floating logo on top left + segmented Map / List toggle on top right */}
+      {/* Floating logo on top left + M3 search & segmented Map / List toggle on top right */}
       <View
         pointerEvents="box-none"
         style={[
@@ -234,9 +233,7 @@ export default function CragsScreen() {
 
         <View style={styles.topActions}>
           <HomeSearchButton onPress={openSearch} />
-          <GlassSurface style={shape.control}>
-            <HomeModeToggle mode={mode} onChange={setMode} borderless />
-          </GlassSurface>
+          <HomeModeToggle mode={mode} onChange={setMode} />
         </View>
       </View>
 
@@ -263,23 +260,23 @@ export default function CragsScreen() {
           <View
             style={[
               styles.legendCard,
-              shape.control,
+              m3Shape.large,
               {
-                backgroundColor: tokens.bg.surface,
-                borderColor: tokens.border.strong,
+                backgroundColor: colorScheme.surfaceContainer,
+                borderColor: colorScheme.outlineVariant,
               },
             ]}
           >
             <View style={styles.legendRow}>
               <View style={styles.legendLeft}>
                 <View
-                  style={[styles.legendDot, { backgroundColor: tokens.accent.primary }]}
+                  style={[styles.legendDot, { backgroundColor: colorScheme.primary }]}
                 />
-                <Text style={[typography.microLabel, { color: tokens.text.primary }]}>
-                  TAP A REGION TO EXPLORE
+                <Text style={[m3Typography.labelMedium, { color: colorScheme.onSurface }]}>
+                  Tap a region to explore
                 </Text>
               </View>
-              <Text style={[typography.specMono, { color: tokens.text.secondary }]}>
+              <Text style={[typography.specMono, { color: colorScheme.onSurfaceVariant }]}>
                 {totals.regions} REG · {totals.crags} CRAGS · {totals.gyms} GYMS
               </Text>
             </View>
@@ -300,28 +297,28 @@ export default function CragsScreen() {
                 onPress={() => openRegion(summary.region.id)}
                 style={({ pressed }) => [
                   styles.quickChip,
-                  shape.control,
+                  m3Shape.small,
                   {
                     backgroundColor: pressed
-                      ? tokens.bg.surfaceRaised
-                      : tokens.bg.surface,
-                    borderColor: tokens.border.strong,
+                      ? colorScheme.surfaceContainerHighest
+                      : colorScheme.surfaceContainerHigh,
+                    borderColor: colorScheme.outlineVariant,
                   },
                 ]}
               >
                 <View
                   style={[
                     styles.quickDot,
-                    { backgroundColor: tokens.accent.primary },
+                    { backgroundColor: colorScheme.primary },
                   ]}
                 />
                 <Text
-                  style={[typography.microLabel, { color: tokens.text.primary }]}
+                  style={[m3Typography.labelMedium, { color: colorScheme.onSurface }]}
                   numberOfLines={1}
                 >
                   {summary.region.shortName}
                 </Text>
-                <Text style={[typography.specMono, { color: tokens.text.secondary }]}>
+                <Text style={[typography.specMono, { color: colorScheme.onSurfaceVariant }]}>
                   {summary.pins.length}
                 </Text>
               </Pressable>
@@ -388,10 +385,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    minHeight: 36,
+    minHeight: 40,
     borderWidth: 1,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
+    paddingHorizontal: primitives.spacing.md,
+    paddingVertical: primitives.spacing.sm,
   },
   quickDot: {
     width: 6,

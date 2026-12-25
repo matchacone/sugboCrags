@@ -2,8 +2,8 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { List, Map as MapIcon } from 'lucide-react-native';
 import { useTheme } from '../../theme/ThemeProvider';
-import { concentric, shape } from '../../theme/shape';
-import { primitives, typography } from '../../theme/tokens';
+import { m3Shape } from '../../theme/shape';
+import { m3Typography, primitives } from '../../theme/tokens';
 
 export type HomeViewMode = 'map' | 'list';
 
@@ -11,33 +11,35 @@ export interface HomeModeToggleProps {
   mode: HomeViewMode;
   onChange: (next: HomeViewMode) => void;
   onDarkPoster?: boolean;
-  /** Omit the outer hairline border when already hosted inside GlassSurface. */
+  /** Omit the outer hairline border when already hosted inside an elevated container. */
   borderless?: boolean;
 }
 
-const HIT_SLOP = { top: 6, bottom: 6 };
-const INNER_RADIUS = concentric(shape.control.borderRadius, 3);
+const HIT_SLOP = { top: 4, bottom: 4 };
 
-/** Segmented Map / List switcher for the Crags Home header. */
+/** Material Design 3 segmented Map / List switcher with >= 48dp effective touch targets. */
 export function HomeModeToggle({
   mode,
   onChange,
   onDarkPoster = false,
   borderless = false,
 }: HomeModeToggleProps) {
-  const { tokens } = useTheme();
+  const { colorScheme } = useTheme();
 
-  const borderColor = onDarkPoster ? 'rgba(242, 242, 240, 0.28)' : tokens.border.strong;
-  const activeBg = onDarkPoster ? 'rgba(242, 242, 240, 0.16)' : tokens.bg.surfaceRaised;
-  const activeText = onDarkPoster ? primitives.chalk[100] : tokens.text.primary;
-  const inactiveText = onDarkPoster ? primitives.chalk[200] : tokens.text.secondary;
+  const borderColor = onDarkPoster ? colorScheme.posterOutline : colorScheme.outlineVariant;
+  const activeBg = onDarkPoster ? colorScheme.posterSurfaceActive : colorScheme.primaryContainer;
+  const activeText = onDarkPoster ? colorScheme.onPoster : colorScheme.onPrimaryContainer;
+  const inactiveText = onDarkPoster ? colorScheme.onPosterVariant : colorScheme.onSurfaceVariant;
 
   return (
     <View
       style={[
         styles.track,
-        shape.control,
-        !borderless && { borderWidth: 1, borderColor },
+        !borderless && {
+          borderWidth: 1,
+          borderColor,
+          backgroundColor: onDarkPoster ? colorScheme.posterSurface : colorScheme.surfaceContainerHigh,
+        },
       ]}
       accessibilityRole="tablist"
     >
@@ -50,22 +52,21 @@ export function HomeModeToggle({
         onPress={() => onChange('map')}
         style={[
           styles.segment,
-          INNER_RADIUS,
           mode === 'map' && { backgroundColor: activeBg },
         ]}
       >
         <MapIcon
-          size={13}
-          strokeWidth={1.6}
+          size={15}
+          strokeWidth={1.8}
           color={mode === 'map' ? activeText : inactiveText}
         />
         <Text
           style={[
-            typography.microLabel,
+            m3Typography.labelMedium,
             { color: mode === 'map' ? activeText : inactiveText },
           ]}
         >
-          MAP
+          Map
         </Text>
       </Pressable>
 
@@ -78,22 +79,21 @@ export function HomeModeToggle({
         onPress={() => onChange('list')}
         style={[
           styles.segment,
-          INNER_RADIUS,
           mode === 'list' && { backgroundColor: activeBg },
         ]}
       >
         <List
-          size={13}
-          strokeWidth={1.6}
+          size={15}
+          strokeWidth={1.8}
           color={mode === 'list' ? activeText : inactiveText}
         />
         <Text
           style={[
-            typography.microLabel,
+            m3Typography.labelMedium,
             { color: mode === 'list' ? activeText : inactiveText },
           ]}
         >
-          LIST
+          List
         </Text>
       </Pressable>
     </View>
@@ -104,14 +104,16 @@ const styles = StyleSheet.create({
   track: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 3,
+    padding: primitives.spacing.xs,
     gap: 2,
+    ...m3Shape.full,
   },
   segment: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    minHeight: 32,
-    paddingHorizontal: 10,
+    gap: 6,
+    minHeight: 40,
+    paddingHorizontal: primitives.spacing.md,
+    ...m3Shape.full,
   },
 });
