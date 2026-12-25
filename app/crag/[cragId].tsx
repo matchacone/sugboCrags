@@ -7,6 +7,7 @@ import { LinkChip, mapsUrl, openLink, urlHost } from '../../src/components/field
 import { ApproachSketch } from '../../src/components/map/ApproachSketch';
 import { GradeDistributionChart } from '../../src/components/routes/GradeDistributionChart';
 import { PosterHeader, posterKeyForCrag } from '../../src/components/ui/PosterHeader';
+import { StateView } from '../../src/components/ui/M3';
 import { InstrumentButton, OfflinePill, PrimaryButton } from '../../src/components/ui/Primitives';
 import { getCrag } from '../../src/data';
 import type { Crag } from '../../src/data/schema';
@@ -14,8 +15,8 @@ import { formatGrade } from '../../src/lib/grades';
 import { bestMonthsLabel, getSeasonStatus, monthLabel } from '../../src/lib/seasonality';
 import { useAppState } from '../../src/state/AppState';
 import { useTheme } from '../../src/theme/ThemeProvider';
-import { shape } from '../../src/theme/shape';
-import { primitives, typography } from '../../src/theme/tokens';
+import { m3Shape } from '../../src/theme/shape';
+import { m3Typography, primitives, typography } from '../../src/theme/tokens';
 
 let browseCount = 0;
 
@@ -51,18 +52,28 @@ export default function CragScreen() {
   const { cragId } = useLocalSearchParams<{ cragId: string }>();
   const crag = getCrag(cragId);
   const router = useRouter();
-  const { scrollRate, tokens, gradeSystem, showToast } = useTheme();
+  const { scrollRate, tokens, colorScheme, gradeSystem, showToast } = useTheme();
   const { sent, ready, loadError } = useAppState();
   const insets = useSafeAreaInsets();
   const back = () => router.canGoBack() ? router.back() : router.replace('/');
-  const body = [typography.bodyEditorial, { color: tokens.text.primary }];
-  const muted = [typography.specMono, { color: tokens.text.secondary }];
-  const heading = [typography.sectionHeader, { color: tokens.text.primary }];
+  const body = [m3Typography.bodyMedium, { color: colorScheme.onSurface }];
+  const muted = [typography.specMono, { color: colorScheme.onSurfaceVariant }];
+  const heading = [m3Typography.titleLarge, { color: colorScheme.onSurface }];
   if (!crag) {
     return (
-      <View style={[styles.content, { paddingTop: insets.top + primitives.spacing.xl }]}>
-        <Text style={body}>This crag has no offline guide.</Text>
-        <InstrumentButton label="Back to crags" onPress={back} />
+      <View
+        style={[
+          styles.emptyScreen,
+          { backgroundColor: colorScheme.surface, paddingTop: insets.top + primitives.spacing.xl },
+        ]}
+      >
+        <StateView
+          variant="empty"
+          title="This crag has no offline guide."
+          description="Return to the map or list to browse available crags."
+          actionLabel="Back to crags"
+          onAction={back}
+        />
       </View>
     );
   }
@@ -95,10 +106,27 @@ export default function CragScreen() {
       />
       <View style={styles.content}>
         {access.coordinationRequired ? (
-          <View style={[styles.advisory, { borderColor: tokens.accent.alert, backgroundColor: tokens.bg.surface }]}>
-            <Text accessibilityRole="header" style={[typography.microLabel, { color: tokens.accent.alert }]}>Coordinate before visiting</Text>
-            <Text style={body}>{access.accessAdvisory || access.coordinationContact}</Text>
-            <Text style={body}>{crag.hardwareNotes}</Text>
+          <View
+            style={[
+              styles.advisory,
+              {
+                borderColor: colorScheme.error,
+                backgroundColor: colorScheme.errorContainer,
+              },
+            ]}
+          >
+            <Text
+              accessibilityRole="header"
+              style={[m3Typography.titleSmall, { color: colorScheme.onErrorContainer }]}
+            >
+              Coordinate before visiting
+            </Text>
+            <Text style={[m3Typography.bodyMedium, { color: colorScheme.onErrorContainer }]}>
+              {access.accessAdvisory || access.coordinationContact}
+            </Text>
+            <Text style={[m3Typography.bodyMedium, { color: colorScheme.onErrorContainer }]}>
+              {crag.hardwareNotes}
+            </Text>
             {site ? <LinkChip label={urlHost(site)} url={site} /> : null}
           </View>
         ) : null}
@@ -169,15 +197,16 @@ export default function CragScreen() {
 }
 
 const styles = StyleSheet.create({
+  emptyScreen: { flex: 1, paddingHorizontal: primitives.spacing.lg },
   content: { paddingHorizontal: primitives.spacing.lg, paddingTop: primitives.spacing.xl, gap: primitives.spacing.xxl },
   block: { gap: primitives.spacing.md },
-  advisory: { ...shape.control, borderWidth: 1, padding: primitives.spacing.lg, gap: primitives.spacing.md },
+  advisory: { ...m3Shape.large, borderWidth: 1, padding: primitives.spacing.lg, gap: primitives.spacing.md },
   titleRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', marginBottom: primitives.spacing.md },
-  row: { flexDirection: 'row', alignItems: 'center', borderTopWidth: 1, gap: primitives.spacing.sm, minHeight: 56, paddingVertical: primitives.spacing.md },
+  row: { flexDirection: 'row', alignItems: 'center', borderTopWidth: 1, gap: primitives.spacing.sm, minHeight: 60, paddingVertical: primitives.spacing.md },
   name: { flexShrink: 1, flexGrow: 1, gap: primitives.spacing.xs },
   count: { alignItems: 'flex-end' },
   months: { flexDirection: 'row', gap: primitives.spacing.xs },
   month: { flex: 1, alignItems: 'center', gap: primitives.spacing.xs },
-  tick: { width: '100%', height: 8 },
+  tick: { width: '100%', height: 8, ...m3Shape.extraSmall },
   current: { textDecorationLine: 'underline' },
 });

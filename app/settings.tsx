@@ -7,7 +7,8 @@ import * as Haptics from 'expo-haptics';
 import { Copy } from 'lucide-react-native';
 import { COMMUNITY } from '../src/data';
 import { useTheme } from '../src/theme/ThemeProvider';
-import { primitives, typography } from '../src/theme/tokens';
+import { m3Shape } from '../src/theme/shape';
+import { m3Typography, primitives, typography } from '../src/theme/tokens';
 import { SHEET_HEADER_HEIGHT, SheetHeader } from '../src/components/ui/SheetHeader';
 import { EmergencyContacts } from '../src/components/field/EmergencyContacts';
 import { BackupActions } from '../src/components/logbook/BackupActions';
@@ -18,7 +19,7 @@ import { InstrumentButton } from '../src/components/ui/Primitives';
 
 /** Form sheet (see app/_layout.tsx). Open with /settings. */
 export default function SettingsScreen() {
-  const { scrollRate, tokens, showToast } = useTheme();
+  const { scrollRate, colorScheme, showToast } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const attr = COMMUNITY.guidebookAttribution;
@@ -40,7 +41,7 @@ export default function SettingsScreen() {
   };
 
   return (
-    <View style={[styles.sheet, { backgroundColor: tokens.bg.surface }]}>
+    <View style={[styles.sheet, { backgroundColor: colorScheme.surfaceContainerLow }]}>
       <SheetHeader label="Settings & Safety" onClose={() => router.dismiss()} />
       <ScrollView
         decelerationRate={scrollRate}
@@ -108,10 +109,10 @@ export default function SettingsScreen() {
           testID="settings-credits"
         >
           <View style={styles.creditsBlock}>
-            <Text style={[typography.routeTitle, { color: tokens.text.primary }]}>
+            <Text style={[m3Typography.titleMedium, { color: colorScheme.onSurface }]}>
               {attr.title} ({attr.edition})
             </Text>
-            <Text style={[typography.specMono, { color: tokens.text.secondary }]}>
+            <Text style={[typography.specMono, { color: colorScheme.onSurfaceVariant }]}>
               {attr.author} · {attr.organization}
             </Text>
             <Body muted>{COMMUNITY.donations.summary}</Body>
@@ -124,7 +125,7 @@ export default function SettingsScreen() {
               ))}
             </View>
 
-            <View style={[styles.channels, { borderBottomColor: tokens.border.hairline }]}>
+            <View style={styles.channels}>
               {COMMUNITY.donations.channels.map((ch) => (
                 <Pressable
                   key={ch.label}
@@ -135,20 +136,22 @@ export default function SettingsScreen() {
                   style={({ pressed }) => [
                     styles.channelRow,
                     {
-                      borderTopColor: tokens.border.hairline,
-                      backgroundColor: pressed ? tokens.bg.surfaceRaised : 'transparent',
+                      borderColor: colorScheme.outlineVariant,
+                      backgroundColor: pressed
+                        ? colorScheme.surfaceContainerHigh
+                        : colorScheme.surfaceContainer,
                     },
                   ]}
                 >
                   <View style={styles.channelMain}>
-                    <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>
+                    <Text style={[m3Typography.labelSmall, { color: colorScheme.onSurfaceVariant }]}>
                       {ch.provider}
                     </Text>
-                    <Text style={[typography.specMono, { color: tokens.text.primary }]}>
+                    <Text style={[typography.specMono, { color: colorScheme.onSurface }]}>
                       {ch.accountIdentifier}
                     </Text>
                   </View>
-                  <Copy size={16} strokeWidth={1.6} color={tokens.text.secondary} />
+                  <Copy size={18} strokeWidth={1.75} color={colorScheme.onSurfaceVariant} />
                 </Pressable>
               ))}
             </View>
@@ -166,14 +169,16 @@ const styles = StyleSheet.create({
   boltRow: { flexDirection: 'row', paddingHorizontal: primitives.spacing.lg },
   creditsBlock: { gap: primitives.spacing.sm, paddingHorizontal: primitives.spacing.lg },
   linksRow: { flexDirection: 'row', flexWrap: 'wrap', gap: primitives.spacing.xs, marginTop: primitives.spacing.xs },
-  channels: { marginTop: primitives.spacing.sm, borderBottomWidth: 1 },
+  channels: { marginTop: primitives.spacing.sm, gap: primitives.spacing.sm },
   channelRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    minHeight: 52,
-    paddingVertical: primitives.spacing.sm,
-    borderTopWidth: 1,
+    minHeight: 56,
+    paddingHorizontal: primitives.spacing.lg,
+    paddingVertical: primitives.spacing.md,
+    borderWidth: 1,
+    ...m3Shape.large,
     gap: primitives.spacing.md,
   },
   channelMain: { flex: 1, gap: 2 },
