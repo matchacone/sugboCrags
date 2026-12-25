@@ -152,7 +152,7 @@ sugboCrags/
 │   ├── icons/                         # iOS 1024×1024 app icon, Android adaptive foreground/monochrome, splash icon (#0A0A0A)
 │   └── images/                        # 5 dark desaturated jungle/limestone WebP poster headers (<700 KB)
 ├── app/                               # Expo Router file-based screens
-│   ├── _layout.tsx                    # Root providers (Theme, SQLite, GestureHandler, Toast), database gate, sheet options
+│   ├── _layout.tsx                    # Root providers (Theme, SQLite, GestureHandler, Toast), database gate, sheet options (Android sheets need sheetShouldOverflowTopInset or they can open invisibly)
 │   ├── (tabs)/
 │   │   ├── _layout.tsx                # 4-tab floating glass bar (Feed · Explore · Routes · Profile); Feed is the landing tab
 │   │   ├── index.tsx                  # Feed: outdoor and indoor activity cards, filters
@@ -215,7 +215,7 @@ sugboCrags/
 │   │   ├── journal-merge.ts           # Adds records without overwriting any (§5.8)
 │   │   ├── journal-adapter.ts         # Ticks and log entries as read from the journal
 │   │   ├── journal-format.ts          # Validation of journal records in backups
-│   │   ├── recovery.ts                # Reads version 2 tables after a failed upgrade
+│   │   ├── recovery.ts                # Reads the journal or old tables after a failed upgrade
 │   │   ├── journal-stats.ts           # My log statistics (all-time and by year)
 │   │   ├── journal-edit.ts            # Commands: log, revise, delete, restore, match and unmatch climbs
 │   │   ├── backup-format.ts           # Backup file versions 1 to 4: build (writes 4) & validate
@@ -453,7 +453,7 @@ Nothing is merged by name and no session is invented. Version 1 databases pass t
 
 **Project information:** the only stored project state is a tick with style `project`, and every one becomes a project mark. No mark is created from anything else. Marks the earlier app deleted (it removed them when a send was logged, and on request) were not kept anywhere and cannot be recovered, so completed projects from before version 3 are not counted.
 
-**Failed upgrade:** a recovery screen reads the old tables directly, offers **Retry** and **Export backup** (version 2), and writes nothing by itself. A record that would not import again is still exported, with a warning.
+**Failed upgrade:** a recovery screen offers **Retry** and **Export backup**, and writes nothing by itself. From database version 3 it exports the journal as a version 3 backup, because the old tables are out of date by then. Before version 3 it exports the old tables as a version 2 backup. A record that would not import again is still exported, with a warning.
 
 **Backups:** this section describes Backup V3 (`sessions`, `climbs`, `logs`, `projectMarks`); export now writes version 4, which adds `gymSessions` (§5.11). Backup includes standalone climbs with no logs or project marks, even when those are the only records. Report these separately from ticks and log entries. Versions 1 and 2 import through the migration's converter, so repeating an import adds nothing. The whole file is validated before anything is written; a broken reference or a crag mismatch rejects it.
 
@@ -505,7 +505,7 @@ One exception: a route's climb (`route:<route_id>`) holds nothing the user enter
   - **Not in a backup:** the attached sample-photo references (`local_activity_photos`); the local social state kept under `social.mvp.state.v1` in `preferences` (viewer profile edits, follows, blocks, reports, kudos overrides and comments); the sync outbox; and the Supabase session. Restoring on another device brings back the journal and gym sessions but none of these.
 - **What is live and what is prototype (`main` at `df3d6c5`):**
   - **Live Supabase authentication and account deletion** (`src/lib/supabase.ts`, `app/account.tsx`, `supabase/functions/delete-account`). The client exists only when `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are set; otherwise the app makes no network calls and the sheet says "Offline-only build". Sign-up and sign-in (email and password, or magic link), sign-out and Delete account (calls the `delete-account` Edge Function) all contact Supabase. The session is kept in the local `preferences` table. At sign-up a database trigger creates a placeholder `profiles` row (generated handle `climber_…`, display name "Climber", grade system FR); the app does not read or edit it.
-  - **Local/mock only.** Feed, climbers, follows, comments, kudos, reports, blocks and viewer-profile edits are bundled sample data (`src/data/mock-social.ts`) merged with the user's own local logs. Changes are kept on the device (`preferences` key `social.mvp.state.v1`) and are never sent anywhere. Attached photos are bundled sample images. There is no image picker and no upload.
+  - **Local/mock only.** Feed, climbers, follows, comments, kudos, reports, blocks and viewer-profile edits are bundled sample data (`src/data/mock-social.ts`) merged with the user's own local logs. Changes are kept on the device (`preferences` key `social.mvp.state.v1`) and are never sent anywhere. If the saved state cannot be read, the app shows the defaults and saves no social changes until a later launch reads it. If it is damaged, it is copied to `social.mvp.state.v1.damaged` before the app starts again from the defaults. Attached photos are bundled sample images. There is no image picker and no upload.
   - **Infrastructure present, not connected.** The `sync_outbox` table and `src/lib/social-sync.ts` (enqueue, count, retry, flush) are built and unit-tested, but nothing in the app calls `enqueueOutbox`, so the queue stays empty and "Sync now" has nothing to send. Nothing reads records back from Supabase. The server schema is in `supabase/migrations/` and `docs/social-schema.md`.
   - **Not working, and not to be described as working:** following other climbers, sharing activity, kudos or comments between users, photo upload, and cross-device sync. Live sign-up, sign-in and account deletion have not been verified end to end on a device (`tasks/todo.md`, Task 22).
   - **Release risk, a separate product decision:** the Feed shows invented climbers, comments and photos. Before any public release the team must decide whether to hide the social tabs, label the content as sample data, or wire real data. This document does not decide that.

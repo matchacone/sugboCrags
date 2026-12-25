@@ -37,6 +37,9 @@ function RootNavigator() {
     presentation: 'formSheet' as const,
     sheetAllowedDetents: [detent],
     sheetGrabberVisible: true,
+    // Android: without this the sheet waits for a window-insets event that may never come, and stays
+    // invisible while still taking touches (react-native-screens#4010). No effect on iOS.
+    sheetShouldOverflowTopInset: true,
     sheetCornerRadius: radius.sheet,
     contentStyle: { backgroundColor: tokens.bg.surface },
   });
