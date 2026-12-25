@@ -15,6 +15,7 @@ import {
   Navigation,
   Plus,
 } from 'lucide-react-native';
+import { GYMS, PHILIPPINES } from '../src/data';
 import type { GymDiscipline, GymStatus } from '../src/data/schema';
 import { ALL_GYMS, type DirectoryGym } from '../src/components/field/NationwideGyms';
 import { GYM_STATUS_LABEL } from '../src/components/field/GymsList';
@@ -140,6 +141,9 @@ export default function GymScreen() {
 
   const tone = statusTone(gym.status, colorScheme);
   const sources = deduplicateSources(gym);
+  const lastReviewed = GYMS.gyms.some((g) => g.id === gym.id)
+    ? GYMS.lastReviewed
+    : PHILIPPINES.lastReviewed;
   const metaLine = [
     gym.city,
     gym.region,
@@ -384,9 +388,14 @@ export default function GymScreen() {
         {/* Quiet Deduplicated Sources Footer */}
         {sources.length > 0 ? (
           <View style={[styles.sourcesFooter, { borderTopColor: colorScheme.outlineVariant }]}>
-            <Text style={[m3Typography.labelSmall, { color: colorScheme.onSurfaceVariant }]}>
-              Sources
-            </Text>
+            <View style={styles.sourcesHead}>
+              <Text style={[m3Typography.labelSmall, { color: colorScheme.onSurfaceVariant }]}>
+                Sources
+              </Text>
+              <Text style={[m3Typography.bodySmall, { color: colorScheme.onSurfaceVariant }]}>
+                Last reviewed {lastReviewed}
+              </Text>
+            </View>
             <View style={styles.sourcesRow}>
               {sources.map((src) =>
                 isHttpUrl(src) ? (
@@ -520,6 +529,12 @@ const styles = StyleSheet.create({
   sourcesFooter: {
     borderTopWidth: StyleSheet.hairlineWidth,
     paddingTop: primitives.spacing.md,
+    gap: primitives.spacing.sm,
+  },
+  sourcesHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     gap: primitives.spacing.sm,
   },
   sourcesRow: {

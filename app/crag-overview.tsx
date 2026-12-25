@@ -356,9 +356,14 @@ export default function CragOverviewScreen() {
         {/* Quiet Sources Footer */}
         {crag.sources.length > 0 ? (
           <View style={[styles.sourcesFooter, { borderTopColor: colorScheme.outlineVariant }]}>
-            <Text style={[m3Typography.labelSmall, { color: colorScheme.onSurfaceVariant }]}>
-              Sources
-            </Text>
+            <View style={styles.sourcesHead}>
+              <Text style={[m3Typography.labelSmall, { color: colorScheme.onSurfaceVariant }]}>
+                Sources
+              </Text>
+              <Text style={[m3Typography.bodySmall, { color: colorScheme.onSurfaceVariant }]}>
+                Last reviewed {PHILIPPINES.lastReviewed}
+              </Text>
+            </View>
             <View style={styles.sourcesRow}>
               {crag.sources.map((src) =>
                 isHttpUrl(src) ? (
@@ -473,6 +478,12 @@ const styles = StyleSheet.create({
   sourcesFooter: {
     borderTopWidth: StyleSheet.hairlineWidth,
     paddingTop: primitives.spacing.md,
+    gap: primitives.spacing.sm,
+  },
+  sourcesHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     gap: primitives.spacing.sm,
   },
   sourcesRow: {
