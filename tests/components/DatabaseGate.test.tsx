@@ -145,3 +145,42 @@ it('reports an export that fails', async () => {
   await fireEvent.press(view.getByTestId('recovery-export'));
   await waitFor(() => expect(view.getByTestId('recovery-message')).toHaveTextContent(/still on this phone/));
 });
+
+/** A version 3 database whose upgrade fails: one of the new columns is already there. */
+async function blockedV3() {
+  const d = nodeDb();
+  await oldDatabase(d, 3, legacy);
+  await d.execAsync('ALTER TABLE sessions ADD COLUMN title TEXT');
+  mockSqlite = d;
+  return d;
+}
+
+it('exports the version 3 journal, not the out-of-date old tables', async () => {
+  const d = await blockedV3();
+  // Logged after the version 3 upgrade, so it is only in the journal.
+  await d.execAsync(`INSERT INTO sessions (id, crag_id, crag_name, region, date_iso, created_at, updated_at)
+    VALUES ('new-session', 'cantabaco', 'Cantabaco', 'Central Visayas', '2026-12-01',
+      '2026-12-01T00:00:00.000Z', '2026-12-01T00:00:00.000Z')`);
+  const before = await dump(d);
+  const view = await gate();
+  await waitFor(() => expect(view.getByTestId('recovery')).toBeTruthy());
+  await fireEvent.press(view.getByTestId('recovery-export'));
+
+  await waitFor(() => expect(view.getByTestId('recovery-message')).toHaveTextContent(/^Backup ready to share/));
+  expect(exported().schemaVersion).toBe(3);
+  const restored = parseBackup(JSON.stringify(exported()));
+  expect(restored.sessions.map((s) => s.id)).toContain('new-session');
+  expect(Object.values(restored).flat()).toHaveLength(Object.values(toJournal(legacy)).flat().length + 1);
+  expect(await dump(d)).toEqual(before);
+});
+
+it('still exports a version 3 record that would not import, and says so', async () => {
+  const d = await blockedV3();
+  await d.execAsync("UPDATE sessions SET date_iso = 'sometime'");
+  const view = await gate();
+  await waitFor(() => expect(view.getByTestId('recovery')).toBeTruthy());
+  await fireEvent.press(view.getByTestId('recovery-export'));
+
+  await waitFor(() => expect(view.getByTestId('recovery-message')).toHaveTextContent(/may not import as it is/));
+  expect(exported().sessions[0].dateIso).toBe('sometime');
+});
