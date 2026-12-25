@@ -1,5 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { getCragName, getGymName } from '../../lib/places';
 import type { ClimberProfile, ProfileStats } from '../../lib/social-types';
 import { useTheme } from '../../theme/ThemeProvider';
 import { fonts, primitives, typography } from '../../theme/tokens';
@@ -27,6 +28,11 @@ export function ProfileHeader({
 }) {
   const { tokens } = useTheme();
   const isViewer = !!profile.isViewer;
+
+  const homeItems = [
+    getGymName(profile.homeGymId),
+    getCragName(profile.homeCragId),
+  ].filter(Boolean);
 
   const statItems = [
     stats.outdoorSends ? `${stats.outdoorSends} outdoor` : null,
@@ -74,6 +80,12 @@ export function ProfileHeader({
 
       {!compact && profile.bio ? (
         <Text style={[typography.bodyEditorial, { color: tokens.text.primary }]}>{profile.bio}</Text>
+      ) : null}
+
+      {homeItems.length > 0 ? (
+        <Text testID="profile-home-places" style={[styles.meta, { color: tokens.text.secondary }]} numberOfLines={1}>
+          {homeItems.join(' · ')}
+        </Text>
       ) : null}
 
       {statItems.length > 0 ? (

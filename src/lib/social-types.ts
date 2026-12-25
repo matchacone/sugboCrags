@@ -21,6 +21,7 @@ export interface ClimberProfile {
   bio?: string;
   homeRegion?: PhRegion;
   homeGymId?: string;
+  homeCragId?: string;
   avatarUrl?: string;
   followersCount: number;
   followingCount: number;

@@ -19,12 +19,14 @@ export function CragPicker({
   saved,
   onSelect,
   keyboardHeight,
+  emptyMessage = 'No crag matches. Only listed crags can be logged.',
 }: {
   selectedId: string;
   saved?: { cragId: string; cragName: string; region: string };
   onSelect: (cragId: string) => void;
   /** Added below the list so the last results can be scrolled above the keyboard. */
   keyboardHeight: number;
+  emptyMessage?: string;
 }) {
   const { tokens } = useTheme();
   const [query, setQuery] = useState('');
@@ -91,7 +93,7 @@ export function CragPicker({
 
       {groups.length ? null : (
         <Text style={[typography.bodyEditorial, styles.pad, { color: tokens.text.secondary }]}>
-          No crag matches. Only listed crags can be logged.
+          {emptyMessage}
         </Text>
       )}
     </ScrollView>
