@@ -32,6 +32,11 @@ it.each(CRAGS)('opens every sector in $name and keeps the crag filter', async (c
   expect(openURL).not.toHaveBeenCalled();
   await fireEvent.press(view.getByTestId('crag-directions'));
   expect(openURL).toHaveBeenCalledWith(expect.stringContaining(encodeURIComponent(crag.coordinates.googleMapsQuery)));
+  await fireEvent.press(view.getByTestId('crag-log-visit'));
+  expect(mockRouter.push).toHaveBeenLastCalledWith({
+    pathname: '/entry/new',
+    params: { kind: 'visit', cragId: crag.id },
+  });
 });
 
 it('reaches the log sheet from a sector and counts a repeated send once', async () => {
