@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import * as Linking from 'expo-linking';
 import { ChevronDown, ChevronUp, ExternalLink } from 'lucide-react-native';
 import { useTheme } from '../../theme/ThemeProvider';
@@ -21,6 +21,18 @@ export const isHttpUrl = (s: string) => /^https?:\/\//.test(s);
 export const urlHost = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] ?? url;
 export const mapsUrl = (query: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 export const instagramUrl = (handle: string) => `https://www.instagram.com/${handle.replace(/^@/, '')}/`;
+
+/** Open native maps (Apple Maps on iOS, geo: on Android, Google Maps web fallback). */
+export async function openDirections(
+  query: string,
+  showToast: (payload: { message: string }) => void,
+): Promise<void> {
+  if (Platform.OS === 'ios' && (await openLink('https://maps.apple.com/?q=' + encodeURIComponent(query)))) return;
+  if (Platform.OS === 'android' && (await openLink('geo:0,0?q=' + encodeURIComponent(query)))) return;
+  if (!(await openLink(mapsUrl(query)))) {
+    showToast({ message: 'Could not open maps. Search for ' + query });
+  }
+}
 
 /**
  * Titled M3 section block. `collapsible` sections start closed behind a 48dp tappable header
@@ -139,7 +151,43 @@ export function LinkChip({ label, url, accessibilityLabel }: { label: string; ur
   );
 }
 
+/** Compact, low-emphasis citation link for source footers (distinct from primary action pills). */
+export function SourceLink({
+  label,
+  url,
+  accessibilityLabel,
+}: {
+  label: string;
+  url: string;
+  accessibilityLabel?: string;
+}) {
+  const { colorScheme, showToast } = useTheme();
+  return (
+    <Pressable
+      onPress={async () => {
+        if (!(await openLink(url))) showToast({ message: 'Could not open that link.' });
+      }}
+      hitSlop={SOURCE_SLOP}
+      accessibilityRole="link"
+      accessibilityLabel={accessibilityLabel ?? label}
+      style={({ pressed }) => [
+        styles.sourceLink,
+        {
+          borderColor: colorScheme.outlineVariant,
+          backgroundColor: pressed ? colorScheme.surfaceContainerHigh : 'transparent',
+        },
+      ]}
+    >
+      <Text style={[m3Typography.labelSmall, { color: colorScheme.onSurfaceVariant }]} numberOfLines={1}>
+        {label}
+      </Text>
+      <ExternalLink size={11} strokeWidth={1.75} color={colorScheme.onSurfaceVariant} />
+    </Pressable>
+  );
+}
+
 const LINK_SLOP = { top: 4, bottom: 4 };
+const SOURCE_SLOP = { top: 8, bottom: 8 };
 
 const styles = StyleSheet.create({
   section: { marginTop: primitives.spacing.xl },
@@ -163,5 +211,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     ...m3Shape.full,
     paddingHorizontal: primitives.spacing.md,
+  },
+  sourceLink: {
+    minHeight: 32,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    borderWidth: 1,
+    ...m3Shape.small,
+    paddingHorizontal: primitives.spacing.sm + 2,
   },
 });
