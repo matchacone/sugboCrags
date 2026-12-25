@@ -8,12 +8,9 @@ import {
   type LayoutChangeEvent,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { InstrumentButton } from '../ui/Primitives';
-import { CragDetailsButton } from './CragDetailsButton';
-import { GymDetailsButton } from './GymDetailsButton';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Building2, ChevronLeft, Mountain } from 'lucide-react-native';
-import type { Crag, GradeSystem, Gym, RegionalCrag } from '../../data/schema';
+import { Building2, ChevronLeft, Compass, Mountain, Navigation } from 'lucide-react-native';
+import type { Crag, GradeSystem, Gym, GymStatus, RegionalCrag } from '../../data/schema';
 import { formatGrade } from '../../lib/grades';
 import { bestMonthsLabel, getSeasonStatus } from '../../lib/seasonality';
 import {
@@ -24,11 +21,12 @@ import {
 } from '../../lib/ph-regions';
 import { useTheme } from '../../theme/ThemeProvider';
 import { tabBarSpace } from '../../theme/layout';
-import { shape } from '../../theme/shape';
-import { m3Typography, primitives, typography } from '../../theme/tokens';
+import { m3Shape, shape } from '../../theme/shape';
+import { m3Typography, primitives, typography, type M3ColorScheme } from '../../theme/tokens';
 import { Chip } from '../routes/Chip';
-import { GYM_STATUS_LABEL, gymStatusColor } from '../field/GymsList';
-import { LinkChip, instagramUrl, isHttpUrl, mapsUrl, urlHost } from '../field/parts';
+import { GYM_STATUS_LABEL } from '../field/GymsList';
+import { openDirections } from '../field/parts';
+import { FilledButton, FilledTonalButton, OutlinedButton } from '../ui/M3';
 
 export interface RegionPinPanelProps {
   summary: RegionSummary;
@@ -39,6 +37,16 @@ export interface RegionPinPanelProps {
   onZoomOut: () => void;
   onBrowseRoutes: (cragId: string) => void;
   onLayout?: (e: LayoutChangeEvent) => void;
+}
+
+function gymTone(status: GymStatus, colorScheme: M3ColorScheme) {
+  if (status === 'open') {
+    return { bg: colorScheme.secondaryContainer, fg: colorScheme.onSecondaryContainer, dot: colorScheme.secondary };
+  }
+  if (status === 'coming-soon') {
+    return { bg: colorScheme.tertiaryContainer, fg: colorScheme.onTertiaryContainer, dot: colorScheme.tertiary };
+  }
+  return { bg: colorScheme.errorContainer, fg: colorScheme.onErrorContainer, dot: colorScheme.error };
 }
 
 export function RegionPinPanel({
@@ -76,7 +84,7 @@ export function RegionPinPanel({
       onLayout={onLayout}
       style={[
         styles.panel,
-        shape.card,
+        m3Shape.extraLarge,
         {
           bottom: tabBarSpace(insets.bottom) + primitives.spacing.sm,
           backgroundColor: colorScheme.surfaceContainer,
@@ -102,14 +110,14 @@ export function RegionPinPanel({
           ]}
         >
           <ChevronLeft size={16} strokeWidth={1.8} color={colorScheme.onSurface} />
-          <Text style={[typography.microLabel, { color: colorScheme.onSurface }]}>
+          <Text style={[m3Typography.labelSmall, { color: colorScheme.onSurface }]}>
             ALL PH
           </Text>
         </Pressable>
 
         <View style={styles.headerText}>
           <Text
-            style={[typography.microLabel, styles.regionName, { color: colorScheme.onSurface }]}
+            style={[m3Typography.titleSmall, styles.regionName, { color: colorScheme.onSurface }]}
             numberOfLines={1}
             ellipsizeMode="tail"
           >
@@ -185,7 +193,7 @@ export function RegionPinPanel({
               onPress={() => onSelectPin(pin)}
               style={[
                 styles.stripChip,
-                shape.chip,
+                m3Shape.small,
                 {
                   borderColor: isSelected ? colorScheme.primary : colorScheme.outlineVariant,
                   backgroundColor: isSelected ? colorScheme.primaryContainer : colorScheme.surfaceContainerLow,
@@ -199,7 +207,7 @@ export function RegionPinPanel({
               />
               <Text
                 style={[
-                  typography.microLabel,
+                  m3Typography.labelMedium,
                   { color: isSelected ? colorScheme.onPrimaryContainer : colorScheme.onSurfaceVariant },
                 ]}
                 numberOfLines={1}
@@ -225,7 +233,7 @@ function FullCragPreview({
   gradeSystem: GradeSystem;
   onBrowseRoutes: (cragId: string) => void;
 }) {
-  const { tokens } = useTheme();
+  const { colorScheme, showToast } = useTheme();
   const router = useRouter();
   const season = getSeasonStatus(crag, currentMonth);
   const seasonWindow = bestMonthsLabel(crag.bestMonths).toUpperCase();
@@ -236,27 +244,42 @@ function FullCragPreview({
   return (
     <View style={styles.previewInner}>
       <View style={styles.badgeRow}>
-        <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>
-          OUTDOOR CRAG · FULL GUIDE
-        </Text>
-        <Text
+        <View style={[styles.badgePill, { backgroundColor: colorScheme.primaryContainer }]}>
+          <Text style={[m3Typography.labelSmall, { color: colorScheme.onPrimaryContainer }]}>
+            Full guide
+          </Text>
+        </View>
+        <View
           style={[
-            typography.microLabel,
-            { color: season === 'prime' ? tokens.accent.season : tokens.text.secondary },
+            styles.badgePill,
+            {
+              backgroundColor:
+                season === 'prime' ? colorScheme.secondaryContainer : colorScheme.surfaceContainerHigh,
+            },
           ]}
         >
-          {season === 'prime' ? `PRIME · ${seasonWindow}` : seasonWindow}
-        </Text>
+          <Text
+            style={[
+              m3Typography.labelSmall,
+              {
+                color:
+                  season === 'prime' ? colorScheme.onSecondaryContainer : colorScheme.onSurfaceVariant,
+              },
+            ]}
+          >
+            {season === 'prime' ? `Prime · ${seasonWindow}` : seasonWindow}
+          </Text>
+        </View>
       </View>
 
       <Text
-        style={[typography.sectionHeader, styles.cragTitle, { color: tokens.text.primary }]}
+        style={[m3Typography.titleLarge, { color: colorScheme.onSurface }]}
         numberOfLines={1}
       >
         {crag.name}
       </Text>
 
-      <Text style={[typography.specMono, { color: tokens.text.secondary }]} numberOfLines={1}>
+      <Text style={[typography.specMono, { color: colorScheme.onSurfaceVariant }]} numberOfLines={1}>
         {[
           `${crag.aspect} FACE`,
           crag.access.approachTimeMinutes
@@ -270,26 +293,29 @@ function FullCragPreview({
       </Text>
 
       <View style={styles.actionsRow}>
-        <Pressable
+        <FilledButton
           testID="pin-open-crag"
-          accessibilityRole="button"
+          label="Open guide"
           accessibilityLabel={`Open guide for ${crag.name}`}
+          compact
+          icon={<Compass size={16} strokeWidth={2} color={colorScheme.onPrimary} />}
           onPress={() => router.push({ pathname: '/crag/[cragId]', params: { cragId: crag.id } })}
-          style={({ pressed }) => [
-            styles.browseBtn,
-            {
-              backgroundColor: tokens.accent.primary,
-              opacity: pressed ? 0.88 : 1,
-            },
-          ]}
-        >
-          <Text style={[m3Typography.labelLarge, { color: tokens.accent.onPrimary }]}>
-            Open guide
-          </Text>
-        </Pressable>
-
-        <InstrumentButton testID="pin-browse-routes" label="Routes" onPress={() => onBrowseRoutes(crag.id)} />
-        <LinkChip label="Maps" url={mapsUrl(crag.coordinates.googleMapsQuery)} />
+          style={styles.flexAction}
+        />
+        <FilledTonalButton
+          testID="pin-browse-routes"
+          label="Routes"
+          tone="surface"
+          compact
+          onPress={() => onBrowseRoutes(crag.id)}
+        />
+        <OutlinedButton
+          testID="pin-crag-maps"
+          label="Maps"
+          compact
+          icon={<Navigation size={14} strokeWidth={2} color={colorScheme.onSurface} />}
+          onPress={() => void openDirections(crag.coordinates.googleMapsQuery, showToast)}
+        />
       </View>
     </View>
   );
@@ -302,28 +328,51 @@ function OverviewCragPreview({
   crag: RegionalCrag;
   locationLabel: string;
 }) {
-  const { tokens } = useTheme();
-  const httpSources = crag.sources.filter(isHttpUrl).slice(0, 2);
+  const { colorScheme, showToast } = useTheme();
+  const router = useRouter();
+  const isActive = crag.status === 'active';
 
   return (
     <View style={styles.previewInner}>
       <View style={styles.badgeRow}>
-        <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>
-          OUTDOOR CRAG · OVERVIEW
-        </Text>
-        <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>
-          {crag.status.toUpperCase()} · {crag.confidence.toUpperCase()}
-        </Text>
+        <View
+          style={[
+            styles.badgePill,
+            {
+              backgroundColor: isActive ? colorScheme.secondaryContainer : colorScheme.errorContainer,
+            },
+          ]}
+        >
+          <View
+            style={[
+              styles.statusDot,
+              { backgroundColor: isActive ? colorScheme.secondary : colorScheme.error },
+            ]}
+          />
+          <Text
+            style={[
+              m3Typography.labelSmall,
+              { color: isActive ? colorScheme.onSecondaryContainer : colorScheme.onErrorContainer },
+            ]}
+          >
+            {isActive ? 'Active crag' : crag.status === 'closed' ? 'Closed' : 'Unverified'}
+          </Text>
+        </View>
+        <View style={[styles.badgePill, { backgroundColor: colorScheme.surfaceContainerHigh }]}>
+          <Text style={[m3Typography.labelSmall, { color: colorScheme.onSurfaceVariant }]}>
+            Overview
+          </Text>
+        </View>
       </View>
 
       <Text
-        style={[typography.sectionHeader, styles.cragTitle, { color: tokens.text.primary }]}
+        style={[m3Typography.titleLarge, { color: colorScheme.onSurface }]}
         numberOfLines={1}
       >
         {crag.name}
       </Text>
 
-      <Text style={[typography.specMono, { color: tokens.text.secondary }]} numberOfLines={1}>
+      <Text style={[typography.specMono, { color: colorScheme.onSurfaceVariant }]} numberOfLines={1}>
         {[
           locationLabel,
           crag.disciplines.join(' / '),
@@ -335,84 +384,98 @@ function OverviewCragPreview({
       </Text>
 
       <Text
-        style={[typography.bodyEditorial, styles.summaryText, { color: tokens.text.secondary }]}
+        style={[m3Typography.bodySmall, { color: colorScheme.onSurfaceVariant }]}
         numberOfLines={2}
       >
         {crag.summary}
       </Text>
 
-      {crag.accessNotes ? (
-        <Text
-          style={[typography.specMono, { color: tokens.text.muted }]}
-          numberOfLines={1}
-        >
-          {crag.accessNotes}
-        </Text>
-      ) : null}
-
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.linksRow}
-      >
-        <CragDetailsButton crag={crag} />
-        <LinkChip label="Maps" url={mapsUrl(`${crag.name} ${crag.province} Philippines`)} />
-        {httpSources.map((src) => (
-          <LinkChip key={src} label={urlHost(src)} url={src} />
-        ))}
-      </ScrollView>
+      <View style={styles.actionsRow}>
+        <FilledButton
+          testID={`crag-info-${crag.id}`}
+          label="Details"
+          accessibilityLabel={`Details for ${crag.name}`}
+          compact
+          onPress={() => router.push({ pathname: '/crag-overview', params: { cragId: crag.id } })}
+          style={styles.flexAction}
+        />
+        <FilledTonalButton
+          testID={`crag-maps-${crag.id}`}
+          label="Directions"
+          tone="surface"
+          compact
+          icon={<Navigation size={15} strokeWidth={2} color={colorScheme.onSurface} />}
+          onPress={() => void openDirections(`${crag.name} ${crag.province} Philippines`, showToast)}
+          style={styles.flexAction}
+        />
+      </View>
     </View>
   );
 }
 
 function GymPreview({ gym }: { gym: Gym }) {
-  const { tokens } = useTheme();
-  const statusColor = gymStatusColor(gym.status, tokens);
+  const { colorScheme, showToast } = useTheme();
+  const router = useRouter();
+  const tone = gymTone(gym.status, colorScheme);
 
   return (
     <View style={styles.previewInner}>
       <View style={styles.badgeRow}>
-        <Text style={[typography.microLabel, { color: tokens.accent.multipitch }]}>
-          INDOOR GYM
-        </Text>
-        <Text style={[typography.microLabel, { color: statusColor }]}>
-          {GYM_STATUS_LABEL[gym.status].toUpperCase()}
-        </Text>
+        <View style={[styles.badgePill, { backgroundColor: tone.bg }]}>
+          <View style={[styles.statusDot, { backgroundColor: tone.dot }]} />
+          <Text style={[m3Typography.labelSmall, { color: tone.fg }]}>
+            {GYM_STATUS_LABEL[gym.status]}
+          </Text>
+        </View>
+        <View style={[styles.badgePill, { backgroundColor: colorScheme.surfaceContainerHigh }]}>
+          <Text style={[m3Typography.labelSmall, { color: colorScheme.onSurfaceVariant }]}>
+            Indoor gym
+          </Text>
+        </View>
       </View>
 
       <Text
-        style={[typography.sectionHeader, styles.cragTitle, { color: tokens.text.primary }]}
+        style={[m3Typography.titleLarge, { color: colorScheme.onSurface }]}
         numberOfLines={1}
       >
         {gym.name}
       </Text>
 
-      <Text style={[typography.specMono, { color: tokens.text.secondary }]} numberOfLines={1}>
+      <Text style={[typography.specMono, { color: colorScheme.onSurfaceVariant }]} numberOfLines={1}>
         {[...gym.disciplines, gym.locationSummary || gym.city]
           .join(' · ')
           .toUpperCase()}
       </Text>
 
       <Text
-        style={[typography.bodyEditorial, styles.summaryText, { color: tokens.text.secondary }]}
+        style={[m3Typography.bodySmall, { color: colorScheme.onSurfaceVariant }]}
         numberOfLines={2}
       >
-        {gym.approxLocation && gym.approxLocation.precision !== 'venue' ? 'Approximate pin. Use Maps for directions. ' : ''}
+        {gym.approxLocation && gym.approxLocation.precision !== 'venue'
+          ? 'Approximate pin. Use Maps for directions. '
+          : ''}
         {gym.description}
       </Text>
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.linksRow}
-      >
-        <GymDetailsButton gym={gym} />
-        <LinkChip label="Maps" url={mapsUrl(gym.googleMapsQuery)} />
-        {gym.websiteUrl ? <LinkChip label="Website" url={gym.websiteUrl} /> : null}
-        {gym.instagramHandle ? (
-          <LinkChip label="Instagram" url={instagramUrl(gym.instagramHandle)} />
-        ) : null}
-      </ScrollView>
+      <View style={styles.actionsRow}>
+        <FilledButton
+          testID={`gym-info-${gym.id}`}
+          label="Details"
+          accessibilityLabel={`Details for ${gym.name}`}
+          compact
+          onPress={() => router.push({ pathname: '/gym', params: { gymId: gym.id } })}
+          style={styles.flexAction}
+        />
+        <FilledTonalButton
+          testID={`gym-maps-${gym.id}`}
+          label="Directions"
+          tone="surface"
+          compact
+          icon={<Navigation size={15} strokeWidth={2} color={colorScheme.onSurface} />}
+          onPress={() => void openDirections(gym.googleMapsQuery, showToast)}
+          style={styles.flexAction}
+        />
+      </View>
     </View>
   );
 }
@@ -422,8 +485,8 @@ const STRIP_HIT_SLOP = { top: 6, bottom: 6 };
 const styles = StyleSheet.create({
   panel: {
     position: 'absolute',
-    left: primitives.spacing.lg,
-    right: primitives.spacing.lg,
+    left: primitives.spacing.md,
+    right: primitives.spacing.md,
     borderWidth: 1,
     paddingTop: primitives.spacing.sm,
     paddingBottom: primitives.spacing.sm,
@@ -435,13 +498,13 @@ const styles = StyleSheet.create({
     gap: primitives.spacing.sm,
     paddingHorizontal: primitives.spacing.md,
     paddingBottom: primitives.spacing.sm,
-    borderBottomWidth: 1,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   backBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    minHeight: 40,
+    minHeight: 38,
     borderWidth: 1,
     paddingHorizontal: primitives.spacing.md,
     paddingVertical: primitives.spacing.xs,
@@ -470,42 +533,34 @@ const styles = StyleSheet.create({
     paddingHorizontal: primitives.spacing.md,
   },
   previewInner: {
-    gap: 4,
+    gap: 6,
   },
   badgeRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: primitives.spacing.sm,
+    gap: primitives.spacing.xs,
   },
-  cragTitle: {
-    fontSize: 18,
-    lineHeight: 22,
+  badgePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: primitives.spacing.sm + 2,
+    paddingVertical: 3,
+    ...m3Shape.full,
   },
-  summaryText: {
-    fontSize: 13,
-    lineHeight: 18,
+  statusDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
   },
   actionsRow: {
-    flexWrap: 'wrap',
     flexDirection: 'row',
     alignItems: 'center',
     gap: primitives.spacing.sm,
     marginTop: 4,
   },
-  browseBtn: {
-    minWidth: 112,
+  flexAction: {
     flex: 1,
-    minHeight: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: primitives.spacing.lg,
-    ...shape.pill,
-  },
-  linksRow: {
-    flexDirection: 'row',
-    gap: primitives.spacing.sm,
-    paddingTop: 4,
   },
   pinStrip: {
     paddingHorizontal: primitives.spacing.md,
@@ -515,10 +570,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    minHeight: 40,
+    minHeight: 38,
     borderWidth: 1,
     paddingHorizontal: primitives.spacing.md,
-    paddingVertical: primitives.spacing.sm,
+    paddingVertical: primitives.spacing.xs,
     maxWidth: 180,
   },
 });
