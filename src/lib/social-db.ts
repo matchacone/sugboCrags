@@ -17,6 +17,8 @@ import type {
 import { getPreference, setPreference } from './tick-db';
 
 export const SOCIAL_STATE_PREF_KEY = 'social.mvp.state.v1';
+/** Where unreadable saved state is copied before the app starts again from the defaults. */
+export const SOCIAL_STATE_DAMAGED_KEY = 'social.mvp.state.v1.damaged';
 
 export interface StoredReport {
   targetType: 'activity' | 'comment' | 'profile';
@@ -68,16 +70,19 @@ function rowToPhoto(row: PhotoRow): ActivityPhoto {
   };
 }
 
-export function loadStoredSocialState(db: SQLiteDatabase): Promise<StoredSocialState | null> {
-  return getPreference(db, SOCIAL_STATE_PREF_KEY).then((raw) => {
-    if (!raw) return null;
-    try {
-      const parsed = JSON.parse(raw);
-      return parsed && typeof parsed === 'object' ? (parsed as StoredSocialState) : null;
-    } catch {
-      return null;
-    }
-  });
+/** Null means nothing usable is saved. Rejects if the database cannot be read. */
+export async function loadStoredSocialState(db: SQLiteDatabase): Promise<StoredSocialState | null> {
+  const raw = await getPreference(db, SOCIAL_STATE_PREF_KEY);
+  if (!raw) return null;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object') return parsed as StoredSocialState;
+  } catch {
+    // Not JSON: handled below, like any other value that is not an object.
+  }
+  // The next save replaces this value, so keep a copy first.
+  await setPreference(db, SOCIAL_STATE_DAMAGED_KEY, raw);
+  return null;
 }
 
 export function saveStoredSocialState(db: SQLiteDatabase, state: StoredSocialState): Promise<void> {

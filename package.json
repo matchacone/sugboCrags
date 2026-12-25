@@ -11,6 +11,7 @@
     "test": "jest",
     "test:watch": "jest --watch",
     "validate:data": "tsx scripts/validate-data.ts",
+    "audit:check": "tsx scripts/check-audit.ts",
     "sync:thecrag": "tsx scripts/sync-thecrag.ts",
     "build:icons": "tsx scripts/build-icons.ts",
     "build:ph-map": "tsx scripts/build-ph-map.ts",

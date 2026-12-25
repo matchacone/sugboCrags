@@ -1,9 +1,10 @@
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import * as DocumentPicker from 'expo-document-picker';
-import type { BackupRecords, GradeSystem, GymSession, Journal } from '../data/schema';
-import { BackupFormatError, buildBackupV4, buildRecordsExport, parseBackupV4 } from './backup-format';
+import type { GradeSystem, GymSession, Journal } from '../data/schema';
+import { BackupFormatError, buildBackupV4, buildExport, buildRecordsExport, parseBackupV4 } from './backup-format';
 import { countRecords, type RecordCounts } from './journal-adapter';
+import type { RecoveryData } from './recovery';
 import { todayIso } from './ticks';
 
 export type { RecordCounts };
@@ -30,26 +31,32 @@ export async function exportBackup(
 }
 
 /**
- * A version 2 backup of the old tables, after a failed upgrade. A record that would not import
- * again is still written, and `problem` says why, so nothing is left behind.
+ * A backup after a failed upgrade: version 3 from the journal, or version 2 from the old tables.
+ * A record that would not import again is still written, and `problem` says why, so nothing is
+ * left behind.
  */
 export async function exportRecoveryBackup(
-  records: BackupRecords,
+  data: RecoveryData,
   gradeSystem: GradeSystem,
-): Promise<{ counts: Pick<RecordCounts, 'ticks' | 'entries'>; problem?: string }> {
+): Promise<{ counts: RecordCounts; problem?: string }> {
+  const journal = data.kind === 'journal';
   let problem: string | undefined;
   let payload: object;
   try {
-    payload = buildRecordsExport(records, gradeSystem);
+    payload = journal ? buildExport(data.journal, gradeSystem) : buildRecordsExport(data.records, gradeSystem);
   } catch (e) {
     if (!(e instanceof BackupFormatError)) throw e;
     problem = e.message.replace(/^Not exported: /, '');
     payload = {
-      schemaVersion: 2, app: 'SugboCrags', exportedAt: new Date().toISOString(), preferredGradeSystem: gradeSystem, ...records,
+      schemaVersion: journal ? 3 : 2, app: 'SugboCrags', exportedAt: new Date().toISOString(),
+      preferredGradeSystem: gradeSystem, ...(journal ? data.journal : data.records),
     };
   }
   await share(payload);
-  return { counts: { ticks: records.ticks.length, entries: records.entries.length }, problem };
+  const counts = journal
+    ? countRecords(data.journal)
+    : { ticks: data.records.ticks.length, entries: data.records.entries.length, standaloneClimbs: 0 };
+  return { counts, problem };
 }
 
 export type PickResult =

@@ -83,7 +83,11 @@ export function SocialProvider({
     let active = true;
     void (async () => {
       try {
-        const [saved, savedPhotos] = await Promise.all([persistence.loadState(), persistence.loadPhotos()]);
+        // One failed read of the photos must not cost the saved profile, or the other way round.
+        const [saved, savedPhotos] = await Promise.all([
+          persistence.loadState().catch(() => persistence.loadState()),
+          persistence.loadPhotos().catch(() => new Map<string, ActivityPhoto[]>()),
+        ]);
         if (!active) return;
         const dirty = mutatedFields.current;
         if (saved) {
@@ -98,10 +102,10 @@ export function SocialProvider({
           if (dirty.size === 0) skipNextSave.current = true;
         }
         if (savedPhotos.size > 0 && !dirty.has('photos')) setPhotosByTarget(savedPhotos);
+        setHydrated(true);
       } catch {
-        // Ignore read errors and fall back to defaults/mock fixtures.
-      } finally {
-        if (active) setHydrated(true);
+        // Saved state could not be read. Show the defaults, but stay unhydrated: saving them now
+        // would overwrite what is stored. The next launch reads it again.
       }
     })();
     return () => {

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Keyboard, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Check } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -134,16 +134,15 @@ function RegionPicker({
 
 function EditProfileForm({
   profile,
-  picker,
-  setPicker,
   onClose,
   onSave,
+  dismissPickerRef,
 }: EditProfileProps & {
-  picker: PickerStep;
-  setPicker: (next: PickerStep) => void;
+  dismissPickerRef: React.MutableRefObject<(() => boolean) | null>;
 }) {
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
+  const [picker, setPicker] = useState<PickerStep>(null);
   const [displayName, setDisplayName] = useState(profile.displayName);
   const [handle, setHandle] = useState(profile.handle);
   const [bio, setBio] = useState(profile.bio ?? '');
@@ -160,6 +159,17 @@ function EditProfileForm({
       hide.remove();
     };
   }, []);
+
+  useEffect(() => {
+    dismissPickerRef.current = () => {
+      if (!picker) return false;
+      setPicker(null);
+      return true;
+    };
+    return () => {
+      dismissPickerRef.current = null;
+    };
+  }, [dismissPickerRef, picker]);
 
   const homeGymName = getGymName(homeGymId);
   const homeCragName = getCragName(homeCragId);
@@ -188,77 +198,77 @@ function EditProfileForm({
     />
   );
 
-  if (picker === 'region') {
-    return (
-      <View style={[styles.screen, { backgroundColor: tokens.bg.canvas, paddingTop: insets.top }]}>
-        <View style={styles.pickerBody}>
-          <SheetHeader
-            label="Home region"
-            onClose={() => setPicker(null)}
-            action={homeRegion ? clearButton('clear-region-btn', () => setHomeRegion(undefined)) : undefined}
-          />
-          <RegionPicker
-            selected={homeRegion}
-            keyboardHeight={keyboardHeight}
-            onSelect={(region) => {
-              setHomeRegion(region);
-              setPicker(null);
-            }}
-          />
-        </View>
+  const renderPickerScreen = (
+    label: string,
+    clear: { testID: string; onClear: () => void } | undefined,
+    content: React.ReactNode,
+  ) => (
+    <View style={[styles.screen, { backgroundColor: tokens.bg.canvas, paddingTop: insets.top }]}>
+      <View style={styles.pickerBody}>
+        <SheetHeader
+          label={label}
+          onClose={() => setPicker(null)}
+          action={clear ? clearButton(clear.testID, clear.onClear) : undefined}
+        />
+        {content}
       </View>
+    </View>
+  );
+
+  if (picker === 'region') {
+    return renderPickerScreen(
+      'Home region',
+      homeRegion ? { testID: 'clear-region-btn', onClear: () => setHomeRegion(undefined) } : undefined,
+      <RegionPicker
+        selected={homeRegion}
+        keyboardHeight={keyboardHeight}
+        onSelect={(region) => {
+          setHomeRegion(region);
+          setPicker(null);
+        }}
+      />,
     );
   }
 
   if (picker === 'gym') {
-    return (
-      <View style={[styles.screen, { backgroundColor: tokens.bg.canvas, paddingTop: insets.top }]}>
-        <View style={styles.pickerBody}>
-          <SheetHeader
-            label="Home gym"
-            onClose={() => setPicker(null)}
-            action={homeGymId ? clearButton('clear-gym-btn', () => setHomeGymId(undefined)) : undefined}
-          />
-          <GymPicker
-            selectedId={homeGymId}
-            allowCustom={false}
-            keyboardHeight={keyboardHeight}
-            onSelect={(choice) => {
-              setHomeGymId(choice.gymId);
-              setPicker(null);
-            }}
-          />
-        </View>
-      </View>
+    return renderPickerScreen(
+      'Home gym',
+      homeGymId ? { testID: 'clear-gym-btn', onClear: () => setHomeGymId(undefined) } : undefined,
+      <GymPicker
+        selectedId={homeGymId}
+        allowCustom={false}
+        keyboardHeight={keyboardHeight}
+        onSelect={(choice) => {
+          setHomeGymId(choice.gymId);
+          setPicker(null);
+        }}
+      />,
     );
   }
 
   if (picker === 'crag') {
-    return (
-      <View style={[styles.screen, { backgroundColor: tokens.bg.canvas, paddingTop: insets.top }]}>
-        <View style={styles.pickerBody}>
-          <SheetHeader
-            label="Home crag"
-            onClose={() => setPicker(null)}
-            action={homeCragId ? clearButton('clear-crag-btn', () => setHomeCragId(undefined)) : undefined}
-          />
-          <CragPicker
-            selectedId={homeCragId ?? ''}
-            keyboardHeight={keyboardHeight}
-            onSelect={(cragId) => {
-              setHomeCragId(cragId);
-              setPicker(null);
-            }}
-          />
-        </View>
-      </View>
+    return renderPickerScreen(
+      'Home crag',
+      homeCragId ? { testID: 'clear-crag-btn', onClear: () => setHomeCragId(undefined) } : undefined,
+      <CragPicker
+        selectedId={homeCragId ?? ''}
+        keyboardHeight={keyboardHeight}
+        emptyMessage="No crag matches."
+        onSelect={(cragId) => {
+          setHomeCragId(cragId);
+          setPicker(null);
+        }}
+      />,
     );
   }
 
   return (
     <View style={[styles.screen, { backgroundColor: tokens.bg.canvas, paddingTop: insets.top }]}>
       <SheetHeader label="Edit profile" onClose={onClose} glass={false} />
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[styles.body, { paddingBottom: primitives.spacing.xl + keyboardHeight }]}
+      >
         <Field label="Display name">
           <Input
             testID="edit-profile-name"
@@ -347,25 +357,21 @@ export function EditProfileModal({
   onClose,
   onSave,
 }: EditProfileProps & { visible: boolean }) {
-  const [picker, setPicker] = useState<PickerStep>(null);
-
-  const handleClose = () => {
-    setPicker(null);
-    onClose();
-  };
+  const dismissPickerRef = useRef<(() => boolean) | null>(null);
 
   return (
     <Modal
       visible={visible}
       animationType="slide"
-      onRequestClose={() => (picker ? setPicker(null) : handleClose())}
+      onRequestClose={() => {
+        if (!dismissPickerRef.current?.()) onClose();
+      }}
     >
       {visible ? (
         <EditProfileForm
           profile={profile}
-          picker={picker}
-          setPicker={setPicker}
-          onClose={handleClose}
+          dismissPickerRef={dismissPickerRef}
+          onClose={onClose}
           onSave={onSave}
         />
       ) : null}
