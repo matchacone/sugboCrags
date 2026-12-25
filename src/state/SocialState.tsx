@@ -34,7 +34,7 @@ const routeById = new Map(ALL_ROUTES.map((r) => [r.id, r]));
 export interface SocialContextValue {
   viewer: ClimberProfile;
   viewerStats: ProfileStats;
-  updateViewerProfile: (patch: Partial<Pick<ClimberProfile, 'displayName' | 'handle' | 'bio' | 'homeRegion' | 'homeGymId'>>) => void;
+  updateViewerProfile: (patch: Partial<Pick<ClimberProfile, 'displayName' | 'handle' | 'bio' | 'homeRegion' | 'homeGymId' | 'homeCragId'>>) => void;
   climbers: ClimberProfile[];
   activities: FeedActivity[];
   getFeed: (filter: FeedFilter) => FeedActivity[];
@@ -198,7 +198,7 @@ export function SocialProvider({
   );
 
   const updateViewerProfile = useCallback(
-    (patch: Partial<Pick<ClimberProfile, 'displayName' | 'handle' | 'bio' | 'homeRegion' | 'homeGymId'>>) => {
+    (patch: Partial<Pick<ClimberProfile, 'displayName' | 'handle' | 'bio' | 'homeRegion' | 'homeGymId' | 'homeCragId'>>) => {
       mutatedFields.current.add('viewerBase');
       setViewerBase((prev) => ({
         ...prev,

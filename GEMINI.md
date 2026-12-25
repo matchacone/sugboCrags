@@ -47,7 +47,7 @@ npx expo-doctor         # Expo SDK & native dependency health
 ```
 
 Automated CI runs in GitHub Actions (`.github/workflows/ci.yml`) on every pull request and push to `main`:
-- **`quality`:** `validate:data`, `typecheck`, `lint`, `test`, `npm audit --audit-level=high`, plus repo guardrails (zero Android permissions in `app.json`, PDF excluded from `.easignore` & `metro.config.js`).
+- **`quality`:** `validate:data`, `typecheck`, `lint`, `test`, `audit:check` (high/critical `npm audit` with documented waivers in `scripts/check-audit.ts`), plus repo guardrails (zero Android permissions in `app.json`, PDF excluded from `.easignore` & `metro.config.js`).
 - **`bundle`:** `npx expo export --platform android` to verify Metro/Hermes bundling and confirm no `.pdf` is bundled.
 - **`doctor` (advisory):** `npx expo-doctor` (non-blocking so upstream Expo patch releases do not break unrelated PRs).
 - **Dependabot:** `.github/dependabot.yml` checks weekly for `npm` and `github-actions` updates.

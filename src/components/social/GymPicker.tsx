@@ -64,11 +64,13 @@ export function GymPicker({
   selectedName,
   onSelect,
   keyboardHeight,
+  allowCustom = true,
 }: {
   selectedId?: string;
   selectedName?: string;
   onSelect: (choice: GymChoice) => void;
   keyboardHeight: number;
+  allowCustom?: boolean;
 }) {
   const { scrollRate, tokens } = useTheme();
   const [query, setQuery] = useState('');
@@ -111,25 +113,27 @@ export function GymPicker({
           <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>No exact match. Similar names:</Text>
         ) : null}
 
-        <View style={[styles.customBox, { borderColor: tokens.border.hairline, backgroundColor: tokens.bg.surfaceRaised }]}>
-          <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>Or enter an unlisted gym</Text>
-          <View style={styles.customRow}>
-            <View style={styles.customInput}>
-              <Input
-                testID="custom-gym-input"
-                label="Custom gym name"
-                value={customName}
-                onChangeText={setCustomName}
-                placeholder="e.g. Local Bouldering Co."
+        {allowCustom ? (
+          <View style={[styles.customBox, { borderColor: tokens.border.hairline, backgroundColor: tokens.bg.surfaceRaised }]}>
+            <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>Or enter an unlisted gym</Text>
+            <View style={styles.customRow}>
+              <View style={styles.customInput}>
+                <Input
+                  testID="custom-gym-input"
+                  label="Custom gym name"
+                  value={customName}
+                  onChangeText={setCustomName}
+                  placeholder="e.g. Local Bouldering Co."
+                />
+              </View>
+              <InstrumentButton
+                testID="use-custom-gym"
+                label="Use"
+                onPress={useCustom}
               />
             </View>
-            <InstrumentButton
-              testID="use-custom-gym"
-              label="Use"
-              onPress={useCustom}
-            />
           </View>
-        </View>
+        ) : null}
       </View>
 
       {groups.map((group) => (

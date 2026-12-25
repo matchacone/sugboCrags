@@ -76,3 +76,9 @@ export const searchCrags = createSearch(CRAG_DIRECTORY, (c) => ({
   names: [c.name, ...(fullById.get(c.id)?.alternateNames ?? regionalById.get(c.id)?.alternateNames ?? [])],
   places: [c.municipality, c.province, c.region, c.islandGroup],
 }));
+
+const gymNameById = new Map(gyms.map((g) => [g.id, g.name]));
+const cragNameById = new Map(CRAG_DIRECTORY.map((c) => [c.id, c.name]));
+
+export const getGymName = (id?: string): string | undefined => (id ? gymNameById.get(id) : undefined);
+export const getCragName = (id?: string): string | undefined => (id ? cragNameById.get(id) : undefined);

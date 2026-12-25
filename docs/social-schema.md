@@ -55,6 +55,7 @@ CREATE TABLE public.profiles (
   bio text CHECK (bio IS NULL OR char_length(bio) <= 240),
   home_region text, -- PhRegion from src/data/regions.ts
   home_gym_id text, -- optional gym id from gyms.json / philippines.json
+  home_crag_id text, -- optional crag id from CRAG_DIRECTORY (src/data/index.ts); add via migration before live sync
   avatar_url text,
   preferred_grade_system text NOT NULL DEFAULT 'FR' CHECK (preferred_grade_system IN ('FR', 'YDS', 'UIAA', 'AUS')),
   is_private_account boolean NOT NULL DEFAULT false,
@@ -326,6 +327,7 @@ export interface ClimberProfile {
   bio?: string;
   homeRegion?: PhRegion;
   homeGymId?: string;
+  homeCragId?: string;
   avatarUrl?: string;
   followersCount: number;
   followingCount: number;
