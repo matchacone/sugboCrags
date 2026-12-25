@@ -1,6 +1,6 @@
 import './mocks';
 import React from 'react';
-import { BackHandler } from 'react-native';
+import { BackHandler, Keyboard, ScrollView } from 'react-native';
 import { act, fireEvent, render, within } from '@testing-library/react-native';
 import * as Haptics from 'expo-haptics';
 import { ALL_ROUTES } from '../../src/data';
@@ -12,6 +12,7 @@ import { todayIso } from '../../src/lib/ticks';
 import { ClimbForm, type ClimbFormProps } from '../../src/components/logbook/ClimbForm';
 import { clearDraft } from '../../src/components/logbook/formState';
 import { VisitForm } from '../../src/components/logbook/VisitForm';
+import { SHEET_HEADER_HEIGHT } from '../../src/components/ui/SheetHeader';
 import { shiftIso } from '../../src/components/ticks/dates';
 import { Harness, makeSpies, type StoreSpies } from './harness';
 
@@ -420,5 +421,24 @@ describe('visit form', () => {
     expect(view.getByTestId('crag-fixed')).toBeTruthy();
     expect(view.getByTestId('visit-climbs')).toBeTruthy();
     expect(view.getByTestId('entry-delete')).toHaveTextContent('Delete session');
+  });
+});
+
+describe('the keyboard', () => {
+  it('scrolls to the note itself, not past it to the fields below', async () => {
+    const scrollTo = jest.spyOn(ScrollView.prototype, 'scrollTo').mockImplementation(() => {});
+    const addListener = jest.spyOn(Keyboard, 'addListener');
+    const view = await open({ routeId: single.id });
+    const show = addListener.mock.calls.find(([name]) => name === 'keyboardDidShow')![1];
+
+    await fireEvent(view.getByTestId('note-field'), 'layout', { nativeEvent: { layout: { x: 0, y: 600, width: 300, height: 120 } } });
+    await fireEvent(view.getByTestId('log-notes'), 'focus');
+    expect(scrollTo).not.toHaveBeenCalled();
+
+    await act(async () => show({ endCoordinates: { height: 280 } } as never));
+    expect(scrollTo).toHaveBeenLastCalledWith({ y: 600 - SHEET_HEADER_HEIGHT, animated: true });
+
+    scrollTo.mockRestore();
+    addListener.mockRestore();
   });
 });
