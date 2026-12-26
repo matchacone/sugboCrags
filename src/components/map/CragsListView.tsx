@@ -1,22 +1,29 @@
 import React, { useMemo } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { CragDetailsButton } from './CragDetailsButton';
-import { GymDetailsButton } from './GymDetailsButton';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { MapPin as MapPinIcon } from 'lucide-react-native';
+import { ChevronRight, MapPin as MapPinIcon } from 'lucide-react-native';
+import type { Gym, RegionalCrag } from '../../data/schema';
 import type { MapPin, RegionSummary } from '../../lib/ph-regions';
 import { useTheme } from '../../theme/ThemeProvider';
 import { tabBarSpace } from '../../theme/layout';
 import { m3Shape } from '../../theme/shape';
 import { m3Typography, primitives, typography } from '../../theme/tokens';
 import { CragCard } from '../crags/CragCard';
-import { GYM_STATUS_LABEL, gymStatusColor } from '../field/GymsList';
-import { LinkChip, instagramUrl, isHttpUrl, mapsUrl, urlHost } from '../field/parts';
+import { GYM_STATUS_LABEL } from '../field/GymsList';
 import { BrandMark } from '../ui/BrandMark';
+import { OutlinedButton } from '../ui/M3';
 import { PosterHeader } from '../ui/PosterHeader';
 import { InstrumentButton, PrimaryButton } from '../ui/Primitives';
 import { HomeModeToggle, type HomeViewMode } from './HomeModeToggle';
 import { HomeSearchButton } from './HomeSearchButton';
+import {
+  CLIMBING_DISCIPLINE_LABEL,
+  CRAG_STATUS_LABEL,
+  GYM_DISCIPLINE_LABEL,
+  cragStatusTone,
+  gymStatusTone,
+} from './status';
 
 export interface CragsListViewProps {
   selectedSummary: RegionSummary | null;
@@ -25,13 +32,289 @@ export interface CragsListViewProps {
   onOpenCrag: (cragId: string) => void;
 }
 
+function RegionHeaderCard({
+  summary,
+  topPadding,
+  onChangeRegion,
+}: {
+  summary: RegionSummary;
+  topPadding: number;
+  onChangeRegion: () => void;
+}) {
+  const { colorScheme } = useTheme();
+  return (
+    <View style={[styles.regionHeaderWrap, { paddingTop: topPadding }]}>
+      <View
+        style={[
+          styles.regionHeaderCard,
+          {
+            backgroundColor: colorScheme.surfaceContainerLow,
+            borderColor: colorScheme.outlineVariant,
+          },
+        ]}
+      >
+        <View style={styles.regionBadges}>
+          <View style={[styles.countPill, { backgroundColor: colorScheme.primaryContainer }]}>
+            <Text style={[m3Typography.labelSmall, { color: colorScheme.onPrimaryContainer }]}>
+              {summary.region.islandGroup}
+            </Text>
+          </View>
+          {summary.cragCount > 0 ? (
+            <View style={[styles.countPill, { backgroundColor: colorScheme.surfaceContainerHigh }]}>
+              <Text style={[m3Typography.labelSmall, { color: colorScheme.onSurfaceVariant }]}>
+                {summary.cragCount} {summary.cragCount === 1 ? 'crag' : 'crags'}
+              </Text>
+            </View>
+          ) : null}
+          {summary.gymCount > 0 ? (
+            <View style={[styles.countPill, { backgroundColor: colorScheme.surfaceContainerHigh }]}>
+              <Text style={[m3Typography.labelSmall, { color: colorScheme.onSurfaceVariant }]}>
+                {summary.gymCount} {summary.gymCount === 1 ? 'gym' : 'gyms'}
+              </Text>
+            </View>
+          ) : null}
+        </View>
+
+        <Text
+          accessibilityRole="header"
+          style={[m3Typography.headlineMedium, { color: colorScheme.onSurface }]}
+        >
+          {summary.region.name}
+        </Text>
+
+        <View style={styles.regionActionRow}>
+          <OutlinedButton
+            testID="list-change-region"
+            label="Change region"
+            compact
+            onPress={onChangeRegion}
+          />
+        </View>
+      </View>
+    </View>
+  );
+}
+
+function OverviewCragCard({
+  pinId,
+  crag,
+  locationLabel,
+  onPress,
+}: {
+  pinId: string;
+  crag: RegionalCrag;
+  locationLabel: string;
+  onPress: () => void;
+}) {
+  const { colorScheme } = useTheme();
+  const tone = cragStatusTone(crag.status, colorScheme);
+  const meta = [locationLabel, crag.approxRouteCount ?? null]
+    .filter(Boolean)
+    .join(' · ')
+    .toUpperCase();
+
+  return (
+    <View testID={`list-crag-${pinId}`}>
+      <Pressable
+        testID={`crag-info-${crag.id}`}
+        accessibilityRole="button"
+        accessibilityLabel={`Details for ${crag.name}`}
+        onPress={onPress}
+        style={({ pressed }) => [
+          styles.itemCard,
+          {
+            borderColor: colorScheme.outlineVariant,
+            backgroundColor: pressed
+              ? colorScheme.surfaceContainerHigh
+              : colorScheme.surfaceContainerLow,
+          },
+        ]}
+      >
+        <View style={styles.itemTopRow}>
+          <View style={styles.pillRow}>
+            <View style={[styles.statusPill, { backgroundColor: tone.bg }]}>
+              <View style={[styles.statusDot, { backgroundColor: tone.dot }]} />
+              <Text style={[m3Typography.labelSmall, { color: tone.fg }]}>
+                {CRAG_STATUS_LABEL[crag.status]}
+              </Text>
+            </View>
+            <View
+              style={[
+                styles.tagPill,
+                {
+                  backgroundColor: colorScheme.surfaceContainerHigh,
+                  borderColor: colorScheme.outlineVariant,
+                },
+              ]}
+            >
+              <Text style={[m3Typography.labelSmall, { color: colorScheme.onSurfaceVariant }]}>
+                Overview
+              </Text>
+            </View>
+          </View>
+          <ChevronRight size={18} strokeWidth={1.75} color={colorScheme.onSurfaceVariant} />
+        </View>
+
+        <Text
+          style={[m3Typography.titleMedium, { color: colorScheme.onSurface }]}
+          numberOfLines={1}
+        >
+          {crag.name}
+        </Text>
+
+        <Text
+          style={[typography.specMono, { color: colorScheme.onSurfaceVariant }]}
+          numberOfLines={1}
+        >
+          {meta}
+        </Text>
+
+        <Text
+          style={[m3Typography.bodySmall, { color: colorScheme.onSurfaceVariant }]}
+          numberOfLines={2}
+        >
+          {crag.summary}
+        </Text>
+
+        {crag.disciplines.length > 0 || crag.rockType ? (
+          <View style={styles.tagRow}>
+            {crag.disciplines.map((d) => (
+              <View
+                key={d}
+                style={[
+                  styles.tagPill,
+                  {
+                    backgroundColor: colorScheme.surfaceContainer,
+                    borderColor: colorScheme.outlineVariant,
+                  },
+                ]}
+              >
+                <Text style={[m3Typography.labelSmall, { color: colorScheme.onSurfaceVariant }]}>
+                  {CLIMBING_DISCIPLINE_LABEL[d]}
+                </Text>
+              </View>
+            ))}
+            {crag.rockType ? (
+              <View
+                style={[
+                  styles.tagPill,
+                  {
+                    backgroundColor: colorScheme.surfaceContainer,
+                    borderColor: colorScheme.outlineVariant,
+                  },
+                ]}
+              >
+                <Text style={[m3Typography.labelSmall, { color: colorScheme.onSurfaceVariant }]}>
+                  {crag.rockType.charAt(0).toUpperCase() + crag.rockType.slice(1)}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+        ) : null}
+      </Pressable>
+    </View>
+  );
+}
+
+function GymListCard({
+  pinId,
+  gym,
+  onPress,
+}: {
+  pinId: string;
+  gym: Gym;
+  onPress: () => void;
+}) {
+  const { colorScheme } = useTheme();
+  const tone = gymStatusTone(gym.status, colorScheme);
+
+  return (
+    <View testID={`list-gym-${pinId}`}>
+      <Pressable
+        testID={`gym-info-${gym.id}`}
+        accessibilityRole="button"
+        accessibilityLabel={`Details for ${gym.name}`}
+        onPress={onPress}
+        style={({ pressed }) => [
+          styles.itemCard,
+          {
+            borderColor: colorScheme.outlineVariant,
+            backgroundColor: pressed
+              ? colorScheme.surfaceContainerHigh
+              : colorScheme.surfaceContainerLow,
+          },
+        ]}
+      >
+        <View style={styles.itemTopRow}>
+          <View style={styles.pillRow}>
+            <View style={[styles.statusPill, { backgroundColor: tone.bg }]}>
+              <View style={[styles.statusDot, { backgroundColor: tone.dot }]} />
+              <Text style={[m3Typography.labelSmall, { color: tone.fg }]}>
+                {GYM_STATUS_LABEL[gym.status]}
+              </Text>
+            </View>
+            {gym.disciplines.map((d) => (
+              <View
+                key={d}
+                style={[
+                  styles.tagPill,
+                  {
+                    backgroundColor: colorScheme.surfaceContainerHigh,
+                    borderColor: colorScheme.outlineVariant,
+                  },
+                ]}
+              >
+                <Text style={[m3Typography.labelSmall, { color: colorScheme.onSurfaceVariant }]}>
+                  {GYM_DISCIPLINE_LABEL[d]}
+                </Text>
+              </View>
+            ))}
+          </View>
+          <ChevronRight size={18} strokeWidth={1.75} color={colorScheme.onSurfaceVariant} />
+        </View>
+
+        <Text
+          style={[m3Typography.titleMedium, { color: colorScheme.onSurface }]}
+          numberOfLines={1}
+        >
+          {gym.name}
+        </Text>
+
+        <View style={styles.locationInline}>
+          <MapPinIcon size={13} strokeWidth={1.75} color={colorScheme.onSurfaceVariant} />
+          <Text
+            style={[
+              m3Typography.bodySmall,
+              styles.locationInlineText,
+              { color: colorScheme.onSurfaceVariant },
+            ]}
+            numberOfLines={1}
+          >
+            {gym.locationSummary || gym.city}
+          </Text>
+        </View>
+
+        {gym.description ? (
+          <Text
+            style={[m3Typography.bodySmall, { color: colorScheme.onSurfaceVariant }]}
+            numberOfLines={2}
+          >
+            {gym.description}
+          </Text>
+        ) : null}
+      </Pressable>
+    </View>
+  );
+}
+
 export function CragsListView({
   selectedSummary,
   onChangeMode,
   onSearch,
   onOpenCrag,
 }: CragsListViewProps) {
-  const { scrollRate, tokens, colorScheme } = useTheme();
+  const { scrollRate, colorScheme } = useTheme();
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const bottomSpace = tabBarSpace(insets.bottom);
 
@@ -55,19 +338,11 @@ export function CragsListView({
 
   const hasCebuFull = fullCragPins.length > 0;
   const totalCrags = fullCragPins.length + overviewCragPins.length;
-  const regionCounts = [
-    selectedSummary && selectedSummary.cragCount > 0
-      ? `${selectedSummary.cragCount} ${selectedSummary.cragCount === 1 ? 'CRAG' : 'CRAGS'}`
-      : null,
-    selectedSummary && selectedSummary.gymCount > 0
-      ? `${selectedSummary.gymCount} ${selectedSummary.gymCount === 1 ? 'GYM' : 'GYMS'}`
-      : null,
-  ].filter((x): x is string => Boolean(x));
 
   return (
     <View
       testID="crags-list-view"
-      style={[styles.screen, { backgroundColor: tokens.bg.canvas }]}
+      style={[styles.screen, { backgroundColor: colorScheme.surface }]}
     >
       {!selectedSummary ? (
         <View
@@ -83,29 +358,32 @@ export function CragsListView({
           <View
             style={[
               styles.emptyIconCircle,
-              { borderColor: tokens.border.strong },
+              {
+                backgroundColor: colorScheme.surfaceContainerHigh,
+                borderColor: colorScheme.outlineVariant,
+              },
             ]}
           >
-            <MapPinIcon size={22} strokeWidth={1.5} color={tokens.text.secondary} />
+            <MapPinIcon size={22} strokeWidth={1.75} color={colorScheme.onSurfaceVariant} />
           </View>
 
-          <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>
+          <Text style={[m3Typography.labelMedium, { color: colorScheme.onSurfaceVariant }]}>
             LIST VIEW
           </Text>
           <Text
             style={[
-              typography.sectionHeader,
+              m3Typography.headlineSmall,
               styles.emptyTitle,
-              { color: tokens.text.primary },
+              { color: colorScheme.onSurface },
             ]}
           >
             No region picked yet
           </Text>
           <Text
             style={[
-              typography.bodyEditorial,
+              m3Typography.bodyMedium,
               styles.emptyBody,
-              { color: tokens.text.secondary },
+              { color: colorScheme.onSurfaceVariant },
             ]}
           >
             Pick a highlighted region on the map to see its crags and gyms.
@@ -147,51 +425,20 @@ export function CragsListView({
               </View>
             </PosterHeader>
           ) : (
-            <View
-              style={[
-                styles.regionHeader,
-                {
-                  paddingTop: insets.top + 68,
-                  borderBottomColor: tokens.border.hairline,
-                },
-              ]}
-            >
-              <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>
-                {selectedSummary.region.islandGroup.toUpperCase()}
-              </Text>
-              <Text
-                style={[
-                  typography.displayHero,
-                  styles.regionTitle,
-                  { color: tokens.text.primary },
-                ]}
-              >
-                {selectedSummary.region.name}
-              </Text>
-              <View style={styles.regionMetaRow}>
-                {totalCrags > 0 && gymPins.length > 0 ? (
-                  <Text style={[typography.specMono, { color: tokens.text.secondary }]}>
-                    {regionCounts.join(' · ')}
-                  </Text>
-                ) : null}
-                <InstrumentButton
-                  testID="list-change-region"
-                  label="Change region"
-                  compact
-                  onPress={() => onChangeMode('map')}
-                  style={styles.changeRegionBtn}
-                />
-              </View>
-            </View>
+            <RegionHeaderCard
+              summary={selectedSummary}
+              topPadding={insets.top + 68}
+              onChangeRegion={() => onChangeMode('map')}
+            />
           )}
 
           {totalCrags > 0 ? (
             <View style={styles.listSection}>
               <View style={styles.sectionHeaderRow}>
-                <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>
-                  {hasCebuFull ? 'CEBU CRAGS' : 'OUTDOOR CRAGS'}
+                <Text style={[m3Typography.titleSmall, { color: colorScheme.onSurfaceVariant }]}>
+                  {hasCebuFull ? 'Cebu crags' : 'Outdoor crags'}
                 </Text>
-                <Text style={[typography.specMono, { color: tokens.text.secondary }]}>
+                <Text style={[typography.specMono, { color: colorScheme.onSurfaceVariant }]}>
                   {totalCrags} {totalCrags === 1 ? 'CRAG' : 'CRAGS'}
                 </Text>
               </View>
@@ -219,71 +466,19 @@ export function CragsListView({
                 >
                   {overviewCragPins.map((pin) => {
                     const crag = pin.regionalCrag!;
-                    const httpSources = crag.sources.filter(isHttpUrl).slice(0, 2);
-                    const meta = [
-                      pin.locationLabel,
-                      crag.disciplines.join(' / '),
-                      crag.approxRouteCount ?? null,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')
-                      .toUpperCase();
-
                     return (
-                      <View
+                      <OverviewCragCard
                         key={pin.id}
-                        testID={`list-crag-${pin.id}`}
-                        style={[
-                          styles.itemRow,
-                          {
-                            borderColor: colorScheme.outlineVariant,
-                            backgroundColor: colorScheme.surfaceContainerLow,
-                          },
-                        ]}
-                      >
-                        <View style={styles.itemBadgeRow}>
-                          <Text
-                            style={[typography.microLabel, { color: tokens.text.secondary }]}
-                          >
-                            OVERVIEW
-                          </Text>
-                          <Text
-                            style={[typography.microLabel, { color: tokens.text.secondary }]}
-                          >
-                            {crag.status.toUpperCase()} · {crag.confidence.toUpperCase()}
-                          </Text>
-                        </View>
-                        <Text
-                          style={[typography.routeTitle, { color: tokens.text.primary }]}
-                        >
-                          {crag.name}
-                        </Text>
-                        <Text
-                          style={[typography.specMono, { color: tokens.text.secondary }]}
-                          numberOfLines={1}
-                        >
-                          {meta}
-                        </Text>
-                        <Text
-                          style={[typography.bodyEditorial, { color: tokens.text.secondary }]}
-                        >
-                          {crag.summary}
-                        </Text>
-                        <ScrollView
-                          horizontal
-                          showsHorizontalScrollIndicator={false}
-                          contentContainerStyle={styles.linksRow}
-                        >
-                          <CragDetailsButton crag={crag} />
-                          <LinkChip
-                            label="Maps"
-                            url={mapsUrl(`${crag.name} ${crag.province} Philippines`)}
-                          />
-                          {httpSources.map((src) => (
-                            <LinkChip key={src} label={urlHost(src)} url={src} />
-                          ))}
-                        </ScrollView>
-                      </View>
+                        pinId={pin.id}
+                        crag={crag}
+                        locationLabel={pin.locationLabel}
+                        onPress={() =>
+                          router.push({
+                            pathname: '/crag-overview',
+                            params: { cragId: crag.id },
+                          })
+                        }
+                      />
                     );
                   })}
                 </View>
@@ -294,10 +489,10 @@ export function CragsListView({
           {gymPins.length > 0 ? (
             <View style={styles.listSection}>
               <View style={styles.sectionHeaderRow}>
-                <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>
-                  INDOOR GYMS
+                <Text style={[m3Typography.titleSmall, { color: colorScheme.onSurfaceVariant }]}>
+                  Indoor gyms
                 </Text>
-                <Text style={[typography.specMono, { color: tokens.text.secondary }]}>
+                <Text style={[typography.specMono, { color: colorScheme.onSurfaceVariant }]}>
                   {gymPins.length} {gymPins.length === 1 ? 'GYM' : 'GYMS'}
                 </Text>
               </View>
@@ -305,68 +500,15 @@ export function CragsListView({
               <View style={styles.cardList}>
                 {gymPins.map((pin) => {
                   const gym = pin.gym!;
-                  const statusColor = gymStatusColor(gym.status, tokens);
-                  const meta = [...gym.disciplines, gym.locationSummary || gym.city]
-                    .join(' · ')
-                    .toUpperCase();
-
                   return (
-                    <View
+                    <GymListCard
                       key={pin.id}
-                      testID={`list-gym-${pin.id}`}
-                      style={[
-                        styles.itemRow,
-                        {
-                          borderColor: colorScheme.outlineVariant,
-                          backgroundColor: colorScheme.surfaceContainerLow,
-                        },
-                      ]}
-                    >
-                      <View style={styles.itemBadgeRow}>
-                        <Text
-                          style={[
-                            typography.routeTitle,
-                            styles.gymTitle,
-                            { color: tokens.text.primary },
-                          ]}
-                        >
-                          {gym.name}
-                        </Text>
-                        <Text style={[typography.microLabel, { color: statusColor }]}>
-                          {GYM_STATUS_LABEL[gym.status].toUpperCase()}
-                        </Text>
-                      </View>
-                      <Text
-                        style={[typography.specMono, { color: tokens.text.secondary }]}
-                        numberOfLines={1}
-                      >
-                        {meta}
-                      </Text>
-                      {gym.description ? (
-                        <Text
-                          style={[typography.bodyEditorial, { color: tokens.text.secondary }]}
-                        >
-                          {gym.description}
-                        </Text>
-                      ) : null}
-                      <ScrollView
-                        horizontal
-                        showsHorizontalScrollIndicator={false}
-                        contentContainerStyle={styles.linksRow}
-                      >
-                        <GymDetailsButton gym={gym} />
-                        <LinkChip label="Maps" url={mapsUrl(gym.googleMapsQuery)} />
-                        {gym.websiteUrl ? (
-                          <LinkChip label="Website" url={gym.websiteUrl} />
-                        ) : null}
-                        {gym.instagramHandle ? (
-                          <LinkChip
-                            label="Instagram"
-                            url={instagramUrl(gym.instagramHandle)}
-                          />
-                        ) : null}
-                      </ScrollView>
-                    </View>
+                      pinId={pin.id}
+                      gym={gym}
+                      onPress={() =>
+                        router.push({ pathname: '/gym', params: { gymId: gym.id } })
+                      }
+                    />
                   );
                 })}
               </View>
@@ -444,16 +586,15 @@ const styles = StyleSheet.create({
     gap: primitives.spacing.sm,
   },
   emptyIconCircle: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 52,
+    height: 52,
+    ...m3Shape.full,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: primitives.spacing.xs,
   },
   emptyTitle: {
-    ...m3Typography.headlineSmall,
     textAlign: 'center',
   },
   emptyBody: {
@@ -465,23 +606,28 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 320,
   },
-  regionHeader: {
+  regionHeaderWrap: {
     paddingHorizontal: primitives.spacing.lg,
-    paddingBottom: primitives.spacing.lg,
-    borderBottomWidth: 1,
   },
-  regionTitle: {
-    marginTop: primitives.spacing.xs,
-  },
-  regionMetaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: primitives.spacing.sm,
+  regionHeaderCard: {
+    borderWidth: 1,
+    ...m3Shape.extraLarge,
+    padding: primitives.spacing.lg,
     gap: primitives.spacing.sm,
   },
-  changeRegionBtn: {
-    marginLeft: 'auto',
+  regionBadges: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: primitives.spacing.xs,
+  },
+  countPill: {
+    paddingHorizontal: primitives.spacing.sm + 2,
+    paddingVertical: 4,
+    ...m3Shape.full,
+  },
+  regionActionRow: {
+    flexDirection: 'row',
+    marginTop: primitives.spacing.xs,
   },
   listSection: {
     paddingHorizontal: primitives.spacing.lg,
@@ -496,31 +642,59 @@ const styles = StyleSheet.create({
   cardList: {
     gap: primitives.spacing.md,
   },
-  table: {
-    borderBottomWidth: 1,
-  },
   tableAfterCards: {
     marginTop: primitives.spacing.md,
   },
-  itemRow: {
+  itemCard: {
     borderWidth: 1,
     ...m3Shape.large,
     padding: primitives.spacing.lg,
-    gap: primitives.spacing.xs,
+    gap: primitives.spacing.xs + 2,
   },
-  itemBadgeRow: {
+  itemTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: primitives.spacing.sm,
   },
-  gymTitle: {
-    flex: 1,
-  },
-  linksRow: {
+  pillRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: primitives.spacing.xs,
-    paddingTop: primitives.spacing.xs,
+    flex: 1,
+  },
+  statusPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: primitives.spacing.sm + 2,
+    paddingVertical: 3,
+    ...m3Shape.full,
+  },
+  statusDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+  },
+  tagRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: primitives.spacing.xs,
+    marginTop: 2,
+  },
+  tagPill: {
+    borderWidth: 1,
+    paddingHorizontal: primitives.spacing.sm,
+    paddingVertical: 2,
+    ...m3Shape.small,
+  },
+  locationInline: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  locationInlineText: {
+    flex: 1,
   },
 });

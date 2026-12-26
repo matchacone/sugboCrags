@@ -1,8 +1,9 @@
 import { mockRouter } from './mocks';
 import React from 'react';
-import { fireEvent, render } from '@testing-library/react-native';
+import { fireEvent, render, within } from '@testing-library/react-native';
+import { openURL } from 'expo-linking';
 import { withTiming } from 'react-native-reanimated';
-import { PH_MAP } from '../../src/data';
+import { getCrag, PH_MAP } from '../../src/data';
 import CragsScreen from '../../app/(tabs)/explore';
 import { Harness } from './harness';
 
@@ -228,5 +229,38 @@ describe('Crags Home Screen (Map-First Philippines Explorer)', () => {
 
     expect(queryByTestId('crag-card-cantabaco')).toBeNull();
     expect(getByTestId('list-gym-climb-central-manila')).toBeTruthy();
+  });
+
+  it('opens directions from full, overview, and gym previews and opens overview crag details from List mode', async () => {
+    const view = await screen();
+
+    // Full crag + gym directions from Central Visayas
+    await fireEvent.press(view.getByTestId('map-region-central-visayas'));
+    await fireEvent.press(view.getByTestId('pin-crag-maps'));
+    expect(openURL).toHaveBeenLastCalledWith(
+      expect.stringContaining(encodeURIComponent(getCrag('cantabaco')!.coordinates.googleMapsQuery)),
+    );
+
+    await fireEvent.press(view.getByTestId('region-pin-item-rock-on-cebu'));
+    await fireEvent.press(view.getByTestId('gym-maps-rock-on-cebu'));
+    expect(openURL).toHaveBeenLastCalledWith(expect.stringContaining('Rock%20On'));
+
+    // Overview crag preview (Kiokong in Northern Mindanao): access hint + Directions + List card
+    await fireEvent.press(view.getByTestId('map-zoom-out'));
+    await fireEvent.press(view.getByTestId('map-region-northern-mindanao'));
+    await fireEvent.press(view.getByTestId('region-pin-item-kiokong'));
+    expect(view.getByText(/White Wall has been off-limits/)).toBeTruthy();
+    await fireEvent.press(view.getByTestId('crag-maps-kiokong'));
+    expect(openURL).toHaveBeenLastCalledWith(expect.stringContaining('Kiokong'));
+
+    await fireEvent.press(view.getByTestId('home-mode-list'));
+    const card = within(view.getByTestId('list-crag-kiokong'));
+    expect(card.getByText('Multi-pitch')).toBeTruthy();
+    expect(card.queryByText('Multipitch')).toBeNull();
+    await fireEvent.press(view.getByTestId('crag-info-kiokong'));
+    expect(mockRouter.push).toHaveBeenLastCalledWith({
+      pathname: '/crag-overview',
+      params: { cragId: 'kiokong' },
+    });
   });
 });
