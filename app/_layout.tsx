@@ -19,6 +19,7 @@ import { SQLiteProvider, useSQLiteContext } from 'expo-sqlite';
 import { ThemeProvider, useTheme } from '../src/theme/ThemeProvider';
 import { AppStateProvider } from '../src/state/AppState';
 import { AccountProvider, useAccount } from '../src/state/AccountState';
+import { CommunityProvider } from '../src/state/CommunityState';
 import { SharingProvider } from '../src/state/SharingState';
 import { SocialProvider } from '../src/state/SocialState';
 import { createSQLiteSocialPersistence } from '../src/lib/social-db';
@@ -71,6 +72,7 @@ function RootNavigator() {
         <Stack.Screen name="crag-overview" />
         <Stack.Screen name="history" options={sheetOptions(0.92)} />
         <Stack.Screen name="feed" />
+        <Stack.Screen name="climber/[climberId]" options={sheetOptions(0.92)} />
         <Stack.Screen name="setup" />
         <Stack.Screen name="legal" />
         <Stack.Screen name="activity/[activityId]" options={sheetOptions(0.92)} />
@@ -135,12 +137,14 @@ export default function RootLayout() {
               <DatabaseGate>
                 <AppStateProvider>
                   <AccountProvider>
-                    <SharingProvider>
-                      <SQLiteSocialProvider>
-                        <RootNavigator />
-                        <SetupPrompt />
-                      </SQLiteSocialProvider>
-                    </SharingProvider>
+                    <CommunityProvider>
+                      <SharingProvider>
+                        <SQLiteSocialProvider>
+                          <RootNavigator />
+                          <SetupPrompt />
+                        </SQLiteSocialProvider>
+                      </SharingProvider>
+                    </CommunityProvider>
                   </AccountProvider>
                 </AppStateProvider>
               </DatabaseGate>

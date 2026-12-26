@@ -20,6 +20,10 @@ What you write stays yours. You allow SugboCrags to store it and to show it to o
 
 Do not post content that harasses, threatens or impersonates anyone, is sexual, hateful or unlawful, is spam, or shares another person's private information. Do not try to break or overload the service.
 
+## Reporting and blocking
+
+You can report a post or a climber to the project team, and block anyone so that neither of you sees the other.
+
 ## Removal
 
 We may remove content, or close an account, that breaks these terms.

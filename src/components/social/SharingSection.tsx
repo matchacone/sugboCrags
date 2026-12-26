@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { useAccount } from '../../state/AccountState';
 import { useSharing } from '../../state/SharingState';
 import { useTheme } from '../../theme/ThemeProvider';
 import { m3Typography, primitives } from '../../theme/tokens';
@@ -12,6 +13,7 @@ type Asking = 'start' | 'past' | 'stop' | null;
 export function SharingSection() {
   const { colorScheme } = useTheme();
   const { available, sharing, includesPast, removing, sharedCount, waiting, start, sharePast, stop } = useSharing();
+  const { profile } = useAccount();
   const [asking, setAsking] = useState<Asking>(null);
 
   if (!available) return null;
@@ -36,8 +38,10 @@ export function SharingSection() {
       {sharing ? (
         <>
           <Text style={muted}>
-            Public and Followers logs you save are uploaded. Private ones never are. Nobody can browse them in the app
-            yet.
+            Public and Followers logs you save are uploaded. Private ones never are.{' '}
+            {profile?.isPrivate
+              ? 'Your account is private, so nobody else can see them yet.'
+              : 'Signed-in climbers can see your Public ones.'}
           </Text>
           {includesPast ? null : (
             <InstrumentButton testID="sharing-past-btn" label="Share earlier logs too" onPress={() => setAsking('past')} />

@@ -59,7 +59,7 @@ Cebu route data from the CRCC Cebu Mini Guidebook 2026 (Cebu Rock Climbing Commu
 
 ### Copy rules for social features
 
-The Feed and Profile show only the logs on your device. Users cannot see each other in the app yet, and no photos are uploaded.
+Signed out, the Feed and Profile show only the logs on your device. Signed-in users can see each other's public posts, and report or block. No photos are uploaded.
 
 - Do not put following, sharing, photo uploads, community or sync in the title, descriptions, screenshots or release notes.
 - Do not use older Feed screenshots that show invented climbers.
@@ -84,7 +84,7 @@ The Feed and Profile show only the logs on your device. Users cannot see each ot
 | Is all user data encrypted in transit? | Not applicable (no data is transmitted) |
 | Do you provide a way for users to request data deletion? | Not applicable (uninstall deletes local data) |
 
-### Build with Supabase configured (sign-in only; no social data leaves the device)
+### Build with Supabase configured (optional sign-in, sharing, report and block)
 Reflects what reaches the server today (SPEC §5.11, `docs/privacy-policy.md`). The team must confirm each row before filling in the Play Console.
 
 | Question | Answer |
@@ -93,14 +93,15 @@ Reflects what reaches the server today (SPEC §5.11, `docs/privacy-policy.md`). 
 | Data types collected | Personal info: email address. Personal info: user IDs (the account ID and the generated placeholder handle). Both are for account management and app functionality |
 | App activity: climbing logs (optional sharing) | Collected and stored only when the user turns sharing on |
 | Profile (optional accounts) | Name, user ID (handle), and other info the user types (bio, home region, gym and crag) are collected and stored |
-| Data types **not** collected today | User content (comments, photos), app activity (follows, kudos, blocks, reports), location, contacts |
+| App activity: reports and blocks | Collected when a signed-in user reports or blocks someone |
+| Data types **not** collected today | Comments, photos, follows, kudos, location, contacts |
 | Is collection optional? | Yes. Sign-in is optional and the app works without it |
 | Is all user data encrypted in transit? | Yes, Supabase is reached over HTTPS (confirm) |
 | Account & data deletion | In-app: **Profile → Settings → Account & Sync → Delete account**. A web link for deletion requests may be required (confirm against Play's account deletion requirements) |
 | Server logs | Confirm whether Supabase keeps access logs such as IP addresses, and whether that changes the answers |
 
 ### Planned: when social sync ships (do not select yet)
-User content (logs, comments, photos), app activity (follows, kudos, blocks, reports) and further fields would be collected. Re-do this form, the privacy policy and the IARC questionnaire first.
+Shared logs (user content), reports and blocks are collected when a signed-in user uses those features: declare them. Re-do this form, the privacy policy and the IARC questionnaire before release, and again before comments or photos ship.
 
 ## App content
 
@@ -109,7 +110,7 @@ User content (logs, comments, photos), app activity (follows, kudos, blocks, rep
 | Privacy policy | URL above |
 | Ads | No ads |
 | App access | Core guidebook & offline logging work without login; sign-in is optional. Provide a test account only if reviewers should test sign-in |
-| Content rating (IARC) | No user-generated content is shared between users today. Revisit the UGC questions when sharing ships. Report / Block are hidden until sharing exists, and no server-side moderation is connected |
+| Content rating (IARC) | Users' shared public logs are shown to other signed-in users, with report and block. Answer the UGC questions accordingly, and name who reviews reports |
 | Target audience | 13+ (climbing is a risk sport; not designed for children) |
 | News app | No |
 | Government app | No |

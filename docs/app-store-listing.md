@@ -35,7 +35,7 @@ Use the Play full description from `docs/play-store-listing.md` (same copy).
 
 ## App Privacy
 
-> Use **Data Not Collected** if shipping local-only (with `EXPO_PUBLIC_SUPABASE_URL` unset). Use the table below if it is set. Do not declare user content until social sync exists, then redo this section. The team must confirm each row before filling in App Store Connect.
+> Use **Data Not Collected** if shipping local-only (with `EXPO_PUBLIC_SUPABASE_URL` unset). Use the table below if it is set. Sharing logs uploads user content, so declare it (Other User Content) for that build. The team must confirm each row before filling in App Store Connect.
 
 | Category | Data Type | Purpose | Linked to User | Tracking |
 |---|---|---|---|---|
@@ -44,6 +44,7 @@ Use the Play full description from `docs/play-store-listing.md` (same copy).
 | Contact Info | Name (the display name) | App Functionality | Yes | No |
 | User Content | Profile text: bio, home region, gym and crag | App Functionality | Yes | No |
 | User Content | Climbing logs and notes, only when sharing is turned on | App Functionality | Yes | No |
+| User Content | Reports the user sends, and whom they block | App Functionality (safety) | Yes | No |
 | Diagnostics | None | — | — | — |
 
 Confirm whether Supabase server or access logs (for example IP addresses) change these answers.
@@ -52,12 +53,12 @@ Confirm whether Supabase server or access logs (for example IP addresses) change
 
 - **Sign in with Apple (Guideline 4.8):** Exempt — authentication uses Email + Password / Email Magic Link only (no third-party OAuth such as Google). Confirm with the team before submission.
 - **Account Deletion (Guideline 5.1.1(v)):** In-app **Profile → Settings → Account & Sync → Delete account** invokes the `delete-account` Edge Function to permanently delete the `auth.users` record and cascade-remove the server-side rows (including the profile). Not yet verified end to end on a device.
-- **UGC Moderation (Guideline 1.2):** The current build shows no content from other users, so Report and Block are hidden. Sharing uploads public and followers logs, though the app does not show them to others yet. Report and Block must work against the server before any release that includes sharing.
+- **UGC Moderation (Guideline 1.2):** With Supabase configured, signed-in users see other users' public posts and can report a post or user and block them. A release also needs a named person to act on reports, a published contact address, and terms accepted at setup.
 
 ## Age rating
 
 - Local-only build: All questions "None" / "No" → **4+** (or 13+ guidance for outdoor climbing risk).
-- Build with Supabase configured: no user content is shared between users today. Revisit the UGC questions when sharing ships.
+- Build with Supabase configured: public logs that users choose to share are shown to other signed-in users, with report and block. Answer the UGC questions accordingly.
 
 ## Export compliance
 
@@ -78,7 +79,7 @@ Suggested set: Explore map, Sector topo, Route sheet, Profile / My log, Settings
 SugboCrags is an offline-first climbing guidebook and logbook for the Philippines, with full route guides for Cebu.
 No login or account is needed; every guidebook and logging feature is available on first launch, and logs are stored only on the device.
 Local-only build: the app makes no network requests.
-Build with Supabase configured: optional email sign-in (Profile → Settings → Account & Sync) contacts our backend. The account, its profile and, if the user turns sharing on, their public and followers logs are stored online; following, seeing other users and sync are not available yet. The Feed shows only the logs on the device. Provide a test account here only if reviewers should test sign-in.
+Build with Supabase configured: optional email sign-in (Profile → Settings → Account & Sync) contacts our backend. The account, its profile and, if the user turns sharing on, their public and followers logs are stored online; following and sync are not available yet. Signed-in users can read public posts, open a climber's page, and report or block. Signed out, the Feed shows only the logs on the device. Provide a test account here only if reviewers should test sign-in.
 All guidebook data is bundled in the app.
 Route data is from the CRCC Cebu Mini Guidebook 2026 (Cebu Rock Climbing Community) and the Danao Climbing route sheet. TODO: add a permission statement only once CRCC's written permission is obtained.
 Donation details in Settings & Safety → Credits & Support are informational text only; the app takes no payments.

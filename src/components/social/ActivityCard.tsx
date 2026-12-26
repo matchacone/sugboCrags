@@ -24,11 +24,15 @@ function formatVisibility(visibility: FeedActivity['visibility']): string {
 export function ActivityCard({
   activity,
   onPress,
+  onAuthorPress,
 }: {
   activity: FeedActivity;
   onPress: () => void;
+  /** Opens another climber's page from their name. */
+  onAuthorPress?: () => void;
 }) {
   const { colorScheme } = useTheme();
+  const Author = (onAuthorPress ? Pressable : View) as React.ElementType;
   const isIndoor = activity.kind === 'gym_session';
   const sends = activity.sends ?? [];
   const visibleSends = sends.slice(0, 3);
@@ -54,7 +58,17 @@ export function ActivityCard({
       ]}
     >
       <View style={styles.authorRow}>
-        <View style={styles.authorLeft}>
+        <Author
+          style={styles.authorLeft}
+          {...(onAuthorPress
+            ? {
+                testID: `activity-author-${activity.id}`,
+                onPress: onAuthorPress,
+                accessibilityRole: 'button' as const,
+                accessibilityLabel: `Open ${activity.author.displayName}’s page`,
+              }
+            : {})}
+        >
           <View
             style={[
               styles.avatar,
@@ -76,7 +90,7 @@ export function ActivityCard({
               {[location, date].filter(Boolean).join(' · ')}
             </Text>
           </View>
-        </View>
+        </Author>
         {activity.author.isViewer ? (
           <View
             style={[

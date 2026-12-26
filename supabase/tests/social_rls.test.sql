@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(45);
+select plan(53);
 
 -- Ana writes, Ben follows Ana, Cy is a stranger.
 insert into auth.users (id, email) values
@@ -220,6 +220,44 @@ insert into public.follows (follower_id, following_id) values
 select pg_temp.act_as('c');
 select is((select count(*)::int from public.follows
   where follower_id = '00000000-0000-0000-0000-00000000000b'), 1, 'approval by both private sides shows the follow');
+
+-- Report and block.
+reset role;
+delete from public.follows;
+delete from public.user_blocks;
+select pg_temp.act_as('c');
+select lives_ok(
+  $$insert into public.content_reports (reporter_id, target_type, target_id, reason)
+    values ('00000000-0000-0000-0000-00000000000c', 'profile', '00000000-0000-0000-0000-00000000000a', 'spam')$$,
+  'a report needs no id from the app');
+insert into public.user_blocks (blocker_id, blocked_id)
+  values ('00000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-00000000000a');
+select is((select count(*)::int from public.profiles where id = '00000000-0000-0000-0000-00000000000a'), 0,
+  'a blocked profile is hidden from the blocker');
+select results_eq($$select id from public.blocked_climbers()$$,
+  $$values ('00000000-0000-0000-0000-00000000000a'::uuid)$$, 'the blocker can still list whom they blocked');
+select pg_temp.act_as('a');
+select is((select count(*)::int from public.blocked_climbers()), 0, 'the blocked climber sees no list of it');
+reset role;
+set local role anon;
+select throws_ok($$select * from public.blocked_climbers()$$, '42501', null, 'signed-out callers cannot run it');
+
+reset role;
+insert into public.user_blocks (blocker_id, blocked_id)
+  values ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000c');
+select pg_temp.act_as('c');
+select is((select handle from public.blocked_climbers()), null, 'blocking back someone who blocked you gives no name');
+
+reset role;
+delete from public.user_blocks;
+select pg_temp.act_as('a');
+select pg_temp.post('a', 'local-session:far', 'public');
+update public.activities set created_at = 'infinity', occurred_on = '9999-01-01' where source_id = 'local-session:far';
+select ok((select created_at <= now() and occurred_on <= current_date + 1
+  from public.activities where source_id = 'local-session:far'), 'a post cannot be dated in the future');
+select throws_ok(
+  $$update public.activities set gym_disciplines = array['lead','lead','lead','lead'] where source_id = 'local-session:far'$$,
+  '23514', null, 'a list of disciplines cannot be padded');
 
 select * from finish();
 rollback;

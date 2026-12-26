@@ -5,13 +5,16 @@ import { formatDuration, GYM_DISCIPLINE_LABEL, GYM_FOCUS_LABEL } from '../../src
 import { deleteLine, deleteSession, restore, restoreSession, reviseLine, reviseVisit } from '../../src/lib/journal-edit';
 import type { ActivityVisibility } from '../../src/lib/social-types';
 import { TICK_STYLE_LABEL } from '../../src/lib/ticks';
+import { useAccount } from '../../src/state/AccountState';
 import { useAppState } from '../../src/state/AppState';
+import { useCommunity } from '../../src/state/CommunityState';
 import { useSocial } from '../../src/state/SocialState';
 import { shape } from '../../src/theme/shape';
 import { useTheme } from '../../src/theme/ThemeProvider';
 import { primitives, typography } from '../../src/theme/tokens';
 import { Confirm } from '../../src/components/logbook/formParts';
 import { GradeBadge } from '../../src/components/routes/GradeBadge';
+import { ModerationActions } from '../../src/components/social/ModerationActions';
 import { VisibilityPicker } from '../../src/components/social/VisibilityPicker';
 import { formatDate } from '../../src/components/ticks/dates';
 import { UNDO_MS } from '../../src/components/ticks/undo';
@@ -30,7 +33,10 @@ export default function ActivityDetailScreen() {
   const { journal, gymSessions, edit, updateGymSession, deleteGymSession, restoreGymSession } = useAppState();
   const { getActivity, getActivityPhotos, setActivityPhotos } = useSocial();
 
-  const activity = getActivity(id);
+  const { getPost } = useCommunity();
+  const { userId } = useAccount();
+  // A log of the viewer's own, or else another climber's post.
+  const activity = getActivity(id) ?? getPost(id);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [editingVisibility, setEditingVisibility] = useState(false);
   if (!activity) {
@@ -266,6 +272,22 @@ export default function ActivityDetailScreen() {
             </>
           ) : null}
         </View>
+
+        {!activity.sourceId && activity.author.id !== userId ? (
+          <>
+            <InstrumentButton
+              testID="detail-author-btn"
+              label={`View @${activity.author.handle}`}
+              compact
+              onPress={() => router.push({ pathname: '/climber/[climberId]', params: { climberId: activity.author.id } })}
+            />
+            <ModerationActions
+              target={{ type: 'activity', id: activity.id }}
+              climber={activity.author}
+              onBlocked={() => router.dismiss()}
+            />
+          </>
+        ) : null}
 
         {editingVisibility ? (
           <View testID="visibility-panel" style={[styles.panel, shape.control, { borderColor: tokens.border.hairline }]}>
