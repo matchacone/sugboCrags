@@ -661,6 +661,20 @@
       "biz": false
     },
     {
+      "id": "CLIMBER",
+      "n": "Climber page",
+      "w": "Another climber's profile and posts, report and block",
+      "e": "Author name on a Feed card or post",
+      "x": [],
+      "b": "app/climber/[climberId].tsx · src/components/social/ModerationActions.tsx · src/state/CommunityState.tsx",
+      "t": [
+        "Community.test.tsx"
+      ],
+      "s": "mobile",
+      "c": "part",
+      "biz": true
+    },
+    {
       "id": "LEGAL",
       "n": "Terms and privacy",
       "w": "Draft terms and privacy summary",

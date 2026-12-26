@@ -1,9 +1,11 @@
-import React from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import React, { useMemo } from 'react';
+import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChevronLeft, Plus, Rss } from 'lucide-react-native';
+import { sortActivitiesNewestFirst } from '../../lib/social-repo';
 import type { FeedActivity } from '../../lib/social-types';
+import { useCommunity } from '../../state/CommunityState';
 import { useSocial } from '../../state/SocialState';
 import { tabBarSpace } from '../../theme/layout';
 import { useTheme } from '../../theme/ThemeProvider';
@@ -19,6 +21,11 @@ export function FeedScreen({ showBack = false }: { showBack?: boolean }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { activities } = useSocial();
+  const community = useCommunity();
+  const items = useMemo(
+    () => sortActivitiesNewestFirst([...activities, ...community.posts]),
+    [activities, community.posts],
+  );
 
   const fabBottom =
     (showBack ? Math.max(insets.bottom, 16) : tabBarSpace(insets.bottom)) + primitives.spacing.lg;
@@ -45,12 +52,22 @@ export function FeedScreen({ showBack = false }: { showBack?: boolean }) {
           </Text>
         </View>
       </View>
+      {community.failed ? (
+        <Text testID="feed-offline" style={[m3Typography.bodySmall, styles.note, { color: colorScheme.onSurfaceVariant }]}>
+          Could not load other climbers. Pull down to try again.
+        </Text>
+      ) : null}
     </View>
   );
 
   const renderItem = ({ item }: { item: FeedActivity }) => (
     <ActivityCard
       activity={item}
+      onAuthorPress={
+        item.author.isViewer
+          ? undefined
+          : () => router.push({ pathname: '/climber/[climberId]', params: { climberId: item.author.id } })
+      }
       onPress={() => router.push({ pathname: '/activity/[activityId]', params: { activityId: item.id } })}
     />
   );
@@ -59,7 +76,18 @@ export function FeedScreen({ showBack = false }: { showBack?: boolean }) {
     <View style={[styles.screen, { backgroundColor: colorScheme.surface, paddingTop: insets.top }]}>
       <FlatList
         decelerationRate={scrollRate}
-        data={activities}
+        data={items}
+        refreshControl={
+          community.available ? (
+            <RefreshControl
+              refreshing={community.loading}
+              onRefresh={community.refresh}
+              tintColor={colorScheme.primary}
+              colors={[colorScheme.primary]}
+              progressBackgroundColor={colorScheme.surfaceContainerHigh}
+            />
+          ) : undefined
+        }
         keyExtractor={(item) => item.id}
         ListHeaderComponent={header}
         ListEmptyComponent={
@@ -108,6 +136,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: primitives.spacing.md,
+  },
+  note: {
+    paddingHorizontal: primitives.spacing.lg,
   },
   empty: {
     padding: primitives.spacing.lg,

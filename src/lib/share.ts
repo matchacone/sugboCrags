@@ -134,7 +134,8 @@ function toRow(a: FeedActivity & { sourceId: string }) {
     summary_text: a.kind !== 'outdoor_send' && a.notes ? clip(a.notes, 4000) : null,
     sends,
     gym_focus: a.gymFocus ?? null,
-    gym_disciplines: a.gymDisciplines ?? [],
+    // An imported backup may repeat one, and the server limits the list.
+    gym_disciplines: [...new Set(a.gymDisciplines ?? [])],
     created_at: a.createdAt,
   };
 }

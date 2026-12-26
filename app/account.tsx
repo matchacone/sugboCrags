@@ -18,6 +18,7 @@ import {
   isSupabaseConfigured,
   MAGIC_LINK_REDIRECT_URL,
 } from '../src/lib/supabase';
+import { BlockedSection } from '../src/components/social/BlockedSection';
 import { SharingSection } from '../src/components/social/SharingSection';
 import { useAccount } from '../src/state/AccountState';
 import { m3Shape } from '../src/theme/shape';
@@ -242,6 +243,7 @@ export default function AccountScreen() {
               </Text>
             ) : null}
             <SharingSection />
+            <BlockedSection />
             <InstrumentButton
               testID="account-signout-btn"
               label="Sign out"
@@ -269,7 +271,7 @@ export default function AccountScreen() {
         ) : (
           <ElevatedCard style={[styles.block, { backgroundColor: colorScheme.surfaceContainer }]}>
             <Text style={[m3Typography.bodyMedium, { color: colorScheme.onSurfaceVariant }]}>
-              An account is optional. It lets you share logs; following and seeing other climbers are not available yet. The guidebook and personal logging always work offline without signing in.
+              An account is optional. It lets you share logs; following is not available yet. The guidebook and personal logging always work offline without signing in.
             </Text>
             <TextInput
               testID="account-email-input"
