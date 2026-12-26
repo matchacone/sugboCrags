@@ -77,7 +77,13 @@ export default function AccountScreen() {
       .catch(() => {});
 
     const { data: sub } = client.auth.onAuthStateChange((_event, session) => {
-      if (active) setSignedInEmail(session?.user?.email ?? null);
+      if (!active) return;
+      setSignedInEmail(session?.user?.email ?? null);
+      // Credentials are not needed once signed in, and must not reappear after sign-out or deletion.
+      if (session) {
+        setEmail('');
+        setPassword('');
+      }
     });
 
     // Manage auto-refresh lifecycle only while this sheet is active and foregrounded.
@@ -111,6 +117,9 @@ export default function AccountScreen() {
       void client.auth.stopAutoRefresh();
     };
   }, [client, showToast]);
+
+  // A link can open this sheet with no screen underneath to go back to.
+  const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   const onSignIn = async () => {
     if (!client || busy) return;
@@ -245,7 +254,7 @@ export default function AccountScreen() {
       style={[styles.sheet, { backgroundColor: colorScheme.surfaceContainerLow }]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <SheetHeader label="Account & Sync" onClose={() => router.dismiss()} />
+      <SheetHeader label="Account & Sync" onClose={close} />
       <ScrollView
         scrollIndicatorInsets={{ top: SHEET_HEADER_HEIGHT }}
         keyboardShouldPersistTaps="handled"
