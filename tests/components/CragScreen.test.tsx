@@ -16,9 +16,10 @@ it.each(CRAGS)('opens every sector in $name and keeps the crag filter', async (c
   const view = await render(<Harness><CragScreen /></Harness>);
   expect(view.getAllByTestId(/^month-/)).toHaveLength(12);
   expect(view.getAllByTestId(/^sector-/)).toHaveLength(crag.sectors.length);
+  expect(view.getByText('Hardware')).toBeTruthy();
   expect(view.getByText(crag.hardwareNotes)).toBeTruthy();
   if (crag.access.coordinationRequired) {
-    expect(view.getByText(crag.access.accessAdvisory!)).toBeTruthy();
+    expect(view.getAllByText(crag.access.accessAdvisory!)).toHaveLength(1);
     expect(view.getByText('Coordinate before visiting')).toBeTruthy();
   }
   for (const sector of crag.sectors) {

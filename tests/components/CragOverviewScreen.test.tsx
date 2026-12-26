@@ -25,6 +25,7 @@ it('shows full offline details, access notes, Log visit, and Directions for an a
   expect(view.getByText(crag.summary)).toBeTruthy();
   expect(view.getByTestId('overview-crag-access')).toHaveTextContent(crag.accessNotes!, { exact: false });
   expect(view.getByText('Sources')).toBeTruthy();
+  expect(view.getByText(`Last reviewed ${PHILIPPINES.lastReviewed}`)).toBeTruthy();
 
   await fireEvent.press(view.getByTestId('overview-crag-log'));
   expect(mockRouter.push).toHaveBeenCalledWith({

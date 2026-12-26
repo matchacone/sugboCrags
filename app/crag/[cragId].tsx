@@ -267,9 +267,6 @@ export default function CragScreen() {
             <Text style={[m3Typography.bodyMedium, { color: colorScheme.onErrorContainer }]}>
               {access.accessAdvisory || access.coordinationContact}
             </Text>
-            <Text style={[m3Typography.bodyMedium, { color: colorScheme.onErrorContainer }]}>
-              {crag.hardwareNotes}
-            </Text>
             {site ? (
               <View style={styles.advisoryLinkRow}>
                 <SourceLink label={urlHost(site)} url={site} />
@@ -444,28 +441,26 @@ export default function CragScreen() {
         {/* Season Card */}
         <SeasonCard crag={crag} />
 
-        {/* Hardware & Advisory Card */}
-        {!access.coordinationRequired ? (
-          <ElevatedCard style={styles.cardBlock}>
-            <View style={styles.iconHeadingRow}>
-              <Wrench size={18} strokeWidth={1.75} color={colorScheme.onSurfaceVariant} />
-              <Text
-                accessibilityRole="header"
-                style={[m3Typography.titleLarge, { color: colorScheme.onSurface }]}
-              >
-                Hardware
-              </Text>
-            </View>
-            <Text style={[m3Typography.bodyMedium, { color: colorScheme.onSurface }]}>
-              {crag.hardwareNotes}
+        {/* Hardware Card */}
+        <ElevatedCard style={styles.cardBlock}>
+          <View style={styles.iconHeadingRow}>
+            <Wrench size={18} strokeWidth={1.75} color={colorScheme.onSurfaceVariant} />
+            <Text
+              accessibilityRole="header"
+              style={[m3Typography.titleLarge, { color: colorScheme.onSurface }]}
+            >
+              Hardware
             </Text>
-            {access.accessAdvisory ? (
-              <Text style={[m3Typography.bodyMedium, { color: colorScheme.onSurfaceVariant }]}>
-                {access.accessAdvisory}
-              </Text>
-            ) : null}
-          </ElevatedCard>
-        ) : null}
+          </View>
+          <Text style={[m3Typography.bodyMedium, { color: colorScheme.onSurface }]}>
+            {crag.hardwareNotes}
+          </Text>
+          {!access.coordinationRequired && access.accessAdvisory ? (
+            <Text style={[m3Typography.bodyMedium, { color: colorScheme.onSurfaceVariant }]}>
+              {access.accessAdvisory}
+            </Text>
+          ) : null}
+        </ElevatedCard>
 
         {/* Getting There Card */}
         <ElevatedCard style={styles.cardBlock}>
