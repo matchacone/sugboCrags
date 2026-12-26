@@ -602,7 +602,7 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v3.0), and [doc
 
 **Phases:**
 - [ ] 0. Sign-up, sign-in, magic link and account deletion checked on a device or emulator
-- [ ] 1. Server migration and row-level security tests (local Supabase)
+- [x] 1. Server migration and row-level security tests (local Supabase)
 - [ ] 2. Account session, first-time profile setup, sample content removed
 - [ ] 3. Sharing logs: opt-in, past logs, edits and deletes
 - [ ] 4. Feed, follow, search, profiles, kudos, comments, report, block and unblock
