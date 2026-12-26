@@ -9,8 +9,8 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Building2, ChevronLeft, Compass, Mountain, Navigation } from 'lucide-react-native';
-import type { Crag, GradeSystem, Gym, GymStatus, RegionalCrag } from '../../data/schema';
+import { Building2, ChevronLeft, Compass, Info, Mountain, Navigation } from 'lucide-react-native';
+import type { Crag, GradeSystem, Gym, RegionalCrag } from '../../data/schema';
 import { formatGrade } from '../../lib/grades';
 import { bestMonthsLabel, getSeasonStatus } from '../../lib/seasonality';
 import {
@@ -21,12 +21,13 @@ import {
 } from '../../lib/ph-regions';
 import { useTheme } from '../../theme/ThemeProvider';
 import { tabBarSpace } from '../../theme/layout';
-import { m3Shape, shape } from '../../theme/shape';
-import { m3Typography, primitives, typography, type M3ColorScheme } from '../../theme/tokens';
+import { m3Shape } from '../../theme/shape';
+import { m3Typography, primitives, typography } from '../../theme/tokens';
 import { Chip } from '../routes/Chip';
 import { GYM_STATUS_LABEL } from '../field/GymsList';
 import { openDirections } from '../field/parts';
 import { FilledButton, FilledTonalButton, OutlinedButton } from '../ui/M3';
+import { CRAG_STATUS_LABEL, cragStatusTone, gymStatusTone } from './status';
 
 export interface RegionPinPanelProps {
   summary: RegionSummary;
@@ -37,16 +38,6 @@ export interface RegionPinPanelProps {
   onZoomOut: () => void;
   onBrowseRoutes: (cragId: string) => void;
   onLayout?: (e: LayoutChangeEvent) => void;
-}
-
-function gymTone(status: GymStatus, colorScheme: M3ColorScheme) {
-  if (status === 'open') {
-    return { bg: colorScheme.secondaryContainer, fg: colorScheme.onSecondaryContainer, dot: colorScheme.secondary };
-  }
-  if (status === 'coming-soon') {
-    return { bg: colorScheme.tertiaryContainer, fg: colorScheme.onTertiaryContainer, dot: colorScheme.tertiary };
-  }
-  return { bg: colorScheme.errorContainer, fg: colorScheme.onErrorContainer, dot: colorScheme.error };
 }
 
 export function RegionPinPanel({
@@ -102,7 +93,7 @@ export function RegionPinPanel({
           hitSlop={6}
           style={({ pressed }) => [
             styles.backBtn,
-            shape.pill,
+            m3Shape.full,
             {
               borderColor: colorScheme.outline,
               backgroundColor: pressed ? colorScheme.surfaceContainerHigh : colorScheme.surfaceContainerLow,
@@ -300,7 +291,7 @@ function FullCragPreview({
           compact
           icon={<Compass size={16} strokeWidth={2} color={colorScheme.onPrimary} />}
           onPress={() => router.push({ pathname: '/crag/[cragId]', params: { cragId: crag.id } })}
-          style={styles.flexAction}
+          style={styles.primaryFlexAction}
         />
         <FilledTonalButton
           testID="pin-browse-routes"
@@ -330,32 +321,15 @@ function OverviewCragPreview({
 }) {
   const { colorScheme, showToast } = useTheme();
   const router = useRouter();
-  const isActive = crag.status === 'active';
+  const tone = cragStatusTone(crag.status, colorScheme);
 
   return (
     <View style={styles.previewInner}>
       <View style={styles.badgeRow}>
-        <View
-          style={[
-            styles.badgePill,
-            {
-              backgroundColor: isActive ? colorScheme.secondaryContainer : colorScheme.errorContainer,
-            },
-          ]}
-        >
-          <View
-            style={[
-              styles.statusDot,
-              { backgroundColor: isActive ? colorScheme.secondary : colorScheme.error },
-            ]}
-          />
-          <Text
-            style={[
-              m3Typography.labelSmall,
-              { color: isActive ? colorScheme.onSecondaryContainer : colorScheme.onErrorContainer },
-            ]}
-          >
-            {isActive ? 'Active crag' : crag.status === 'closed' ? 'Closed' : 'Unverified'}
+        <View style={[styles.badgePill, { backgroundColor: tone.bg }]}>
+          <View style={[styles.statusDot, { backgroundColor: tone.dot }]} />
+          <Text style={[m3Typography.labelSmall, { color: tone.fg }]}>
+            {crag.status === 'active' ? 'Active crag' : CRAG_STATUS_LABEL[crag.status]}
           </Text>
         </View>
         <View style={[styles.badgePill, { backgroundColor: colorScheme.surfaceContainerHigh }]}>
@@ -390,6 +364,22 @@ function OverviewCragPreview({
         {crag.summary}
       </Text>
 
+      {crag.accessNotes ? (
+        <View style={styles.accessHintRow}>
+          <Info size={13} strokeWidth={1.8} color={colorScheme.onSurfaceVariant} />
+          <Text
+            style={[
+              m3Typography.bodySmall,
+              styles.accessHintText,
+              { color: colorScheme.onSurfaceVariant },
+            ]}
+            numberOfLines={1}
+          >
+            {crag.accessNotes}
+          </Text>
+        </View>
+      ) : null}
+
       <View style={styles.actionsRow}>
         <FilledButton
           testID={`crag-info-${crag.id}`}
@@ -416,7 +406,7 @@ function OverviewCragPreview({
 function GymPreview({ gym }: { gym: Gym }) {
   const { colorScheme, showToast } = useTheme();
   const router = useRouter();
-  const tone = gymTone(gym.status, colorScheme);
+  const tone = gymStatusTone(gym.status, colorScheme);
 
   return (
     <View style={styles.previewInner}>
@@ -553,14 +543,28 @@ const styles = StyleSheet.create({
     height: 6,
     borderRadius: 3,
   },
+  accessHintRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  accessHintText: {
+    flex: 1,
+  },
   actionsRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: primitives.spacing.sm,
     marginTop: 4,
   },
   flexAction: {
     flex: 1,
+    minWidth: 132,
+  },
+  primaryFlexAction: {
+    flex: 1,
+    minWidth: 144,
   },
   pinStrip: {
     paddingHorizontal: primitives.spacing.md,

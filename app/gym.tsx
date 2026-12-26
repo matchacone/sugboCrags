@@ -16,9 +16,9 @@ import {
   Plus,
 } from 'lucide-react-native';
 import { GYMS, PHILIPPINES } from '../src/data';
-import type { GymDiscipline, GymStatus } from '../src/data/schema';
 import { ALL_GYMS, type DirectoryGym } from '../src/components/field/NationwideGyms';
 import { GYM_STATUS_LABEL } from '../src/components/field/GymsList';
+import { GYM_DISCIPLINE_LABEL, gymStatusTone } from '../src/components/map/status';
 import {
   SourceLink,
   instagramUrl,
@@ -39,35 +39,7 @@ import { useAppState } from '../src/state/AppState';
 import { useTheme } from '../src/theme/ThemeProvider';
 import { TOUCH_TARGET_MIN } from '../src/theme/layout';
 import { m3Shape } from '../src/theme/shape';
-import { m3Typography, primitives, typography, type M3ColorScheme } from '../src/theme/tokens';
-
-const DISCIPLINE_LABEL: Record<GymDiscipline, string> = {
-  bouldering: 'Bouldering',
-  'top-rope': 'Top-rope',
-  lead: 'Lead',
-};
-
-function statusTone(status: GymStatus, colorScheme: M3ColorScheme) {
-  if (status === 'open') {
-    return {
-      bg: colorScheme.secondaryContainer,
-      fg: colorScheme.onSecondaryContainer,
-      dot: colorScheme.secondary,
-    };
-  }
-  if (status === 'coming-soon') {
-    return {
-      bg: colorScheme.tertiaryContainer,
-      fg: colorScheme.onTertiaryContainer,
-      dot: colorScheme.tertiary,
-    };
-  }
-  return {
-    bg: colorScheme.errorContainer,
-    fg: colorScheme.onErrorContainer,
-    dot: colorScheme.error,
-  };
-}
+import { m3Typography, primitives, typography } from '../src/theme/tokens';
 
 function deduplicateSources(gym: DirectoryGym): string[] {
   const channelHosts = new Set<string>();
@@ -139,7 +111,7 @@ export default function GymScreen() {
     );
   }
 
-  const tone = statusTone(gym.status, colorScheme);
+  const tone = gymStatusTone(gym.status, colorScheme);
   const sources = deduplicateSources(gym);
   const lastReviewed = GYMS.gyms.some((g) => g.id === gym.id)
     ? GYMS.lastReviewed
@@ -192,7 +164,7 @@ export default function GymScreen() {
                 ]}
               >
                 <Text style={[m3Typography.labelMedium, { color: colorScheme.onSurfaceVariant }]}>
-                  {DISCIPLINE_LABEL[d]}
+                  {GYM_DISCIPLINE_LABEL[d]}
                 </Text>
               </View>
             ))}

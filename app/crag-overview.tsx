@@ -11,7 +11,11 @@ import {
   Plus,
 } from 'lucide-react-native';
 import { getCrag, PHILIPPINES } from '../src/data';
-import type { RegionalCrag } from '../src/data/schema';
+import {
+  CLIMBING_DISCIPLINE_LABEL,
+  CRAG_STATUS_LABEL,
+  cragStatusTone,
+} from '../src/components/map/status';
 import {
   SourceLink,
   isHttpUrl,
@@ -27,36 +31,7 @@ import {
 import { SheetHeader, SHEET_HEADER_HEIGHT } from '../src/components/ui/SheetHeader';
 import { useTheme } from '../src/theme/ThemeProvider';
 import { m3Shape } from '../src/theme/shape';
-import { m3Typography, primitives, typography, type M3ColorScheme } from '../src/theme/tokens';
-
-const STATUS_LABEL: Record<RegionalCrag['status'], string> = {
-  active: 'Active',
-  unknown: 'Unverified',
-  closed: 'Closed',
-};
-
-const DISCIPLINE_LABEL: Record<RegionalCrag['disciplines'][number], string> = {
-  sport: 'Sport',
-  trad: 'Trad',
-  bouldering: 'Bouldering',
-  dws: 'DWS',
-  multipitch: 'Multi-pitch',
-};
-
-function cragStatusTone(status: RegionalCrag['status'], colorScheme: M3ColorScheme) {
-  if (status === 'active') {
-    return {
-      bg: colorScheme.secondaryContainer,
-      fg: colorScheme.onSecondaryContainer,
-      dot: colorScheme.secondary,
-    };
-  }
-  return {
-    bg: colorScheme.errorContainer,
-    fg: colorScheme.onErrorContainer,
-    dot: colorScheme.error,
-  };
-}
+import { m3Typography, primitives, typography } from '../src/theme/tokens';
 
 export default function CragOverviewScreen() {
   const { cragId } = useLocalSearchParams<{ cragId?: string }>();
@@ -153,7 +128,7 @@ export default function CragOverviewScreen() {
                 testID={`overview-crag-status-${crag.id}`}
                 style={[m3Typography.labelMedium, { color: tone.fg }]}
               >
-                {STATUS_LABEL[crag.status]}
+                {CRAG_STATUS_LABEL[crag.status]}
               </Text>
             </View>
             <View
@@ -199,7 +174,7 @@ export default function CragOverviewScreen() {
                 ]}
               >
                 <Text style={[m3Typography.labelMedium, { color: colorScheme.onSurface }]}>
-                  {DISCIPLINE_LABEL[d]}
+                  {CLIMBING_DISCIPLINE_LABEL[d]}
                 </Text>
               </View>
             ))}

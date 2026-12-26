@@ -4,6 +4,7 @@ import { fireEvent, render } from '@testing-library/react-native';
 import * as Clipboard from 'expo-clipboard';
 import { openURL } from 'expo-linking';
 import GymScreen from '../../app/gym';
+import { GYMS, PHILIPPINES } from '../../src/data';
 import { ALL_GYMS } from '../../src/components/field/NationwideGyms';
 import { Harness } from './harness';
 
@@ -21,6 +22,10 @@ it.each(['rock-on-cebu', 'siargao-climbing', 'climb-shack-lipa'])('shows the off
   expect(view.getByText(gym.address)).toBeTruthy();
   expect(view.getByText(gym.description)).toBeTruthy();
   expect(view.getByText('Sources')).toBeTruthy();
+  const expectedReviewed = GYMS.gyms.some((g) => g.id === id)
+    ? GYMS.lastReviewed
+    : PHILIPPINES.lastReviewed;
+  expect(view.getByText(`Last reviewed ${expectedReviewed}`)).toBeTruthy();
   expect(view.getByTestId(`gym-detail-${id}`)).toHaveTextContent(gym.city.toUpperCase(), { exact: false });
   if (gym.status === 'unverified') expect(view.getByText('Unverified')).toBeTruthy();
   await fireEvent.press(view.getByTestId('sheet-close'));
