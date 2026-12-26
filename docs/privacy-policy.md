@@ -9,7 +9,7 @@ SugboCrags is an offline-first climbing guidebook and logbook for the Philippine
 - Guidebook datasets (routes, crags, gyms, SVG topos, offline maps)
 - Your personal outdoor ticks, sessions, project marks, ratings, and notes
 - Your indoor gym sessions and settings (grade system, theme)
-- Your logs stay on your device in SQLite. Signing in to an account does not upload them.
+- Your logs stay on your device in SQLite. Signing in does not upload them; only turning on sharing does.
 
 ## Optional cloud account
 
@@ -22,9 +22,11 @@ If you create an account or sign in (email and password, or an email magic link)
 - **A copy of your profile** is kept on your phone so it shows offline. Signing out removes it.
 - **Your sign-in session**, which stays on your phone.
 
-What we do **not** receive today: your climbs, sessions, ticks, projects, notes, indoor gym sessions, backups, photos, comments, kudos, follows, blocks or reports. Those stay on your device. The app's Feed and Profile show only your own logs. Without an account, your profile edits are saved only on your phone.
+**Sharing your logs (off unless you turn it on).** In Account & Sync you can start sharing. We then store a copy of each log marked Public or Followers that you make afterwards: date, crag or gym name (including one you typed), title, notes, duration, climbs with grades and results, or gym focus and disciplines. You can also choose to share earlier logs. Public posts can be read by other signed-in climbers; followers posts only by followers you have (following is not available yet). A public account can be followed by any signed-in user through our server, so treat Followers posts on a public account as visible to them. Logs marked Private are never uploaded. Signing out pauses sharing on that phone: what you log while signed out is not uploaded unless you later choose to share earlier logs, and edits or deletions reach the server when you sign back in. Editing, making private or deleting a log updates or removes its copy, and **Stop sharing** or **Remove shared logs** deletes all copies.
 
-**Planned, not available yet:** following climbers, sharing activity, comments and kudos between users, photo uploads, and sync across devices. None of this is active. Before any of it ships, this policy, the store disclosures and the account deletion flow will be updated.
+What we do **not** receive: private logs, project marks, climb-level ratings and notes, backups or photos. Without an account, everything including your profile stays on your phone.
+
+**Planned, not available yet:** following climbers, comments and kudos between users, seeing other climbers' logs in the app, photo uploads, and sync across devices. None of this is active. Before any of it ships, this policy, the store disclosures and the account deletion flow will be updated.
 
 We do **not** run ads, sell personal data, or include third-party analytics/tracking SDKs.
 

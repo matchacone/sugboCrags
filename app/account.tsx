@@ -13,21 +13,16 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
-  countFailedOutbox,
-  countPendingOutbox,
-  flushSyncOutbox,
-  retryFailedOutbox,
-} from '../src/lib/social-sync';
-import {
   completeAuthFromUrl,
   getSupabaseClient,
   isSupabaseConfigured,
   MAGIC_LINK_REDIRECT_URL,
 } from '../src/lib/supabase';
+import { SharingSection } from '../src/components/social/SharingSection';
 import { useAccount } from '../src/state/AccountState';
 import { m3Shape } from '../src/theme/shape';
 import { useTheme } from '../src/theme/ThemeProvider';
-import { m3Typography, primitives, typography } from '../src/theme/tokens';
+import { m3Typography, primitives } from '../src/theme/tokens';
 import { Confirm } from '../src/components/logbook/formParts';
 import { ElevatedCard } from '../src/components/ui/M3';
 import { InstrumentButton, PrimaryButton } from '../src/components/ui/Primitives';
@@ -47,24 +42,8 @@ export default function AccountScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [signedInEmail, setSignedInEmail] = useState<string | null>(null);
-  const [pendingCount, setPendingCount] = useState(0);
-  const [failedCount, setFailedCount] = useState(0);
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    void Promise.all([countPendingOutbox(sqlite), countFailedOutbox(sqlite)])
-      .then(([pending, failed]) => {
-        if (!active) return;
-        setPendingCount(pending);
-        setFailedCount(failed);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, [sqlite]);
 
   useEffect(() => {
     if (!client) return;
@@ -184,45 +163,6 @@ export default function AccountScreen() {
     }
   };
 
-  const onSyncNow = async () => {
-    if (!client || busy) return;
-    setBusy(true);
-    try {
-      const res = await flushSyncOutbox(sqlite, client);
-      setPendingCount(res.remaining);
-      setFailedCount(res.deadLetter);
-      showToast({
-        message: res.failed
-          ? `Synced ${res.synced}. ${res.failed} failed — will retry.`
-          : `Synced ${res.synced}. ${res.remaining} pending.`,
-      });
-    } catch {
-      showToast({ message: 'Sync failed. Your logs stay safe on this device.' });
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const onRetryFailed = async () => {
-    if (!client || busy) return;
-    setBusy(true);
-    try {
-      await retryFailedOutbox(sqlite);
-      const res = await flushSyncOutbox(sqlite, client);
-      setPendingCount(res.remaining);
-      setFailedCount(res.deadLetter);
-      showToast({
-        message: res.failed
-          ? `Retried: synced ${res.synced}, ${res.deadLetter} still failing.`
-          : `Synced ${res.synced}.`,
-      });
-    } catch {
-      showToast({ message: 'Retry failed. Your logs stay safe on this device.' });
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const onSignOut = async () => {
     if (!client || busy) return;
     setBusy(true);
@@ -276,11 +216,7 @@ export default function AccountScreen() {
               Offline-only build
             </Text>
             <Text style={[m3Typography.bodyMedium, { color: colorScheme.onSurfaceVariant }]}>
-              Cloud accounts and sync are not configured in this build. Your guidebook, topos, and outdoor/indoor logs stay 100% offline on this device.
-            </Text>
-            <Text style={[typography.specMono, { color: colorScheme.onSurfaceVariant }]}>
-              Pending outbox items: {pendingCount}
-              {failedCount ? ` · ${failedCount} failed` : ''}
+              Cloud accounts and sharing are not configured in this build. Your guidebook, topos, and outdoor/indoor logs stay 100% offline on this device.
             </Text>
           </ElevatedCard>
         ) : signedInEmail ? (
@@ -305,24 +241,7 @@ export default function AccountScreen() {
                 @{profile.handle} · {profile.isPrivate ? 'Private' : 'Public'} account
               </Text>
             ) : null}
-            <Text style={[typography.specMono, { color: colorScheme.onSurfaceVariant }]}>
-              Pending sync items: {pendingCount}
-              {failedCount ? ` · ${failedCount} failed` : ''}
-            </Text>
-            <PrimaryButton
-              testID="account-sync-btn"
-              label={busy ? 'Working...' : 'Sync now'}
-              disabled={busy}
-              onPress={() => void onSyncNow()}
-            />
-            {failedCount > 0 ? (
-              <InstrumentButton
-                testID="account-retry-failed-btn"
-                label={`Retry ${failedCount} failed`}
-                disabled={busy}
-                onPress={() => void onRetryFailed()}
-              />
-            ) : null}
+            <SharingSection />
             <InstrumentButton
               testID="account-signout-btn"
               label="Sign out"
@@ -350,7 +269,7 @@ export default function AccountScreen() {
         ) : (
           <ElevatedCard style={[styles.block, { backgroundColor: colorScheme.surfaceContainer }]}>
             <Text style={[m3Typography.bodyMedium, { color: colorScheme.onSurfaceVariant }]}>
-              An account is optional. Sharing, following and sync are not available yet. The guidebook and personal logging always work offline without signing in.
+              An account is optional. It lets you share logs; following and seeing other climbers are not available yet. The guidebook and personal logging always work offline without signing in.
             </Text>
             <TextInput
               testID="account-email-input"

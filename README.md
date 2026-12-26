@@ -6,7 +6,7 @@ A free, non-commercial, offline-first climbing guidebook and logbook for the Phi
 - **Routes tab:** those 250 routes and 322 reference routes listed on theCrag at 8 other crags, in one list by grade.
 - **Nationwide directory:** the app lists 35 crags (the 4 full Cebu guides plus 31 source-backed overview listings elsewhere) and 37 gyms (3 in Cebu plus 34 elsewhere), plus 5 guidebooks, across Luzon, Visayas and Mindanao on an offline Philippines map. Overview listings are not route guides; 8 of them also show a reference route list credited to theCrag (in development, not for release until permission is given).
 - **Logbook:** one journal of climbs, sessions, attempts, sends, partial sends and projects. Route ticks are derived from it. Indoor gym sessions are logged separately. Backups are JSON files shared through the system share sheet.
-- **Social screens (prototype):** the Feed and Profile show only your own logs, kept on the device. Following, kudos, comments and photos are not available yet. Nothing is shared between users and nothing syncs. The only live backend features are optional Supabase email sign-in and account deletion, and only when the Supabase environment variables are set (SPEC §5.11).
+- **Social screens (prototype):** the Feed and Profile show only your own logs, kept on the device. Following, kudos, comments and photos are not available yet. Users cannot see each other in the app yet. With the Supabase environment variables set, there is optional email sign-in, account deletion, a profile and opt-in sharing of logs to the server (SPEC §5.11).
 
 The guidebook and personal logging work with no signal.
 

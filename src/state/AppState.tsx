@@ -114,8 +114,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       edit: async (command) => {
         const { change, journal: next } = await journalDb.runCommand(sqlite, command);
         setJournal(next);
-        setReady(true);
-        setLoadError(null);
+        // Ready means everything was read: after a failed load, read the rest rather than assume it.
+        if (ready) setLoadError(null);
+        else await reloadAll();
         return change;
       },
       readBackup: () => readRecords(sqlite),
@@ -124,8 +125,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         const { stored, storedGymSessions, ...result } = await importFullBackup(sqlite, incoming, incomingGymSessions);
         setJournal(stored);
         if (storedGymSessions !== undefined) setGymSessions(storedGymSessions);
-        setReady(true);
-        setLoadError(null);
+        if (ready) setLoadError(null);
+        else await reloadAll();
         return result;
       },
     }),

@@ -19,6 +19,7 @@ import { SQLiteProvider, useSQLiteContext } from 'expo-sqlite';
 import { ThemeProvider, useTheme } from '../src/theme/ThemeProvider';
 import { AppStateProvider } from '../src/state/AppState';
 import { AccountProvider, useAccount } from '../src/state/AccountState';
+import { SharingProvider } from '../src/state/SharingState';
 import { SocialProvider } from '../src/state/SocialState';
 import { createSQLiteSocialPersistence } from '../src/lib/social-db';
 import { DB_NAME } from '../src/lib/tick-db';
@@ -134,10 +135,12 @@ export default function RootLayout() {
               <DatabaseGate>
                 <AppStateProvider>
                   <AccountProvider>
-                    <SQLiteSocialProvider>
-                      <RootNavigator />
-                      <SetupPrompt />
-                    </SQLiteSocialProvider>
+                    <SharingProvider>
+                      <SQLiteSocialProvider>
+                        <RootNavigator />
+                        <SetupPrompt />
+                      </SQLiteSocialProvider>
+                    </SharingProvider>
                   </AccountProvider>
                 </AppStateProvider>
               </DatabaseGate>

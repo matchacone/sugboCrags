@@ -387,7 +387,7 @@ export function EditProfileForm({
             <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>
               Following is not available yet. When it is,{' '}
               {isPrivate ? 'you will approve each follower.' : 'any signed-in climber will be able to follow you.'} Your
-              name, handle, bio and home places can be seen by signed-in climbers either way. Your logs are not uploaded.
+              name, handle, bio and home places can be seen by signed-in climbers either way. Logs are uploaded only if you turn on sharing.
             </Text>
           </Field>
         ) : null}
