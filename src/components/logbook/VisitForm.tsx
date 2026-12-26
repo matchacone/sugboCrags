@@ -5,9 +5,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { CRAG_DIRECTORY } from '../../data';
 import type { ActivityVisibility, Session } from '../../data/schema';
-import type { ActivityPhoto } from '../../lib/social-types';
-import { useSocial } from '../../state/SocialState';
-import { SamplePhotoPicker } from '../social/SamplePhotoPicker';
 import { VisibilityPicker } from '../social/VisibilityPicker';
 import { Chip } from '../routes/Chip';
 import { isRealDate } from '../../lib/dates';
@@ -94,7 +91,6 @@ interface Values {
   durationText: string;
   notes: string;
   visibility?: ActivityVisibility;
-  photos: ActivityPhoto[];
 }
 
 function FormView({
@@ -108,7 +104,6 @@ function FormView({
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { journal, edit } = useAppState();
-  const { getActivityPhotos, setActivityPhotos } = useSocial();
   const remove = useDelete();
   const today = todayIso();
 
@@ -121,9 +116,8 @@ function FormView({
           durationText: session.durationMinutes !== undefined ? String(session.durationMinutes) : '',
           notes: session.notes ?? '',
           visibility: session.visibility,
-          photos: getActivityPhotos(session.id),
         }
-      : { cragId, dateIso: today, title: '', durationText: '', notes: '', photos: [] },
+      : { cragId, dateIso: today, title: '', durationText: '', notes: '' },
   );
   const draftKey = session ? `visit:${session.id}:${session.updatedAt}` : 'visit:new';
   const [form, setForm] = useState<Values>(() => getDraft<Values>(draftKey) ?? initial);
@@ -187,8 +181,6 @@ function FormView({
     };
     void sheet.write(async () => {
       const change = await edit(session ? reviseVisit(session.id, visitPayload) : addVisit(visitPayload));
-      const savedId = session?.id ?? change.put.sessions[0]?.id;
-      if (savedId) setActivityPhotos(savedId, form.photos, 'outdoor_session');
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       showToast({ message: session ? 'Session updated.' : thenAdd ? 'Session saved.' : 'Visit saved.' });
       if (session) {
@@ -329,9 +321,6 @@ function FormView({
               multiline
               textAlignVertical="top"
             />
-          </Field>
-          <Field label="Photos (optional)">
-            <SamplePhotoPicker value={form.photos} onChange={(photos) => set({ photos })} />
           </Field>
           <Field label="Visibility">
             <VisibilityPicker

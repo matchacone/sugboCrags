@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { getCragName, getGymName } from '../../lib/places';
 import type { ClimberProfile, ProfileStats } from '../../lib/social-types';
 import { useTheme } from '../../theme/ThemeProvider';
@@ -18,18 +18,14 @@ export function ProfileHeader({
   profile,
   stats,
   onActionPress,
-  onFollowCountsPress,
   compact = false,
 }: {
   profile: ClimberProfile;
   stats: ProfileStats;
   onActionPress: () => void;
-  onFollowCountsPress?: () => void;
   compact?: boolean;
 }) {
   const { colorScheme } = useTheme();
-  const isViewer = !!profile.isViewer;
-
   const homeItems = [
     getGymName(profile.homeGymId),
     getCragName(profile.homeCragId),
@@ -74,26 +70,8 @@ export function ProfileHeader({
             @{profile.handle}
             {profile.homeRegion ? ` · ${profile.homeRegion}` : ''}
           </Text>
-          <Pressable
-            testID="profile-follow-counts"
-            onPress={onFollowCountsPress}
-            hitSlop={{ top: 10, bottom: 12 }}
-            disabled={!onFollowCountsPress}
-            accessibilityRole="button"
-            accessibilityLabel={`${profile.followersCount} followers, ${profile.followingCount} following`}
-          >
-            <Text style={[m3Typography.labelMedium, { color: colorScheme.onSurfaceVariant }]}>
-              {profile.followersCount} followers · {profile.followingCount} following
-            </Text>
-          </Pressable>
         </View>
-        <InstrumentButton
-          testID={isViewer ? 'edit-profile-btn' : 'follow-toggle-btn'}
-          label={isViewer ? 'Edit' : profile.isFollowedByViewer ? 'Following' : 'Follow'}
-          active={!isViewer && profile.isFollowedByViewer}
-          compact
-          onPress={onActionPress}
-        />
+        <InstrumentButton testID="edit-profile-btn" label="Edit" compact onPress={onActionPress} />
       </View>
 
       {!compact && profile.bio ? (

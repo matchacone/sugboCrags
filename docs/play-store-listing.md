@@ -9,7 +9,7 @@ Package: `com.sugbocrags.app` · Build: `eas build -p android --profile producti
 - [ ] Support email set in `docs/privacy-policy.md` and Play Console
 - [ ] Privacy policy hosted at a public URL (e.g. GitHub Pages for `docs/privacy-policy.md`)
 - [ ] New personal developer accounts: closed test with 12+ testers for 14 days before production access
-- [ ] Product decision before any public release: the Feed and climber screens show invented sample climbers, comments and photos (SPEC §5.11). Decide whether to hide them, label them, or wire real data
+- [x] The invented sample climbers, comments and photos were removed (Task 25 phase 2, SPEC §5.11).
 - [ ] Team confirms the Data Safety answers below, especially the items marked "confirm"
 
 ## Store listing
@@ -59,10 +59,10 @@ Cebu route data from the CRCC Cebu Mini Guidebook 2026 (Cebu Rock Climbing Commu
 
 ### Copy rules for social features
 
-The Feed, climber profiles, follows, comments, kudos and photos currently run on bundled sample data held on the device. Nothing is shared between users, no photos are uploaded, and nothing syncs between devices (SPEC §5.11). Until that changes:
+The Feed and Profile show only the logs on your device. Nothing is shared between users and no photos are uploaded.
 
 - Do not put following, sharing, photo uploads, community or sync in the title, descriptions, screenshots or release notes.
-- Do not use Feed screenshots; they show invented climbers.
+- Do not use older Feed screenshots that show invented climbers.
 - Planned and not available: following climbers, sharing activity, comments and kudos between users, photo uploads, and sync across devices. Add them to the copy only when they work.
 
 ## Graphics
@@ -71,7 +71,7 @@ The Feed, climber profiles, follows, comments, kudos and photos currently run on
 |---|---|---|
 | App icon | 512×512 PNG, 32-bit | Done: `assets/store/play-icon-512.png` |
 | Feature graphic | 1024×500 PNG/JPG | Done: `assets/store/feature-graphic.png` |
-| Phone screenshots | 2–8, 9:16, min 1080px short side | TODO: Explore map, Sector topo, Route sheet, Profile / My log, Settings & Safety (not the Feed, which shows sample data) |
+| Phone screenshots | 2–8, 9:16, min 1080px short side | TODO: Explore map, Sector topo, Route sheet, Profile / My log, Settings & Safety (not older Feed screenshots with sample data) |
 
 ## Data safety
 
@@ -107,7 +107,7 @@ User content (logs, comments, photos), app activity (follows, kudos, blocks, rep
 | Privacy policy | URL above |
 | Ads | No ads |
 | App access | Core guidebook & offline logging work without login; sign-in is optional. Provide a test account only if reviewers should test sign-in |
-| Content rating (IARC) | No user-generated content is shared between users today. Revisit the UGC questions when sharing ships. The Report / Block buttons act on local sample content only, and no server-side moderation is connected |
+| Content rating (IARC) | No user-generated content is shared between users today. Revisit the UGC questions when sharing ships. Report / Block are hidden until sharing exists, and no server-side moderation is connected |
 | Target audience | 13+ (climbing is a risk sport; not designed for children) |
 | News app | No |
 | Government app | No |

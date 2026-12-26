@@ -1,6 +1,6 @@
 /**
  * Pure social repository helpers: convert local SQLite outdoor journal & indoor gym sessions
- * into FeedActivity envelopes, merge with mock/remote feed items, filter, and compute profile stats.
+ * into FeedActivity envelopes, sort them, and compute profile stats.
  * Zero React Native imports.
  */
 import type { Climb, ClimbLog, Journal, Route } from '../data/schema';
@@ -9,7 +9,6 @@ import type {
   ActivityPhoto,
   ClimberProfile,
   FeedActivity,
-  FeedFilter,
   GymSession,
   OutdoorSendSummary,
   ProfileStats,
@@ -146,36 +145,6 @@ export function sortActivitiesNewestFirst(activities: readonly FeedActivity[]): 
   );
 }
 
-export function isActivityVisibleToViewer(
-  activity: FeedActivity,
-  followedIds: ReadonlySet<string>,
-  blockedIds: ReadonlySet<string>,
-  viewerId: string,
-): boolean {
-  if (blockedIds.has(activity.author.id)) return false;
-  if (activity.author.id === viewerId) return true;
-  if (activity.visibility === 'private') return false;
-  if (activity.visibility === 'followers') return followedIds.has(activity.author.id);
-  return true;
-}
-
-export function mergeAndFilterFeed(
-  activities: readonly FeedActivity[],
-  filter: FeedFilter,
-  followedIds: ReadonlySet<string>,
-  blockedIds: ReadonlySet<string>,
-  viewerId: string,
-): FeedActivity[] {
-  const visible = activities.filter((a) => isActivityVisibleToViewer(a, followedIds, blockedIds, viewerId));
-  const filtered = visible.filter((a) => {
-    if (filter === 'following') return a.author.id === viewerId || followedIds.has(a.author.id);
-    if (filter === 'outdoor') return a.kind === 'outdoor_session' || a.kind === 'outdoor_send';
-    if (filter === 'indoor') return a.kind === 'gym_session';
-    return true;
-  });
-  return sortActivitiesNewestFirst(filtered);
-}
-
 /** Computes profile summary stats while keeping outdoor sends and indoor sessions strictly separate. */
 export function computeProfileStats(
   journal: Journal,
@@ -209,21 +178,4 @@ export function computeProfileStats(
     climbingDays: days.size,
     hardestGradeFr: hardestRoute?.gradeFr,
   };
-}
-
-export function searchClimberProfiles(
-  profiles: readonly ClimberProfile[],
-  query: string,
-  blockedIds: ReadonlySet<string>,
-): ClimberProfile[] {
-  const q = query.trim().toLowerCase();
-  return profiles.filter((p) => {
-    if (blockedIds.has(p.id)) return false;
-    if (!q) return true;
-    return (
-      p.displayName.toLowerCase().includes(q) ||
-      p.handle.toLowerCase().includes(q) ||
-      (p.homeRegion?.toLowerCase().includes(q) ?? false)
-    );
-  });
 }

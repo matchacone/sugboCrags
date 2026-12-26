@@ -345,7 +345,7 @@ export default function AccountScreen() {
         ) : (
           <ElevatedCard style={[styles.block, { backgroundColor: colorScheme.surfaceContainer }]}>
             <Text style={[m3Typography.bodyMedium, { color: colorScheme.onSurfaceVariant }]}>
-              Optional account for following climbers, kudos, comments, and backup sync. The guidebook and personal logging always work offline without signing in.
+              An account is optional. Sharing, following and sync are not available yet. The guidebook and personal logging always work offline without signing in.
             </Text>
             <TextInput
               testID="account-email-input"

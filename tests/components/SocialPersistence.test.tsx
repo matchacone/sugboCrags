@@ -2,7 +2,6 @@
 import React from 'react';
 import { Pressable, Text } from 'react-native';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
-import { INITIAL_VIEWER_PROFILE } from '../../src/data/mock-social';
 import {
   createSQLiteSocialPersistence,
   loadStoredSocialState,
@@ -19,7 +18,8 @@ jest.mock('expo-system-ui', () => ({ setBackgroundColorAsync: jest.fn(() => Prom
 jest.mock('expo-status-bar', () => ({ StatusBar: () => null }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 
-const saved = { viewerBase: { ...INITIAL_VIEWER_PROFILE, displayName: 'Ana' }, blockedIds: ['climber-kai'] };
+const VIEWER = { id: 'viewer-self', handle: 'you', displayName: 'You', followersCount: 0, followingCount: 0, isFollowedByViewer: false, isViewer: true };
+const saved = { viewerBase: { ...VIEWER, displayName: 'Ana' }, blockedIds: ['climber-kai'], followedIds: ['climber-mika'] };
 
 async function database(value = JSON.stringify(saved)) {
   const db = nodeDb();
@@ -33,6 +33,7 @@ function Probe() {
   return (
     <>
       <Text testID="name">{viewer.displayName}</Text>
+      <Text testID="gym">{viewer.homeGymId ?? ''}</Text>
       <Pressable testID="rename" onPress={() => updateViewerProfile({ displayName: 'Ben' })} />
     </>
   );
@@ -56,6 +57,23 @@ it('loads the saved profile and saves a change to it', async () => {
   await fireEvent.press(view.getByTestId('rename'));
   await waitFor(async () => expect(JSON.parse((await stored())!).viewerBase.displayName).toBe('Ben'));
   expect(JSON.parse((await stored())!).blockedIds).toEqual(['climber-kai']);
+  expect(JSON.parse((await stored())!).followedIds).toEqual(['climber-mika']);
+});
+
+const SAMPLE = {
+  bio: 'Offline guidebook + climbing logbook across the Philippines.',
+  homeRegion: 'Central Visayas',
+  homeGymId: 'rock-on-cebu',
+};
+
+it.each([
+  ['untouched sample details are dropped', SAMPLE, ''],
+  ['an edited set is kept', { ...SAMPLE, homeGymId: 'climb-central-manila' }, 'climb-central-manila'],
+])('%s', async (_name, details, gym) => {
+  const { real } = await database(JSON.stringify({ viewerBase: { ...VIEWER, displayName: 'Ana', ...details } }));
+  const view = await show(real);
+  await waitFor(() => expect(view.getByTestId('name')).toHaveTextContent('Ana'));
+  expect(view.getByTestId('gym')).toHaveTextContent(gym, { exact: true });
 });
 
 it('never saves over stored state it could not read, even after an edit', async () => {

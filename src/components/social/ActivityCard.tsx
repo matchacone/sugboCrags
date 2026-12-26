@@ -1,8 +1,5 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Image } from 'expo-image';
-import { Flame, MessageSquare } from 'lucide-react-native';
-import { SAMPLE_PHOTO_SOURCES } from '../../data/mock-social';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { FeedActivity } from '../../lib/social-types';
 import { TICK_STYLE_LABEL } from '../../lib/ticks';
 import { m3Shape } from '../../theme/shape';
@@ -27,13 +24,9 @@ function formatVisibility(visibility: FeedActivity['visibility']): string {
 export function ActivityCard({
   activity,
   onPress,
-  onAuthorPress,
-  onKudoPress,
 }: {
   activity: FeedActivity;
   onPress: () => void;
-  onAuthorPress: () => void;
-  onKudoPress: () => void;
 }) {
   const { colorScheme } = useTheme();
   const isIndoor = activity.kind === 'gym_session';
@@ -61,13 +54,7 @@ export function ActivityCard({
       ]}
     >
       <View style={styles.authorRow}>
-        <Pressable
-          testID={`activity-author-${activity.id}`}
-          onPress={onAuthorPress}
-          accessibilityRole="button"
-          accessibilityLabel={`View ${activity.author.displayName}'s profile`}
-          style={styles.authorLeft}
-        >
+        <View style={styles.authorLeft}>
           <View
             style={[
               styles.avatar,
@@ -89,7 +76,7 @@ export function ActivityCard({
               {[location, date].filter(Boolean).join(' · ')}
             </Text>
           </View>
-        </Pressable>
+        </View>
         {activity.author.isViewer ? (
           <View
             style={[
@@ -149,73 +136,6 @@ export function ActivityCard({
         </Text>
       ) : null}
 
-      {activity.photos.length > 0 ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.photoStrip}>
-          {activity.photos.map((photo) => {
-            const source = photo.photoKey ? SAMPLE_PHOTO_SOURCES[photo.photoKey] : photo.uri ? { uri: photo.uri } : null;
-            if (!source) return null;
-            return (
-              <Image
-                key={photo.id}
-                source={source}
-                style={[styles.photo, m3Shape.medium, { borderColor: colorScheme.outlineVariant }]}
-                contentFit="cover"
-              />
-            );
-          })}
-        </ScrollView>
-      ) : null}
-
-      <View style={[styles.footer, { borderTopColor: colorScheme.outlineVariant }]}>
-        <Pressable
-          testID={`kudo-btn-${activity.id}`}
-          onPress={onKudoPress}
-          accessibilityRole="button"
-          accessibilityLabel={`Kudos, ${activity.kudosCount}`}
-          accessibilityState={{ selected: activity.viewerHasKudoed }}
-          style={({ pressed }) => [
-            styles.footerAction,
-            {
-              backgroundColor: activity.viewerHasKudoed
-                ? colorScheme.primaryContainer
-                : pressed
-                  ? colorScheme.surfaceContainerHigh
-                  : 'transparent',
-            },
-          ]}
-        >
-          <Flame
-            size={18}
-            strokeWidth={1.8}
-            color={activity.viewerHasKudoed ? colorScheme.onPrimaryContainer : colorScheme.onSurfaceVariant}
-          />
-          <Text
-            testID={`kudo-count-${activity.id}`}
-            style={[
-              m3Typography.labelMedium,
-              { color: activity.viewerHasKudoed ? colorScheme.onPrimaryContainer : colorScheme.onSurfaceVariant },
-            ]}
-          >
-            {activity.kudosCount}
-          </Text>
-        </Pressable>
-
-        <Pressable
-          testID={`comment-btn-${activity.id}`}
-          onPress={onPress}
-          accessibilityRole="button"
-          accessibilityLabel={`Comments, ${activity.commentsCount}`}
-          style={({ pressed }) => [
-            styles.footerAction,
-            pressed && { backgroundColor: colorScheme.surfaceContainerHigh },
-          ]}
-        >
-          <MessageSquare size={18} strokeWidth={1.8} color={colorScheme.onSurfaceVariant} />
-          <Text style={[m3Typography.labelMedium, { color: colorScheme.onSurfaceVariant }]}>
-            {activity.commentsCount}
-          </Text>
-        </Pressable>
-      </View>
     </Pressable>
   );
 }
@@ -275,30 +195,5 @@ const styles = StyleSheet.create({
   },
   sendName: {
     flex: 1,
-  },
-  photoStrip: {
-    gap: primitives.spacing.sm,
-  },
-  photo: {
-    width: 176,
-    height: 112,
-    borderWidth: 1,
-  },
-  footer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: primitives.spacing.sm,
-    paddingTop: primitives.spacing.sm,
-    borderTopWidth: StyleSheet.hairlineWidth,
-  },
-  footerAction: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    minWidth: 64,
-    minHeight: TOUCH_TARGET_MIN,
-    paddingHorizontal: primitives.spacing.md,
-    ...m3Shape.full,
   },
 });

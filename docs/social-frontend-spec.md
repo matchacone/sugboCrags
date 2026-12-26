@@ -5,6 +5,8 @@
 
 ---
 
+> **Current build (Task 25 phase 2, 2026-12-27):** there is no sample content. The Feed and Profile show only your own logs. Following tabs, Climbers, climber profiles, follower counts, kudos, comments, report, block and photo pickers described below are hidden until they work against the server (`docs/social-schema.md` §1.1). Section 8 is historical.
+
 ## 1. MVP Scope & Design Token Reuse
 
 - **No visual redesign:** Reuse existing `useTheme().tokens` (`canopy-dark` `#0A0A0A` + safety-orange `#F26A1B` and `overcast-chalk` `#E8E6DF` + `#A8440C`), `typography`, `shape`, hairline borders, and existing UI primitives (`BrandMark`, `InstrumentButton`, `Chip`, `GradeBadge`, `SearchField`, `SheetHeader`, `OfflinePill`, `UndoToast`).

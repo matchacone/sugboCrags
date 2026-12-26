@@ -1,22 +1,17 @@
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Image } from 'expo-image';
-import { Flame, Trash2 } from 'lucide-react-native';
-import { SAMPLE_PHOTO_SOURCES } from '../../src/data/mock-social';
 import { formatDuration, GYM_DISCIPLINE_LABEL, GYM_FOCUS_LABEL } from '../../src/lib/gym-sessions-db';
 import { deleteLine, deleteSession, restore, restoreSession, reviseLine, reviseVisit } from '../../src/lib/journal-edit';
-import type { ActivityVisibility, ReportReason } from '../../src/lib/social-types';
+import type { ActivityVisibility } from '../../src/lib/social-types';
 import { TICK_STYLE_LABEL } from '../../src/lib/ticks';
 import { useAppState } from '../../src/state/AppState';
 import { useSocial } from '../../src/state/SocialState';
-import { m3Shape, shape } from '../../src/theme/shape';
+import { shape } from '../../src/theme/shape';
 import { useTheme } from '../../src/theme/ThemeProvider';
-import { fonts, primitives, typography } from '../../src/theme/tokens';
+import { primitives, typography } from '../../src/theme/tokens';
 import { Confirm } from '../../src/components/logbook/formParts';
 import { GradeBadge } from '../../src/components/routes/GradeBadge';
-import { Chip } from '../../src/components/routes/Chip';
 import { VisibilityPicker } from '../../src/components/social/VisibilityPicker';
 import { formatDate } from '../../src/components/ticks/dates';
 import { UNDO_MS } from '../../src/components/ticks/undo';
@@ -26,43 +21,18 @@ import { SHEET_HEADER_HEIGHT, SheetHeader } from '../../src/components/ui/SheetH
 
 const param = (v: string | string[] | undefined): string => (Array.isArray(v) ? v[0] ?? '' : v ?? '');
 
-const REPORT_REASONS: readonly { value: ReportReason; label: string }[] = [
-  { value: 'spam', label: 'Spam' },
-  { value: 'harassment', label: 'Harassment' },
-  { value: 'inappropriate', label: 'Inappropriate' },
-  { value: 'misleading', label: 'Misleading' },
-  { value: 'other', label: 'Other' },
-];
-
 export default function ActivityDetailScreen() {
   const { scrollRate, tokens, showToast } = useTheme();
   const router = useRouter();
-  const insets = useSafeAreaInsets();
   const { activityId } = useLocalSearchParams<{ activityId: string }>();
   const id = param(activityId);
 
   const { journal, gymSessions, edit, updateGymSession, deleteGymSession, restoreGymSession } = useAppState();
-  const {
-    getActivity,
-    getComments,
-    toggleKudo,
-    addComment,
-    deleteComment,
-    blockUser,
-    reportContent,
-    getActivityPhotos,
-    setActivityPhotos,
-  } = useSocial();
+  const { getActivity, getActivityPhotos, setActivityPhotos } = useSocial();
 
   const activity = getActivity(id);
-  const comments = getComments(id);
-  const [draftComment, setDraftComment] = useState('');
-  const [confirmBlock, setConfirmBlock] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [editingVisibility, setEditingVisibility] = useState(false);
-  const [reporting, setReporting] = useState(false);
-  const [reportReason, setReportReason] = useState<ReportReason>('inappropriate');
-
   if (!activity) {
     return (
       <View style={[styles.screen, { backgroundColor: tokens.bg.surface }]}>
@@ -79,12 +49,6 @@ export default function ActivityDetailScreen() {
   }
 
   const isIndoor = activity.kind === 'gym_session';
-  const isOwner = !!activity.author.isViewer;
-
-  const onPostComment = () => {
-    const created = addComment(activity.id, draftComment);
-    if (created) setDraftComment('');
-  };
 
   const onEditOwn = () => {
     if (!activity.sourceId) return;
@@ -213,24 +177,8 @@ export default function ActivityDetailScreen() {
     }
   };
 
-  const onSubmitReport = () => {
-    reportContent('activity', activity.id, reportReason);
-    setReporting(false);
-    showToast({ message: 'Report submitted.' });
-  };
-
-  const onConfirmBlock = () => {
-    blockUser(activity.author.id);
-    setConfirmBlock(false);
-    router.dismiss();
-    showToast({ message: `Blocked @${activity.author.handle}` });
-  };
-
   return (
-    <KeyboardAvoidingView
-      style={[styles.screen, { backgroundColor: tokens.bg.surface }]}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
+    <View style={[styles.screen, { backgroundColor: tokens.bg.surface }]}>
       <SheetHeader label={isIndoor ? 'Gym session' : 'Outdoor log'} onClose={() => router.dismiss()} />
 
       <ScrollView
@@ -238,12 +186,7 @@ export default function ActivityDetailScreen() {
         scrollIndicatorInsets={{ top: SHEET_HEADER_HEIGHT }}
         contentContainerStyle={styles.body}
       >
-        <Pressable
-          testID="detail-author"
-          onPress={() => router.push({ pathname: '/climber/[handle]', params: { handle: activity.author.handle } })}
-          accessibilityRole="button"
-          style={styles.authorHeader}
-        >
+        <View testID="detail-author" style={styles.authorHeader}>
           <View style={styles.authorMeta}>
             <Text style={[typography.sectionHeader, { color: tokens.text.primary }]}>
               {activity.author.displayName}
@@ -258,7 +201,7 @@ export default function ActivityDetailScreen() {
               {isIndoor ? 'INDOOR' : 'OUTDOOR'}
             </Text>
           </View>
-        </Pressable>
+        </View>
 
         <Text style={[typography.routeTitle, { color: tokens.text.primary }]}>
           {activity.placeName}
@@ -303,38 +246,8 @@ export default function ActivityDetailScreen() {
           <Text style={[typography.bodyEditorial, { color: tokens.text.primary }]}>{activity.notes}</Text>
         ) : null}
 
-        {activity.photos.length > 0 ? (
-          <View style={styles.gallery}>
-            {activity.photos.map((photo) => {
-              const source = photo.photoKey ? SAMPLE_PHOTO_SOURCES[photo.photoKey] : photo.uri ? { uri: photo.uri } : null;
-              if (!source) return null;
-              return (
-                <Image
-                  key={photo.id}
-                  source={source}
-                  style={[styles.galleryPhoto, shape.card, { borderColor: tokens.border.hairline }]}
-                  contentFit="cover"
-                />
-              );
-            })}
-          </View>
-        ) : null}
-
         <View style={styles.actionBar}>
-          <InstrumentButton
-            testID="detail-kudo-btn"
-            label={`Kudos · ${activity.kudosCount}`}
-            active={activity.viewerHasKudoed}
-            icon={
-              <Flame
-                size={14}
-                strokeWidth={1.6}
-                color={activity.viewerHasKudoed ? tokens.accent.primary : tokens.text.secondary}
-              />
-            }
-            onPress={() => toggleKudo(activity.id)}
-          />
-          {isOwner && activity.sourceId ? (
+          {activity.sourceId ? (
             <>
               <InstrumentButton testID="detail-edit-btn" label="Edit" compact onPress={onEditOwn} />
               <InstrumentButton
@@ -351,44 +264,12 @@ export default function ActivityDetailScreen() {
                 onPress={() => setConfirmDelete(true)}
               />
             </>
-          ) : (
-            <>
-              <InstrumentButton
-                testID="detail-report-btn"
-                label="Report"
-                compact
-                active={reporting}
-                onPress={() => setReporting((r) => !r)}
-              />
-              <InstrumentButton testID="detail-block-btn" label="Block" compact onPress={() => setConfirmBlock(true)} />
-            </>
-          )}
+          ) : null}
         </View>
 
         {editingVisibility ? (
           <View testID="visibility-panel" style={[styles.panel, shape.control, { borderColor: tokens.border.hairline }]}>
             <VisibilityPicker value={activity.visibility} onChange={(v) => void onChangeVisibility(v)} />
-          </View>
-        ) : null}
-
-        {reporting ? (
-          <View testID="report-panel" style={[styles.panel, shape.control, { borderColor: tokens.border.hairline }]}>
-            <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>Reason for report</Text>
-            <View style={styles.reasonChips}>
-              {REPORT_REASONS.map((opt) => (
-                <Chip
-                  key={opt.value}
-                  testID={`report-reason-${opt.value}`}
-                  label={opt.label}
-                  selected={reportReason === opt.value}
-                  onPress={() => setReportReason(opt.value)}
-                />
-              ))}
-            </View>
-            <View style={styles.reasonActions}>
-              <InstrumentButton testID="report-cancel-btn" label="Cancel" compact onPress={() => setReporting(false)} />
-              <InstrumentButton testID="report-submit-btn" label="Submit report" compact onPress={onSubmitReport} />
-            </View>
           </View>
         ) : null}
 
@@ -408,95 +289,8 @@ export default function ActivityDetailScreen() {
           />
         ) : null}
 
-        {confirmBlock ? (
-          <Confirm
-            testID="block-confirm"
-            question={`Block @${activity.author.handle}?`}
-            detail="Their posts and comments will be hidden from your feed."
-            keep="Cancel"
-            yes="Block"
-            onKeep={() => setConfirmBlock(false)}
-            onYes={onConfirmBlock}
-          />
-        ) : null}
-
-        <View style={[styles.commentsSection, { borderTopColor: tokens.border.hairline }]}>
-          <Text style={[typography.microLabel, { color: tokens.text.secondary }]}>
-            COMMENTS ({comments.length})
-          </Text>
-          {comments.length === 0 ? (
-            <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>
-              No comments yet. Start the conversation.
-            </Text>
-          ) : (
-            comments.map((c) => (
-              <View key={c.id} style={[styles.commentRow, { borderBottomColor: tokens.border.hairline }]}>
-                <View style={styles.commentHeader}>
-                  <Pressable
-                    testID={`comment-author-${c.id}`}
-                    accessibilityRole="button"
-                    accessibilityLabel={`View ${c.author.displayName}'s profile`}
-                    onPress={() => router.push({ pathname: '/climber/[handle]', params: { handle: c.author.handle } })}
-                    style={styles.commentAuthor}
-                  >
-                    <Text style={[typography.routeTitle, { color: tokens.text.primary }]}>
-                      {c.author.displayName}{' '}
-                      <Text style={[typography.specMono, { color: tokens.text.secondary }]}>
-                        @{c.author.handle} · {formatDate(c.createdAt.slice(0, 10))}
-                      </Text>
-                    </Text>
-                  </Pressable>
-                  {c.author.isViewer ? (
-                    <Pressable
-                      testID={`delete-comment-${c.id}`}
-                      onPress={() => deleteComment(c.id)}
-                      accessibilityRole="button"
-                      accessibilityLabel="Delete comment"
-                    >
-                      <Trash2 size={14} strokeWidth={1.6} color={tokens.text.secondary} />
-                    </Pressable>
-                  ) : null}
-                </View>
-                <Text style={[typography.bodyEditorial, { color: tokens.text.primary }]}>{c.body}</Text>
-              </View>
-            ))
-          )}
-        </View>
       </ScrollView>
-
-      <View
-        style={[
-          styles.composer,
-          {
-            borderTopColor: tokens.border.hairline,
-            backgroundColor: tokens.bg.surface,
-            paddingBottom: Math.max(insets.bottom, primitives.spacing.sm),
-          },
-        ]}
-      >
-        <TextInput
-          testID="comment-input"
-          accessibilityLabel="Add a comment"
-          value={draftComment}
-          onChangeText={setDraftComment}
-          placeholder="Add a comment..."
-          placeholderTextColor={tokens.text.secondary}
-          underlineColorAndroid="transparent"
-          cursorColor={tokens.accent.primary}
-          selectionColor={tokens.accent.primary}
-          style={[
-            styles.input,
-            m3Shape.full,
-            {
-              borderColor: tokens.border.hairline,
-              color: tokens.text.primary,
-              backgroundColor: tokens.bg.surfaceRaised,
-            },
-          ]}
-        />
-        <InstrumentButton testID="comment-post-btn" label="Post" onPress={onPostComment} />
-      </View>
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 
@@ -545,14 +339,6 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 2,
   },
-  gallery: {
-    gap: primitives.spacing.sm,
-  },
-  galleryPhoto: {
-    width: '100%',
-    height: 200,
-    borderWidth: 1,
-  },
   actionBar: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -562,50 +348,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: primitives.spacing.sm,
     gap: primitives.spacing.sm,
-  },
-  reasonChips: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: primitives.spacing.xs,
-  },
-  reasonActions: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: primitives.spacing.xs,
-  },
-  commentsSection: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    paddingTop: primitives.spacing.md,
-    gap: primitives.spacing.sm,
-  },
-  commentRow: {
-    paddingBottom: primitives.spacing.sm,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    gap: 4,
-  },
-  commentHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: primitives.spacing.xs,
-  },
-  commentAuthor: {
-    flex: 1,
-  },
-  composer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: primitives.spacing.xs,
-    paddingHorizontal: primitives.spacing.md,
-    paddingTop: primitives.spacing.sm,
-    borderTopWidth: StyleSheet.hairlineWidth,
-  },
-  input: {
-    flex: 1,
-    minHeight: 48,
-    borderWidth: 1,
-    paddingHorizontal: primitives.spacing.lg,
-    fontFamily: fonts.regular,
-    fontSize: 15,
   },
 });
