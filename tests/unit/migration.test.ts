@@ -19,7 +19,6 @@ import { applyCommand, getJournal } from '../../src/lib/journal-db';
 import { getAllTicks, getPreference, migrateDbIfNeeded, DATABASE_VERSION } from '../../src/lib/tick-db';
 import { addGymSession, getGymSessions } from '../../src/lib/gym-sessions-db';
 import { loadAllActivityPhotos, replaceActivityPhotos } from '../../src/lib/social-db';
-import { SAMPLE_ACTIVITY_PHOTOS } from '../../src/data/mock-social';
 import { computeGradePyramid, computeProgress, projectRouteIds, sentRouteIds } from '../../src/lib/ticks';
 import { R, legacy, tick } from './legacyFixtures';
 import { nodeDb } from './nodeDb';
@@ -346,7 +345,7 @@ it('imports Backup V4 gym sessions atomically without deadlocking and skips exis
 it('persists the same sample photo across multiple activities without PRIMARY KEY collisions', async () => {
   const d = fileDb(newFile());
   await migrateDbIfNeeded(d);
-  const sample = SAMPLE_ACTIVITY_PHOTOS[0]!.photo;
+  const sample = { id: 'sample-cantabaco', photoKey: 'cantabaco' as const, width: 1200, height: 800 };
 
   await replaceActivityPhotos(d, 'session-1', 'outdoor_session', [sample]);
   await replaceActivityPhotos(d, 'session-2', 'gym_session', [sample]);

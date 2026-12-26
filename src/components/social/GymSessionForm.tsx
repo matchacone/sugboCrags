@@ -9,7 +9,7 @@ import {
   GYM_DISCIPLINE_OPTIONS,
   GYM_FOCUS_OPTIONS,
 } from '../../lib/gym-sessions-db';
-import type { ActivityPhoto, ActivityVisibility, GymDiscipline, GymSession, GymSessionFocus } from '../../lib/social-types';
+import type { ActivityVisibility, GymDiscipline, GymSession, GymSessionFocus } from '../../lib/social-types';
 import { todayIso } from '../../lib/ticks';
 import { useAppState } from '../../state/AppState';
 import { useSocial } from '../../state/SocialState';
@@ -24,7 +24,6 @@ import { UNDO_MS } from '../ticks/undo';
 import { InstrumentButton, PrimaryButton } from '../ui/Primitives';
 import { SHEET_HEADER_HEIGHT, SheetHeader } from '../ui/SheetHeader';
 import { GymPicker } from './GymPicker';
-import { SamplePhotoPicker } from './SamplePhotoPicker';
 import { VisibilityPicker } from './VisibilityPicker';
 
 const DURATION_PRESETS = [45, 60, 90, 120, 180] as const;
@@ -47,7 +46,6 @@ interface Values {
   disciplines: GymDiscipline[];
   notes: string;
   visibility: ActivityVisibility;
-  photos: ActivityPhoto[];
 }
 
 export function GymSessionForm(props: Props) {
@@ -105,7 +103,6 @@ function FormView({
         disciplines: session.disciplines,
         notes: session.notes ?? '',
         visibility: session.visibility,
-        photos: getActivityPhotos(session.id),
       };
     }
     const presetGym = initialGymId ? ALL_GYMS.find((g) => g.id === initialGymId) : undefined;
@@ -127,7 +124,6 @@ function FormView({
       focus: 'training',
       notes: '',
       visibility: 'followers',
-      photos: [],
     };
   });
 
@@ -192,13 +188,11 @@ function FormView({
         visibility: form.visibility,
       };
       if (session) {
-        const updated = await updateGymSession(session.id, payload);
-        setActivityPhotos(updated.id, form.photos, 'gym_session');
+        await updateGymSession(session.id, payload);
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
         showToast({ message: 'Gym session updated.' });
       } else {
         const created = await addGymSession(payload);
-        setActivityPhotos(created.id, form.photos, 'gym_session');
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
         showToast(
           {
@@ -206,7 +200,6 @@ function FormView({
             onUndo: async () => {
               try {
                 await deleteGymSession(created.id);
-                setActivityPhotos(created.id, [], 'gym_session');
               } catch (e) {
                 showToast({ message: messageFor(e, 'Could not undo.') });
               }
@@ -349,9 +342,6 @@ function FormView({
             />
           </Field>
 
-          <Field label="Photos (optional)">
-            <SamplePhotoPicker value={form.photos} onChange={(photos) => set({ photos })} />
-          </Field>
 
           <Field label="Visibility">
             <VisibilityPicker value={form.visibility} onChange={(visibility) => set({ visibility })} />

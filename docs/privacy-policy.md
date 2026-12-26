@@ -21,7 +21,7 @@ If you create an account or sign in (email and password, or an email magic link)
 - **A placeholder profile:** when your account is created, the server adds a profile record with a generated handle (for example `climber_ab12cd34ef56`), the display name "Climber", a default grade system and timestamps. The app does not currently let you read or edit this server profile.
 - **Your sign-in session**, which stays on your phone.
 
-What we do **not** receive today: your climbs, sessions, ticks, projects, notes, indoor gym sessions, backups, photos, comments, kudos, follows, blocks, reports or profile edits. Those stay on your device. The climbers, feed items, comments and photos shown in the app's social screens are sample content bundled with the app, and anything you add there (follows, kudos, comments, profile edits) is saved only on your phone.
+What we do **not** receive today: your climbs, sessions, ticks, projects, notes, indoor gym sessions, backups, photos, comments, kudos, follows, blocks, reports or profile edits. Those stay on your device. The app's Feed and Profile show only your own logs, and your profile edits are saved only on your phone.
 
 **Planned, not available yet:** following climbers, sharing activity, comments and kudos between users, photo uploads, and sync across devices. None of this is active. Before any of it ships, this policy, the store disclosures and the account deletion flow will be updated.
 
@@ -29,7 +29,7 @@ We do **not** run ads, sell personal data, or include third-party analytics/trac
 
 ## Backups
 
-If you tap **Export**, the app creates a JSON file with your outdoor journal records and indoor gym sessions, including notes, and opens your phone's share sheet. It does not include photos or the sample social content. The app does not upload that file anywhere. **Import** reads only the file you select.
+If you tap **Export**, the app creates a JSON file with your outdoor journal records and indoor gym sessions, including notes, and opens your phone's share sheet. It does not include photos or your profile. The app does not upload that file anywhere. **Import** reads only the file you select.
 
 ## Deleting your account and data
 

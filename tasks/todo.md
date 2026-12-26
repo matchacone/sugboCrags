@@ -6,7 +6,7 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v3.0), and [doc
 > - The tab bar is now **Feed · Explore · Routes · Profile** (Task 21). The **Field** tab and `app/(tabs)/field.tsx` were removed in `a676b51`; its Emergency, Top Anchors, grade converter and Credits & Support sections now sit in the Settings & Safety sheet (`app/settings.tsx`).
 > - The app runs **database version 4** and writes **Backup V4** (reads versions 1–4). Tasks 4 and Logbook v3 describe earlier versions.
 > - The app lists **35 crags** (the 4 full Cebu crags plus 31 overview listings in `philippines.json`) and **37 gyms** (3 in `gyms.json` plus 34 in `philippines.json`), plus 5 guidebooks. `npm run validate:data` prints 31 crags, 34 gyms and 5 guidebooks for `philippines.json`, and "directory 35 crags".
-> - **Social features are a prototype** (Tasks 17–22). The Feed, climbers, follows, comments, kudos and photos are bundled sample data kept on the device. Live Supabase sign-in and account deletion exist, but nothing enqueues or reads social records, and photos are bundled samples. See SPEC §5.11. Ticked boxes in Tasks 18–22 describe screens and infrastructure that exist, not working social features.
+> - **Social features are not live** (Tasks 17–22, 25). The sample content was removed: the Feed and Profile show only the user's own logs. Live Supabase sign-in and account deletion exist, but nothing enqueues or reads social records. See SPEC §5.11. Ticked boxes in Tasks 18–22 describe screens and infrastructure that were built, not working social features.
 > - Boxes labelled "Checked on a device…" or similar track device evidence, and all of them are still open. Many older ticked criteria describe device behavior (haptics, the Android share sheet, `tel:` dialing, rendering). They were ticked on automated tests and have not been confirmed on a device.
 > - The 2026-12-20 test, typecheck and `validate:data` ticks below passed on `df3d6c5` with an uncommitted dependency bump in the working tree (`npx expo install --fix`: five Expo patch updates in `package.json` and `package-lock.json`). The same suites (58 suites, 785 tests) also passed on `2b880e0` before that bump.
 
@@ -591,8 +591,8 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v3.0), and [doc
 - [x] Create `sugbocrags` Supabase project (`vtisgzgggplfofmrbqhp`, `ap-southeast-1`), apply `social_schema` migration (13 tables, 48 RLS policies, 4 storage policies, `activity-photos` private bucket, 0 security lints), and deploy `delete-account` Edge Function (`verify_jwt: true`)
 - [ ] Verify live sign-up / magic link / sync / `delete-account` end-to-end on a device or emulator; set support email & public Privacy Policy URL before store submission; evaluate live photo uploads separately
 - [ ] Enqueue local social actions into `sync_outbox` and retrieve remote records (follows, feed, comments, kudos). Today nothing enqueues and nothing is read from Supabase. *(Added 2026-12-20 from the docs review.)*
-- [ ] Real photo picker and upload. Today only bundled sample photos exist. *(Added 2026-12-20.)*
-- [ ] Product decision before any public release: the Feed shows invented climbers, comments and photos. Hide the social tabs, label the content as sample data, or wire real data. *(Added 2026-12-20; not decided.)*
+- [ ] Real photo picker and upload. Today the app has no photo picking. *(Added 2026-12-20.)*
+- [x] Product decision before any public release: the Feed showed invented climbers, comments and photos. *(Decided 2026-12-27: removed, Task 25 phase 2.)*
 - [ ] Team confirms the points marked TODO or "confirm" in `docs/privacy-policy.md`, `docs/play-store-listing.md` and `docs/app-store-listing.md`. *(Added 2026-12-20.)*
 
 ---

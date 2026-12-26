@@ -8,46 +8,17 @@ import { Harness } from './harness';
 describe('ActivityDetailScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockSearchParams.current = { activityId: 'mock-act-1' };
+    mockSearchParams.current = { activityId: 'local-session:gone' };
   });
 
-  it('displays outdoor sends, toggles kudos, and posts a new comment', async () => {
+  it('says an activity that no longer exists is gone', async () => {
     const view = await render(
       <Harness>
         <ActivityDetailScreen />
       </Harness>,
     );
 
-    expect(view.getByText('Afternoon shade at Area 5')).toBeTruthy();
-    expect(view.getByText('Jack Sparrow')).toBeTruthy();
-    expect(view.getByText('COMMENTS (2)')).toBeTruthy();
-
-    await fireEvent.press(view.getByTestId('detail-kudo-btn'));
-    expect(view.getByText('Kudos · 12')).toBeTruthy();
-
-    await fireEvent.changeText(view.getByTestId('comment-input'), 'Strong send!');
-    await fireEvent.press(view.getByTestId('comment-post-btn'));
-    expect(view.getByText('COMMENTS (3)')).toBeTruthy();
-    expect(view.getByText('Strong send!')).toBeTruthy();
-  });
-
-  it('allows reporting with a chosen reason and blocking another climber', async () => {
-    const view = await render(
-      <Harness>
-        <ActivityDetailScreen />
-      </Harness>,
-    );
-
-    await fireEvent.press(view.getByTestId('detail-report-btn'));
-    expect(view.getByTestId('report-panel')).toBeTruthy();
-    await fireEvent.press(view.getByTestId('report-reason-spam'));
-    await fireEvent.press(view.getByTestId('report-submit-btn'));
-    expect(view.getByText('Report submitted.')).toBeTruthy();
-
-    await fireEvent.press(view.getByTestId('detail-block-btn'));
-    expect(view.getByTestId('block-confirm')).toBeTruthy();
-    await fireEvent.press(view.getByTestId('block-confirm-yes'));
-    expect(mockRouter.dismiss).toHaveBeenCalledTimes(1);
+    expect(view.getByText('This activity is no longer available.')).toBeTruthy();
   });
 
   it('supports editing, changing visibility, and deleting own outdoor session with Undo', async () => {
@@ -69,6 +40,10 @@ describe('ActivityDetailScreen', () => {
         <ActivityDetailScreen />
       </Harness>,
     );
+
+    for (const id of ['detail-kudo-btn', 'detail-report-btn', 'detail-block-btn', 'comment-input']) {
+      expect(view.queryByTestId(id)).toBeNull();
+    }
 
     await fireEvent.press(view.getByTestId('detail-edit-btn'));
     expect(mockRouter.push).toHaveBeenCalledWith({

@@ -26,57 +26,36 @@ describe('FeedScreen', () => {
     jest.clearAllMocks();
   });
 
-  it('renders All and Following tabs in order, filters cleanly, and toggles kudos', async () => {
+  it('shows only your own logs, with no social actions', async () => {
     const view = await render(
       <Harness initialGymSessions={[viewerGym]}>
         <FeedScreen showBack />
       </Harness>,
     );
 
-    // Only All and Following tabs exist, in that order.
-    const tabs = view.getAllByRole('tab');
-    expect(tabs.map((t) => t.props.testID)).toEqual(['feed-filter-all', 'feed-filter-following']);
-    expect(view.queryByTestId('feed-filter-outdoor')).toBeNull();
-    expect(view.queryByTestId('feed-filter-indoor')).toBeNull();
+    expect(view.getAllByTestId(/^activity-card-/)).toHaveLength(1);
+    expect(view.queryAllByRole('tab')).toHaveLength(0);
+    expect(view.queryByTestId('open-climbers')).toBeNull();
+    expect(view.queryByTestId(/^kudo-btn-/)).toBeNull();
+    expect(view.queryByTestId(/^comment-btn-/)).toBeNull();
+    expect(view.queryByTestId(/^activity-author-/)).toBeNull();
 
-    // All tab (default) shows followed, unfollowed, and viewer's own gym session.
-    expect(view.getByTestId('activity-card-mock-act-1')).toBeTruthy();
-    expect(view.getByTestId('activity-card-local-gym:viewer-gym-1')).toBeTruthy();
-    expect(view.getByTestId('activity-card-mock-act-4')).toBeTruthy(); // unfollowed Bea
-
-    // Toggle kudo on Mika's post.
-    expect(view.getByTestId('kudo-count-mock-act-1')).toHaveTextContent('11');
-    await fireEvent.press(view.getByTestId('kudo-btn-mock-act-1'));
-    expect(view.getByTestId('kudo-count-mock-act-1')).toHaveTextContent('12');
-
-    // Filter to Following hides unfollowed Bea's post while keeping followed & viewer logs.
-    await fireEvent.press(view.getByTestId('feed-filter-following'));
-    expect(view.getByTestId('activity-card-mock-act-1')).toBeTruthy();
-    expect(view.getByTestId('activity-card-local-gym:viewer-gym-1')).toBeTruthy();
-    expect(view.queryByTestId('activity-card-mock-act-4')).toBeNull();
+    await fireEvent.press(view.getByTestId('activity-card-local-gym:viewer-gym-1'));
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: '/activity/[activityId]',
+      params: { activityId: 'local-gym:viewer-gym-1' },
+    });
   });
 
-  it('navigates to Activity Detail, Climber Profile, Find Climbers, and Log Chooser', async () => {
+  it('is empty for a new climber and opens the Log chooser', async () => {
     const view = await render(
       <Harness>
         <FeedScreen />
       </Harness>,
     );
 
-    await fireEvent.press(view.getByTestId('activity-card-mock-act-1'));
-    expect(mockRouter.push).toHaveBeenCalledWith({
-      pathname: '/activity/[activityId]',
-      params: { activityId: 'mock-act-1' },
-    });
-
-    await fireEvent.press(view.getByTestId('activity-author-mock-act-1'));
-    expect(mockRouter.push).toHaveBeenCalledWith({
-      pathname: '/climber/[handle]',
-      params: { handle: 'mika_cebu' },
-    });
-
-    await fireEvent.press(view.getByTestId('open-climbers'));
-    expect(mockRouter.push).toHaveBeenCalledWith('/climbers');
+    expect(view.getByText('No activity yet')).toBeTruthy();
+    expect(view.queryByTestId(/^activity-card-/)).toBeNull();
 
     await fireEvent.press(view.getByTestId('open-log-chooser'));
     expect(mockRouter.push).toHaveBeenCalledWith('/entry/choose');

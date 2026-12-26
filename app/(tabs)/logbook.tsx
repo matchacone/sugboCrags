@@ -52,7 +52,6 @@ export default function LogbookScreen() {
         stats={viewerStats}
         compact
         onActionPress={() => setEditingProfile(true)}
-        onFollowCountsPress={() => router.push('/climbers')}
       />
       <SectionTabs
         prefix="view"

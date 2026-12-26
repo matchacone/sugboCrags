@@ -65,7 +65,7 @@ export default function SettingsScreen() {
 
         <Section title="Account & Sync" note="Optional">
           <View style={styles.anchorsBlock}>
-            <Body muted>Sign in to sync logs and follow climbers, or manage account deletion. Offline guidebook always works without an account.</Body>
+            <Body muted>Sign in to your account, or delete it. Sharing and following are not available yet. Offline guidebook always works without an account.</Body>
             <View style={styles.boltRow}>
               <InstrumentButton
                 testID="open-account"

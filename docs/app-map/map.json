@@ -54,15 +54,13 @@
     {
       "id": "FEED",
       "n": "Feed",
-      "w": "Following, all, outdoor and indoor activity cards with kudos",
+      "w": "Your own outdoor and gym activity cards",
       "e": "First tab or /feed",
       "x": [
-        "PEOPLE",
-        "PERSON",
         "POST",
         "CHOOSE"
       ],
-      "b": "app/(tabs)/index.tsx · app/feed.tsx · src/components/social/FeedScreen.tsx · src/components/social/ActivityCard.tsx · src/components/social/SectionTabs.tsx",
+      "b": "app/(tabs)/index.tsx · app/feed.tsx · src/components/social/FeedScreen.tsx · src/components/social/ActivityCard.tsx",
       "t": [
         "FeedScreen.test.tsx",
         "social-repo.test.ts"
@@ -72,49 +70,16 @@
       "biz": false
     },
     {
-      "id": "PEOPLE",
-      "n": "Climbers",
-      "w": "Search by handle or name and follow people",
-      "e": "Feed or profile counts",
-      "x": [
-        "PERSON"
-      ],
-      "b": "app/climbers.tsx",
-      "t": [
-        "ClimberScreens.test.tsx"
-      ],
-      "s": "mobile",
-      "c": "part",
-      "biz": false
-    },
-    {
-      "id": "PERSON",
-      "n": "Climber profile",
-      "w": "Follow, block, report and browse posts",
-      "e": "Author or climber row",
-      "x": [
-        "POST"
-      ],
-      "b": "app/climber/[handle].tsx · src/components/social/ProfileHeader.tsx",
-      "t": [
-        "ClimberScreens.test.tsx"
-      ],
-      "s": "mobile",
-      "c": "part",
-      "biz": false
-    },
-    {
       "id": "POST",
       "n": "Activity detail",
-      "w": "Outdoor or gym log, comments, kudos and owner actions",
+      "w": "Outdoor or gym log and owner actions",
       "e": "Activity card",
       "x": [
-        "PERSON",
         "CLIMB",
         "VISIT",
         "GYMFORM"
       ],
-      "b": "app/activity/[activityId].tsx · src/components/social/VisibilityPicker.tsx · src/components/social/SamplePhotoPicker.tsx",
+      "b": "app/activity/[activityId].tsx · src/components/social/VisibilityPicker.tsx",
       "t": [
         "ActivityDetail.test.tsx"
       ],
@@ -468,7 +433,6 @@
       "e": "Profile tab",
       "x": [
         "EDIT",
-        "PEOPLE",
         "TICKS",
         "ACTIVITY",
         "LOG",
@@ -478,7 +442,6 @@
       ],
       "b": "app/(tabs)/logbook.tsx · src/components/social/ProfileHeader.tsx · src/components/social/SectionTabs.tsx",
       "t": [
-        "ClimberScreens.test.tsx",
         "LogbookScreen.test.tsx"
       ],
       "s": "mobile",
@@ -526,8 +489,7 @@
       "w": "Your posts by type and year",
       "e": "Profile Activity tab",
       "x": [
-        "POST",
-        "PERSON"
+        "POST"
       ],
       "b": "src/components/social/ProfileActivityView.tsx",
       "t": [],
@@ -692,11 +654,9 @@
     },
     {
       "id": "social",
-      "n": "Read and follow",
+      "n": "Read your feed",
       "sc": [
         "FEED",
-        "PEOPLE",
-        "PERSON",
         "POST"
       ]
     },
@@ -981,7 +941,6 @@
       ],
       "c": "part",
       "t": [
-        "ClimberScreens.test.tsx",
         "LogbookScreen.test.tsx",
         "backup.test.ts",
         "backup-format.test.ts",
@@ -1009,28 +968,6 @@
         "ThemeAndPrimitives.test.tsx",
         "glass.test.ts",
         "smoke.test.ts"
-      ]
-    },
-    {
-      "id": "S-SOCIAL",
-      "n": "Follow a climber",
-      "st": "social",
-      "sc": [
-        "FEED",
-        "PEOPLE",
-        "PERSON",
-        "FEED"
-      ],
-      "d": [
-        "Find a sample climber",
-        "Follow and return to Following",
-        "The climber's posts appear"
-      ],
-      "c": "part",
-      "t": [
-        "FeedScreen.test.tsx",
-        "social-repo.test.ts",
-        "ClimberScreens.test.tsx"
       ]
     }
   ],
@@ -1099,28 +1036,6 @@
         "TICKS",
         "HISTORY",
         "ACTIVITY"
-      ],
-      "from": "Expo routes and components listed on each screen"
-    },
-    {
-      "id": "J-FEED",
-      "t": "Connect with climbers",
-      "stmt": [
-        "When looking for partners",
-        "I want to follow other climbers",
-        "so I can see their activity"
-      ],
-      "src": "code",
-      "ev": "inferred",
-      "fit": "part",
-      "fitNote": "Social activity includes sample posts",
-      "sc": [
-        "FEED",
-        "PEOPLE",
-        "PERSON",
-        "POST",
-        "PROFILE",
-        "EDIT"
       ],
       "from": "Expo routes and components listed on each screen"
     },

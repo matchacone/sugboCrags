@@ -29,14 +29,9 @@ export function ProfileActivityView({
   const { scrollRate, colorScheme } = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { viewer, activities, toggleKudo } = useSocial();
+  const { activities: ownActivities } = useSocial();
   const [filter, setFilter] = useState<ActivityFilter>('all');
   const [year, setYear] = useState<string | undefined>(undefined);
-
-  const ownActivities = useMemo(
-    () => activities.filter((a) => a.author.id === viewer.id),
-    [activities, viewer.id],
-  );
 
   const years = useMemo(() => {
     const set = new Set<string>();
@@ -97,8 +92,6 @@ export function ProfileActivityView({
     <ActivityCard
       activity={item}
       onPress={() => router.push({ pathname: '/activity/[activityId]', params: { activityId: item.id } })}
-      onAuthorPress={() => router.push({ pathname: '/climber/[handle]', params: { handle: item.author.handle } })}
-      onKudoPress={() => toggleKudo(item.id)}
     />
   );
 
