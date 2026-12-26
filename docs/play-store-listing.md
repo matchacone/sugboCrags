@@ -52,14 +52,14 @@ ALL ACROSS THE PHILIPPINES
 
 [USE ONE CLOSING LINE]
 Local-only build (EXPO_PUBLIC_SUPABASE_URL unset): Everything works offline. No account. No ads. No data collected.
-Build with Supabase configured: The guidebook and your personal log work fully offline, and no account is needed. You can optionally sign in with your email; for now only the account and its profile are stored online, not your climbs. No ads.
+Build with Supabase configured: The guidebook and your personal log work fully offline, and no account is needed. You can optionally sign in with your email; your climbs are stored online only if you turn on sharing. No ads.
 
 Cebu route data from the CRCC Cebu Mini Guidebook 2026 (Cebu Rock Climbing Community) and the Danao Climbing route sheet. SugboCrags is non-commercial. Support local route development from Settings & Safety → Credits & Support.
 ```
 
 ### Copy rules for social features
 
-The Feed and Profile show only the logs on your device. Nothing is shared between users and no photos are uploaded.
+The Feed and Profile show only the logs on your device. Users cannot see each other in the app yet, and no photos are uploaded.
 
 - Do not put following, sharing, photo uploads, community or sync in the title, descriptions, screenshots or release notes.
 - Do not use older Feed screenshots that show invented climbers.
@@ -91,8 +91,9 @@ Reflects what reaches the server today (SPEC §5.11, `docs/privacy-policy.md`). 
 |---|---|
 | Does your app collect or share data? | **Collects**, shares nothing with third parties. No ads, no analytics |
 | Data types collected | Personal info: email address. Personal info: user IDs (the account ID and the generated placeholder handle). Both are for account management and app functionality |
+| App activity: climbing logs (optional sharing) | Collected and stored only when the user turns sharing on |
 | Profile (optional accounts) | Name, user ID (handle), and other info the user types (bio, home region, gym and crag) are collected and stored |
-| Data types **not** collected today | User content (climbing logs, comments, photos), app activity (follows, kudos, blocks, reports), location, contacts |
+| Data types **not** collected today | User content (comments, photos), app activity (follows, kudos, blocks, reports), location, contacts |
 | Is collection optional? | Yes. Sign-in is optional and the app works without it |
 | Is all user data encrypted in transit? | Yes, Supabase is reached over HTTPS (confirm) |
 | Account & data deletion | In-app: **Profile → Settings → Account & Sync → Delete account**. A web link for deletion requests may be required (confirm against Play's account deletion requirements) |

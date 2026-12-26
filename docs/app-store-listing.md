@@ -43,7 +43,7 @@ Use the Play full description from `docs/play-store-listing.md` (same copy).
 | Identifiers | User ID (`auth.users.id`) and the handle | App Functionality | Yes | No |
 | Contact Info | Name (the display name) | App Functionality | Yes | No |
 | User Content | Profile text: bio, home region, gym and crag | App Functionality | Yes | No |
-| User Content | Not collected: logs, comments and photos stay on the device | — | — | — |
+| User Content | Climbing logs and notes, only when sharing is turned on | App Functionality | Yes | No |
 | Diagnostics | None | — | — | — |
 
 Confirm whether Supabase server or access logs (for example IP addresses) change these answers.
@@ -52,7 +52,7 @@ Confirm whether Supabase server or access logs (for example IP addresses) change
 
 - **Sign in with Apple (Guideline 4.8):** Exempt — authentication uses Email + Password / Email Magic Link only (no third-party OAuth such as Google). Confirm with the team before submission.
 - **Account Deletion (Guideline 5.1.1(v)):** In-app **Profile → Settings → Account & Sync → Delete account** invokes the `delete-account` Edge Function to permanently delete the `auth.users` record and cascade-remove the server-side rows (including the profile). Not yet verified end to end on a device.
-- **UGC Moderation (Guideline 1.2):** The current build shows no content from other users, so Report and Block are hidden. They must work against the server before sharing is enabled.
+- **UGC Moderation (Guideline 1.2):** The current build shows no content from other users, so Report and Block are hidden. Sharing uploads public and followers logs, though the app does not show them to others yet. Report and Block must work against the server before any release that includes sharing.
 
 ## Age rating
 
@@ -78,7 +78,7 @@ Suggested set: Explore map, Sector topo, Route sheet, Profile / My log, Settings
 SugboCrags is an offline-first climbing guidebook and logbook for the Philippines, with full route guides for Cebu.
 No login or account is needed; every guidebook and logging feature is available on first launch, and logs are stored only on the device.
 Local-only build: the app makes no network requests.
-Build with Supabase configured: optional email sign-in (Profile → Settings → Account & Sync) contacts our backend. Only the account and its profile (name, handle, bio, home places) are stored online; following, sharing and sync are not available yet. The Feed shows only the logs on the device. Provide a test account here only if reviewers should test sign-in.
+Build with Supabase configured: optional email sign-in (Profile → Settings → Account & Sync) contacts our backend. The account, its profile and, if the user turns sharing on, their public and followers logs are stored online; following, seeing other users and sync are not available yet. The Feed shows only the logs on the device. Provide a test account here only if reviewers should test sign-in.
 All guidebook data is bundled in the app.
 Route data is from the CRCC Cebu Mini Guidebook 2026 (Cebu Rock Climbing Community) and the Danao Climbing route sheet. TODO: add a permission statement only once CRCC's written permission is obtained.
 Donation details in Settings & Safety → Credits & Support are informational text only; the app takes no payments.

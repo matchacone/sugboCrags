@@ -10,13 +10,6 @@ let mockAuthChange: (event: string, session: { user: { email: string } } | null)
 
 const mockSignOut = jest.fn((_options: unknown) => Promise.resolve({ error: new Error('offline') }));
 
-jest.mock('../../src/lib/social-sync', () => ({
-  countFailedOutbox: jest.fn(() => Promise.resolve(0)),
-  countPendingOutbox: jest.fn(() => Promise.resolve(0)),
-  flushSyncOutbox: jest.fn(),
-  retryFailedOutbox: jest.fn(),
-}));
-
 jest.mock('../../src/lib/supabase', () => {
   const client = {
     auth: {

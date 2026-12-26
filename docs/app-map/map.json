@@ -636,9 +636,9 @@
         "SETUP",
         "LEGAL"
       ],
-      "b": "app/account.tsx · Supabase",
+      "b": "src/components/social/SharingSection.tsx · app/account.tsx · Supabase",
       "t": [
-        "social-sync.test.ts"
+        "share.test.ts"
       ],
       "s": "mobile",
       "c": "part",

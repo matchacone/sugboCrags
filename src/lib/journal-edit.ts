@@ -236,6 +236,15 @@ export const addLine =
   };
 
 /** A line may only join a session of its climb's crag on its own date. */
+const HIDING = { private: 2, followers: 1, public: 0 } as const;
+
+/** A line leaving its session stays at least as hidden as the session was. */
+function outOfSession<T extends { visibility?: ClimbLog['visibility'] }>(line: T, session: Session | undefined): T {
+  const from = session?.visibility;
+  if (!from || (line.visibility && HIDING[line.visibility] >= HIDING[from])) return line;
+  return { ...line, visibility: from };
+}
+
 function checkSession(journal: Journal, sessionId: string, cragId: string | undefined, dateIso: string | undefined) {
   const session = find(journal.sessions, sessionId, 'session');
   if (session.cragId !== cragId || session.dateIso !== dateIso) {
@@ -271,10 +280,15 @@ export const reviseLine =
       const cragId = climb.routeId === undefined ? input.custom?.cragId ?? climb.cragId : climb.cragId;
       checkSession(journal, sessionId, cragId, from?.dateIso ?? input.dateIso);
     }
-    const next = compact<ClimbLog>({
+    const edited = compact<ClimbLog>({
       id: log.id, climbId: log.climbId, sessionId, dateIso: sessionId === undefined ? input.dateIso : undefined,
       ...lineFields(input, log), createdAt: log.createdAt, updatedAt: log.updatedAt,
     });
+    // A visibility chosen in this same save stands.
+    const next =
+      log.sessionId !== undefined && sessionId !== log.sessionId && edited.visibility === log.visibility
+        ? outOfSession(edited, journal.sessions.find((s) => s.id === log.sessionId))
+        : edited;
     const logs = changed(next, log) ? [{ ...next, updatedAt: stamp }] : [];
 
     const climbs: Climb[] = [];
@@ -389,9 +403,10 @@ export const detachLine =
   (journal) => {
     const log = find(journal.logs, id, 'log entry');
     if (log.sessionId === undefined) return change({});
-    const { dateIso } = find(journal.sessions, log.sessionId, 'session');
+    const session = find(journal.sessions, log.sessionId, 'session');
     const { sessionId: _, ...rest } = log;
-    return change({ put: rows({ logs: [{ ...rest, dateIso, updatedAt: now.toISOString() }] }) });
+    const freed = outOfSession({ ...rest, dateIso: session.dateIso, updatedAt: now.toISOString() }, session);
+    return change({ put: rows({ logs: [freed] }) });
   };
 
 /** Undoes a change to one line, only if nothing has changed it since. */
@@ -450,9 +465,9 @@ export const deleteSession =
   (journal) => {
     const session = find(journal.sessions, id, 'session');
     const lines = journal.logs.filter((l) => l.sessionId === id);
-    const freed = lines.map(({ sessionId: _, ...line }) => ({
-      ...line, dateIso: session.dateIso, updatedAt: now.toISOString(),
-    }));
+    const freed = lines.map(({ sessionId: _, ...line }) =>
+      outOfSession({ ...line, dateIso: session.dateIso, updatedAt: now.toISOString() }, session),
+    );
     return change({
       put: rows({ logs: freed }), remove: rows({ sessions: [session] }), parents: rows({ logs: lines }),
     });

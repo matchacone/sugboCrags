@@ -6,9 +6,9 @@ import { primitives, typography } from '../../theme/tokens';
 import { Chip } from '../routes/Chip';
 
 const OPTIONS: readonly { value: ActivityVisibility; label: string; hint: string }[] = [
-  { value: 'public', label: 'Public', hint: 'Visible on Feed & your Profile.' },
-  { value: 'followers', label: 'Followers', hint: 'For your followers, once sharing is available.' },
-  { value: 'private', label: 'Private', hint: 'Only visible to you.' },
+  { value: 'public', label: 'Public', hint: 'Signed-in climbers can see it, if you share logs.' },
+  { value: 'followers', label: 'Followers', hint: 'Your followers, if you share logs. Following is not available yet.' },
+  { value: 'private', label: 'Private', hint: 'Stays on this phone.' },
 ];
 
 export function VisibilityPicker({

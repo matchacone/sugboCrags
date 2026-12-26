@@ -607,7 +607,8 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v3.0), and [doc
   - [x] 2a. Sample content removed (PR #55)
   - [x] 2b. App-wide session, first-time setup, profile saved to the server (checked on an Android emulator against local Supabase, 2026-12-27)
   - [ ] Team approves the draft terms of use and privacy policy
-- [ ] 3. Sharing logs: opt-in, past logs, edits and deletes
+- [x] 3. Sharing logs: opt-in, past logs, edits and deletes (checked on an Android emulator against local Supabase, 2026-12-27; iOS not checked)
+  - [ ] Report and block (phase 4) work before any release that includes sharing
 - [ ] 4. Feed, follow, search, profiles, kudos, comments, report, block and unblock
 - [ ] 5. Photo picking and upload
 - [x] Migration applied to the live project (needs the owner's approval)
