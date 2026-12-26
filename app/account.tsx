@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AppState as RNAppState,
+  BackHandler,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -9,7 +10,7 @@ import {
   TextInput,
 } from 'react-native';
 import * as Linking from 'expo-linking';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -120,6 +121,18 @@ export default function AccountScreen() {
 
   // A link can open this sheet with no screen underneath to go back to.
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
+
+  // Android Back would leave the app in that case.
+  useFocusEffect(
+    useCallback(() => {
+      const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+        if (router.canGoBack()) return false;
+        router.replace('/');
+        return true;
+      });
+      return () => sub.remove();
+    }, [router]),
+  );
 
   const onSignIn = async () => {
     if (!client || busy) return;

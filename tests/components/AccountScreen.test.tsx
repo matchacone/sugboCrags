@@ -1,5 +1,6 @@
 import { mockRouter } from './mocks';
 import React from 'react';
+import { BackHandler } from 'react-native';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import * as Linking from 'expo-linking';
 import AccountScreen from '../../app/account';
@@ -66,6 +67,20 @@ describe('Account sheet', () => {
     await fireEvent.press(getByLabelText('Close'));
     expect(mockRouter.replace).toHaveBeenCalledWith('/');
     expect(mockRouter.back).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['goes home', false, true],
+    ['leaves Back to the navigator', true, false],
+  ])('on Android Back %s (screen underneath: %s)', async (_, canGoBack, handled) => {
+    const listen = jest.spyOn(BackHandler, 'addEventListener');
+    mockRouter.canGoBack.mockReturnValue(canGoBack);
+    await show();
+
+    const onBack = listen.mock.calls.filter(([event]) => event === 'hardwareBackPress').at(-1)![1];
+    expect(onBack({} as never)).toBe(handled);
+    expect(mockRouter.replace).toHaveBeenCalledTimes(handled ? 1 : 0);
+    listen.mockRestore();
   });
 
   it('forgets the typed email and password once signed in', async () => {
