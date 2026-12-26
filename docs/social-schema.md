@@ -22,7 +22,7 @@ This document defines the relational backend schema, Row-Level Security (RLS) ru
 - **Sharing is opt-in.** Only public or followers logs made after the climber turns sharing on are published; past logs need a separate action. Private logs never leave the phone.
 - **Sync is by comparison.** The app compares local logs with a per-account list of what it published (in `preferences`), then uploads changes and deletes removals. It must not run unless the logbook loaded successfully. The `sync_outbox` table is no longer used.
 - Migration `20261227000000_live_sharing.sql`: `activities.source_id` (unique per author), `sends`, `gym_focus` and `gym_disciplines`; a shared post cannot be `private`; the three source foreign keys are removed; `summary_text` is limited to 4000 characters; `profiles.home_crag_id` and `accepted_terms_at`; blocking removes follows in both directions. It was applied to the live project on 2026-12-27.
-- Migration `20261228000000_social_privacy_gaps.sql`: a private account's followers, and who it follows, are hidden from strangers, reports must be filed as `open`, and app users lose `TRUNCATE`. It is **not yet applied** to the live project.
+- Migration `20261228000000_social_privacy_gaps.sql`: a private account's followers, and who it follows, are hidden from strangers, reports must be filed as `open`, and app users lose `TRUNCATE`. It was applied to the live project on 2026-12-27.
 
 ---
 
