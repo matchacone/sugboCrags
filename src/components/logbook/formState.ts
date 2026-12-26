@@ -94,13 +94,20 @@ const sessionContext = (s: Session | undefined) => (s ? `${s.id}@${s.cragId}@${s
  */
 export function climbDraftKey(
   journal: Journal,
-  { log, routeId, session, climbId }: { log?: ClimbLog; routeId?: string; session?: Session; climbId?: string },
+  { log, routeId, session, climbId, personal }: {
+    log?: ClimbLog;
+    routeId?: string;
+    session?: Session;
+    climbId?: string;
+    personal?: { cragId: string; name: string };
+  },
 ): string {
   if (log) {
     const own = journal.sessions.find((s) => s.id === log.sessionId);
     return `line:${log.id}:${log.updatedAt}:${sessionContext(own)}`;
   }
   if (routeId) return `route:${routeId}`;
+  if (personal) return `personal:${personal.cragId}:${personal.name}`;
   return session ? `session:${sessionContext(session)}` : `new:${climbId ?? ''}`;
 }
 

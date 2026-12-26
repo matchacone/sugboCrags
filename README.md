@@ -3,7 +3,8 @@
 A free, non-commercial, offline-first climbing guidebook and logbook for the Philippines, for Android and iOS. Built with React Native, Expo and TypeScript.
 
 - **Guidebook:** full offline route guides for four Cebu crags (Cantabaco, Poog, Mansorela and Danao): 250 routes, 279 pitches and 23 sectors. Twelve CRCC sectors have zoomable schematic topos.
-- **Nationwide directory:** the app lists 35 crags (the 4 full Cebu guides plus 31 source-backed overview listings elsewhere) and 37 gyms (3 in Cebu plus 34 elsewhere), plus 5 guidebooks, across Luzon, Visayas and Mindanao on an offline Philippines map. Overview listings are not route guides.
+- **Routes tab:** those 250 routes and 322 reference routes listed on theCrag at 8 other crags, in one list by grade.
+- **Nationwide directory:** the app lists 35 crags (the 4 full Cebu guides plus 31 source-backed overview listings elsewhere) and 37 gyms (3 in Cebu plus 34 elsewhere), plus 5 guidebooks, across Luzon, Visayas and Mindanao on an offline Philippines map. Overview listings are not route guides; 8 of them also show a reference route list credited to theCrag (in development, not for release until permission is given).
 - **Logbook:** one journal of climbs, sessions, attempts, sends, partial sends and projects. Route ticks are derived from it. Indoor gym sessions are logged separately. Backups are JSON files shared through the system share sheet.
 - **Social screens (prototype):** the Feed, climber profiles, follows, comments, kudos and photos are sample data kept on the device. Nothing is shared between users, no photos are uploaded and nothing syncs. The only live backend features are optional Supabase email sign-in and account deletion, and only when the Supabase environment variables are set. Without them the app makes no network calls.
 

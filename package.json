@@ -14,6 +14,7 @@
     "audit:check": "tsx scripts/check-audit.ts",
     "sync:thecrag": "tsx scripts/sync-thecrag.ts",
     "build:icons": "tsx scripts/build-icons.ts",
+    "build:regional-routes": "tsx scripts/build-regional-routes.ts",
     "build:ph-map": "tsx scripts/build-ph-map.ts",
     "ios": "expo run:ios",
     "doctor": "npx expo-doctor"

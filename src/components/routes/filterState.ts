@@ -1,6 +1,7 @@
 import type { RouteFilter } from '../../lib/filters';
 import type { GradeBand } from '../../lib/grades';
-import { ALL_ROUTES, CRAGS } from '../../data';
+import { ALL_ROUTES } from '../../data';
+import { LISTED_CRAGS } from '../../lib/route-list';
 
 export const EMPTY_FILTER: RouteFilter = {};
 
@@ -46,7 +47,7 @@ const int = (p: Param): number | undefined => {
  * Also: gradeFr (exact source grade), q, maxDraws, minStars, multi=1, open=1, rope=1, tick=sent|unsent|project.
  */
 export function filterFromParams(p: Record<string, Param>): RouteFilter {
-  const cragIds = list(p.cragId).filter((id) => CRAGS.some((c) => c.id === id));
+  const cragIds = list(p.cragId).filter((id) => LISTED_CRAGS.some((c) => c.id === id));
   const bands = list(p.band).filter((b): b is GradeBand => (BANDS as string[]).includes(b));
   const gradeFr = first(p.gradeFr);
   const tick = TICK_STATUSES.find((t) => t === first(p.tick));

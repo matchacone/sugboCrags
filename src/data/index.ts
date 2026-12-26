@@ -7,6 +7,8 @@ import type {
   IslandGroup,
   PhilippinesDirectory,
   PhRegion,
+  RegionalRouteList,
+  RegionalRoutesFile,
   Route,
   Sector,
 } from './schema';
@@ -16,6 +18,7 @@ import mansorela from './crags/mansorela.json';
 import danao from './crags/danao.json';
 import gymsJson from './gyms.json';
 import philippinesJson from './philippines.json';
+import regionalRoutesJson from './regional-routes.json';
 import communityJson from './community.json';
 import gradeJson from './grade-conversion.json';
 import cebuMapJson from './cebu-map.json';
@@ -69,6 +72,7 @@ export interface PhilippinesMap extends RawPhilippinesMap {
 export const CRAGS = [cantabaco, poog, mansorela, danao] as unknown as Crag[];
 export const GYMS = gymsJson as unknown as GymDirectory;
 export const PHILIPPINES = philippinesJson as unknown as PhilippinesDirectory;
+export const REGIONAL_ROUTES = regionalRoutesJson as unknown as RegionalRoutesFile;
 export const COMMUNITY = communityJson as unknown as CommunityGuideData;
 export const GRADE_CHART = gradeJson as unknown as GradeChart;
 export const CEBU_MAP = cebuMapJson as unknown as CebuMap;
@@ -87,6 +91,9 @@ const routeById = new Map(ALL_ROUTES.map((r) => [r.id, r]));
 
 export const getCrag = (id: string): Crag | undefined => cragById.get(id);
 export const getSector = (id: string): Sector | undefined => sectorById.get(id);
+const regionalRoutesByCrag = new Map(REGIONAL_ROUTES.crags.map((c) => [c.cragId, c]));
+/** Reference route list for an overview crag, if it has one (SPEC §5.6.1). */
+export const getRegionalRoutes = (cragId: string): RegionalRouteList | undefined => regionalRoutesByCrag.get(cragId);
 export const getRoute = (id: string): Route | undefined => routeById.get(id);
 
 /** Project lat/lng onto the PH_MAP viewBox (equirectangular, matches scripts/build-ph-map.ts). */

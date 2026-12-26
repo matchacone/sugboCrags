@@ -1,30 +1,24 @@
-import React, { useCallback, useDeferredValue, useMemo, useRef, useState } from 'react';
-import { FlatList, StyleSheet, View, type LayoutChangeEvent, type ListRenderItem } from 'react-native';
+import React, { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { FlatList, StyleSheet, Text, View, type ListRenderItem } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SearchX } from 'lucide-react-native';
-import { ALL_ROUTES, ALL_SECTORS, CRAGS } from '../../src/data';
-import type { Route } from '../../src/data/schema';
-import { findRoutes, ROUTES_BY_GRADE, type RouteFilter } from '../../src/lib/filters';
+import type { RouteFilter } from '../../src/lib/filters';
+import { findListedRoutes, LISTED_ROUTES, withHeadings, type RouteListItem } from '../../src/lib/route-list';
 import { useAppState } from '../../src/state/AppState';
 import { useTheme } from '../../src/theme/ThemeProvider';
-import { primitives } from '../../src/theme/tokens';
+import { m3Typography, primitives } from '../../src/theme/tokens';
 import { tabBarSpace } from '../../src/theme/layout';
 import { StateView, TopAppBar } from '../../src/components/ui/M3';
 import { RouteFilterBar } from '../../src/components/routes/RouteFilterBar';
-import { RouteListRow } from '../../src/components/routes/RouteListRow';
+import { ListedRouteRow } from '../../src/components/routes/RouteListRow';
 import { activeFilterCount, filterFromParams } from '../../src/components/routes/filterState';
 
-const CRAG_NAMES = new Map(CRAGS.map((c) => [c.id, c.name]));
-const SECTOR_NAMES = new Map(ALL_SECTORS.map((s) => [s.id, s.name]));
+const keyExtractor = (item: RouteListItem) => item.id;
 
-/** Filter bar height before its first layout: search, chips and count rows. */
-const FILTER_BAR_ESTIMATE = 172;
-
-const keyExtractor = (r: Route) => r.id;
-
+/** Every route in the country, by difficulty (SPEC §5.6.2). Explore finds places; this finds climbs. */
 export default function RoutesScreen() {
-  const { scrollRate, colorScheme } = useTheme();
+  const { scrollRate, colorScheme, gradeSystem } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { sent, projects } = useAppState();
@@ -40,7 +34,8 @@ export default function RoutesScreen() {
   }
 
   // A new filter is a new list: start it from the top.
-  const listRef = useRef<React.ComponentRef<typeof FlatList<Route>>>(null);
+  const listRef = useRef<React.ComponentRef<typeof FlatList<RouteListItem>>>(null);
+  useEffect(() => listRef.current?.scrollToOffset({ offset: 0, animated: false }), [paramsKey]);
   const applyFilter = useCallback((next: RouteFilter) => {
     setFilter(next);
     listRef.current?.scrollToOffset({ offset: 0, animated: false });
@@ -49,12 +44,13 @@ export default function RoutesScreen() {
   // Typing is never held up by the list.
   const shown = useDeferredValue(filter);
   const { items: results, similar } = useMemo(
-    () => findRoutes(ROUTES_BY_GRADE, shown, { sentRouteIds: sent, projectRouteIds: projects }),
+    () => findListedRoutes(shown, { sentRouteIds: sent, projectRouteIds: projects }),
     [shown, sent, projects],
   );
-  // The text is in the guidebook, but the other filters hide it.
+  const items = useMemo(() => withHeadings(results, shown, gradeSystem), [results, shown, gradeSystem]);
+  // The text is in the list, but the other filters hide it.
   const hidden = useMemo(
-    () => (!results.length && shown.query?.trim() && activeFilterCount(shown) ? findRoutes(ROUTES_BY_GRADE, { query: shown.query }).items.length : 0),
+    () => (!results.length && shown.query?.trim() && activeFilterCount(shown) ? findListedRoutes({ query: shown.query }).items.length : 0),
     [results, shown],
   );
 
@@ -68,40 +64,75 @@ export default function RoutesScreen() {
     [router],
   );
 
-  const [barHeight, setBarHeight] = useState(FILTER_BAR_ESTIMATE);
-  const onBarLayout = useCallback((e: LayoutChangeEvent) => setBarHeight(Math.round(e.nativeEvent.layout.height)), []);
   const bottomSpace = tabBarSpace(insets.bottom);
 
-  // With one crag filtered, every row would repeat its name: show the sector only.
-  const oneCrag = filter.cragIds?.length === 1;
+  // Rows leave out what is already on screen: the crag when one is chosen, its wall when that is the heading.
+  const oneCrag = shown.cragIds?.length === 1;
+  const searching = !!shown.query?.trim();
 
-  const renderItem = useCallback<ListRenderItem<Route>>(
+  const renderItem = useCallback<ListRenderItem<RouteListItem>>(
     ({ item }) => {
-      const sector = SECTOR_NAMES.get(item.sectorId) ?? '';
+      if (item.type === 'heading') {
+        return (
+          <View
+            testID={item.id}
+            accessible
+            accessibilityRole="header"
+            accessibilityLabel={`${item.title}, ${item.count} ${item.count === 1 ? 'route' : 'routes'}`}
+            style={[styles.heading, { backgroundColor: colorScheme.surfaceContainer }]}
+          >
+            <Text style={[m3Typography.titleSmall, styles.headingTitle, { color: colorScheme.onSurface }]}>
+              {item.title}
+            </Text>
+            <Text style={[m3Typography.bodySmall, { color: colorScheme.onSurfaceVariant }]}>{item.count}</Text>
+          </View>
+        );
+      }
+      const { route } = item;
+      const place = [oneCrag ? '' : route.cragName, oneCrag && !searching ? '' : route.wallName];
       return (
-        <RouteListRow
-          route={item}
-          place={oneCrag ? sector : `${CRAG_NAMES.get(item.cragId) ?? ''} · ${sector}`}
-          tickState={sent.has(item.id) ? 'sent' : projects.has(item.id) ? 'project' : 'none'}
+        <ListedRouteRow
+          listed={route}
+          place={place.filter(Boolean).join(' · ')}
+          tickState={sent.has(route.id) ? 'sent' : projects.has(route.id) ? 'project' : 'none'}
           onPress={openRoute}
           onLog={logRoute}
         />
       );
     },
-    [sent, projects, openRoute, logRoute, oneCrag],
+    [sent, projects, openRoute, logRoute, oneCrag, searching, colorScheme],
   );
 
   return (
     <View style={[styles.screen, { backgroundColor: colorScheme.surface }]}>
       <TopAppBar title="Routes" />
       <View style={styles.body}>
+        <View
+          style={[
+            styles.bar,
+            {
+              borderBottomColor: colorScheme.outlineVariant,
+            },
+          ]}
+        >
+          <RouteFilterBar
+            filter={filter}
+            onChange={applyFilter}
+            matchCount={results.length}
+            totalCount={LISTED_ROUTES.length}
+            similar={similar && results.length > 0}
+          />
+        </View>
         <FlatList
           decelerationRate={scrollRate}
           ref={listRef}
-          data={results}
+          testID="route-list"
+          style={styles.list}
+          data={items}
+          // Do not add stickyHeaderIndices: headings come and go with the search, and clearing one crashed Android.
           keyExtractor={keyExtractor}
           renderItem={renderItem}
-          initialNumToRender={12}
+          initialNumToRender={14}
           windowSize={9}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
@@ -114,7 +145,7 @@ export default function RoutesScreen() {
                 description={
                   hidden
                     ? `${hidden} ${hidden === 1 ? 'route matches' : 'routes match'} "${shown.query?.trim()}" without active filters.`
-                    : 'Try another grade band, crag, or route name.'
+                    : 'Try another grade, crag or route name.'
                 }
                 actionLabel={hidden ? 'Clear filters' : undefined}
                 onAction={hidden ? () => applyFilter({ query: shown.query }) : undefined}
@@ -122,27 +153,9 @@ export default function RoutesScreen() {
               />
             </View>
           }
-          contentContainerStyle={{ paddingTop: barHeight, paddingBottom: bottomSpace + primitives.spacing.lg }}
-          scrollIndicatorInsets={{ top: barHeight, bottom: bottomSpace }}
+          contentContainerStyle={{ paddingBottom: bottomSpace + primitives.spacing.lg }}
+          scrollIndicatorInsets={{ bottom: bottomSpace }}
         />
-        <View
-          style={[
-            styles.bar,
-            {
-              backgroundColor: colorScheme.surfaceContainer,
-              borderBottomColor: colorScheme.outlineVariant,
-            },
-          ]}
-          onLayout={onBarLayout}
-        >
-          <RouteFilterBar
-            filter={filter}
-            onChange={applyFilter}
-            matchCount={results.length}
-            totalCount={ALL_ROUTES.length}
-            similar={similar && results.length > 0}
-          />
-        </View>
       </View>
     </View>
   );
@@ -151,14 +164,20 @@ export default function RoutesScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   body: { flex: 1 },
+  list: { flex: 1 },
   bar: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
     borderBottomWidth: 1,
     paddingBottom: primitives.spacing.xs,
   },
+  heading: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: primitives.spacing.md,
+    paddingHorizontal: primitives.spacing.lg,
+    paddingVertical: primitives.spacing.sm,
+  },
+  headingTitle: { flexShrink: 1 },
   empty: {
     paddingHorizontal: primitives.spacing.lg,
     paddingTop: primitives.spacing.xl,

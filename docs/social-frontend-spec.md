@@ -20,7 +20,7 @@
 |---|---|---|---|
 | 1 (Landing) | `Feed` | Social Feed (`app/(tabs)/index.tsx`) | Followed climbers' outdoor & indoor logs, photos, kudos, comments |
 | 2 | `Explore` | PH Crags & Gyms Map/List (`app/(tabs)/explore.tsx`) | Offline Philippines explorer & Cebu flagship crags |
-| 3 | `Routes` | Cross-Crag Route Explorer (`app/(tabs)/routes.tsx`) | Search & filter all 250 routes |
+| 3 | `Routes` | Cross-Crag Route Explorer (`app/(tabs)/routes.tsx`) | Search & filter all 572 routes nationwide (SPEC §5.6.2) |
 | 4 | `Profile` | Personal Profile & Logbook (`app/(tabs)/logbook.tsx`) | Unified Activity, Route ticks, My log, Gym, and Backup V4 |
 
 `app/feed.tsx` stays as a compatibility route rendering `FeedScreen` with a back button if navigated to directly.

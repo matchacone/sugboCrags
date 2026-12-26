@@ -3,7 +3,7 @@ import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
 import { openURL } from 'expo-linking';
 import CragOverviewScreen from '../../app/crag-overview';
-import { PHILIPPINES } from '../../src/data';
+import { getRegionalRoutes, PHILIPPINES } from '../../src/data';
 import { Harness } from './harness';
 
 async function open(cragId: string) {
@@ -58,6 +58,61 @@ it('handles a missing overview crag cleanly', async () => {
   mockRouter.canGoBack.mockReturnValueOnce(false);
   const view = await open('missing');
   expect(view.getByText('This crag is no longer in the directory.')).toBeTruthy();
-  await fireEvent.press(view.getByTestId('sheet-close'));
+  await fireEvent.press(view.getByLabelText('Go back'));
   expect(mockRouter.replace).toHaveBeenCalledWith('/');
+});
+
+it('lists walls and routes with theCrag credited, and opens the route sheet', async () => {
+  const view = await open('wawa-montalban');
+  expect(view.getByTestId('overview-crag-route-stats')).toHaveTextContent('75 sport routes', { exact: false });
+  expect(view.getByText('Route data: theCrag')).toBeTruthy();
+  expect(view.queryByText('White Streak')).toBeNull();
+
+  const wall = view.getByTestId('wall-wawa-montalban-el-kanto');
+  expect(wall.props.accessibilityState).toMatchObject({ expanded: false });
+  await fireEvent.press(wall);
+  expect(view.getByText('White Streak')).toBeTruthy();
+  expect(view.getByText('12 m · 5 bolts')).toBeTruthy();
+  expect(view.getByText('7c')).toBeTruthy();
+
+  await fireEvent.press(view.getByTestId('regional-route-824131530'));
+  expect(mockRouter.push).toHaveBeenLastCalledWith({
+    pathname: '/route/[routeId]',
+    params: { routeId: 'thecrag-824131530', from: 'crag' },
+  });
+});
+
+it('opens the wall it was linked to', async () => {
+  mockSearchParams.current = { cragId: 'wawa-montalban', wall: 'wawa-montalban-el-kanto' };
+  const view = await render(
+    <Harness>
+      <CragOverviewScreen />
+    </Harness>,
+  );
+  expect(view.getByText('White Streak')).toBeTruthy();
+  expect(view.queryByText('Tjoy')).toBeNull();
+  await fireEvent.press(view.getByTestId('overview-browse-routes'));
+  expect(mockRouter.push).toHaveBeenLastCalledWith({
+    pathname: '/routes',
+    params: { cragId: 'wawa-montalban', search: expect.stringMatching(/^overview-\d+$/) },
+  });
+});
+
+it('opens a single wall by default, says when a grade is missing, and keeps the access warning', async () => {
+  const view = await open('tubungan-iloilo');
+  expect(view.getByText('Unknown #1')).toBeTruthy();
+  expect(view.getAllByText('Grade not listed')).toHaveLength(4);
+  expect(view.getByTestId('overview-crag-status-tubungan-iloilo')).toHaveTextContent('Unverified');
+  expect(view.getByText('Access advisory')).toBeTruthy();
+});
+
+it.each(PHILIPPINES.crags.map((c) => c.id))('shows an info page for %s', async (id) => {
+  const crag = PHILIPPINES.crags.find((c) => c.id === id)!;
+  const view = await open(id);
+  expect(view.getByText(crag.name)).toBeTruthy();
+  expect(view.getByText(crag.summary)).toBeTruthy();
+  if (crag.accessNotes) {
+    expect(view.getByTestId('overview-crag-access')).toHaveTextContent(crag.accessNotes, { exact: false });
+  }
+  expect(view.getByText(getRegionalRoutes(id) ? 'Walls & routes' : 'No route list yet')).toBeTruthy();
 });

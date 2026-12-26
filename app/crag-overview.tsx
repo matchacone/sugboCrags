@@ -10,7 +10,7 @@ import {
   Navigation,
   Plus,
 } from 'lucide-react-native';
-import { getCrag, PHILIPPINES } from '../src/data';
+import { getCrag, getRegionalRoutes, PHILIPPINES } from '../src/data';
 import {
   CLIMBING_DISCIPLINE_LABEL,
   CRAG_STATUS_LABEL,
@@ -27,14 +27,15 @@ import {
   FilledButton,
   FilledTonalButton,
   StateView,
+  TopAppBar,
 } from '../src/components/ui/M3';
-import { SheetHeader, SHEET_HEADER_HEIGHT } from '../src/components/ui/SheetHeader';
+import { RegionalRoutes } from '../src/components/crags/RegionalRoutes';
 import { useTheme } from '../src/theme/ThemeProvider';
 import { m3Shape } from '../src/theme/shape';
 import { m3Typography, primitives, typography } from '../src/theme/tokens';
 
 export default function CragOverviewScreen() {
-  const { cragId } = useLocalSearchParams<{ cragId?: string }>();
+  const { cragId, wall } = useLocalSearchParams<{ cragId?: string; wall?: string }>();
   const router = useRouter();
   const { scrollRate, colorScheme, showToast } = useTheme();
   const insets = useSafeAreaInsets();
@@ -48,12 +49,12 @@ export default function CragOverviewScreen() {
 
   if (fullCrag) {
     return (
-      <View style={[styles.sheet, { backgroundColor: colorScheme.surfaceContainerLow }]}>
-        <SheetHeader label="Crag details" onClose={close} />
+      <View style={[styles.sheet, { backgroundColor: colorScheme.surface }]}>
+        <TopAppBar title="Crag details" onBack={close} />
         <View
           style={[
             styles.emptyWrap,
-            { paddingTop: SHEET_HEADER_HEIGHT + primitives.spacing.lg },
+            { paddingTop: primitives.spacing.lg },
           ]}
         >
           <StateView
@@ -74,12 +75,12 @@ export default function CragOverviewScreen() {
 
   if (!crag) {
     return (
-      <View style={[styles.sheet, { backgroundColor: colorScheme.surfaceContainerLow }]}>
-        <SheetHeader label="Crag details" onClose={close} />
+      <View style={[styles.sheet, { backgroundColor: colorScheme.surface }]}>
+        <TopAppBar title="Crag details" onBack={close} />
         <View
           style={[
             styles.emptyWrap,
-            { paddingTop: SHEET_HEADER_HEIGHT + primitives.spacing.lg },
+            { paddingTop: primitives.spacing.lg },
           ]}
         >
           <StateView
@@ -105,19 +106,19 @@ export default function CragOverviewScreen() {
     : undefined;
 
   return (
-    <View style={[styles.sheet, { backgroundColor: colorScheme.surfaceContainerLow }]}>
-      <SheetHeader label="Crag details" onClose={close} />
+    <View style={[styles.sheet, { backgroundColor: colorScheme.surface }]}>
+      <TopAppBar title="Crag details" onBack={close} />
+      {/* Keyed so a link to another crag starts at the top with its own walls closed. */}
       <ScrollView
+        key={crag.id}
         decelerationRate={scrollRate}
-        nestedScrollEnabled
         contentContainerStyle={[
           styles.content,
           {
-            paddingTop: SHEET_HEADER_HEIGHT + primitives.spacing.lg,
+            paddingTop: primitives.spacing.sm,
             paddingBottom: insets.bottom + primitives.spacing.xxl,
           },
         ]}
-        scrollIndicatorInsets={{ top: SHEET_HEADER_HEIGHT }}
       >
         {/* Hero Header */}
         <View style={styles.hero}>
@@ -322,11 +323,15 @@ export default function CragOverviewScreen() {
               <Text style={[m3Typography.bodySmall, { color: colorScheme.onSurfaceVariant }]}>
                 {crag.approxLocation && crag.approxLocation.precision !== 'venue'
                   ? `Approximate ${crag.approxLocation.precision}-level pin. Verify local directions and route topos from cited sources before climbing.`
-                  : 'Overview entry — see cited guidebooks and local communities for full route lists.'}
+                  : getRegionalRoutes(crag.id)
+                    ? 'Verify local directions and routes with the cited sources before climbing.'
+                    : 'Overview entry — see cited guidebooks and local communities for full route lists.'}
               </Text>
             </View>
           </View>
         </ElevatedCard>
+
+        <RegionalRoutes cragId={crag.id} openWallId={wall} />
 
         {/* Quiet Sources Footer */}
         {crag.sources.length > 0 ? (

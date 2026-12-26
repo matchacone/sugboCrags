@@ -9,14 +9,16 @@ import {
   PH_MAP,
   PHILIPPINES,
   projectToPhMap,
+  REGIONAL_ROUTES,
 } from './index';
+import type { RegionalRoutesFile } from './schema';
 import { isIslandGroup, isPhRegion } from './regions';
 import publishedRouteIds from './route-ids.json';
 
 export interface ValidationResult {
   errors: string[];
   stats: Record<
-    'crags' | 'sectors' | 'routes' | 'pitches' | 'gyms' | 'phCrags' | 'phGyms' | 'guidebooks' | 'directoryCrags' | 'mapPaths',
+    'crags' | 'sectors' | 'routes' | 'pitches' | 'gyms' | 'phCrags' | 'phGyms' | 'guidebooks' | 'directoryCrags' | 'mapPaths' | 'regionalRoutes',
     number
   >;
 }
@@ -41,6 +43,49 @@ export function checkRouteIds(published: readonly string[], bundled: readonly st
   }
   for (const id of bundled) {
     if (!registered.has(id)) errors.push(`Route id ${id} is not registered: append it to src/data/route-ids.json`);
+  }
+  return errors;
+}
+
+// Anything else (descriptions, stars, ascents) is deliberately left out of the bundle.
+const REGIONAL_ROUTE_FIELDS = new Set(['theCragId', 'name', 'gradeFr', 'gradeYds', 'lengthMeters', 'bolts', 'pitchCount', 'project']);
+
+/** Reference route lists for overview crags (SPEC §5.6.1). */
+export function checkRegionalRoutes(file: RegionalRoutesFile, overviewCragIds: ReadonlySet<string>): string[] {
+  const errors: string[] = [];
+  const seen = new Set<string>();
+  const once = (id: string, what: string) => {
+    if (seen.has(id)) errors.push(`regional-routes: duplicate ${what} ${id}`);
+    seen.add(id);
+  };
+  const inRange = (n: number | undefined, min: number, max: number) =>
+    n === undefined || (Number.isInteger(n) && n >= min && n <= max);
+  if (file.source !== 'theCrag') errors.push('regional-routes: bad source');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(file.retrieved)) errors.push('regional-routes: bad retrieved date');
+  for (const c of file.crags) {
+    once(c.cragId, 'crag');
+    if (!overviewCragIds.has(c.cragId)) errors.push(`regional-routes: ${c.cragId} is not an overview crag`);
+    for (const url of [c.theCragUrl, c.routeUrlBase]) {
+      if (!url.startsWith('https://www.thecrag.com/')) errors.push(`regional-routes: ${c.cragId} has a bad theCrag link`);
+    }
+    if (!c.routeUrlBase.endsWith('/route/')) errors.push(`regional-routes: ${c.cragId} has a bad route link base`);
+    if (!c.walls.length) errors.push(`regional-routes: ${c.cragId} has no walls`);
+    for (const w of c.walls) {
+      once(w.id, 'wall');
+      if (!w.name.trim() || !w.routes.length) errors.push(`regional-routes: ${w.id} has no name or no routes`);
+      for (const r of w.routes) {
+        const at = `regional-routes: ${w.id} route ${r.theCragId}`;
+        once(r.theCragId, 'route');
+        if (!/^\d+$/.test(r.theCragId)) errors.push(`${at}: bad theCrag id`);
+        for (const key of Object.keys(r)) if (!REGIONAL_ROUTE_FIELDS.has(key)) errors.push(`${at}: unexpected field ${key}`);
+        if (!r.name.trim()) errors.push(`${at}: no name`);
+        if (r.gradeFr !== undefined && !/^[3-9][abc]?\+?(\/([3-9]?[abc]\+?|\+))?$/.test(r.gradeFr)) errors.push(`${at}: bad French grade ${r.gradeFr}`);
+        if (r.gradeYds !== undefined && !/^5\.\d{1,2}([a-d](\/[a-d])?)?$/.test(r.gradeYds)) errors.push(`${at}: bad YDS grade ${r.gradeYds}`);
+        if (!inRange(r.lengthMeters, 3, 400)) errors.push(`${at}: odd length ${r.lengthMeters}`);
+        if (!inRange(r.bolts, 1, 100)) errors.push(`${at}: odd bolt count ${r.bolts}`);
+        if (!inRange(r.pitchCount, 2, 20)) errors.push(`${at}: odd pitch count ${r.pitchCount}`);
+      }
+    }
   }
   return errors;
 }
@@ -131,6 +176,9 @@ export function validateAll(): ValidationResult {
     }
   }
 
+  const overviewIds = new Set(CRAG_DIRECTORY.filter((c) => c.kind === 'overview').map((c) => c.id));
+  errors.push(...checkRegionalRoutes(REGIONAL_ROUTES, overviewIds));
+
   // Philippines map and directory (SPEC §5.6).
   if (!PH_MAP.paths.length) err('ph-map.json: no outline paths (run npm run build:ph-map)');
   const [, , mapW, mapH] = PH_MAP.viewBox.split(' ').map(Number) as [number, number, number, number];
@@ -158,6 +206,7 @@ export function validateAll(): ValidationResult {
       guidebooks: PHILIPPINES.guidebooks.length,
       directoryCrags: CRAG_DIRECTORY.length,
       mapPaths: PH_MAP.paths.length,
+      regionalRoutes: REGIONAL_ROUTES.crags.flatMap((c) => c.walls).reduce((n, w) => n + w.routes.length, 0),
     },
   };
 }

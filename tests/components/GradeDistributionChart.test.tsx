@@ -2,6 +2,7 @@ import { mockRouter, mockSearchParams } from './mocks';
 import React from 'react';
 import { Pressable, Text } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
+import { LISTED_ROUTES } from '../../src/lib/route-list';
 import RoutesScreen from '../../app/(tabs)/routes';
 import { GradeDistributionChart } from '../../src/components/routes/GradeDistributionChart';
 import { filterFromParams } from '../../src/components/routes/filterState';
@@ -64,15 +65,16 @@ describe('GradeDistributionChart', () => {
     mockSearchParams.current = first;
     await screen.rerender(view());
     const matching = routes.filter((route) => route.gradeFr === '6a+');
-    const exactCount = `${matching.length} of ${ALL_ROUTES.length}`;
+    const exactCount = `${matching.length} of ${LISTED_ROUTES.length} routes`;
     expect(screen.getByTestId('match-count')).toHaveTextContent(exactCount);
     expect(screen.getAllByTestId(/^route-row-/).map((row) => row.props.testID).sort()).toEqual(
       matching.map(({ id }) => `route-row-${id}`).sort(),
     );
 
+    await fireEvent.press(screen.getByRole('button', { name: 'Grade: 6a+' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Remove grade 6a+' }));
     expect(screen.queryByTestId('exact-grade')).toBeNull();
-    expect(screen.getByTestId('match-count')).toHaveTextContent(`${routes.length} of ${ALL_ROUTES.length}`);
+    expect(screen.getByTestId('match-count')).toHaveTextContent(`${routes.length} of ${LISTED_ROUTES.length} routes`);
 
     await fireEvent.press(bar());
     const again = mockRouter.push.mock.calls[1]?.[0].params;
@@ -85,7 +87,7 @@ describe('GradeDistributionChart', () => {
     mockSearchParams.current = mockRouter.push.mock.calls[2]?.[0].params;
     await screen.rerender(view());
     expect(screen.getByTestId('match-count')).toHaveTextContent(
-      `${routes.filter((route) => route.gradeFr === 'Open').length} of ${ALL_ROUTES.length}`,
+      `${routes.filter((route) => route.gradeFr === 'Open').length} of ${LISTED_ROUTES.length} routes`,
     );
   });
 

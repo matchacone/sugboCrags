@@ -47,6 +47,8 @@ export interface ClimbFormProps {
   logId?: string;
   /** Start a new line on this route, as a send to redpoint: the route sheet's Log ascent. */
   routeId?: string;
+  /** Start a new line on a personal climb with these details filled in. */
+  personal?: { cragId: string; name: string; gradeText: string };
   /** Start a new line on this climb. */
   climbId?: string;
   /** Start a new line in this session: its crag and date are fixed. */
@@ -104,6 +106,7 @@ export function ClimbForm(props: ClimbFormProps) {
 function FormView({
   log,
   routeId,
+  personal,
   climbId,
   session,
   onClose,
@@ -121,13 +124,24 @@ function FormView({
     if (routeId) {
       return newClimbForm(today, { target: { kind: 'route', routeId }, outcome: 'sent', sendStyle: 'redpoint' });
     }
+    if (personal) {
+      // Logged before under the same name and crag: add to that climb instead of making a second one.
+      const same = journal.climbs.find((c) => !c.routeId && c.cragId === personal.cragId && c.name === personal.name);
+      return newClimbForm(today, {
+        ...(same
+          ? { target: { kind: 'climb', climbId: same.id } }
+          : { ...personal, target: { kind: 'custom' }, discipline: 'sport' }),
+        outcome: 'sent',
+        sendStyle: 'redpoint',
+      });
+    }
     if (session) return newClimbForm(today, { cragId: session.cragId, dateIso: session.dateIso });
     const linked = climbId && journal.climbs.find((c) => c.id === climbId && c.matchedAt);
     if (linked && linked.routeId) return newClimbForm(today, { target: { kind: 'route', routeId: linked.routeId } });
     return newClimbForm(today, climbId ? { target: { kind: 'climb', climbId } } : {});
   });
   // A draft made before the line or its session moved is not restored over it.
-  const draftKey = climbDraftKey(journal, { log, routeId, session, climbId });
+  const draftKey = climbDraftKey(journal, { log, routeId, session, climbId, personal });
   const [form, setForm] = useState<Form>(() => {
     const draft = getDraft<Form>(draftKey);
     return draft && draftStillFits(journal, draft) ? draft : initial;

@@ -322,6 +322,38 @@ export interface RegionalCrag {
   approxLocation: ApproxLocation;
 }
 
+/** One route in a reference list (SPEC §5.6.1). Grades are as the source gives them, never converted. */
+export interface RegionalRoute {
+  theCragId: string;
+  name: string;
+  gradeFr?: string;
+  gradeYds?: string;
+  lengthMeters?: number;
+  bolts?: number;
+  pitchCount?: number;
+  project?: boolean;
+}
+
+export interface RegionalWall {
+  id: string;
+  name: string;
+  routes: RegionalRoute[];
+}
+
+/** Reference routes for one overview crag. Not guidebook routes: no stored route IDs or ticks. */
+export interface RegionalRouteList {
+  cragId: string; // a philippines.json crag id
+  theCragUrl: string;
+  routeUrlBase: string; // followed by a route's theCragId
+  walls: RegionalWall[];
+}
+
+export interface RegionalRoutesFile {
+  source: 'theCrag';
+  retrieved: string; // YYYY-MM-DD
+  crags: RegionalRouteList[];
+}
+
 export interface RegionalGym extends Gym {
   region: PhRegion;
   confidence: SourceConfidence;

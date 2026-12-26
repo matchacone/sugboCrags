@@ -7,7 +7,7 @@ import { m3Shape } from '../../theme/shape';
 import { m3Typography, primitives } from '../../theme/tokens';
 import { TOUCH_TARGET_MIN } from '../../theme/layout';
 
-/** M3 OutlinedButton (48dp touch target) opening the offline overview crag details sheet. */
+/** M3 OutlinedButton (48dp touch target) opening the offline overview crag info page. */
 export function CragDetailsButton({ crag }: { crag: RegionalCrag }) {
   const router = useRouter();
   const { colorScheme } = useTheme();

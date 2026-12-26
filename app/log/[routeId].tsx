@@ -1,11 +1,13 @@
 import React, { useCallback } from 'react';
 import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { ClimbForm } from '../../src/components/logbook/ClimbForm';
+import { personalClimbFrom } from '../../src/lib/route-list';
 
 /**
  * Form sheet (see app/_layout.tsx). Open with /log/<routeId>.
  * `over=route` means it sits on the route sheet, so saving closes both;
- * closing without saving goes back one step.
+ * closing without saving goes back one step. A reference route (`thecrag-<id>`) is logged as a
+ * personal climb with its details filled in.
  */
 export default function LogSheetScreen() {
   const { routeId, over } = useLocalSearchParams<{ routeId: string; over?: string }>();
@@ -20,9 +22,10 @@ export default function LogSheetScreen() {
     [navigation],
   );
 
+  const personal = personalClimbFrom(routeId);
   return (
     <ClimbForm
-      routeId={routeId}
+      {...(personal ? { personal } : { routeId })}
       onClose={() => router.dismiss(over === 'route' ? 2 : 1)}
       onCancel={() => router.dismiss()}
       onDirtyChange={onDirtyChange}

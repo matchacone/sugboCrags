@@ -115,7 +115,7 @@ Keep grades aligned. Replace the tiny all-caps location line with readable mixed
 
 Keep the result count on the action. Make selected filters easier to distinguish and show the total filters applied at the top.
 
-`filters.png` · src/components/routes/RouteFilterSheet.tsx
+`filters.png` · src/components/routes/RouteFilterOptions.tsx
 
 ### Route details · ROUTE
 
