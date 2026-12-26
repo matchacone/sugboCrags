@@ -16,6 +16,15 @@ This document defines the relational backend schema, Row-Level Security (RLS) ru
 
 ---
 
+### 1.1 Live sharing model (2026-12-27, replaces the outbox plan above)
+
+- **A copy of each shared log is published, not the logbook.** One `activities` row per shared log, with its sends as a JSON snapshot. `outdoor_sessions`, `climbs`, `climb_logs`, `project_marks` and `gym_sessions` stay on the server unused.
+- **Sharing is opt-in.** Only public or followers logs made after the climber turns sharing on are published; past logs need a separate action. Private logs never leave the phone.
+- **Sync is by comparison.** The app compares local logs with a per-account list of what it published (in `preferences`), then uploads changes and deletes removals. It must not run unless the logbook loaded successfully. The `sync_outbox` table is no longer used.
+- Migration `20261227000000_live_sharing.sql`: `activities.source_id` (unique per author), `sends`, `gym_focus` and `gym_disciplines`; a shared post cannot be `private`; the three source foreign keys are removed; `summary_text` is limited to 4000 characters; `profiles.home_crag_id` and `accepted_terms_at`; blocking removes follows in both directions. It was applied to the live project on 2026-12-27.
+
+---
+
 ## 2. Entity-Relationship Diagram
 
 ```mermaid
@@ -32,9 +41,6 @@ erDiagram
   climbs ||--o{ climb_logs : "has"
   climbs ||--o{ project_marks : "tracked by"
 
-  activities ||--o| outdoor_sessions : "envelope for"
-  activities ||--o| climb_logs : "envelope for"
-  activities ||--o| gym_sessions : "envelope for"
   activities ||--o{ activity_photos : "has"
   activities ||--o{ activity_kudos : "receives"
   activities ||--o{ activity_comments : "receives"
@@ -194,12 +200,13 @@ CREATE INDEX idx_gym_sessions_user_date ON public.gym_sessions (user_id, date_is
 
 -- 9. Unified Feed & Profile Timeline Envelope
 CREATE TABLE public.activities (
-  id uuid PRIMARY KEY,
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   author_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
   kind text NOT NULL CHECK (kind IN ('outdoor_session', 'outdoor_send', 'gym_session')),
-  outdoor_session_id uuid UNIQUE REFERENCES public.outdoor_sessions(id) ON DELETE CASCADE,
-  climb_log_id uuid UNIQUE REFERENCES public.climb_logs(id) ON DELETE CASCADE,
-  gym_session_id uuid UNIQUE REFERENCES public.gym_sessions(id) ON DELETE CASCADE,
+  source_id text NOT NULL,               -- the log's ID on the author's phone
+  sends jsonb NOT NULL DEFAULT '[]',     -- snapshot of an outdoor log's sends
+  gym_focus text,                        -- gym sessions only
+  gym_disciplines text[] NOT NULL DEFAULT '{}',
   visibility text NOT NULL DEFAULT 'followers' CHECK (visibility IN ('public', 'followers', 'private')),
   occurred_on date NOT NULL,
   duration_minutes integer,
@@ -207,17 +214,13 @@ CREATE TABLE public.activities (
   place_name text NOT NULL,
   region text,
   title text,
-  summary_text text,
+  summary_text text,                     -- at most 4000 characters
   kudos_count integer NOT NULL DEFAULT 0 CHECK (kudos_count >= 0),
   comments_count integer NOT NULL DEFAULT 0 CHECK (comments_count >= 0),
   created_at timestamptz NOT NULL,
   updated_at timestamptz NOT NULL,
   deleted_at timestamptz,
-  CHECK (
-    (CASE WHEN outdoor_session_id IS NOT NULL THEN 1 ELSE 0 END) +
-    (CASE WHEN climb_log_id IS NOT NULL THEN 1 ELSE 0 END) +
-    (CASE WHEN gym_session_id IS NOT NULL THEN 1 ELSE 0 END) = 1
-  )
+  UNIQUE (author_id, source_id)
 );
 
 CREATE INDEX idx_activities_feed ON public.activities (occurred_on DESC, created_at DESC, id DESC) WHERE deleted_at IS NULL;
@@ -271,7 +274,7 @@ All tables enable RLS (`ALTER TABLE ... ENABLE ROW LEVEL SECURITY`).
 | `follows` | Participant (`follower_id = uid` or `following_id = uid`) or accepted public graph | `follower_id = uid`, not blocked, and `status = 'pending'` when target `is_private_account = true` | `UPDATE (status)` only by `following_id = uid`; `DELETE` by `follower_id = uid` or `following_id = uid` |
 | `user_blocks` | `blocker_id = uid` | `blocker_id = uid` | `blocker_id = uid` |
 | `content_reports` | `reporter_id = uid` | `reporter_id = uid` | Service role only |
-| `outdoor_sessions`, `climbs`, `climb_logs`, `gym_sessions`, `activities` | Author always; otherwise `deleted_at IS NULL` AND not blocked AND (`visibility = 'public'` OR (`visibility = 'followers'` AND accepted follow exists)); if `profiles.is_private_account = true`, `'public'` posts also require accepted follow | `author_id / user_id = uid` (+ referenced parent FK ownership; trigger-managed counters protected) | `author_id / user_id = uid` |
+| `outdoor_sessions`, `climbs`, `climb_logs`, `gym_sessions`, `activities` | Author always; otherwise `deleted_at IS NULL` AND not blocked AND (`visibility = 'public'` OR (`visibility = 'followers'` AND accepted follow exists)); if `profiles.is_private_account = true`, `'public'` posts also require accepted follow | `author_id / user_id = uid` (+ referenced parent FK ownership where the table has one; trigger-managed counters protected) | `author_id / user_id = uid` |
 | `project_marks` | `user_id = uid` | `user_id = uid` (+ owned `climb_id`) | `user_id = uid` |
 | `activity_photos` | Inherits visibility from parent `activities` row + not blocked | Activity author only (`author_id = uid` and owns parent `activity_id`) | Author of row (`uid`) and owns parent `activity_id` |
 | `activity_kudos`, `activity_comments` | Inherits visibility from parent `activities` row + not blocked (comment authors can also view own soft-deleted rows for `UPDATE`) | Authenticated user who can `SELECT` parent `activities` (`author_id / user_id = uid`) | Author of row (`uid`, comment `UPDATE` restricted to `body`/`updated_at`/`deleted_at`); activity author may also delete comments on their own activity |

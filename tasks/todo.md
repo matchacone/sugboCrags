@@ -597,6 +597,21 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v3.0), and [doc
 
 ---
 
+### Task 25: Live Social Features `[Branch: feat/live-social]`
+**Description:** Replace the sample social content with real accounts, sharing, follows, kudos, comments, reports, blocks and photos (`docs/social-schema.md` §1.1). Decided 2026-12-27: signed out shows only your own logs; only new public or followers logs are shared unless you choose to share past ones; photos come last. Supersedes the three open social items in Task 22.
+
+**Phases:**
+- [ ] 0. Sign-up, sign-in, magic link and account deletion checked on a device or emulator
+- [ ] 1. Server migration and row-level security tests (local Supabase)
+- [ ] 2. Account session, first-time profile setup, sample content removed
+- [ ] 3. Sharing logs: opt-in, past logs, edits and deletes
+- [ ] 4. Feed, follow, search, profiles, kudos, comments, report, block and unblock
+- [ ] 5. Photo picking and upload
+- [x] Migration applied to the live project (needs the owner's approval)
+- [ ] Someone is named to review reports
+
+---
+
 ### Task 23: Regional Crag Info Pages `[Branch: feat/regional-crag-pages]`
 **Description:** Turn the overview crag sheet into a full info page for all 31 crags outside Cebu, and add reference walls and routes for 8 of them (SPEC §5.6.1).
 
