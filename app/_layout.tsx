@@ -1,6 +1,6 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View, Platform } from 'react-native';
-import { Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -18,6 +18,7 @@ import {
 import { SQLiteProvider, useSQLiteContext } from 'expo-sqlite';
 import { ThemeProvider, useTheme } from '../src/theme/ThemeProvider';
 import { AppStateProvider } from '../src/state/AppState';
+import { AccountProvider, useAccount } from '../src/state/AccountState';
 import { SocialProvider } from '../src/state/SocialState';
 import { createSQLiteSocialPersistence } from '../src/lib/social-db';
 import { DB_NAME } from '../src/lib/tick-db';
@@ -69,6 +70,8 @@ function RootNavigator() {
         <Stack.Screen name="crag-overview" />
         <Stack.Screen name="history" options={sheetOptions(0.92)} />
         <Stack.Screen name="feed" />
+        <Stack.Screen name="setup" />
+        <Stack.Screen name="legal" />
         <Stack.Screen name="activity/[activityId]" options={sheetOptions(0.92)} />
       </Stack>
       {Platform.OS === 'ios' ? (
@@ -81,6 +84,21 @@ function RootNavigator() {
       )}
     </View>
   );
+}
+
+/** Opens first-time setup once per launch for a climber who has not finished it. */
+function SetupPrompt() {
+  const router = useRouter();
+  const { userId, needsSetup } = useAccount();
+  const asked = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!needsSetup || asked.current === userId) return;
+    asked.current = userId;
+    router.push('/setup');
+  }, [needsSetup, userId, router]);
+
+  return null;
 }
 
 function SQLiteSocialProvider({ children }: { children: React.ReactNode }) {
@@ -115,9 +133,12 @@ export default function RootLayout() {
             <SQLiteProvider databaseName={DB_NAME}>
               <DatabaseGate>
                 <AppStateProvider>
-                  <SQLiteSocialProvider>
-                    <RootNavigator />
-                  </SQLiteSocialProvider>
+                  <AccountProvider>
+                    <SQLiteSocialProvider>
+                      <RootNavigator />
+                      <SetupPrompt />
+                    </SQLiteSocialProvider>
+                  </AccountProvider>
                 </AppStateProvider>
               </DatabaseGate>
             </SQLiteProvider>

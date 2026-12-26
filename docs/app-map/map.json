@@ -632,7 +632,9 @@
       "w": "Optional sign-in, sync status and account deletion",
       "e": "Account in settings",
       "x": [
-        "SETTINGS"
+        "SETTINGS",
+        "SETUP",
+        "LEGAL"
       ],
       "b": "app/account.tsx · Supabase",
       "t": [
@@ -641,6 +643,36 @@
       "s": "mobile",
       "c": "part",
       "biz": true
+    },
+    {
+      "id": "SETUP",
+      "n": "Profile setup",
+      "w": "Name, handle, home places, public or private, terms",
+      "e": "First sign-in or Account & Sync",
+      "x": [
+        "LEGAL"
+      ],
+      "b": "app/setup.tsx · src/components/social/EditProfileModal.tsx · src/state/AccountState.tsx",
+      "t": [
+        "AccountProfile.test.tsx"
+      ],
+      "s": "mobile",
+      "c": "part",
+      "biz": false
+    },
+    {
+      "id": "LEGAL",
+      "n": "Terms and privacy",
+      "w": "Draft terms and privacy summary",
+      "e": "Setup or Account & Sync",
+      "x": [],
+      "b": "app/legal.tsx · src/data/legal.ts",
+      "t": [
+        "legal.test.ts"
+      ],
+      "s": "mobile",
+      "c": "part",
+      "biz": false
     }
   ],
   "stages": [
@@ -716,7 +748,9 @@
       "sc": [
         "BACKUP",
         "SETTINGS",
-        "ACCOUNT"
+        "ACCOUNT",
+        "SETUP",
+        "LEGAL"
       ]
     }
   ],

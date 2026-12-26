@@ -52,7 +52,7 @@ ALL ACROSS THE PHILIPPINES
 
 [USE ONE CLOSING LINE]
 Local-only build (EXPO_PUBLIC_SUPABASE_URL unset): Everything works offline. No account. No ads. No data collected.
-Build with Supabase configured: The guidebook and your personal log work fully offline, and no account is needed. You can optionally sign in with your email; for now only the account itself is stored online, not your climbs. No ads.
+Build with Supabase configured: The guidebook and your personal log work fully offline, and no account is needed. You can optionally sign in with your email; for now only the account and its profile are stored online, not your climbs. No ads.
 
 Cebu route data from the CRCC Cebu Mini Guidebook 2026 (Cebu Rock Climbing Community) and the Danao Climbing route sheet. SugboCrags is non-commercial. Support local route development from Settings & Safety → Credits & Support.
 ```
@@ -91,6 +91,7 @@ Reflects what reaches the server today (SPEC §5.11, `docs/privacy-policy.md`). 
 |---|---|
 | Does your app collect or share data? | **Collects**, shares nothing with third parties. No ads, no analytics |
 | Data types collected | Personal info: email address. Personal info: user IDs (the account ID and the generated placeholder handle). Both are for account management and app functionality |
+| Profile (optional accounts) | Name, user ID (handle), and other info the user types (bio, home region, gym and crag) are collected and stored |
 | Data types **not** collected today | User content (climbing logs, comments, photos), app activity (follows, kudos, blocks, reports), location, contacts |
 | Is collection optional? | Yes. Sign-in is optional and the app works without it |
 | Is all user data encrypted in transit? | Yes, Supabase is reached over HTTPS (confirm) |
@@ -98,7 +99,7 @@ Reflects what reaches the server today (SPEC §5.11, `docs/privacy-policy.md`). 
 | Server logs | Confirm whether Supabase keeps access logs such as IP addresses, and whether that changes the answers |
 
 ### Planned: when social sync ships (do not select yet)
-User content (logs, comments, photos), app activity (follows, kudos, blocks, reports) and profile fields would be collected. Re-do this form, the privacy policy and the IARC questionnaire first.
+User content (logs, comments, photos), app activity (follows, kudos, blocks, reports) and further fields would be collected. Re-do this form, the privacy policy and the IARC questionnaire first.
 
 ## App content
 
