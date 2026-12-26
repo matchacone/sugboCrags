@@ -93,8 +93,9 @@ Reflects what reaches the server today (SPEC §5.11, `docs/privacy-policy.md`). 
 | Data types collected | Personal info: email address. Personal info: user IDs (the account ID and the generated placeholder handle). Both are for account management and app functionality |
 | App activity: climbing logs (optional sharing) | Collected and stored only when the user turns sharing on |
 | Profile (optional accounts) | Name, user ID (handle), and other info the user types (bio, home region, gym and crag) are collected and stored |
+| App activity: follows | Collected when a signed-in user follows someone |
 | App activity: reports and blocks | Collected when a signed-in user reports or blocks someone |
-| Data types **not** collected today | Comments, photos, follows, kudos, location, contacts |
+| Data types **not** collected today | Comments, photos, kudos, location, contacts |
 | Is collection optional? | Yes. Sign-in is optional and the app works without it |
 | Is all user data encrypted in transit? | Yes, Supabase is reached over HTTPS (confirm) |
 | Account & data deletion | In-app: **Profile → Settings → Account & Sync → Delete account**. A web link for deletion requests may be required (confirm against Play's account deletion requirements) |

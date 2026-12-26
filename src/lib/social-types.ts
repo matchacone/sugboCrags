@@ -26,6 +26,7 @@ export interface ClimberProfile {
   followersCount: number;
   followingCount: number;
   isFollowedByViewer: boolean;
+  isPrivate?: boolean;
   isViewer?: boolean;
 }
 

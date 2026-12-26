@@ -26,6 +26,7 @@ export const PRIVACY: readonly LegalSection[] = [
   { title: 'With an account', body: 'Our server (Supabase, in Singapore) stores your email, your sign-in details and your profile: display name, handle, bio, home region, gym and crag, whether your account is private, and when you accepted the terms.' },
   { title: 'If you share logs', body: 'Off unless you turn it on. We store a copy of your public and followers logs: date, place, title, notes, duration and climbs. Public ones can be read by signed-in climbers, or only by approved followers if your account is private. Private logs are never uploaded, and Stop sharing deletes the copies.' },
   { title: 'Who can see your profile', body: 'Other signed-in climbers can read it, even if your account is private, unless one of you has blocked the other.' },
+  { title: 'Follows', body: 'We store who follows whom. Anyone signed in can follow a public account and see its Followers posts; you can remove or block them. A private account approves each follower.' },
   { title: 'Reports and blocks', body: 'We store the reports you send and who you have blocked. Posts from other climbers are shown while you are online and are not saved on your phone.' },
   { title: 'No ads or tracking', body: 'We do not run ads, sell personal data or use tracking tools.' },
   { title: 'Deleting it', body: 'Account & Sync, then Delete account, removes your account and profile from the server.' },

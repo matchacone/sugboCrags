@@ -611,7 +611,7 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v3.0), and [doc
   - [ ] Report and block (phase 4) work before any release that includes sharing
 - [ ] 4. Feed, follow, search, profiles, kudos, comments, report, block and unblock
   - [x] 4a. Read the feed and climber pages, report, block and unblock (checked on an Android emulator against local Supabase, 2026-12-27; iOS and the live project not checked)
-  - [ ] 4b. Search, follow and follow requests; stop self-approved follows
+  - [x] 4b. Search, follow and follow requests; private accounts approve followers, public follows are instant and removable (checked on an Android emulator against local Supabase, 2026-12-27; iOS and the live project not checked)
   - [ ] 4c. Kudos and comments
 - [ ] 5. Photo picking and upload
 - [x] Migration applied to the live project (needs the owner's approval)

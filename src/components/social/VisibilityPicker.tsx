@@ -7,7 +7,7 @@ import { Chip } from '../routes/Chip';
 
 const OPTIONS: readonly { value: ActivityVisibility; label: string; hint: string }[] = [
   { value: 'public', label: 'Public', hint: 'If you share logs: signed-in climbers, or followers on a private account.' },
-  { value: 'followers', label: 'Followers', hint: 'Your followers, if you share logs. Following is not available yet.' },
+  { value: 'followers', label: 'Followers', hint: 'Your followers, if you share logs.' },
   { value: 'private', label: 'Private', hint: 'Stays on this phone.' },
 ];
 

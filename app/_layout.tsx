@@ -72,6 +72,7 @@ function RootNavigator() {
         <Stack.Screen name="crag-overview" />
         <Stack.Screen name="history" options={sheetOptions(0.92)} />
         <Stack.Screen name="feed" />
+        <Stack.Screen name="climbers" options={sheetOptions(0.92)} />
         <Stack.Screen name="climber/[climberId]" options={sheetOptions(0.92)} />
         <Stack.Screen name="setup" />
         <Stack.Screen name="legal" />

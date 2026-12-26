@@ -1,8 +1,8 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ChevronLeft, Plus, Rss } from 'lucide-react-native';
+import { ChevronLeft, Plus, Rss, UserSearch } from 'lucide-react-native';
 import { sortActivitiesNewestFirst } from '../../lib/social-repo';
 import type { FeedActivity } from '../../lib/social-types';
 import { useCommunity } from '../../state/CommunityState';
@@ -12,7 +12,14 @@ import { useTheme } from '../../theme/ThemeProvider';
 import { m3Typography, primitives } from '../../theme/tokens';
 import { BrandMark } from '../ui/BrandMark';
 import { IconButton, M3Fab, StateView } from '../ui/M3';
+import { InstrumentButton } from '../ui/Primitives';
 import { ActivityCard } from './ActivityCard';
+import { SectionTabs } from './SectionTabs';
+
+const TABS = [
+  { value: 'all', label: 'All' },
+  { value: 'following', label: 'Following' },
+] as const;
 
 const FAB_CLEARANCE = 76;
 
@@ -22,10 +29,14 @@ export function FeedScreen({ showBack = false }: { showBack?: boolean }) {
   const insets = useSafeAreaInsets();
   const { activities } = useSocial();
   const community = useCommunity();
+  const [chosen, setTab] = useState<'all' | 'following'>('all');
+  // Signed out there is only the viewer's own logs, and no tabs.
+  const tab = community.available ? chosen : 'all';
   const items = useMemo(
-    () => sortActivitiesNewestFirst([...activities, ...community.posts]),
-    [activities, community.posts],
+    () => sortActivitiesNewestFirst(tab === 'all' ? [...activities, ...community.posts] : community.followingPosts),
+    [tab, activities, community.posts, community.followingPosts],
   );
+  const requests = community.follows.requests.length;
 
   const fabBottom =
     (showBack ? Math.max(insets.bottom, 16) : tabBarSpace(insets.bottom)) + primitives.spacing.lg;
@@ -51,7 +62,24 @@ export function FeedScreen({ showBack = false }: { showBack?: boolean }) {
             Feed
           </Text>
         </View>
+        {community.available ? (
+          <IconButton
+            testID="feed-find-climbers"
+            onPress={() => router.push('/climbers')}
+            accessibilityLabel="Find climbers"
+            icon={<UserSearch size={22} strokeWidth={1.8} color={colorScheme.onSurface} />}
+          />
+        ) : null}
       </View>
+      {community.available ? <SectionTabs prefix="feed-tab" options={TABS} selected={tab} onSelect={setTab} /> : null}
+      {requests ? (
+        <InstrumentButton
+          testID="feed-requests"
+          label={`${requests} follow ${requests === 1 ? 'request' : 'requests'}`}
+          onPress={() => router.push('/climbers')}
+          style={styles.requests}
+        />
+      ) : null}
       {community.failed ? (
         <Text testID="feed-offline" style={[m3Typography.bodySmall, styles.note, { color: colorScheme.onSurfaceVariant }]}>
           Could not load other climbers. Pull down to try again.
@@ -96,7 +124,17 @@ export function FeedScreen({ showBack = false }: { showBack?: boolean }) {
               variant="empty"
               icon={<Rss size={22} strokeWidth={1.75} color={colorScheme.onSurfaceVariant} />}
               title="No activity yet"
-              description="Log a climb or session and it shows up here."
+              description={
+                tab === 'all'
+                  ? 'Log a climb or session and it shows up here.'
+                  : !community.followsLoaded
+                    ? community.loading
+                      ? 'Loading…'
+                      : 'Could not load the climbers you follow.'
+                    : community.follows.following.some((f) => f.status === 'accepted')
+                      ? 'No posts yet from the climbers you follow.'
+                      : 'Follow climbers to see their logs here.'
+              }
             />
           </View>
         }
@@ -130,12 +168,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: primitives.spacing.lg,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     gap: primitives.spacing.sm,
   },
   brandGroup: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: primitives.spacing.md,
+  },
+  requests: {
+    marginHorizontal: primitives.spacing.lg,
   },
   note: {
     paddingHorizontal: primitives.spacing.lg,

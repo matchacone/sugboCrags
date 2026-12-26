@@ -661,6 +661,22 @@
       "biz": false
     },
     {
+      "id": "CLIMBERS",
+      "n": "Climbers",
+      "w": "Search, follow requests, following and followers",
+      "e": "Search icon on the Feed",
+      "x": [
+        "CLIMBER"
+      ],
+      "b": "app/climbers.tsx · src/components/social/FollowButton.tsx · src/state/CommunityState.tsx",
+      "t": [
+        "Community.test.tsx"
+      ],
+      "s": "mobile",
+      "c": "part",
+      "biz": true
+    },
+    {
       "id": "CLIMBER",
       "n": "Climber page",
       "w": "Another climber's profile and posts, report and block",
