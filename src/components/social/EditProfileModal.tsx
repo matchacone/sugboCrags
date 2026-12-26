@@ -11,6 +11,7 @@ import { useTheme } from '../../theme/ThemeProvider';
 import { primitives, typography } from '../../theme/tokens';
 import { CragPicker } from '../logbook/CragPicker';
 import { Field, Input, PickerField } from '../logbook/formParts';
+import { Chip } from '../routes/Chip';
 import { InstrumentButton, PrimaryButton } from '../ui/Primitives';
 import { SearchField } from '../ui/SearchField';
 import { SHEET_HEADER_HEIGHT, SheetHeader } from '../ui/SheetHeader';
@@ -28,17 +29,26 @@ const searchRegions = createSearch(REGION_ITEMS, (item) => ({
   places: [item.islandGroup],
 }));
 
+export interface ProfileFormValues {
+  displayName: string;
+  handle: string;
+  bio: string;
+  homeRegion?: PhRegion;
+  homeGymId?: string;
+  homeCragId?: string;
+  /** Only set for a signed-in climber. */
+  isPrivate?: boolean;
+}
+
 interface EditProfileProps {
   profile: ClimberProfile;
   onClose: () => void;
-  onSave: (patch: {
-    displayName: string;
-    handle: string;
-    bio: string;
-    homeRegion?: PhRegion;
-    homeGymId?: string;
-    homeCragId?: string;
-  }) => void;
+  /** A returned message is shown and the form stays open. */
+  onSave: (values: ProfileFormValues) => void | Promise<string | null>;
+  /** Set when the profile is saved to the server: offers Public or Private. */
+  account?: { isPrivate: boolean };
+  /** First-time setup: the terms must be accepted. */
+  setup?: { onReadTerms: () => void };
 }
 
 function RegionPicker({
@@ -132,10 +142,12 @@ function RegionPicker({
   );
 }
 
-function EditProfileForm({
+export function EditProfileForm({
   profile,
   onClose,
   onSave,
+  account,
+  setup,
   dismissPickerRef,
 }: EditProfileProps & {
   dismissPickerRef: React.MutableRefObject<(() => boolean) | null>;
@@ -150,6 +162,10 @@ function EditProfileForm({
   const [homeGymId, setHomeGymId] = useState<string | undefined>(profile.homeGymId);
   const [homeCragId, setHomeCragId] = useState<string | undefined>(profile.homeCragId);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const [isPrivate, setIsPrivate] = useState(account?.isPrivate ?? false);
+  const [accepted, setAccepted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     const show = Keyboard.addListener('keyboardDidShow', (e) => setKeyboardHeight(e.endCoordinates.height));
@@ -174,15 +190,32 @@ function EditProfileForm({
   const homeGymName = getGymName(homeGymId);
   const homeCragName = getCragName(homeCragId);
 
-  const handleSave = () => {
-    onSave({
-      displayName: displayName.trim() || profile.displayName,
-      handle: handle.trim().toLowerCase().replace(/[^a-z0-9_]/g, '') || profile.handle,
-      bio: bio.trim(),
-      homeRegion,
-      homeGymId,
-      homeCragId,
-    });
+  const handleSave = async () => {
+    if (saving) return;
+    if (setup && !accepted) {
+      setError('Accept the terms to finish.');
+      return;
+    }
+    const base = { bio: bio.trim(), homeRegion, homeGymId, homeCragId };
+    // A server profile reports a bad handle; the on-device one quietly tidies it.
+    const values: ProfileFormValues = account
+      ? { ...base, displayName: displayName.trim(), handle: handle.trim().toLowerCase(), isPrivate }
+      : {
+          ...base,
+          displayName: displayName.trim() || profile.displayName,
+          handle: handle.trim().toLowerCase().replace(/[^a-z0-9_]/g, '') || profile.handle,
+        };
+    const result = onSave(values);
+    if (result) {
+      setSaving(true);
+      setError(null);
+      const message = await result;
+      setSaving(false);
+      if (message) {
+        setError(message);
+        return;
+      }
+    }
     onClose();
   };
 
@@ -264,7 +297,12 @@ function EditProfileForm({
 
   return (
     <View style={[styles.screen, { backgroundColor: tokens.bg.canvas, paddingTop: insets.top }]}>
-      <SheetHeader label="Edit profile" onClose={onClose} glass={false} />
+      <SheetHeader
+        label={setup ? 'Set up your profile' : 'Edit profile'}
+        onClose={onClose}
+        showHandle={setup ? false : undefined}
+        glass={false}
+      />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[styles.body, { paddingBottom: primitives.spacing.xl + keyboardHeight }]}
@@ -274,7 +312,10 @@ function EditProfileForm({
             testID="edit-profile-name"
             label="Display name"
             value={displayName}
-            onChangeText={setDisplayName}
+            onChangeText={(v) => {
+              setDisplayName(v);
+              setError(null);
+            }}
             placeholder="Your name"
           />
         </Field>
@@ -283,7 +324,10 @@ function EditProfileForm({
             testID="edit-profile-handle"
             label="Handle"
             value={handle}
-            onChangeText={setHandle}
+            onChangeText={(v) => {
+              setHandle(v);
+              setError(null);
+            }}
             autoCapitalize="none"
             placeholder="your_handle"
           />
@@ -334,6 +378,35 @@ function EditProfileForm({
             }}
           />
         </Field>
+        {account ? (
+          <Field label="Account type">
+            <View style={styles.choices}>
+              <Chip testID="profile-public" label="Public" selected={!isPrivate} onPress={() => setIsPrivate(false)} />
+              <Chip testID="profile-private" label="Private" selected={isPrivate} onPress={() => setIsPrivate(true)} />
+            </View>
+            <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>
+              Following is not available yet. When it is,{' '}
+              {isPrivate ? 'you will approve each follower.' : 'any signed-in climber will be able to follow you.'} Your
+              name, handle, bio and home places can be seen by signed-in climbers either way. Your logs are not uploaded.
+            </Text>
+          </Field>
+        ) : null}
+        {setup ? (
+          <View style={styles.terms}>
+            <InstrumentButton testID="setup-read-terms" label="Read terms and privacy" onPress={setup.onReadTerms} />
+            <View style={styles.choices}>
+              <Chip
+                testID="setup-accept"
+                label="I accept the terms and have read the privacy summary"
+                selected={accepted}
+                onPress={() => {
+                  setAccepted((v) => !v);
+                  setError(null);
+                }}
+              />
+            </View>
+          </View>
+        ) : null}
       </ScrollView>
       <View
         style={[
@@ -345,7 +418,17 @@ function EditProfileForm({
           },
         ]}
       >
-        <PrimaryButton testID="save-profile-btn" label="Save profile" onPress={handleSave} />
+        {error ? (
+          <Text testID="profile-error" accessibilityLiveRegion="polite" style={[typography.bodyEditorial, styles.error, { color: tokens.text.primary }]}>
+            {error}
+          </Text>
+        ) : null}
+        <PrimaryButton
+          testID="save-profile-btn"
+          label={saving ? 'Saving...' : setup ? 'Finish setup' : 'Save profile'}
+          disabled={saving}
+          onPress={() => void handleSave()}
+        />
       </View>
     </View>
   );
@@ -356,6 +439,7 @@ export function EditProfileModal({
   profile,
   onClose,
   onSave,
+  account,
 }: EditProfileProps & { visible: boolean }) {
   const dismissPickerRef = useRef<(() => boolean) | null>(null);
 
@@ -373,6 +457,7 @@ export function EditProfileModal({
           dismissPickerRef={dismissPickerRef}
           onClose={onClose}
           onSave={onSave}
+          account={account}
         />
       ) : null}
     </Modal>
@@ -414,6 +499,18 @@ const styles = StyleSheet.create({
   },
   pickerRowLabel: {
     flex: 1,
+  },
+  choices: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: primitives.spacing.xs,
+  },
+  terms: {
+    gap: primitives.spacing.sm,
+    paddingTop: primitives.spacing.sm,
+  },
+  error: {
+    paddingBottom: primitives.spacing.sm,
   },
   footer: {
     borderTopWidth: StyleSheet.hairlineWidth,

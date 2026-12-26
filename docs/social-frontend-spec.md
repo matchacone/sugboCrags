@@ -6,6 +6,8 @@
 ---
 
 > **Current build (Task 25 phase 2, 2026-12-27):** there is no sample content. The Feed and Profile show only your own logs. Following tabs, Climbers, climber profiles, follower counts, kudos, comments, report, block and photo pickers described below are hidden until they work against the server (`docs/social-schema.md` §1.1). Section 8 is historical.
+>
+> **Account screens (phase 2):** `/setup` is a full screen with the Edit profile fields plus Public/Private, a link to `/legal` and an accept toggle; **Finish setup** stays on the screen with a message if a field is invalid, the handle is taken or there is no connection. Account & Sync shows the handle, or **Finish profile setup**. Edit profile, when signed in, also has Public/Private and saves to the server.
 
 ## 1. MVP Scope & Design Token Reuse
 

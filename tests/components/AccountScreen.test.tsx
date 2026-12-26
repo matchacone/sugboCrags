@@ -8,6 +8,8 @@ import { Harness } from './harness';
 
 let mockAuthChange: (event: string, session: { user: { email: string } } | null) => void;
 
+const mockSignOut = jest.fn((_options: unknown) => Promise.resolve({ error: new Error('offline') }));
+
 jest.mock('../../src/lib/social-sync', () => ({
   countFailedOutbox: jest.fn(() => Promise.resolve(0)),
   countPendingOutbox: jest.fn(() => Promise.resolve(0)),
@@ -25,6 +27,7 @@ jest.mock('../../src/lib/supabase', () => {
       },
       startAutoRefresh: () => Promise.resolve(),
       stopAutoRefresh: () => Promise.resolve(),
+      signOut: (options: unknown) => mockSignOut(options),
     },
   };
   return {
@@ -81,6 +84,14 @@ describe('Account sheet', () => {
     expect(onBack({} as never)).toBe(handled);
     expect(mockRouter.replace).toHaveBeenCalledTimes(handled ? 1 : 0);
     listen.mockRestore();
+  });
+
+  it('signs out of this phone only, so it works offline', async () => {
+    const { getByTestId, queryByTestId } = await show();
+    await act(async () => mockAuthChange('SIGNED_IN', { user: { email: 'climber@example.com' } }));
+    await fireEvent.press(getByTestId('account-signout-btn'));
+    expect(mockSignOut).toHaveBeenCalledWith({ scope: 'local' });
+    expect(queryByTestId('account-signout-btn')).toBeNull();
   });
 
   it('forgets the typed email and password once signed in', async () => {

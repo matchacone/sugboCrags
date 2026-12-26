@@ -8,6 +8,7 @@ import {
   sortActivitiesNewestFirst,
 } from '../lib/social-repo';
 import type { ActivityPhoto, ClimberProfile, FeedActivity, FeedActivityKind, ProfileStats } from '../lib/social-types';
+import { useAccount } from './AccountState';
 import { useAppState } from './AppState';
 
 const routeById = new Map(ALL_ROUTES.map((r) => [r.id, r]));
@@ -33,10 +34,15 @@ function withoutSampleDefaults(profile: ClimberProfile): ClimberProfile {
   return untouched ? { ...cleaned, bio: undefined, homeRegion: undefined, homeGymId: undefined } : cleaned;
 }
 
+type ProfilePatch = Partial<
+  Pick<ClimberProfile, 'displayName' | 'handle' | 'bio' | 'homeRegion' | 'homeGymId' | 'homeCragId'>
+> & { isPrivate?: boolean };
+
 export interface SocialContextValue {
   viewer: ClimberProfile;
   viewerStats: ProfileStats;
-  updateViewerProfile: (patch: Partial<Pick<ClimberProfile, 'displayName' | 'handle' | 'bio' | 'homeRegion' | 'homeGymId' | 'homeCragId'>>) => void;
+  /** Signed in, this saves to the server and resolves to a message on failure. */
+  updateViewerProfile: (patch: ProfilePatch) => void | Promise<string | null>;
   /** The viewer's own logs, newest first. */
   activities: FeedActivity[];
   getActivity: (activityId: string) => FeedActivity | undefined;
@@ -55,7 +61,25 @@ export function SocialProvider({
 }) {
   const { journal, gymSessions } = useAppState();
 
-  const [viewer, setViewer] = useState<ClimberProfile>(INITIAL_VIEWER_PROFILE);
+  const { profile: accountProfile, saveProfile } = useAccount();
+  // Once setup is finished, the server profile is the one shown and edited.
+  const account = accountProfile?.acceptedTermsAt ? accountProfile : null;
+  const [localViewer, setViewer] = useState<ClimberProfile>(INITIAL_VIEWER_PROFILE);
+  const viewer = useMemo<ClimberProfile>(
+    () =>
+      account
+        ? {
+            ...localViewer,
+            displayName: account.displayName,
+            handle: account.handle,
+            bio: account.bio,
+            homeRegion: account.homeRegion,
+            homeGymId: account.homeGymId,
+            homeCragId: account.homeCragId,
+          }
+        : localViewer,
+    [account, localViewer],
+  );
   const [photosByTarget, setPhotosByTarget] = useState<Map<string, ActivityPhoto[]>>(() => new Map());
   const [hydrated, setHydrated] = useState(!persistence);
   // Saved fields this build does not use (follows, comments, ...) are written back unchanged.
@@ -90,8 +114,8 @@ export function SocialProvider({
 
   useEffect(() => {
     if (!persistence || !hydrated || !profileEdited.current) return;
-    void persistence.saveState({ ...stored.current, viewerBase: viewer }).catch(() => {});
-  }, [persistence, hydrated, viewer]);
+    void persistence.saveState({ ...stored.current, viewerBase: localViewer }).catch(() => {});
+  }, [persistence, hydrated, localViewer]);
 
   const activities = useMemo<FeedActivity[]>(
     () =>
@@ -108,7 +132,10 @@ export function SocialProvider({
   );
 
   const updateViewerProfile = useCallback(
-    (patch: Partial<Pick<ClimberProfile, 'displayName' | 'handle' | 'bio' | 'homeRegion' | 'homeGymId' | 'homeCragId'>>) => {
+    (patch: ProfilePatch) => {
+      if (account) {
+        return saveProfile({ ...account, ...patch, isPrivate: patch.isPrivate ?? account.isPrivate });
+      }
       profileEdited.current = true;
       setViewer((prev) => ({
         ...prev,
@@ -117,7 +144,7 @@ export function SocialProvider({
         handle: patch.handle !== undefined ? patch.handle.trim().toLowerCase().replace(/[^a-z0-9_]/g, '') || prev.handle : prev.handle,
       }));
     },
-    [],
+    [account, saveProfile],
   );
 
   const getActivity = useCallback(

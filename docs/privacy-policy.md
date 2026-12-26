@@ -1,6 +1,6 @@
 # SugboCrags Privacy Policy
 
-_Last updated: 2026-12-20_
+_Last updated: 2026-12-27_
 
 SugboCrags is an offline-first climbing guidebook and logbook for the Philippines. You can browse all crags, routes, topos, and log personal climbs offline without creating an account.
 
@@ -18,10 +18,11 @@ Cloud accounts are optional, and only builds configured with a Supabase project 
 If you create an account or sign in (email and password, or an email magic link), the app contacts our hosted Supabase backend (`ap-southeast-1`, Singapore). What we store today:
 
 - **Account info:** your email address and your sign-in credentials, managed by Supabase Authentication.
-- **A placeholder profile:** when your account is created, the server adds a profile record with a generated handle (for example `climber_ab12cd34ef56`), the display name "Climber", a default grade system and timestamps. The app does not currently let you read or edit this server profile.
+- **Your profile:** the server creates a profile record with a generated handle and the name "Climber". When you set up or edit your profile, we store your display name, handle, bio, home region, home gym and home crag (all but name and handle are optional), whether your account is private, and when you accepted the [terms](terms-of-use.md). Other signed-in climbers can read your profile, even if your account is private, unless one of you has blocked the other. The app does not yet show profiles to other people.
+- **A copy of your profile** is kept on your phone so it shows offline. Signing out removes it.
 - **Your sign-in session**, which stays on your phone.
 
-What we do **not** receive today: your climbs, sessions, ticks, projects, notes, indoor gym sessions, backups, photos, comments, kudos, follows, blocks, reports or profile edits. Those stay on your device. The app's Feed and Profile show only your own logs, and your profile edits are saved only on your phone.
+What we do **not** receive today: your climbs, sessions, ticks, projects, notes, indoor gym sessions, backups, photos, comments, kudos, follows, blocks or reports. Those stay on your device. The app's Feed and Profile show only your own logs. Without an account, your profile edits are saved only on your phone.
 
 **Planned, not available yet:** following climbers, sharing activity, comments and kudos between users, photo uploads, and sync across devices. None of this is active. Before any of it ships, this policy, the store disclosures and the account deletion flow will be updated.
 
@@ -58,6 +59,6 @@ TODO: support email before submitting to the stores.
 TODO (team to confirm before publishing this policy):
 - Public URL for this policy, and the support email above.
 - Whether Supabase keeps server or access logs (for example IP addresses), for how long, and whether this policy should say so.
-- Whether the placeholder profile needs disclosing as readable by other users: the current row-level-security policy `profiles_select` lets any signed-in user read any profile unless a block exists between the two users in either direction, and new profiles default to `is_private_account = false`. The app does not read them today.
+- Review and approve the draft [terms of use](terms-of-use.md), and keep the in-app summary (`src/data/legal.ts`) in step with this policy.
 - Whether a web page for account deletion requests is needed. Check Google Play's current account deletion requirements for apps that create accounts.
 - Re-check the whole policy before any social sync, photo upload or public release.

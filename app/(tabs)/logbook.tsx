@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Plus, Settings } from 'lucide-react-native';
+import { useAccount } from '../../src/state/AccountState';
 import { useSocial } from '../../src/state/SocialState';
 import { useTheme } from '../../src/theme/ThemeProvider';
 import { IconButton, TopAppBar } from '../../src/components/ui/M3';
@@ -18,6 +19,7 @@ export default function LogbookScreen() {
   const { colorScheme } = useTheme();
   const router = useRouter();
   const { viewer, viewerStats, updateViewerProfile } = useSocial();
+  const { profile: accountProfile } = useAccount();
   const [view, setView] = useState<'ticks' | 'activity' | 'log' | 'gym'>('ticks');
   // Kept here so they survive looking at Route ticks.
   const [filter, setFilter] = useState<LogFilter>(NO_FILTER);
@@ -89,6 +91,7 @@ export default function LogbookScreen() {
         profile={viewer}
         onClose={() => setEditingProfile(false)}
         onSave={updateViewerProfile}
+        account={accountProfile?.acceptedTermsAt ? { isPrivate: accountProfile.isPrivate } : undefined}
       />
     </View>
   );

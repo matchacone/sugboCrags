@@ -603,7 +603,10 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v3.0), and [doc
 **Phases:**
 - [ ] 0. Sign-up, sign-in, magic link and account deletion checked on a device or emulator
 - [x] 1. Server migration and row-level security tests (local Supabase)
-- [ ] 2. Account session, first-time profile setup, sample content removed
+- [x] 2. Account session, first-time profile setup, sample content removed
+  - [x] 2a. Sample content removed (PR #55)
+  - [x] 2b. App-wide session, first-time setup, profile saved to the server (checked on an Android emulator against local Supabase, 2026-12-27)
+  - [ ] Team approves the draft terms of use and privacy policy
 - [ ] 3. Sharing logs: opt-in, past logs, edits and deletes
 - [ ] 4. Feed, follow, search, profiles, kudos, comments, report, block and unblock
 - [ ] 5. Photo picking and upload

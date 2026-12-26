@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  AppState as RNAppState,
   BackHandler,
   KeyboardAvoidingView,
   Platform,
@@ -25,6 +24,7 @@ import {
   isSupabaseConfigured,
   MAGIC_LINK_REDIRECT_URL,
 } from '../src/lib/supabase';
+import { useAccount } from '../src/state/AccountState';
 import { m3Shape } from '../src/theme/shape';
 import { useTheme } from '../src/theme/ThemeProvider';
 import { m3Typography, primitives, typography } from '../src/theme/tokens';
@@ -39,6 +39,7 @@ export default function AccountScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const sqlite = useSQLiteContext();
+  const { profile, needsSetup, loadFailed, reload } = useAccount();
 
   const configured = isSupabaseConfigured();
   const client = useMemo(() => (configured ? getSupabaseClient(sqlite) : null), [configured, sqlite]);
@@ -87,15 +88,6 @@ export default function AccountScreen() {
       }
     });
 
-    // Manage auto-refresh lifecycle only while this sheet is active and foregrounded.
-    if (RNAppState.currentState === 'active') {
-      void client.auth.startAutoRefresh();
-    }
-    const appStateSub = RNAppState.addEventListener('change', (next) => {
-      if (next === 'active') void client.auth.startAutoRefresh();
-      else void client.auth.stopAutoRefresh();
-    });
-
     const handleUrl = async (url: string | null) => {
       if (!url) return;
       try {
@@ -113,9 +105,7 @@ export default function AccountScreen() {
     return () => {
       active = false;
       sub.subscription.unsubscribe();
-      appStateSub.remove();
       linkSub.remove();
-      void client.auth.stopAutoRefresh();
     };
   }, [client, showToast]);
 
@@ -162,9 +152,9 @@ export default function AccountScreen() {
     }
     setBusy(true);
     try {
-      const { error } = await client.auth.signUp({ email: trimmed, password });
+      const { data, error } = await client.auth.signUp({ email: trimmed, password });
       if (error) showToast({ message: error.message });
-      else showToast({ message: 'Check your email to confirm your account.' });
+      else showToast({ message: data.session ? 'Account created.' : 'Check your email to confirm your account.' });
     } catch {
       showToast({ message: 'Could not reach server. Try again online.' });
     } finally {
@@ -237,7 +227,8 @@ export default function AccountScreen() {
     if (!client || busy) return;
     setBusy(true);
     try {
-      await client.auth.signOut();
+      // This phone only: it works offline, where a global sign-out would leave the session in place.
+      await client.auth.signOut({ scope: 'local' });
       setSignedInEmail(null);
       showToast({ message: 'Signed out. Local logs stay on this device.' });
     } finally {
@@ -252,7 +243,7 @@ export default function AccountScreen() {
     try {
       const { error } = await client.functions.invoke('delete-account', { method: 'POST' });
       if (error) throw error;
-      await client.auth.signOut();
+      await client.auth.signOut({ scope: 'local' });
       setSignedInEmail(null);
       showToast({ message: 'Cloud account deleted.' });
     } catch {
@@ -300,6 +291,20 @@ export default function AccountScreen() {
             <Text style={[m3Typography.titleLarge, { color: colorScheme.onSurface }]}>
               {signedInEmail}
             </Text>
+            {loadFailed ? (
+              <InstrumentButton testID="account-reload-btn" label="Load profile again" onPress={reload} />
+            ) : null}
+            {needsSetup ? (
+              <PrimaryButton
+                testID="account-setup-btn"
+                label="Finish profile setup"
+                onPress={() => router.push('/setup')}
+              />
+            ) : profile?.acceptedTermsAt ? (
+              <Text style={[m3Typography.bodyMedium, { color: colorScheme.onSurfaceVariant }]}>
+                @{profile.handle} · {profile.isPrivate ? 'Private' : 'Public'} account
+              </Text>
+            ) : null}
             <Text style={[typography.specMono, { color: colorScheme.onSurfaceVariant }]}>
               Pending sync items: {pendingCount}
               {failedCount ? ` · ${failedCount} failed` : ''}
@@ -411,8 +416,20 @@ export default function AccountScreen() {
               disabled={busy}
               onPress={() => void onMagicLink()}
             />
+            {/* An expired session offline shows this form, with the profile still on the phone. */}
+            {profile ? (
+              <InstrumentButton
+                testID="account-forget-btn"
+                label={`Sign out @${profile.handle}`}
+                disabled={busy}
+                onPress={() => void onSignOut()}
+              />
+            ) : null}
           </ElevatedCard>
         )}
+        {configured ? (
+          <InstrumentButton testID="account-legal-btn" label="Terms and privacy" onPress={() => router.push('/legal')} />
+        ) : null}
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -420,7 +437,7 @@ export default function AccountScreen() {
 
 const styles = StyleSheet.create({
   sheet: { flex: 1 },
-  content: { paddingHorizontal: primitives.spacing.lg },
+  content: { paddingHorizontal: primitives.spacing.lg, gap: primitives.spacing.md },
   block: { gap: primitives.spacing.md },
   input: {
     minHeight: 48,
