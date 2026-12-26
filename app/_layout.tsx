@@ -66,7 +66,7 @@ function RootNavigator() {
         <Stack.Screen name="entry/gym-session" options={sheetOptions(0.92)} />
         <Stack.Screen name="entry/[entryId]" options={sheetOptions(0.92)} />
         <Stack.Screen name="gym" options={sheetOptions(0.82)} />
-        <Stack.Screen name="crag-overview" options={sheetOptions(0.85)} />
+        <Stack.Screen name="crag-overview" />
         <Stack.Screen name="history" options={sheetOptions(0.92)} />
         <Stack.Screen name="feed" />
         <Stack.Screen name="activity/[activityId]" options={sheetOptions(0.92)} />

@@ -5,11 +5,10 @@ import { CragDetailsButton } from './CragDetailsButton';
 import { GymDetailsButton } from './GymDetailsButton';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChevronRight, X } from 'lucide-react-native';
-import { getCrag, getSector } from '../../data';
-import { ROUTES_BY_GRADE, routeSearch } from '../../lib/filters';
 import { formatGrade } from '../../lib/grades';
 import type { MapPin } from '../../lib/ph-regions';
 import { createPlaceSearch, PLACES, searchPlaces, type Place } from '../../lib/places';
+import { referenceGrade, searchListedRoutes } from '../../lib/route-list';
 import { useTheme } from '../../theme/ThemeProvider';
 import { tabBarSpace } from '../../theme/layout';
 import { shape } from '../../theme/shape';
@@ -89,7 +88,7 @@ export function PlaceSearch({
   const { crags, gyms, routes, similar } = useMemo(() => {
     const includeRoutes = category === 'Routes' || (category === 'All' && !!shown.trim());
     const places = findPlaces?.(shown) ?? { items: [], similar: false };
-    const found = includeRoutes ? routeSearch(ROUTES_BY_GRADE)(shown) : { items: [], similar: false };
+    const found = includeRoutes ? searchListedRoutes(shown) : { items: [], similar: false };
     // A real match anywhere beats similar names elsewhere.
     const exact = (places.items.length > 0 && !places.similar) || (found.items.length > 0 && !found.similar);
     const placeItems = exact && places.similar ? [] : places.items;
@@ -183,8 +182,10 @@ export function PlaceSearch({
     <View>
       {heading('Routes', routes.length)}
       {routes.slice(0, ROUTE_LIMIT).map((route) => {
-        const place = [getCrag(route.cragId)?.name, getSector(route.sectorId)?.name].filter(Boolean).join(' · ');
-        const grade = formatGrade(route.gradeFr, gradeSystem);
+        const place = [route.cragName, route.wallName].filter(Boolean).join(' · ');
+        const grade = route.guide
+          ? formatGrade(route.guide.gradeFr, gradeSystem)
+          : (route.reference && referenceGrade(route.reference, gradeSystem)) || 'No grade';
         return (
           <Pressable
             key={route.id}

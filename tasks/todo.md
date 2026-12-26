@@ -416,7 +416,7 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v3.0), and [doc
 
 **Open data check, 2026-12-16**. The [OpenBeta December 13 export](https://github.com/OpenBeta/parquet-exporter/releases/tag/v2026-12-13) had no Philippine records among 232,037 climbs. Checked country labels and the Philippine bounding box. The live API returned zero climbs for both Philippines and Atimonan. Recheck future releases before importing. [OpenBeta licensing](https://openbeta.io/about) excludes photos.
 
-**Route lists that need permission before onboarding (do not copy without it):**
+**Route lists that need permission before onboarding (do not copy without it; Task 23 holds a local-only exception for theCrag lists):**
 - Wawa/Montalban (100+ routes), Atimonan (~20), Dingle, Nagtipunan (22+), El Nido (30+ DWS lines), Baguio boulders: Climb Philippines guides. Owner: ClimbPH Project, Inc. (terms forbid copying without written permission); ask through `climbphilippines.com/contact.html`.
 - Kiokong (100+), Igbaras (~45), Rumagayray, Mataas: the developers. Ask the Philippine Bolting Team / PH Bolting Fund, the Iloilo Climbing Community and the Albay Climbing Community.
 - Ambongdolan (~43 problems): TheTopo premium topo; ask TheTopo and the Baguio-Benguet climbing community.
@@ -594,3 +594,31 @@ Tracked against [tasks/plan.md](plan.md), [SPEC.md](../SPEC.md) (v3.0), and [doc
 - [ ] Real photo picker and upload. Today only bundled sample photos exist. *(Added 2026-12-20.)*
 - [ ] Product decision before any public release: the Feed shows invented climbers, comments and photos. Hide the social tabs, label the content as sample data, or wire real data. *(Added 2026-12-20; not decided.)*
 - [ ] Team confirms the points marked TODO or "confirm" in `docs/privacy-policy.md`, `docs/play-store-listing.md` and `docs/app-store-listing.md`. *(Added 2026-12-20.)*
+
+---
+
+### Task 23: Regional Crag Info Pages `[Branch: feat/regional-crag-pages]`
+**Description:** Turn the overview crag sheet into a full info page for all 31 crags outside Cebu, and add reference walls and routes for 8 of them (SPEC §5.6.1).
+
+**Acceptance criteria:**
+- [x] All 31 overview crags open a full-screen page that keeps their existing status, access notes and warnings
+- [x] 322 routes across 8 crags show wall, name, grade, length and bolts, with theCrag credited; the other 23 crags say "No route list yet"
+- [x] `validate:data` checks `regional-routes.json`; unit and component tests pass
+- [x] Cebu data unchanged, and reference routes stay out of ticks *(the Routes tab and search changed in Task 24)*
+- [x] Checked on an Android emulator (API 35, Expo Go, 2026-12-26): 9 crags opened, walls, Log visit, YDS grades, both themes
+- [ ] Checked on an iPhone, and in Airplane Mode on an installed build
+- [ ] **Release gate:** scrape method checked against SPEC §8, theCrag permission received, the developers and groups listed in Task 16 asked about their crags, and data owner (Track A) signed off. README and store listing credit theCrag. Development went ahead on 2026-12-26 by the product owner's decision; do not merge to `main` or release before this is ticked
+
+---
+
+### Task 24: Nationwide Routes Tab `[Branch: feat/regional-crag-pages]`
+**Description:** Make the 322 reference routes findable in Routes beside the guidebook routes, organised by grade with no region first (SPEC §5.6.2).
+
+**Acceptance criteria:**
+- [x] 572 routes in one list: grade headings when browsing, wall headings for one crag, best match first when searching
+- [x] One control row (Crag, Grade, Filters); the crag picker is grouped by island group
+- [x] Every route opens the same style of sheet and can be logged; a reference route saves as a personal climb, never a tick
+- [x] Guidebook data, ticks, route picker and backups unchanged; tests pass
+- [x] Checked on an Android 11 emulator (Expo Go), in both themes and at 1.0, 1.3 and 2.0 text size
+- [ ] Checked on iPhone, in Airplane Mode and in an installed build
+- [ ] **Release gate:** same as Task 23

@@ -151,7 +151,8 @@
       "x": [
         "MAP",
         "GYM",
-        "ROUTES"
+        "ROUTES",
+        "OVERVIEW"
       ],
       "b": "src/components/map/RegionPinPanel.tsx · src/components/map/GymDetailsButton.tsx",
       "t": [
@@ -171,7 +172,8 @@
         "MAP",
         "SEARCH",
         "CRAG",
-        "GYM"
+        "GYM",
+        "OVERVIEW"
       ],
       "b": "src/components/map/CragsListView.tsx · src/components/crags/CragCard.tsx",
       "t": [
@@ -213,6 +215,25 @@
       "b": "app/gym.tsx",
       "t": [
         "GymScreen.test.tsx"
+      ],
+      "s": "mobile",
+      "c": "ok",
+      "biz": false
+    },
+    {
+      "id": "OVERVIEW",
+      "n": "Crag info page",
+      "w": "Overview crag status, access notes, walls and reference routes",
+      "e": "Crag details button",
+      "x": [
+        "VISIT",
+        "ROUTES",
+        "ROUTE"
+      ],
+      "b": "app/crag-overview.tsx · src/components/crags/RegionalRoutes.tsx",
+      "t": [
+        "CragOverviewScreen.test.tsx",
+        "regional-routes.test.ts"
       ],
       "s": "mobile",
       "c": "ok",
@@ -261,16 +282,17 @@
     {
       "id": "ROUTES",
       "n": "Routes",
-      "w": "Search routes, open details or log a climb directly from a result",
+      "w": "All 572 routes by grade; search, open details or log a climb from a result",
       "e": "Routes tab or place link",
       "x": [
         "FILTER",
         "ROUTE",
         "CLIMB"
       ],
-      "b": "app/(tabs)/routes.tsx · src/components/routes/RouteFilterBar.tsx · src/components/routes/RouteListRow.tsx",
+      "b": "app/(tabs)/routes.tsx · src/components/routes/RouteFilterBar.tsx · src/components/routes/RouteListRow.tsx · src/lib/route-list.ts",
       "t": [
         "RouteFilterBar.test.tsx",
+        "route-list.test.ts",
         "filters.test.ts",
         "route-ids.test.ts"
       ],
@@ -281,12 +303,12 @@
     {
       "id": "FILTER",
       "n": "Route filters",
-      "w": "Filter controls and reset",
+      "w": "Crag, Grade and Filters sheets, each with its own clear",
       "e": "Route filter bar",
       "x": [
         "ROUTES"
       ],
-      "b": "src/components/routes/RouteFilterSheet.tsx",
+      "b": "src/components/routes/FilterModal.tsx · src/components/routes/CragFilterList.tsx · src/components/routes/RouteFilterOptions.tsx",
       "t": [
         "RouteFilterBar.test.tsx",
         "filters.test.ts"
@@ -302,11 +324,13 @@
       "e": "Route row or search result",
       "x": [
         "CLIMB",
-        "HISTORY"
+        "HISTORY",
+        "OVERVIEW"
       ],
-      "b": "app/route/[routeId].tsx · src/components/ticks/RouteSheet.tsx",
+      "b": "app/route/[routeId].tsx · src/components/ticks/RouteSheet.tsx · src/components/routes/RegionalRouteSheet.tsx",
       "t": [
         "RouteSheet.test.tsx",
+        "RegionalRouteSheet.test.tsx",
         "grades.test.ts"
       ],
       "s": "mobile",

@@ -2,6 +2,7 @@ import React, { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Check, Circle } from 'lucide-react-native';
 import type { Route } from '../../data/schema';
+import { referenceGrade, referenceSpecs, type ListedRoute } from '../../lib/route-list';
 import { useTheme } from '../../theme/ThemeProvider';
 import { m3Typography, primitives } from '../../theme/tokens';
 import { m3Shape, shape } from '../../theme/shape';
@@ -14,52 +15,60 @@ export type RouteTickState = 'sent' | 'project' | 'none';
 export function routeSpecs(r: Route): string[] {
   return [
     r.quickdraws != null ? `${r.quickdraws} ${r.quickdraws === 1 ? 'bolt' : 'bolts'}` : '',
-    r.lengthMeters ? `${r.lengthMeters}M` : '',
+    r.lengthMeters ? `${r.lengthMeters} m` : '',
     r.isMultiPitch ? `${r.pitchCount}P` : '',
   ].filter(Boolean);
 }
 
-/** M3 ListItem row for island-wide route lists: grade badge, title, metadata, rope tag, tick state, quick Log action. */
-export const RouteListRow = memo(function RouteListRow({
-  route,
-  place,
-  tickState,
-  onPress,
-  onLog,
-}: {
-  route: Route;
-  /** e.g. "Cantabaco · Area 5", or just the sector when one crag is filtered. */
-  place: string;
+interface RowProps {
   tickState: RouteTickState;
   onPress: (routeId: string) => void;
   onLog?: (routeId: string) => void;
+}
+
+/** M3 ListItem row: grade badge, title, metadata, rope tag, tick state, quick Log action. */
+function RowFrame({
+  id,
+  name,
+  badge,
+  meta,
+  label,
+  logLabel,
+  rope = false,
+  tickState,
+  onPress,
+  onLog,
+}: RowProps & {
+  id: string;
+  name: string;
+  badge: React.ReactNode;
+  meta: string;
+  label: string;
+  logLabel: string;
+  rope?: boolean;
 }) {
   const { colorScheme, tokens } = useTheme();
-  const meta = [place, ...routeSpecs(route)].filter(Boolean).join(' · ');
-  const tickLabel = tickState === 'sent' ? ', sent' : tickState === 'project' ? ', project' : '';
-  const ropeLabel = route.ropeWarning ? ', rope warning' : '';
-
   return (
     <View style={[styles.container, { borderBottomColor: colorScheme.outlineVariant }]}>
       <Pressable
-        testID={`route-row-${route.id}`}
-        onPress={() => onPress(route.id)}
+        testID={`route-row-${id}`}
+        onPress={() => onPress(id)}
         accessibilityRole="button"
-        accessibilityLabel={`${route.name}, ${route.gradeFr}, ${place}${ropeLabel}${tickLabel}`}
+        accessibilityLabel={label}
         style={({ pressed }) => [
           styles.row,
           { backgroundColor: pressed ? colorScheme.surfaceContainerHigh : 'transparent' },
         ]}
       >
-        <GradeBadge gradeFr={route.gradeFr} />
+        {badge}
         <View style={styles.body}>
           <View style={styles.titleRow}>
             <Text style={[m3Typography.titleMedium, styles.name, { color: colorScheme.onSurface }]} numberOfLines={2}>
-              {route.name}
+              {name}
             </Text>
-            {route.ropeWarning ? (
+            {rope ? (
               <View
-                testID={`rope-tag-${route.id}`}
+                testID={`rope-tag-${id}`}
                 style={[
                   styles.rope,
                   {
@@ -74,19 +83,21 @@ export const RouteListRow = memo(function RouteListRow({
               </View>
             ) : null}
           </View>
-          <Text style={[m3Typography.bodySmall, { color: colorScheme.onSurfaceVariant }]} numberOfLines={2}>
-            {meta}
-          </Text>
+          {meta ? (
+            <Text style={[m3Typography.bodySmall, { color: colorScheme.onSurfaceVariant }]}>
+              {meta}
+            </Text>
+          ) : null}
         </View>
         {tickState === 'sent' ? <Check size={18} strokeWidth={2.1} color={tokens.accent.sent} /> : null}
         {tickState === 'project' ? <Circle size={16} strokeWidth={2.1} color={tokens.accent.season} /> : null}
       </Pressable>
       {onLog ? (
         <Pressable
-          testID={`quick-log-${route.id}`}
-          accessibilityLabel={`Log ${route.name}, ${place}`}
+          testID={`quick-log-${id}`}
+          accessibilityLabel={logLabel}
           accessibilityRole="button"
-          onPress={() => onLog(route.id)}
+          onPress={() => onLog(id)}
           style={({ pressed }) => [
             styles.log,
             {
@@ -101,6 +112,55 @@ export const RouteListRow = memo(function RouteListRow({
         </Pressable>
       ) : null}
     </View>
+  );
+}
+
+/** A guidebook route. */
+export const RouteListRow = memo(function RouteListRow({
+  route,
+  place,
+  ...row
+}: RowProps & {
+  route: Route;
+  /** e.g. "Cantabaco · Area 5", or less when a heading already says it. */
+  place: string;
+}) {
+  const tickLabel = row.tickState === 'sent' ? 'sent' : row.tickState === 'project' ? 'project' : '';
+  return (
+    <RowFrame
+      {...row}
+      id={route.id}
+      name={route.name}
+      badge={<GradeBadge gradeFr={route.gradeFr} />}
+      meta={[place, ...routeSpecs(route)].filter(Boolean).join(' · ')}
+      label={[route.name, route.gradeFr, place, route.ropeWarning ? 'rope warning' : '', tickLabel].filter(Boolean).join(', ')}
+      logLabel={['Log ' + route.name, place].filter(Boolean).join(', ')}
+      rope={!!route.ropeWarning}
+    />
+  );
+});
+
+/** Any route in the nationwide list. A reference route looks the same, with only the details its source has. */
+export const ListedRouteRow = memo(function ListedRouteRow({
+  listed,
+  place,
+  ...row
+}: RowProps & { listed: ListedRoute; place: string }) {
+  const { gradeSystem } = useTheme();
+  if (listed.guide) return <RouteListRow {...row} route={listed.guide} place={place} />;
+  if (!listed.reference) return null;
+  const grade = referenceGrade(listed.reference, gradeSystem);
+  const specs = referenceSpecs(listed.reference);
+  return (
+    <RowFrame
+      {...row}
+      id={listed.id}
+      name={listed.name}
+      badge={<GradeBadge label={grade} band={listed.band} />}
+      meta={[place, specs].filter(Boolean).join(' · ')}
+      label={[listed.name, grade || 'no grade', place, specs].filter(Boolean).join(', ')}
+      logLabel={['Log ' + listed.name, place].filter(Boolean).join(', ')}
+    />
   );
 });
 

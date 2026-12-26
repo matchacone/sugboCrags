@@ -11,7 +11,7 @@ errors.push(...validateTopos(ALL_SECTORS));
 console.log(
   `Crags ${stats.crags} · sectors ${stats.sectors} · routes ${stats.routes} · pitches ${stats.pitches} · ` +
     `Cebu gyms ${stats.gyms} · PH crags ${stats.phCrags} · PH gyms ${stats.phGyms} · guidebooks ${stats.guidebooks} · ` +
-    `directory ${stats.directoryCrags} crags · map ${stats.mapPaths} islands`,
+    `directory ${stats.directoryCrags} crags · map ${stats.mapPaths} islands · reference routes ${stats.regionalRoutes}`,
 );
 if (errors.length) {
   for (const e of errors) console.error(`✗ ${e}`);

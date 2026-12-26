@@ -44,29 +44,26 @@ export function routeSearch(routes: readonly Route[]): RouteSearch {
   return search;
 }
 
+/** Everything but the text. */
+export function matchesFilter(r: Route, f: RouteFilter, ctx: FilterContext = {}): boolean {
+  if (f.cragIds?.length && !f.cragIds.includes(r.cragId)) return false;
+  if (f.bands?.length && !f.bands.includes(gradeBand(r.gradeFr))) return false;
+  if (f.gradeFr != null && r.gradeFr !== f.gradeFr) return false;
+  if (f.maxDraws != null && (r.quickdraws == null || r.quickdraws > f.maxDraws)) return false;
+  if (f.multiPitchOnly && !r.isMultiPitch) return false;
+  if (f.minStars != null && (r.stars ?? 0) < f.minStars) return false;
+  if (f.openProjectsOnly && r.status !== 'open-project') return false;
+  if (f.ropeWarningOnly && !r.ropeWarning) return false;
+  if (f.tickStatus === 'sent' && !ctx.sentRouteIds?.has(r.id)) return false;
+  if (f.tickStatus === 'unsent' && ctx.sentRouteIds?.has(r.id)) return false;
+  if (f.tickStatus === 'project' && !ctx.projectRouteIds?.has(r.id)) return false;
+  return true;
+}
+
 /** Text first, then the other filters, so "similar" means the name was not found in the whole list. */
 export function findRoutes(routes: Route[], f: RouteFilter, ctx: FilterContext = {}): SearchResult<Route> {
-  const crags = f.cragIds?.length ? new Set(f.cragIds) : null;
-  const bands = f.bands?.length ? new Set(f.bands) : null;
   const { items, similar } = f.query?.trim() ? routeSearch(routes)(f.query) : { items: routes, similar: false };
-
-  return {
-    similar,
-    items: items.filter((r) => {
-      if (crags && !crags.has(r.cragId)) return false;
-      if (bands && !bands.has(gradeBand(r.gradeFr))) return false;
-      if (f.gradeFr != null && r.gradeFr !== f.gradeFr) return false;
-      if (f.maxDraws != null && (r.quickdraws == null || r.quickdraws > f.maxDraws)) return false;
-      if (f.multiPitchOnly && !r.isMultiPitch) return false;
-      if (f.minStars != null && (r.stars ?? 0) < f.minStars) return false;
-      if (f.openProjectsOnly && r.status !== 'open-project') return false;
-      if (f.ropeWarningOnly && !r.ropeWarning) return false;
-      if (f.tickStatus === 'sent' && !ctx.sentRouteIds?.has(r.id)) return false;
-      if (f.tickStatus === 'unsent' && ctx.sentRouteIds?.has(r.id)) return false;
-      if (f.tickStatus === 'project' && !ctx.projectRouteIds?.has(r.id)) return false;
-      return true;
-    }),
-  };
+  return { similar, items: items.filter((r) => matchesFilter(r, f, ctx)) };
 }
 
 export const filterRoutes = (routes: Route[], f: RouteFilter, ctx?: FilterContext): Route[] =>
