@@ -6,13 +6,22 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { AppState as RNAppState } from 'react-native';
 import { useSQLiteContext } from 'expo-sqlite';
 import {
+  approveFollow,
   blockClimber,
+  deleteFollow,
   fetchBlocked,
   fetchClimber,
   fetchFeed,
+  fetchFollowCounts,
+  fetchFollows,
+  followClimber,
+  NO_FOLLOWS,
+  searchClimbers,
   sendReport,
   unblockClimber,
   type BlockedClimber,
+  type Follows,
+  type FollowStatus,
 } from '../lib/community';
 import type { ClimberProfile, FeedActivity, ReportReason } from '../lib/social-types';
 import { getSupabaseClient } from '../lib/supabase';
@@ -36,6 +45,20 @@ export interface CommunityValue {
   block: (climberId: string) => Promise<boolean>;
   unblock: (climberId: string) => Promise<boolean>;
   loadBlocked: () => Promise<BlockedClimber[] | null>;
+  follows: Follows;
+  /** The lists have been read at least once; until then empty does not mean none. */
+  followsLoaded: boolean;
+  /** Posts of the climbers the viewer follows. */
+  followingPosts: FeedActivity[];
+  followStatus: (climberId: string) => FollowStatus | undefined;
+  follow: (climber: ClimberProfile) => Promise<boolean>;
+  /** Also withdraws a request. */
+  unfollow: (climberId: string) => Promise<boolean>;
+  approve: (climberId: string) => Promise<boolean>;
+  /** Also declines a request. */
+  removeFollower: (climberId: string) => Promise<boolean>;
+  search: (query: string) => Promise<ClimberProfile[] | null>;
+  loadFollowCounts: (climberId: string) => Promise<{ followers: number; following: number } | null>;
 }
 
 const OFF: CommunityValue = {
@@ -51,6 +74,16 @@ const OFF: CommunityValue = {
   block: async () => false,
   unblock: async () => false,
   loadBlocked: async () => null,
+  follows: NO_FOLLOWS,
+  followsLoaded: false,
+  followingPosts: [],
+  followStatus: () => undefined,
+  follow: async () => false,
+  unfollow: async () => false,
+  approve: async () => false,
+  removeFollower: async () => false,
+  search: async () => null,
+  loadFollowCounts: async () => null,
 };
 
 export const CommunityContext = createContext<CommunityValue>(OFF);
@@ -61,10 +94,24 @@ interface Store {
   /** Posts read on a climber's page, so they can be opened. */
   opened: FeedActivity[];
   blocked: string[];
+  follows: Follows;
+  followsLoaded: boolean;
+  followingFeed: FeedActivity[];
   failed: boolean;
   /** Which refresh this answers. */
   answered: number;
 }
+
+const EMPTY: Omit<Store, 'userId'> = {
+  feed: [],
+  opened: [],
+  blocked: [],
+  follows: NO_FOLLOWS,
+  followsLoaded: false,
+  followingFeed: [],
+  failed: false,
+  answered: -1,
+};
 
 export function CommunityProvider({ children }: { children: ReactNode }) {
   const sqlite = useSQLiteContext();
@@ -83,20 +130,32 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
   const keep = useCallback((user: string, change: (s: Store) => Store) => {
     if (current.current !== user) return;
     setStore((s) =>
-      change(s?.userId === user ? s : { userId: user, feed: [], opened: [], blocked: [], failed: false, answered: -1 }),
+      change(s?.userId === user ? s : { ...EMPTY, userId: user }),
     );
   }, []);
 
   useEffect(() => {
     if (!client || !account) return;
     let active = true;
-    void fetchFeed(client, account)
-      .catch(() => null)
-      .then((feed) => {
-        if (!active) return;
-        // A failed read keeps what was there.
-        keep(account, (s) => ({ ...s, feed: feed ?? s.feed, failed: !feed, answered: asked }));
-      });
+    void (async () => {
+      const [feed, follows] = await Promise.all([
+        fetchFeed(client, account).catch(() => null),
+        fetchFollows(client, account).catch(() => null),
+      ]);
+      const followed = follows?.following.filter((f) => f.status === 'accepted').map((f) => f.climber.id);
+      const theirs = followed ? await fetchFeed(client, account, followed).catch(() => null) : null;
+      if (!active) return;
+      // A failed read keeps what was there.
+      keep(account, (s) => ({
+        ...s,
+        feed: feed ?? s.feed,
+        follows: follows ?? s.follows,
+        followsLoaded: s.followsLoaded || !!follows,
+        followingFeed: theirs ?? s.followingFeed,
+        failed: !feed || !follows || !theirs,
+        answered: asked,
+      }));
+    })();
     return () => {
       active = false;
     };
@@ -118,7 +177,7 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
   const getPost = useCallback(
     (id: string) =>
       mine
-        ? [...mine.feed, ...mine.opened].find((p) => p.id === id && !mine.blocked.includes(p.author.id))
+        ? [...mine.feed, ...mine.followingFeed, ...mine.opened].find((p) => p.id === id && !mine.blocked.includes(p.author.id))
         : undefined,
     [mine],
   );
@@ -171,6 +230,91 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
     [client, account],
   );
 
+  const follows = useMemo<Follows>(() => {
+    if (!mine) return NO_FOLLOWS;
+    const shown = (c: ClimberProfile) => !mine.blocked.includes(c.id);
+    return {
+      following: mine.follows.following.filter((f) => shown(f.climber)),
+      followers: mine.follows.followers.filter(shown),
+      requests: mine.follows.requests.filter(shown),
+    };
+  }, [mine]);
+  const followingPosts = useMemo(() => {
+    const followed = new Set(follows.following.filter((f) => f.status === 'accepted').map((f) => f.climber.id));
+    return mine ? mine.followingFeed.filter((p) => followed.has(p.author.id)) : [];
+  }, [mine, follows]);
+  const followStatus = useCallback(
+    (id: string) => follows.following.find((f) => f.climber.id === id)?.status,
+    [follows],
+  );
+
+  /** Runs one follow change, shows it at once, then reads the lists and feeds again. */
+  const change = useCallback(
+    async (
+      action: (c: NonNullable<typeof client>, user: string) => Promise<boolean>,
+      apply: (follows: Follows) => Follows,
+    ) => {
+      if (!client || !account) return false;
+      const done = await action(client, account).catch(() => false);
+      if (done) {
+        keep(account, (s) => ({ ...s, follows: apply(s.follows) }));
+        refresh();
+      }
+      return done;
+    },
+    [client, account, keep, refresh],
+  );
+  const follow = useCallback(
+    (climber: ClimberProfile) =>
+      change(
+        (c, user) => followClimber(c, user, climber.id),
+        (f) => ({
+          ...f,
+          following: [
+            { climber, status: climber.isPrivate ? 'pending' : 'accepted' },
+            ...f.following.filter((x) => x.climber.id !== climber.id),
+          ],
+        }),
+      ),
+    [change],
+  );
+  const unfollow = useCallback(
+    (id: string) =>
+      change(
+        (c, user) => deleteFollow(c, user, id),
+        (f) => ({ ...f, following: f.following.filter((x) => x.climber.id !== id) }),
+      ),
+    [change],
+  );
+  const approve = useCallback(
+    (id: string) =>
+      change(
+        (c, user) => approveFollow(c, user, id),
+        (f) => ({
+          ...f,
+          requests: f.requests.filter((x) => x.id !== id),
+          followers: [...f.requests.filter((x) => x.id === id), ...f.followers],
+        }),
+      ),
+    [change],
+  );
+  const removeFollower = useCallback(
+    (id: string) =>
+      change(
+        (c, user) => deleteFollow(c, id, user),
+        (f) => ({ ...f, requests: f.requests.filter((x) => x.id !== id), followers: f.followers.filter((x) => x.id !== id) }),
+      ),
+    [change],
+  );
+  const search = useCallback(
+    async (query: string) => (client && account ? searchClimbers(client, account, query).catch(() => null) : null),
+    [client, account],
+  );
+  const loadFollowCounts = useCallback(
+    async (id: string) => (client && account ? fetchFollowCounts(client, id).catch(() => null) : null),
+    [client, account],
+  );
+
   const value = useMemo<CommunityValue>(
     () => ({
       available: !!account,
@@ -185,8 +329,19 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
       block,
       unblock,
       loadBlocked,
+      follows,
+      followsLoaded: !!mine?.followsLoaded,
+      followingPosts,
+      followStatus,
+      follow,
+      unfollow,
+      approve,
+      removeFollower,
+      search,
+      loadFollowCounts,
     }),
-    [account, posts, mine, asked, refresh, getPost, isBlocked, loadClimber, report, block, unblock, loadBlocked],
+    [account, posts, mine, asked, refresh, getPost, isBlocked, loadClimber, report, block, unblock, loadBlocked,
+      follows, followingPosts, followStatus, follow, unfollow, approve, removeFollower, search, loadFollowCounts],
   );
 
   return <CommunityContext.Provider value={value}>{children}</CommunityContext.Provider>;

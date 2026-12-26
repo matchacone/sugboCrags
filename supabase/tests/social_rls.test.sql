@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(53);
+select plan(59);
 
 -- Ana writes, Ben follows Ana, Cy is a stranger.
 insert into auth.users (id, email) values
@@ -170,16 +170,13 @@ reset role;
 delete from public.follows;
 update public.profiles set is_private_account = true where id = '00000000-0000-0000-0000-00000000000a';
 select pg_temp.act_as('c');
-select throws_ok(
-  $$insert into public.follows (follower_id, following_id, status) values
-    ('00000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-00000000000a', 'accepted')$$,
-  '42501', null, 'cannot follow a private account as accepted');
-select throws_ok(
-  $$insert into public.follows (follower_id, following_id) values
-    ('00000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-00000000000a')$$,
-  '42501', null, 'the default status does not get past a private account');
 insert into public.follows (follower_id, following_id, status) values
-  ('00000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-00000000000a', 'pending');
+  ('00000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-00000000000a', 'accepted');
+select is((select status from public.follows), 'pending', 'asking for accepted on a private account is only a request');
+delete from public.follows;
+insert into public.follows (follower_id, following_id) values
+  ('00000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-00000000000a');
+select is((select status from public.follows), 'pending', 'the default status does not get past a private account');
 update public.follows set status = 'accepted';
 select is((select status from public.follows), 'pending', 'a requester cannot approve their own request');
 
@@ -258,6 +255,39 @@ select ok((select created_at <= now() and occurred_on <= current_date + 1
 select throws_ok(
   $$update public.activities set gym_disciplines = array['lead','lead','lead','lead'] where source_id = 'local-session:far'$$,
   '23514', null, 'a list of disciplines cannot be padded');
+
+-- The server chooses whether a follow is a request.
+reset role;
+delete from public.follows;
+delete from public.user_blocks;
+update public.profiles set is_private_account = true where id = '00000000-0000-0000-0000-00000000000a';
+update public.profiles set is_private_account = false where id = '00000000-0000-0000-0000-00000000000b';
+select pg_temp.act_as('c');
+insert into public.follows (follower_id, following_id)
+  values ('00000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-00000000000a');
+insert into public.follows (follower_id, following_id, status)
+  values ('00000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-00000000000b', 'pending');
+select is((select status from public.follows where following_id = '00000000-0000-0000-0000-00000000000a'),
+  'pending', 'following a private account is a request');
+select is((select status from public.follows where following_id = '00000000-0000-0000-0000-00000000000b'),
+  'accepted', 'following a public account is instant');
+update public.follows set status = 'accepted' where following_id = '00000000-0000-0000-0000-00000000000a';
+select is((select status from public.follows where following_id = '00000000-0000-0000-0000-00000000000a'),
+  'pending', 'the follower cannot approve their own request');
+select pg_temp.act_as('b');
+delete from public.follows where follower_id = '00000000-0000-0000-0000-00000000000c';
+select is((select count(*)::int from public.follows where following_id = '00000000-0000-0000-0000-00000000000b'),
+  0, 'a climber can remove a follower');
+
+reset role;
+delete from public.follows;
+insert into public.follows (follower_id, following_id, status) values
+  ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000b', 'accepted');
+select pg_temp.act_as('c');
+select is((select followers from public.follow_counts('00000000-0000-0000-0000-00000000000b')), 1,
+  'counts include a follower whose own account is private');
+select is((select count(*)::int from public.follow_counts('00000000-0000-0000-0000-00000000000a')), 0,
+  'a stranger gets no counts for a private account');
 
 select * from finish();
 rollback;

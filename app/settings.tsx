@@ -65,7 +65,7 @@ export default function SettingsScreen() {
 
         <Section title="Account & Sync" note="Optional">
           <View style={styles.anchorsBlock}>
-            <Body muted>Sign in to share your logs, or manage your account. Following is not available yet. Offline guidebook always works without an account.</Body>
+            <Body muted>Sign in to share your logs, or manage your account. Offline guidebook always works without an account.</Body>
             <View style={styles.boltRow}>
               <InstrumentButton
                 testID="open-account"

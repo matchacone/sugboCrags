@@ -20,11 +20,14 @@ jest.mock('../../src/lib/supabase', () => {
     author: { id: 'u2', handle: 'bo', display_name: 'Bo' },
   };
   const query: Record<string, unknown> = {};
-  for (const step of ['select', 'neq', 'is', 'order', 'eq']) query[step] = () => query;
+  for (const step of ['select', 'neq', 'is', 'order', 'eq', 'in', 'not']) query[step] = () => query;
+  const follows = () => Promise.resolve({ data: [], error: null });
   query.limit = () => Promise.resolve({ data: [post], error: null });
   const client = {
+    rpc: () => Promise.resolve({ data: [], error: null }),
     from: (table: string) => ({
       ...query,
+      ...(table === 'follows' ? { select: () => ({ or: () => ({ order: follows }) }) } : {}),
       insert: (row: unknown) => mockInsert(table, row),
     }),
   };
@@ -105,4 +108,34 @@ it('hides a climber’s page once they are blocked', async () => {
   await fireEvent.press(view.getByTestId('block-confirm-yes'));
   await settle();
   expect(view.getByText('This climber is not available.')).toBeTruthy();
+});
+
+it('offers tabs and a search entry only when signed in', async () => {
+  const signedOut = await show({ ...account, userId: null, profile: null });
+  expect(signedOut.queryByTestId('feed-find-climbers')).toBeNull();
+  await signedOut.unmount();
+
+  const view = await show(account);
+  await settle();
+  expect(view.getByTestId('feed-find-climbers')).toBeTruthy();
+  await fireEvent.press(view.getByText('Following'));
+  expect(view.queryByTestId('activity-card-p1')).toBeNull();
+  expect(view.getByText('Follow climbers to see their logs here.')).toBeTruthy();
+});
+
+it('follows a climber and shows it at once', async () => {
+  Object.assign(jest.requireMock('expo-router'), { useLocalSearchParams: () => ({ climberId: 'u2' }) });
+  const view = await render(
+    <Harness>
+      <AccountContext.Provider value={account}>
+        <CommunityProvider>
+          <ClimberScreen />
+        </CommunityProvider>
+      </AccountContext.Provider>
+    </Harness>,
+  );
+  await settle();
+  await fireEvent.press(view.getByTestId('follow-bo'));
+  await settle();
+  expect(mockInsert).toHaveBeenCalledWith('follows', { follower_id: 'u1', following_id: 'u2' });
 });

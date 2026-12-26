@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ActivityCard } from '../../src/components/social/ActivityCard';
+import { FollowButton } from '../../src/components/social/FollowButton';
 import { ModerationActions } from '../../src/components/social/ModerationActions';
 import { StateView } from '../../src/components/ui/M3';
 import { SHEET_HEADER_HEIGHT, SheetHeader } from '../../src/components/ui/SheetHeader';
@@ -20,9 +21,11 @@ export default function ClimberScreen() {
   const router = useRouter();
   const { climberId } = useLocalSearchParams<{ climberId: string }>();
   const id = Array.isArray(climberId) ? climberId[0] ?? '' : climberId ?? '';
-  const { available, loadClimber, isBlocked } = useCommunity();
+  const { available, loadClimber, isBlocked, followStatus, followsLoaded, loadFollowCounts } = useCommunity();
   const { userId } = useAccount();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const [counts, setCounts] = useState<{ id: string; followers: number; following: number } | null>(null);
+  const status = followStatus(id);
 
   useEffect(() => {
     if (!available) return;
@@ -33,12 +36,25 @@ export default function ClimberScreen() {
     return () => {
       active = false;
     };
-  }, [available, id, loadClimber]);
+  }, [available, id, loadClimber, status]);
+
+  useEffect(() => {
+    if (!available) return;
+    let active = true;
+    void loadFollowCounts(id).then((found) => {
+      if (active) setCounts(found ? { id, ...found } : null);
+    });
+    return () => {
+      active = false;
+    };
+  }, [available, id, loadFollowCounts, status]);
 
   const data = available && loaded?.id === id ? loaded : null;
   const blocked = isBlocked(id);
   const climber = !blocked && data && 'climber' in data ? data.climber : null;
   const posts = data && 'posts' in data ? data.posts : [];
+  // A private account hides its follows from strangers, so a count would read as zero.
+  const locked = followsLoaded && !!climber?.isPrivate && climber.id !== userId && status !== 'accepted';
   const homes = climber ? [getGymName(climber.homeGymId), getCragName(climber.homeCragId)].filter(Boolean) : [];
 
   return (
@@ -59,12 +75,20 @@ export default function ClimberScreen() {
               {homes.length ? (
                 <Text style={[m3Typography.bodySmall, { color: colorScheme.onSurfaceVariant }]}>{homes.join(' · ')}</Text>
               ) : null}
+              {!locked && counts && counts.id === id ? (
+                <Text testID="follow-counts" style={[m3Typography.labelMedium, { color: colorScheme.onSurfaceVariant }]}>
+                  {counts.followers} {counts.followers === 1 ? 'follower' : 'followers'} · {counts.following} following
+                </Text>
+              ) : null}
               {climber.id === userId ? null : (
-                <ModerationActions
-                  target={{ type: 'profile', id: climber.id }}
-                  climber={climber}
-                  onBlocked={() => router.back()}
-                />
+                <>
+                  <FollowButton climber={climber} />
+                  <ModerationActions
+                    target={{ type: 'profile', id: climber.id }}
+                    climber={climber}
+                    onBlocked={() => router.back()}
+                  />
+                </>
               )}
             </View>
             {posts.map((post) => (
@@ -76,7 +100,17 @@ export default function ClimberScreen() {
             ))}
             {posts.length ? null : (
               <View style={styles.identity}>
-                <StateView variant="empty" title="No posts to show" />
+                <StateView
+                  variant="empty"
+                  title={locked ? 'This account is private' : 'No posts to show'}
+                  description={
+                    !locked
+                      ? undefined
+                      : status === 'pending'
+                        ? 'You see their posts once they approve your request.'
+                        : 'Follow to ask to see their posts.'
+                  }
+                />
               </View>
             )}
           </>

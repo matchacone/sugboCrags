@@ -385,8 +385,10 @@ export function EditProfileForm({
               <Chip testID="profile-private" label="Private" selected={isPrivate} onPress={() => setIsPrivate(true)} />
             </View>
             <Text style={[typography.bodyEditorial, { color: tokens.text.secondary }]}>
-              Following is not available yet. When it is,{' '}
-              {isPrivate ? 'you will approve each follower.' : 'any signed-in climber will be able to follow you.'} Your
+              {isPrivate
+                ? 'You approve each new follower.'
+                : 'Any signed-in climber can follow you without asking, and then sees your Followers logs.'}{' '}
+              Your
               name, handle, bio and home places can be seen by signed-in climbers either way. Logs are uploaded only if you turn on sharing.
             </Text>
           </Field>

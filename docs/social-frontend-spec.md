@@ -5,7 +5,7 @@
 
 ---
 
-> **Current build (Task 25 phase 4a):** there is no sample content. Signed out, the Feed and Profile show only your own logs; signed in, the Feed also shows other climbers' public posts and their pages, with report and block. Following tabs, Climbers search, follower counts, kudos, comments and photo pickers described below are hidden until they work against the server (`docs/social-schema.md` §1.1). Section 8 is historical.
+> **Current build (Task 25 phase 4b):** there is no sample content. Signed out, the Feed and Profile show only your own logs; signed in, the Feed has All and Following tabs with other climbers' posts, climber pages show follower counts, and `/climbers` searches by name or handle, with follow requests, report and block. Not built from the text below: follower counters on your own Profile, search by home region, the `/climber/[handle]` route (it is `/climber/[climberId]`), the Following tab's extra buttons, kudos, comments and photo pickers (`docs/social-schema.md` §1.1). Section 8 is historical.
 >
 > **Account screens (phase 2):** `/setup` is a full screen with the Edit profile fields plus Public/Private, a link to `/legal` and an accept toggle; **Finish setup** stays on the screen with a message if a field is invalid, the handle is taken or there is no connection. Account & Sync shows the handle, or **Finish profile setup**. Edit profile, when signed in, also has Public/Private and saves to the server.
 

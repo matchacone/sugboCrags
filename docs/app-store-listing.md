@@ -44,7 +44,7 @@ Use the Play full description from `docs/play-store-listing.md` (same copy).
 | Contact Info | Name (the display name) | App Functionality | Yes | No |
 | User Content | Profile text: bio, home region, gym and crag | App Functionality | Yes | No |
 | User Content | Climbing logs and notes, only when sharing is turned on | App Functionality | Yes | No |
-| User Content | Reports the user sends, and whom they block | App Functionality (safety) | Yes | No |
+| User Content | Reports the user sends, whom they block, and whom they follow | App Functionality (safety) | Yes | No |
 | Diagnostics | None | — | — | — |
 
 Confirm whether Supabase server or access logs (for example IP addresses) change these answers.
@@ -79,7 +79,7 @@ Suggested set: Explore map, Sector topo, Route sheet, Profile / My log, Settings
 SugboCrags is an offline-first climbing guidebook and logbook for the Philippines, with full route guides for Cebu.
 No login or account is needed; every guidebook and logging feature is available on first launch, and logs are stored only on the device.
 Local-only build: the app makes no network requests.
-Build with Supabase configured: optional email sign-in (Profile → Settings → Account & Sync) contacts our backend. The account, its profile and, if the user turns sharing on, their public and followers logs are stored online; following and sync are not available yet. Signed-in users can read public posts, open a climber's page, and report or block. Signed out, the Feed shows only the logs on the device. Provide a test account here only if reviewers should test sign-in.
+Build with Supabase configured: optional email sign-in (Profile → Settings → Account & Sync) contacts our backend. The account, its profile and, if the user turns sharing on, their public and followers logs are stored online; sync is not available yet. Signed-in users can search for and follow other users. Signed-in users can read public posts, open a climber's page, and report or block. Signed out, the Feed shows only the logs on the device. Provide a test account here only if reviewers should test sign-in.
 All guidebook data is bundled in the app.
 Route data is from the CRCC Cebu Mini Guidebook 2026 (Cebu Rock Climbing Community) and the Danao Climbing route sheet. TODO: add a permission statement only once CRCC's written permission is obtained.
 Donation details in Settings & Safety → Credits & Support are informational text only; the app takes no payments.

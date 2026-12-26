@@ -40,8 +40,8 @@ export function SharingSection() {
           <Text style={muted}>
             Public and Followers logs you save are uploaded. Private ones never are.{' '}
             {profile?.isPrivate
-              ? 'Your account is private, so nobody else can see them yet.'
-              : 'Signed-in climbers can see your Public ones.'}
+              ? 'Your account is private, so only your followers see them. You can remove any in Climbers.'
+              : 'Signed-in climbers can see your Public ones, and your followers your Followers ones.'}
           </Text>
           {includesPast ? null : (
             <InstrumentButton testID="sharing-past-btn" label="Share earlier logs too" onPress={() => setAsking('past')} />
