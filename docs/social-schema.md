@@ -22,6 +22,7 @@ This document defines the relational backend schema, Row-Level Security (RLS) ru
 - **Sharing is opt-in.** Only public or followers logs made after the climber turns sharing on are published; past logs need a separate action. Private logs never leave the phone.
 - **Sync is by comparison.** The app compares local logs with a per-account list of what it published (in `preferences`), then uploads changes and deletes removals. It must not run unless the logbook loaded successfully. The `sync_outbox` table is no longer used.
 - Migration `20261227000000_live_sharing.sql`: `activities.source_id` (unique per author), `sends`, `gym_focus` and `gym_disciplines`; a shared post cannot be `private`; the three source foreign keys are removed; `summary_text` is limited to 4000 characters; `profiles.home_crag_id` and `accepted_terms_at`; blocking removes follows in both directions. It was applied to the live project on 2026-12-27.
+- Migration `20261228000000_social_privacy_gaps.sql`: a private account's followers, and who it follows, are hidden from strangers, reports must be filed as `open`, and app users lose `TRUNCATE`. It is **not yet applied** to the live project.
 
 ---
 
@@ -266,14 +267,14 @@ CREATE INDEX idx_activity_comments_activity ON public.activity_comments (activit
 
 ## 4. Row-Level Security (RLS) Policy Matrix
 
-All tables enable RLS (`ALTER TABLE ... ENABLE ROW LEVEL SECURITY`).
+All tables enable RLS (`ALTER TABLE ... ENABLE ROW LEVEL SECURITY`). RLS does not cover `TRUNCATE`, so `anon` and `authenticated` do not hold that privilege (`20261228000000_social_privacy_gaps.sql`).
 
 | Table | `SELECT` | `INSERT` | `UPDATE` / `DELETE` |
 |---|---|---|---|
 | `profiles` | Anyone not mutually blocked (`user_blocks`) | `auth.uid() = id` | `UPDATE`: `auth.uid() = id`; `DELETE`: service role (`delete-account` Edge Function) only |
-| `follows` | Participant (`follower_id = uid` or `following_id = uid`) or accepted public graph | `follower_id = uid`, not blocked, and `status = 'pending'` when target `is_private_account = true` | `UPDATE (status)` only by `following_id = uid`; `DELETE` by `follower_id = uid` or `following_id = uid` |
+| `follows` | Participant (`follower_id = uid` or `following_id = uid`); otherwise accepted follows with neither side blocked, and only if each side is public or the viewer is its accepted follower | `follower_id = uid`, not blocked, and `status = 'pending'` when target `is_private_account = true` | `UPDATE (status)` only by `following_id = uid`; `DELETE` by `follower_id = uid` or `following_id = uid` |
 | `user_blocks` | `blocker_id = uid` | `blocker_id = uid` | `blocker_id = uid` |
-| `content_reports` | `reporter_id = uid` | `reporter_id = uid` | Service role only |
+| `content_reports` | `reporter_id = uid` | `reporter_id = uid` and `status = 'open'` | Service role only |
 | `outdoor_sessions`, `climbs`, `climb_logs`, `gym_sessions`, `activities` | Author always; otherwise `deleted_at IS NULL` AND not blocked AND (`visibility = 'public'` OR (`visibility = 'followers'` AND accepted follow exists)); if `profiles.is_private_account = true`, `'public'` posts also require accepted follow | `author_id / user_id = uid` (+ referenced parent FK ownership where the table has one; trigger-managed counters protected) | `author_id / user_id = uid` |
 | `project_marks` | `user_id = uid` | `user_id = uid` (+ owned `climb_id`) | `user_id = uid` |
 | `activity_photos` | Inherits visibility from parent `activities` row + not blocked | Activity author only (`author_id = uid` and owns parent `activity_id`) | Author of row (`uid`) and owns parent `activity_id` |
